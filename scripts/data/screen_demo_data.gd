@@ -1,0 +1,71 @@
+## ScreenDemoData: scripted-input runs of the main screen (ScreenDemo,
+## `--screen-demo=<id>`), used to play and screenshot the real screen under
+## xvfb with real mouse events (README "Main screen"). Data only, no logic.
+##
+## A script is an Array of steps, each [op, arg1, arg2]:
+##   ["wait", s]            — wait s real seconds.
+##   ["click", target]      — move the mouse there, press and release the left button.
+##   ["drag", from, to]     — press on `from`, move in DRAG_STEPS steps, release on `to`.
+##   ["hover", target]      — move the mouse there (the detail card shows).
+##   ["key", action]        — press and release the first key of a ScreenData.ACTIONS action.
+##   ["idle"]               — wait until between fights with the next formation shown.
+##   ["fighting"]           — wait until a fight is being stepped.
+##   ["until_wave", n]      — wait until the next fight is wave n or later.
+##   ["bot", on]            — RunBot plays every turn before a fight (bool).
+##   ["fast", on]           — fast-forward fights and pauses (bool).
+##   ["fast_to", n]         — fast-forward until the first fight of wave n or later, which plays at normal speed.
+##   ["march", on]          — set March On (bool) through its button if it differs.
+##   ["shot", name]         — save the screen to <--screen-shots dir>/<name>.png.
+##   ["quit"]               — quit (exit 0).
+## Targets: MainScreen.target_rect() names ("offer:0", "slot:2", "cell:3,0", "class:0", "reroll", ...).
+class_name ScreenDemoData
+extends RefCounted
+
+## Mouse-move events of a drag (frames). Range 4-60.
+const DRAG_STEPS: int = 12  # TUNING (not in GDD)
+## Longest any wait step may block before the demo gives up and quits (s). Range 10-3600.
+const WAIT_CAP_S: float = 900.0  # TUNING (not in GDD)
+
+## Seconds between progress lines while a step blocks. Range 1-60.
+const PROGRESS_S: float = 5.0  # TUNING (not in GDD)
+
+## Script id -> steps.
+const SCRIPTS: Dictionary = {
+	# The whole loop by hand, then the bot to Sir Alaric: buy, place by drag and by tap,
+	# merge, fight, level a class, reroll, sell by drag, lose and farm, push, the boss.
+	"tour": [
+		["march", false],
+		["wait", 1.0],
+		["shot", "1_fresh"],
+		["click", "offer:0"], ["wait", 0.3],
+		["click", "offer:1"], ["wait", 0.3],
+		["click", "offer:2"], ["wait", 0.3],
+		["drag", "slot:0", "cell:3,0"], ["wait", 0.3],
+		["click", "slot:1"], ["wait", 0.2], ["click", "cell:3,3"], ["wait", 0.3],
+		["key", "ot_reroll"], ["wait", 0.3],
+		["drag", "slot:2", "cell:2,3"], ["wait", 0.3],
+		["hover", "cell:3,0"], ["wait", 0.4],
+		["shot", "2_placed"],
+		["click", "fight"], ["fighting"], ["wait", 2.5],
+		["shot", "3_fight"],
+		["idle"], ["wait", 0.5],
+		["key", "ot_buy_1"], ["wait", 0.2], ["key", "ot_buy_2"], ["wait", 0.2],
+		["click", "class:0"], ["wait", 0.3],
+		["click", "reroll"], ["wait", 0.3],
+		["drag", "slot:0", "offer:2"], ["wait", 0.4],
+		["hover", "class:0"], ["wait", 0.3],
+		["shot", "4_shop"],
+		["march", true],
+		["bot", true], ["fast_to", 10],
+		["fighting"], ["hover", "cell:6,0"], ["wait", 2.5],
+		["shot", "5_alaric"],
+		["fast", true], ["until_wave", 11], ["fast", false], ["idle"], ["wait", 0.4],
+		["hover", "offer:0"], ["wait", 0.3],
+		["shot", "6_after_alaric"],
+		["hover", "cell:6,0"],
+		["fast", true], ["until_wave", 13], ["fast", false],
+		["idle"], ["click", "pause"], ["wait", 0.5],
+		["shot", "7_paused"],
+		["quit"],
+	],
+}

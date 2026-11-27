@@ -1,0 +1,162 @@
+## ScreenDemo: plays a ScreenDemoData script on the main screen with REAL
+## input events (mouse moves, presses and releases, key presses fed through
+## Input.parse_input_event(), so they travel the viewport like a player's),
+## and saves screenshots (`--screen-shots=DIR`). Started by
+## `--screen-demo=<id>` (MainScreen). Meant for xvfb runs and for later
+## agents testing the screen; a played game never creates it. Uses real time
+## for waits; the fights stay seeded per wave as always.
+class_name ScreenDemo
+extends Node
+
+## The screen it drives.
+var screen: MainScreen = null
+## ScreenDemoData.SCRIPTS id.
+var script_id: String = ""
+## Screenshot folder (--screen-shots=DIR; "" = shots skipped).
+var _shots: String = ""
+## Steps of the script.
+var _steps: Array = []
+## Index of the current step.
+var _i: int = 0
+## Seconds left in a "wait" step.
+var _wait: float = 0.0
+## Seconds the current step has been blocking (WAIT_CAP_S guard).
+var _blocked: float = 0.0
+## Pending drag: remaining mouse positions (the press is done, the release ends it).
+var _drag: Array[Vector2] = []
+## A pending press-release in the next frames: 0 = none, 2 = press now, 1 = release now.
+var _click: int = 0
+## Last mouse position sent (viewport px).
+var _mouse: Vector2 = Vector2.ZERO
+## Where the pending click lands (layout px).
+var _click_at: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_steps = ScreenDemoData.SCRIPTS.get(script_id, [["quit"]])
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--screen-shots="):
+			_shots = a.get_slice("=", 1)
+			DirAccess.make_dir_recursive_absolute(_shots)
+	print("DEMO %s: %d steps" % [script_id, _steps.size()])
+
+
+func _process(delta: float) -> void:
+	if screen == null or screen.s == null:
+		return
+	if not _drag.is_empty():
+		var p: Vector2 = _drag.pop_front()
+		_motion(p, true)
+		if _drag.is_empty():
+			_button(p, false)
+		return
+	if _click == 2:
+		_button(_click_at, true)
+		_click = 1
+		return
+	if _click == 1:
+		_button(_click_at, false)
+		_click = 0
+		return
+	if _i >= _steps.size():
+		return
+	var st: Array = _steps[_i]
+	if _step(st, delta):
+		_i += 1
+		_blocked = 0.0
+	else:
+		if int(_blocked / ScreenDemoData.PROGRESS_S) != int((_blocked + delta) / ScreenDemoData.PROGRESS_S):
+			print("DEMO waiting at step %d %s: wave=%d fights=%d fighting=%s idle=%s" % [_i, str(st),
+					screen.s.wave, screen.s.fights, screen.fighting(), screen.idle()])
+		_blocked += delta
+		if _blocked > ScreenDemoData.WAIT_CAP_S:
+			print("DEMO timeout at step %d %s" % [_i, str(st)])
+			get_tree().quit(1)
+
+
+## Runs step `st`; true when it is finished.
+func _step(st: Array, delta: float) -> bool:
+	var op := String(st[0])
+	match op:
+		"wait":
+			if _wait <= 0.0:
+				_wait = float(st[1])
+			_wait -= delta
+			if _wait > 0.0:
+				return false
+			_wait = 0.0
+		"click":
+			_click_at = _at(String(st[1]))
+			_motion(_click_at, false)
+			_click = 2
+		"hover":
+			_motion(_at(String(st[1])), false)
+		"drag":
+			var a := _at(String(st[1]))
+			var b := _at(String(st[2]))
+			_motion(a, false)
+			_button(a, true)
+			for k in ScreenDemoData.DRAG_STEPS:
+				_drag.append(a.lerp(b, float(k + 1) / float(ScreenDemoData.DRAG_STEPS)))
+		"key":
+			var keys: Array = ScreenData.ACTIONS[String(st[1])][0]
+			for pressed: bool in [true, false]:
+				var ev := InputEventKey.new()
+				ev.physical_keycode = int(keys[0]) as Key
+				ev.keycode = ev.physical_keycode
+				ev.pressed = pressed
+				Input.parse_input_event(ev)
+		"idle":
+			return screen.idle()
+		"fighting":
+			return screen.fighting()
+		"until_wave":
+			return screen.s.wave >= int(st[1]) and not screen.fighting()
+		"bot":
+			screen.bot = bool(st[1])
+		"fast":
+			screen.fast = bool(st[1])
+		"fast_to":
+			screen.fast = true
+			screen.fast_stop = int(st[1])
+		"march":
+			if screen.s.march_on != bool(st[1]):
+				screen.act_march()
+		"shot":
+			if _shots != "":
+				var path := _shots.path_join(String(st[1]) + ".png")
+				get_viewport().get_texture().get_image().save_png(path)
+				print("DEMO shot %s" % path)
+		"quit":
+			print("DEMO done: wave=%d best_wave=%d fights=%d" % [screen.s.wave, screen.s.best_wave, screen.s.fights])
+			get_tree().quit(0)
+	return true
+
+
+## Centre of target `t` in viewport px.
+func _at(t: String) -> Vector2:
+	var r := screen.target_rect(t)
+	if r.size == Vector2.ZERO:
+		print("DEMO unknown target %s" % t)
+	return get_viewport().get_screen_transform() * r.get_center()
+
+
+func _motion(p: Vector2, held: bool) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = p
+	ev.global_position = p
+	ev.relative = p - _mouse  # Godot starts a drag from the summed relative motion.
+	_mouse = p
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	Input.parse_input_event(ev)
+
+
+func _button(p: Vector2, pressed: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.position = p
+	ev.global_position = p
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = pressed
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	Input.parse_input_event(ev)

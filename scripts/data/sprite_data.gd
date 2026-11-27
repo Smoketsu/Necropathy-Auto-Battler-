@@ -102,6 +102,11 @@ const ICON_FILL: float = 0.9  # TUNING (not in GDD)
 ## "overlays/", "decals/corpse*", "ui/rotate_phone"). Grid art is stored
 ## at exactly this longest side (or less) and drawn 1:1.
 const FLAT_SIZES: Dictionary = {
+	"ui/cell_hover": 48.0,  # TUNING (not in GDD) main screen cell overlays, at art size (tools/ot_ui_art.py)
+	"ui/cell_select": 48.0,  # TUNING (not in GDD)
+	"ui/cell_valid": 48.0,  # TUNING (not in GDD)
+	"ui/cell_invalid": 48.0,  # TUNING (not in GDD)
+	"ui/pip_star": 7.0,  # TUNING (not in GDD) main screen star pip, at its art size
 	"projectiles/arrow": 22.0,  # TUNING (not in GDD) art pass: 20 before; the grid art with its outline is 22 px long
 	"projectiles/enemy_arrow": 20.0,  # TUNING (not in GDD)
 	"projectiles/mage_orb": 22.0,  # TUNING (not in GDD) art pass: 20 before; the grid art with its outline is 22 px long
