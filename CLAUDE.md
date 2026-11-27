@@ -73,9 +73,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45 / acts67 / acts89), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / acts1112), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
-court / city / shogunate / norse / dynasty / pantheon / inferno; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / norse / dynasty / pantheon / inferno / eye / empire; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -263,6 +263,8 @@ the seed-1 checksum must not move.
 | VII the Necropolis Dynasty (`dynasty`, 181-210) | `acts/dynasty_act_data.gd`; `rules/rebirth.gd` **Rebirth**: a `rebirth` row (every fodder / elite in waves 6-9) killed by a non-area blow rises once at 50% after 2.5 s | necropolis, lioness_temple, two_truths | the Sand Colossus, the Lion Warden, the Devourer's Whelp / Anubis, Sekhmet, Osiris and Ammit | Ushabti Sentinel (Osiris; `stone_reform`) |
 | VIII the Olympian Republic (`pantheon`, 211-240) | `acts/pantheon_act_data.gd`; `rules/wrath.gd` **Wrath of the Gods**: every 9 s (6 s in waves 6-9) two telegraphed circles (the densest knot of the field, the densest undead knot) deal 15% max HP to BOTH armies + the stage's status (stage key `wrath`) | ilion, olympus, underworld | Polyphemus (Shuten-doji's kit), Ares (the General's kit), Cerberus / Achilles (shield and heel, rage), Zeus (colossus), Hades (Reclaiming) | Myrmidon Shade (Hades; `phalanx_thrust`) |
 | IX the Inferno (`inferno`, 241-270) | `acts/inferno_act_data.gd`; `rules/temptation.gd` **Temptation**: every 10 s the strongest undead (two in waves 6-9) are kissed and charmed 4 s through `CombatResolver.charm()` | burning_gate, silk_palace, pandemonium | the Gatekeeper, Naamah (and Agrat), the Fallen Seraph General / Moloch, Lilith (demon form), the Morning Star (the Beast) | Succubus (Lilith; `allure`), Archfiend (the Morning Star; `hellfire_cleave`) |
+| XI the Ancient Eye (`eye`, 301-330 once Act X sits before it; 271-300 on this branch) | `acts/eye_act_data.gd` (row key `claimer`); `rules/claims.gd` **Claims**: an undead that falls within 3.5 tiles of a claimer (every enemy in waves 6-9) lies drowned 1 s, then rises as a hostile Drowned Thrall (`eye_thrall`, x0.6 growth, 15 s) wearing its sprite with a teal tint; a slain thrall gives +20 Soul meter; at most 4 (6) a fight | harbour, archive, spire | the Harbourmaster, the Librarian, the Grand Hierophant / Abbot Merrow (the Change), the Archivist (Footnotes), Vhal'Neth (arms; Dreaming x0.85 while one stands; Waking) | Spawn of the Deep (Vhal'Neth; `grasp`) -> Leviathan (Crushing Depths) |
+| XII the Electronic Empire (`empire`, 331-360 once Act X sits before it) | `acts/empire_act_data.gd`; `rules/line_of_fire.gd` **Line of Fire**: every enemy shot that is not a blast stops on the first undead body in its line (the front shields the back); enemy shooters' hits x1.15 (x1.35 in waves 6-9) | wastes, assembly, citadel | the Trojan Horse, the Beta Build, Valkyrie 2.0 / Kestrel (Lock-On, decoys, blades), the Motherboard, Deus Ex Machina (Siege Core drones, the Founder) | Grave Drone (the Motherboard; `volley`) -> Wraith Drone (Overclock); Iron Revenant (Deus Ex Machina; `missile_salvo`) -> Deus Revenant (Recoil Frame) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
@@ -271,7 +273,9 @@ ultimates through `Loadout`). Traits by act: `corsair/` (powder_keg, lunge,
 hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
 `shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire), `norse/` (einherjar;
 Act VII reuses shared traits), `pantheon/`
-(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah).
+(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah), `eye/` (split),
+`empire/` (lock_on: `paint()` is shared with Kestrel). Act XI-XII kit helpers: `Harbourmaster.throw_line()`,
+`BetaBuild.burst()` (enemy shots through `sim.fire()`, so Line of Fire applies) / `swing()` (a cone).
 **Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
 seconds) -> bool` is the one path (the unit's `side` flips and flips back via
 `sim.later()`; never a boss / miniboss or a side's last unit; status
