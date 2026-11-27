@@ -26,7 +26,7 @@ const ACT: Dictionary = {
 	"position": 4,  # GDD §7.3 Part I, the fourth act (waves 91-120 once Acts II-III exist)
 	"stages": ["skid_row", "fort_kessler", "liberty_heights"],  # GDD §7.3 (Necropathy's Act VIII stages)
 	"rule": "Escalation: each wave the city calls reinforcements of the next tier",  # DECISIONS A4-1 (GDD §5.2 open: picked for the owner to confirm)
-	"rule_kinds": ["riot_cop", "city_rifleman", "city_tank"],  # TUNING (not in GDD) the armoured spine of each tier weighs more in waves 6-9
+	"rule_kinds": ["riot_cop", "city_rifleman"],  # TUNING (not in GDD) the line infantry weighs more in waves 6-9 (not the tank: DECISIONS A4-4)
 	"rule_id": "escalation",  # DECISIONS A4-1
 	"rule_args": {
 		"call_at_s": [9.0, 17.0],  # TUNING (not in GDD) fight seconds each call arrives (1st, 2nd)
@@ -74,12 +74,12 @@ const STAGES: Dictionary = {
 		"table": {
 			"frontline": [["city_conscript", 2.0, 1], ["city_tank", 1.0, 2]],  # TUNING (not in GDD)
 			"ranged": [["city_rifleman", 2.0, 1], ["city_machine_gunner", 1.0, 1]],  # TUNING (not in GDD)
-			"skirmisher": [["blitz", 1.0, 2], ["nightjar", 1.0, 3], ["attack_helicopter", 1.0, 1]],  # TUNING (not in GDD) the heroes
+			"skirmisher": [["attack_helicopter", 1.5, 1], ["blitz", 1.0, 3], ["nightjar", 0.7, 5]],  # TUNING (not in GDD) the heroes arrive late in the stage (DECISIONS A4-4)
 			"support": [["aurora", 1.0, 4]],  # TUNING (not in GDD)
 		},
 		"calls": [
 			{"tier": "Heroes answer", "squad": ["blitz", "city_rifleman", "city_rifleman"]},  # TUNING (not in GDD) the army calls the heroes
-			{"tier": "The League assembles", "squad": ["nightjar", "aurora"]},  # TUNING (not in GDD)
+			{"tier": "The League assembles", "squad": ["nightjar", "city_rifleman"]},  # TUNING (not in GDD) DECISIONS A4-4: no Aurora (her ward aura on a full-strength wave walled the probe)
 		],
 	},
 }
@@ -287,7 +287,7 @@ const KINDS: Dictionary = {
 	# Paragon, the Last Hero (Necropathy): heat vision, a punch, Hope, No Restraint.
 	"paragon": {
 		"name": "Paragon, the Last Hero", "sprite": "bosses/paragon", "role": "frontline", "rank": "boss",
-		"hp": 1000.0, "damage": 15.0, "interval": 1.1,  # TUNING (not in GDD)
+		"hp": 880.0, "damage": 15.0, "interval": 1.1,  # TUNING (not in GDD) DECISIONS A4-4: 1000 walled the probe (Seraphine 850)
 		"range": 1.2, "speed": 44.0, "radius": 16.0, "mass": 10.0, "armour": 0.3,  # TUNING (not in GDD)
 		"attack": "melee", "sound": "enemy_hit",
 		"kit": "paragon",
@@ -296,7 +296,7 @@ const KINDS: Dictionary = {
 			"first_s": 2.5, "cooldown_s": 4.5, "phase_cooldown": [1.0, 0.9, 0.8],  # TUNING (not in GDD)
 			"attacks": [["heat_vision", 1], ["punch", 1], ["dive", 3]],  # GDD §7.2 (Necropathy's heat vision, the punch, No Restraint's dive)
 			"heat_len_tiles": 10.0, "heat_w_px": 28.0, "heat_tele_s": 1.0, "heat_mult": 2.2,  # TUNING (not in GDD)
-			"punch_tele_s": 0.6, "punch_mult": 3.0, "punch_stun_s": 1.0,  # TUNING (not in GDD)
+			"punch_tele_s": 0.6, "punch_mult": 2.5, "punch_stun_s": 1.0,  # TUNING (not in GDD) DECISIONS A4-4 (was 3.0)
 			"hope_heroes": [["blitz", 1], ["aurora", 1]], "squad_tele_s": 1.0, "squad_gap_px": 34.0,  # TUNING (not in GDD) Hope (phase 2): the heroes answer
 			"hope_mult": 0.5,  # TUNING (not in GDD) Gravewatch hope_ward: share of each hit he takes while a Super stands
 			"hope_kinds": ["blitz", "aurora", "nightjar"],  # TUNING (not in GDD) the Supers that keep Hope alive
