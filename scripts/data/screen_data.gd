@@ -7,6 +7,19 @@ extends RefCounted
 
 ## --- Areas (layout px; GDD §10.1 landscape) ---------------------------------
 
+## The layout every rect below lives in; MainScreen centres it in a wider view.
+const LAYOUT: Vector2 = Vector2(1280, 720)  # GDD §10.1
+## Phone thumb column (TouchRail) beside the layout, in the spare width a
+## phone's wide screen leaves: width, gap, button height (84 layout px is about
+## 45 CSS px at 844 x 390), and its buttons top to bottom (DECISIONS V5).
+const TOUCH_RAIL_W: float = 132.0  # TUNING (not in GDD)
+## See TOUCH_RAIL_W.
+const TOUCH_RAIL_GAP: float = 8.0  # TUNING (not in GDD)
+## See TOUCH_RAIL_W.
+const TOUCH_RAIL_BUTTON_H: float = 84.0  # TUNING (not in GDD)
+## See TOUCH_RAIL_W. Ids: fight, speed, pause, reroll, lock, level, menu.
+const TOUCH_RAIL_ITEMS: Array[String] = ["fight", "speed", "pause", "reroll", "lock", "level", "menu"]  # TUNING (not in GDD)
+
 ## Top bar: wave label, banner, Bone, Fight / speed / March / pause, Farm + Push.
 const TOP: Rect2 = Rect2(8, 6, 1264, 52)  # GDD §10.1
 ## Left rail: kinship and Bond tracker.

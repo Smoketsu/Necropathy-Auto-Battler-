@@ -51,4 +51,4 @@ func show_lines(title: String, colour: Color, lines: Array, anchor: Rect2) -> vo
 	if x < 0.0:  # No room either side (a wide anchor): above or below it instead.
 		x = clampf(anchor.position.x, 0.0, vp.x - sz.x)
 		y = anchor.position.y - sz.y - ScreenData.DETAIL_GAP if anchor.position.y > vp.y * 0.5 else anchor.end.y + ScreenData.DETAIL_GAP
-	position = Vector2(x, clampf(y, 0.0, vp.y - sz.y))
+	global_position = Vector2(x, clampf(y, 0.0, vp.y - sz.y))  # The anchor is global; the screen may be centred.

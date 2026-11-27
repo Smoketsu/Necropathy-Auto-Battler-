@@ -72,6 +72,8 @@ var shop: ShopPanel = null
 var classes: ClassPanel = null
 ## See top.
 var detail: DetailCard = null
+## The phone's thumb column (null off a phone; hidden when the spare width is too small).
+var rail: TouchRail = null
 ## The fight being stepped (null between fights).
 var _sim: BattleSim = null
 ## The preview sim shown between fights (never stepped; released when replaced).
@@ -116,7 +118,7 @@ static func launch_seed() -> int:
 
 func _ready() -> void:
 	theme = UiTheme.get_theme()
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	size = ScreenData.LAYOUT
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add_actions()
 	for a: String in OS.get_cmdline_user_args():
@@ -149,10 +151,32 @@ func _ready() -> void:
 	classes = _place(ClassPanel.new(), ScreenData.CLASSES) as ClassPanel
 	classes.build(self)
 	panels = [top, kin, boss, board, shop, classes]
+	if TouchSupport.is_mobile():
+		rail = TouchRail.new()
+		rail.build(self)
+		add_child(rail)
+		panels.append(rail)
+	get_viewport().size_changed.connect(_fit_layout)
+	_fit_layout()
 	detail = DetailCard.new()
 	add_child(detail)
 	if check:
 		_run_check.call_deferred()
+
+
+## Centres the fixed 1280 x 720 layout in the visible area (a phone or a wide
+## window is wider than 16:9); on a phone the TouchRail takes the spare width
+## on the right when it fits (it hides otherwise).
+func _fit_layout() -> void:
+	var vp := get_viewport_rect().size  # Visible layout area.
+	var want := ScreenData.LAYOUT.x  # Width to centre.
+	if rail != null:
+		rail.visible = vp.x - ScreenData.LAYOUT.x >= ScreenData.TOUCH_RAIL_W + ScreenData.TOUCH_RAIL_GAP
+		if rail.visible:
+			want += ScreenData.TOUCH_RAIL_GAP + ScreenData.TOUCH_RAIL_W
+			rail.position = Vector2(ScreenData.LAYOUT.x + ScreenData.TOUCH_RAIL_GAP, ScreenData.TOP.position.y)
+			rail.size = Vector2(ScreenData.TOUCH_RAIL_W, ScreenData.SHOP.end.y - ScreenData.TOP.position.y)
+	position = Vector2(floorf(maxf(0.0, vp.x - want) * 0.5), 0.0)
 
 
 ## Adds `c` at `r` (layout px) and returns it.
