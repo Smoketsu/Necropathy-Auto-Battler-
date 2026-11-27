@@ -61,6 +61,7 @@ static func roll(s: RunState) -> void:
 			r -= int(od[tier - 1])
 			tier += 1
 		s.offers.append(_pick(s, by_tier, tier, taken, rng))
+	Sigils.roll_offer(s)  # The sigil offer (Act IV on; its own RNG).
 
 
 ## A class of tier `tier` weighted by copies left (minus those offered in
@@ -138,6 +139,7 @@ static func sell(s: RunState, uid: int) -> int:
 	if u.is_empty():
 		return 0
 	var v := sell_value(s, uid)
+	Sigils.release(s, u)  # Its sigils back to the inventory.
 	s.units.erase(u)
 	s.bone += v
 	return v

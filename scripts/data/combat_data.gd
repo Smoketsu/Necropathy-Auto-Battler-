@@ -118,6 +118,10 @@ const STATUSES: Dictionary = {
 	"rally": {"attack": 0.85, "move": 1.3, "buff": true},  # TUNING (not in GDD) Banner Bearer aura (Necropathy speed_mult 1.3)
 	"sun_ward": {"dmg_in": 0.8, "buff": true},  # TUNING (not in GDD) Sun Paladin aura: 20% less damage taken (Necropathy ward 0.8)
 	"shieldwall": {"dmg_in": 0.5, "move": 0.5, "buff": true},  # TUNING (not in GDD) Marshal Vael's Shieldwall (Necropathy 0.5 gets through)
+	"dread_rally": {"dmg_out": 1.4, "attack": 0.714, "buff": true},  # GDD §8.1 Dread Rally: +40% damage and attack speed
+	"decree": {"dmg_in": 0.5, "buff": true},  # TUNING (not in GDD) Necropathy Sovereign's Decree: 50% less damage taken
+	"exposed": {"dmg_in": 1.3},  # TUNING (not in GDD) Necropathy Eclipse: +30% damage taken after the darkness
+	"eclipse_slow": {"move": 0.4},  # TUNING (not in GDD) Necropathy Eclipse on bosses: slowed 60% (never frozen)
 	"windup": {"stops": true, "buff": true},  # TUNING (not in GDD) a boss / miniboss winding up or dashing (BossKit): no walking, no blows
 }
 

@@ -14,7 +14,8 @@
 ## Only the undead side has synergies. With none active every hook returns its
 ## neutral value without touching the RNG.
 ##
-## u.vars keys written here: "reassemble" (HP fraction, 0 = spent), "flesh_heal",
+## u.vars keys written here: "reassemble" (HP fraction, 0 = spent), "reassemble_left"
+## (reassemblies left, absent = 1; set by Auras.setup() for the Bone Oracle), "flesh_heal",
 ## "flesh_grow", "kill_dmg", "stun_every", "stun_s", "hits" (damaging hits
 ## dealt), "guard" (statuses left to ignore), "reset_used" (bool).
 class_name Synergies
@@ -201,7 +202,11 @@ static func prevent_death(sim: BattleSim, dst: BattleUnit) -> bool:
 	var f := float(dst.vars.get("reassemble", 0.0))  # HP fraction (0 = spent / none).
 	if f <= 0.0:
 		return false
-	dst.vars["reassemble"] = 0.0
+	var left := int(dst.vars.get("reassemble_left", 1)) - 1  # Reassemblies left after this one (the Bone Oracle adds some).
+	if left > 0:
+		dst.vars["reassemble_left"] = left
+	else:
+		dst.vars["reassemble"] = 0.0
 	dst.hp = dst.max_hp * f
 	if sim.record_events:
 		sim.emit({"type": "reassemble", "src": -1, "dst": dst.id})

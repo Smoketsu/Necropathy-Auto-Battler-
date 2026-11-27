@@ -8,6 +8,9 @@
 ##   RunState.army_cap()   army_cap_bonus()
 ##   RunState.new_run()    start_wave(), vanguard(), free_rolls()
 ##   Prestige              ash_mult()     Offline   offline_cap_s()   the view   watch_8x()
+##   Descent.begin()       soul_gain() (Dark Tithe)   Sigils.pin()  reliquary()   Loadout  relic_slots()
+## The Commander / relic / ultimate picks have their own reader next to it,
+## `loadout` (LoadoutModifiers, the Part I systems), built from the same state.
 ## Live: it reads its MetaState on every call, so an Ossuary purchase counts at
 ## once. `state` null (the default) = every factor neutral, so a run without a
 ## save plays exactly as before the meta layer (the baselines stay byte-identical).
@@ -16,12 +19,15 @@ extends RefCounted
 
 ## The meta save it reads (null = no meta: every factor neutral).
 var state: MetaState = null
+## The Commander / relic / ultimate reader of the same state (neutral without one).
+var loadout: LoadoutModifiers = LoadoutModifiers.new()
 
 
 ## A modifier set reading `m` (null = neutral).
 static func of(m: MetaState) -> MetaModifiers:
 	var mm := MetaModifiers.new()
 	mm.state = m
+	mm.loadout = LoadoutModifiers.of(m)
 	return mm
 
 
@@ -110,6 +116,21 @@ func vanguard() -> bool:
 ## Free rerolls a new descent starts with (Fate's Thread).
 func free_rolls() -> int:
 	return roundi(_sum("free_rolls"))
+
+
+## Soul meter gain multiplier (Dark Tithe). x1+.
+func soul_gain() -> float:
+	return 1.0 + _sum("soul_meter")
+
+
+## True with the Reliquary (one sigil may be pinned through a Reckoning).
+func reliquary() -> bool:
+	return _sum("reliquary") > 0.0
+
+
+## Relic slots (1 + Relic Altar levels, at most RelicData.MAX_SLOTS).
+func relic_slots() -> int:
+	return mini(RelicData.BASE_SLOTS + roundi(_sum("relic_slots")), RelicData.MAX_SLOTS)
 
 
 ## True when the view may offer 8x watch speed (Grim Haste).

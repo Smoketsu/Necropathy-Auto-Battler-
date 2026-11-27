@@ -1,0 +1,70 @@
+## EvolutionData: the unit evolutions (GDD §3.3, §8.2): a 3-star unit holding
+## its paired evolution sigil becomes its Necropathy evolution (pairings from
+## Necropathy's summon_evolution_data.gd; numbers simplified from it and from
+## Gravewatch's evolution_data.gd). An evolved unit keeps its base class id
+## (`kind`) for kinships, Bonds, levels and the pool; the sim builds it from
+## the base row with this row's multipliers and overrides (Evolutions.row()).
+## A later act's unit evolution is one more row here (+ its sigil in SigilData
+## and its art). Data only, no logic.
+class_name EvolutionData
+extends RefCounted
+
+## Evolution id -> row. Keys:
+##   from      — UnitData class id that evolves (must be 3-star).
+##   name      — shown name of the evolved unit.
+##   sprite    — SpriteData key of the evolved art (assets/sprites/<key>.png + _walk strip).
+##   sigil     — SigilData id that triggers it (held by the `from` unit; consumed by the evolution).
+##   partner   — optional: a second UnitData class that must be owned at 3 stars;
+##               that unit is consumed (Mender + Warder -> the Profane Bishop).
+##   mult      — {"hp": x, "damage": x, "heal": x, "ward": x}: multipliers on the
+##               base row's numbers (missing = x1). Range 1-3.
+##   set       — row keys replaced outright (any UnitData key: radius, armour,
+##               crit, ward, rite, ...). Values in that key's units.
+##   rite_args — keys merged over the base row's rite_args (that Rite's own numbers).
+const EVOLUTIONS: Dictionary = {
+	"death_knight": {"from": "warrior", "name": "Death Knight", "sprite": "summons/death_knight", "sigil": "dark_command",
+		"mult": {"hp": 1.5, "damage": 1.35},  # Necropathy death_knight mult (max_hp 1.5, damage 1.35)
+		"set": {"radius": 12.0, "armour": 0.2},  # TUNING (not in GDD)
+		"rite_args": {"damage_mult": 3.0, "stun_s": 1.5}},  # TUNING (not in GDD) Necropathy bash_damage x2
+	"gravebow": {"from": "archer", "name": "Gravebow", "sprite": "summons/gravebow", "sigil": "unholy_precision",
+		"mult": {"hp": 1.3, "damage": 1.3},  # TUNING (not in GDD)
+		"set": {"crit": 0.15},  # TUNING (not in GDD) Necropathy: piercing, cursing arrows -> sharper aim
+		"rite_args": {"arrows": 5}},  # TUNING (not in GDD) splitting arrows
+	"lich": {"from": "mage", "name": "Lich", "sprite": "summons/lich", "sigil": "forbidden_knowledge",
+		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy lich max_hp 1.4; damage TUNING
+		"set": {"splash": 1.6},  # TUNING (not in GDD) Forbidden Knowledge's wider splash
+		"rite_args": {"radius_tiles": 3.5, "damage_mult": 2.0}},  # TUNING (not in GDD)
+	"bone_colossus": {"from": "abomination", "name": "Bone Colossus", "sprite": "summons/bone_colossus", "sigil": "bone_plating",
+		"mult": {"hp": 1.6, "damage": 1.2},  # Necropathy bone_colossus max_hp 1.6; damage TUNING
+		"set": {"radius": 19.0, "armour": 0.25},  # Necropathy radius 19; armour TUNING
+		"rite_args": {"radius_tiles": 2.6, "damage_mult": 2.0}},  # TUNING (not in GDD) bigger stomp
+	"shadow_reaper": {"from": "rogue", "name": "Shadow Reaper", "sprite": "summons/shadow_reaper", "sigil": "bound_souls",
+		"mult": {"hp": 1.35, "damage": 1.25},  # Necropathy shadow_reaper mult
+		"rite_args": {"damage_mult": 2.6, "bleed_dps": 8.0}},  # TUNING (not in GDD) stacking bleeds
+	"cathedral_horror": {"from": "gargoyle", "name": "Cathedral Horror", "sprite": "summons/cathedral_horror", "sigil": "unholy_resilience",
+		"mult": {"hp": 1.4, "damage": 1.25},  # Necropathy cathedral_horror mult
+		"set": {"armour": 0.25},  # TUNING (not in GDD) stone form
+		"rite_args": {"radius_tiles": 2.0, "stun_s": 1.0}},  # TUNING (not in GDD) wider swoop, dive stun
+	"winter_revenant": {"from": "frost_wraith", "name": "Winter Revenant", "sprite": "summons/winter_revenant", "sigil": "soul_recycling",
+		"mult": {"hp": 1.25, "damage": 1.25},  # Necropathy winter_revenant mult
+		"rite_args": {"radius_tiles": 2.7, "freeze_s": 3.0}},  # Necropathy Deep Freeze radius +35%; freeze TUNING
+	"hellhound": {"from": "bone_hound", "name": "Hellhound", "sprite": "summons/hellhound", "sigil": "blood_scent",
+		"mult": {"hp": 1.35, "damage": 1.3},  # TUNING (not in GDD)
+		"set": {"speed": 130.0},  # TUNING (not in GDD) Blood Scent: faster
+		"rite_args": {"bite_mult": 2.0}},  # TUNING (not in GDD) burning bites
+	"keening_lady": {"from": "banshee", "name": "Keening Lady", "sprite": "summons/keening_lady", "sigil": "mournsong",
+		"mult": {"hp": 1.3, "damage": 1.3},  # TUNING (not in GDD)
+		"rite_args": {"radius_tiles": 4.0, "weaken_s": 7.0}},  # TUNING (not in GDD) Mournsong: longer, wider Dirge
+	"ossuary_engine": {"from": "corpse_catapult", "name": "Ossuary Engine", "sprite": "summons/ossuary_engine", "sigil": "siegecraft",
+		"mult": {"hp": 1.3, "damage": 1.35},  # TUNING (not in GDD)
+		"rite_args": {"radius_tiles": 2.0, "damage_mult": 3.0}},  # TUNING (not in GDD) three boulders' worth
+	"profane_bishop": {"from": "mender", "partner": "warder", "name": "Profane Bishop", "sprite": "summons/bishop", "sigil": "dark_benediction",
+		"mult": {"hp": 1.5, "damage": 1.3, "heal": 1.4},  # TUNING (not in GDD)
+		"set": {"ward": 20.0},  # TUNING (not in GDD) heals AND wards (the Warder's 14 x 1.4)
+		"rite_args": {"heal": 18.0, "radius_tiles": 5.0}},  # TUNING (not in GDD)
+}
+
+## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").
+const CAP_COST: int = 2  # GDD §3.3
+## Stars a unit needs to evolve (GDD §3.3 "a 3-star unit").
+const STARS: int = 3  # GDD §3.3

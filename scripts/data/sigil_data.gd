@@ -1,0 +1,76 @@
+## SigilData: the sigils, Necropathy's horde passives as items a unit holds
+## (GDD §8.2). Every sigil gives its holder a stat bonus; an evolution sigil
+## (an EvolutionData row names it) on its matching 3-star class triggers the
+## evolution instead (and is consumed by it). The 6 global sigils of the GDD
+## are the rows marked "global". Effects reach the sim only through
+## Descent.sim_board() (Sigils.entry_mods()); sources, slots and pinning in
+## Sigils. A later act's evolution sigil is one more row. Data only, no logic.
+class_name SigilData
+extends RefCounted
+
+## Sigil id -> row. Keys:
+##   name   — shown name.
+##   icon   — icon art key (assets/sprites/icons/<icon>.png).
+##   desc   — one-line effect text on a unit (the evolution is never hinted, GDD §8.2 / Necropathy rule).
+##   global — true for the GDD's 6 global sigils (no other meaning).
+##   stats  — the holder's bonus: any of
+##            "hp" (+fraction of HP, 0-1), "damage" (+fraction of damage, 0-1),
+##            "rate" (basic action interval x, 0.5-1; < 1 = faster),
+##            "rite" (+fraction of Rite charge, 0-1), "armour" (+armour fraction, 0-0.3),
+##            "area" (fraction of area damage ignored, 0-0.6), "speed" (+fraction of move speed, 0-1),
+##            "crit" (+crit chance, 0-0.3), "cap" (+Army Cap while held by any owned unit, 0-2).
+const SIGILS: Dictionary = {
+	# The six global sigils (GDD §8.2).
+	"grave_dominion": {"name": "Grave Dominion", "icon": "grave_dominion", "desc": "+1 Army Cap while held", "global": true,
+		"stats": {"cap": 1}},  # GDD §8.2
+	"necrotic_vigor": {"name": "Necrotic Vigor", "icon": "necrotic_vigor", "desc": "+25% HP", "global": true,
+		"stats": {"hp": 0.25}},  # GDD §8.2 "+HP"; amount TUNING
+	"dark_command": {"name": "Dark Command", "icon": "dark_command", "desc": "+15% attack speed", "global": true,
+		"stats": {"rate": 0.87}},  # GDD §8.2 "+attack speed"; amount TUNING
+	"soul_recycling": {"name": "Soul Recycling", "icon": "soul_recycling", "desc": "+30% Rite charge", "global": true,
+		"stats": {"rite": 0.3}},  # GDD §8.2 "+Rite charge"; amount TUNING
+	"unholy_resilience": {"name": "Unholy Resilience", "icon": "unholy_resilience", "desc": "-30% area damage taken", "global": true,
+		"stats": {"area": 0.3}},  # GDD §8.2 "+armour vs area"; amount TUNING
+	"bound_souls": {"name": "Bound Souls", "icon": "bound_souls", "desc": "+25% move speed", "global": true,
+		"stats": {"speed": 0.25}},  # GDD §8.2 "+move speed"; amount TUNING
+	# The other evolution sigils (paired passives of Necropathy's summon evolutions).
+	"unholy_precision": {"name": "Unholy Precision", "icon": "unholy_precision", "desc": "+10% crit chance", "global": false,
+		"stats": {"crit": 0.1}},  # TUNING (not in GDD) Necropathy: seeded minion crits
+	"forbidden_knowledge": {"name": "Forbidden Knowledge", "icon": "forbidden_knowledge", "desc": "+15% damage", "global": false,
+		"stats": {"damage": 0.15}},  # TUNING (not in GDD)
+	"bone_plating": {"name": "Bone Plating", "icon": "bone_plating", "desc": "+8% armour", "global": false,
+		"stats": {"armour": 0.08}},  # TUNING (not in GDD) Necropathy: flat damage off each hit
+	"blood_scent": {"name": "Blood Scent", "icon": "blood_scent", "desc": "+10% damage, +15% move speed", "global": false,
+		"stats": {"damage": 0.1, "speed": 0.15}},  # TUNING (not in GDD) Necropathy: fast classes move and attack faster
+	"mournsong": {"name": "Mournsong", "icon": "mournsong", "desc": "+20% Rite charge, +10% HP", "global": false,
+		"stats": {"rite": 0.2, "hp": 0.1}},  # TUNING (not in GDD)
+	"siegecraft": {"name": "Siegecraft", "icon": "siegecraft", "desc": "+15% damage", "global": false,
+		"stats": {"damage": 0.15}},  # TUNING (not in GDD) Necropathy: more damage to structures and elites
+	"dark_benediction": {"name": "Dark Benediction", "icon": "dark_benediction", "desc": "+20% HP", "global": false,
+		"stats": {"hp": 0.2}},  # TUNING (not in GDD)
+}
+
+## Sigil ids in a fixed order (deterministic picks, the UI's inventory order).
+const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command", "soul_recycling", "unholy_resilience",
+	"bound_souls", "unholy_precision", "forbidden_knowledge", "bone_plating", "blood_scent", "mournsong", "siegecraft",
+	"dark_benediction"]  # TUNING (not in GDD)
+
+## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
+const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2
+
+## Fixed sigil of a boss kind's first clear in a descent when its EnemyData row
+## has no "sigil" key (the acts' boss rows may carry one). A boss with neither
+## gets a seeded pick (Sigils.boss_sigil()).
+const BOSS_SIGILS: Dictionary = {
+	"alaric": "dark_command",  # TUNING (not in GDD) the Warrior's sigil first: Death Knights by Vael
+	"vael": "unholy_precision",  # TUNING (not in GDD)
+	"seraphine": "dark_benediction",  # TUNING (not in GDD) she is beaten by the clergy she fought
+}
+
+## Chance (0-1) a miniboss wave's first clear in a descent drops a random sigil.
+const MINIBOSS_CHANCE: float = 0.25  # GDD §8.2
+
+## First act (Economy.act_of_wave()) whose shop offers a sigil each roll.
+const SHOP_FROM_ACT: int = 4  # GDD §8.2 "the shop from Act IV onward"
+## Price of the shop's sigil offer, in tier-5 copies (x the act price scale).
+const SHOP_PRICE_TIERS: float = 3.0  # GDD §8.2 "3x a tier 5 price"

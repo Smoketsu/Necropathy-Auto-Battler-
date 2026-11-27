@@ -32,6 +32,7 @@ static func resolve(s: RunState) -> Array:
 				var keep: Dictionary = three[0]
 				for i in range(1, three.size()):
 					keep["paid"] = int(keep["paid"]) + int(three[i]["paid"])
+					Sigils.release(s, three[i])  # Its sigils back to the inventory.
 					s.units.erase(three[i])
 				keep["stars"] = stars + 1
 				_on_star_up(s, keep)
@@ -51,7 +52,7 @@ static func _pick_three(g: Array) -> Array:
 	return order.slice(0, ShopData.MERGE_COPIES)
 
 
-## Hook: unit `u` just reached a new star. Evolution (GDD §3.3: a 3-star plus
-## its paired sigil) plugs in here in M4; nothing happens yet.
-static func _on_star_up(_s: RunState, _u: Dictionary) -> void:
-	pass
+## Hook: unit `u` just reached a new star: evolution (GDD §3.3: a 3-star
+## holding its paired sigil, Evolutions.check_all()).
+static func _on_star_up(s: RunState, _u: Dictionary) -> void:
+	Evolutions.check_all(s)

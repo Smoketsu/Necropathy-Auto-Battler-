@@ -28,6 +28,19 @@ var bosses_cleared: Array = []
 var reckonings: int = 0
 ## Undead class id -> enemies it killed over the save's life (>= 0).
 var kills: Dictionary = {}
+## Commander id picked for the next descents (CommanderData; "" = none, the
+## default: the baselines were recorded without one). Between descents only.
+var commander: String = ""
+## Ultimate id picked for the next descents (UltimateData; "" = none, the default). Between descents only.
+var ultimate: String = ""
+## Relic ids equipped for the next descents (RelicData; at most the relic slots). Between descents only.
+var relics: Array = []
+## Ids bought with Soul Ash for good: relics and {"ash": N} Commanders / ultimates.
+var owned: Array = []
+## Evolution ids made at least once (EvolutionData; the UI shows a recipe only once known).
+var evolutions: Array = []
+## Sigil id pinned by the Reliquary: carried into the next descent if the run holds it ("" = none).
+var pinned_sigil: String = ""
 ## The last MetaData.FARM_RING farm fights, oldest first: [sim ticks incl. the pause, Bone paid, won 0|1] (ints keep JSON exact).
 var farm_ring: Array = []
 
@@ -44,6 +57,8 @@ func to_dict() -> Dictionary:
 		"oath": oath, "difficulty": difficulty, "best_wave_ever": best_wave_ever,
 		"bosses_cleared": bosses_cleared.duplicate(), "reckonings": reckonings,
 		"kills": kills.duplicate(), "farm_ring": farm_ring.duplicate(true),
+		"commander": commander, "ultimate": ultimate, "relics": relics.duplicate(), "owned": owned.duplicate(),
+		"evolutions": evolutions.duplicate(), "pinned_sigil": pinned_sigil,
 	}
 
 
@@ -67,6 +82,16 @@ static func from_dict(d: Dictionary) -> MetaState:
 		m.bosses_cleared.append(String(b))
 	for r in d.get("farm_ring", []):
 		m.farm_ring.append([int(r[0]), int(r[1]), int(r[2])])
+	m.commander = String(d.get("commander", ""))
+	if not CommanderData.COMMANDERS.has(m.commander):
+		m.commander = ""
+	m.ultimate = String(d.get("ultimate", ""))
+	if not UltimateData.ULTIMATES.has(m.ultimate):
+		m.ultimate = ""
+	for k: String in ["relics", "owned", "evolutions"]:
+		for v in d.get(k, []):
+			(m.get(k) as Array).append(String(v))
+	m.pinned_sigil = String(d.get("pinned_sigil", ""))
 	return m
 
 

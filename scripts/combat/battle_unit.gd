@@ -100,6 +100,14 @@ var kit_args: Dictionary = {}
 var vars: Dictionary = {}
 ## Board stars (1..3; GDD §3.3). Bonds need BOND_STARS on both classes. Enemies 1.
 var stars: int = 1
+## Evolution id (EvolutionData; "" = none). The view draws the gold rim; the row is already the evolved one.
+var evo: String = ""
+## Extra crit chance from sigils (0..0.3; added in CombatResolver.damage()).
+var crit_add: float = 0.0
+## Fraction of area damage it ignores (Unholy Resilience; 0..0.9).
+var area_guard: float = 0.0
+## Tick it crumbles at (Grave Tide's Risen; 0 = never).
+var expires: int = 0
 
 # --- Synergy factors (Synergies.setup(); 1.0 = none) -------------------------------------
 

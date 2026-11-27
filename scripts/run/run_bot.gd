@@ -12,6 +12,14 @@
 ## push again once farming has paid for ShopData.BOT_PUSH_UPGRADES upgrades.
 ## `--seed=N` sets the run seed, `--repeat=R` replays and fails unless identical.
 ## `--descents=N` plays N descents with Reckonings and the Ossuary instead (MetaBot).
+## Part I systems: the bot equips every sigil it finds (an evolution sigil on
+## its matching 3-star class first, kept while it owns a 2-star of that class, otherwise
+## on the strongest board unit with a free slot), buys the shop's sigil offer
+## when rich, and fields units by Army Cap cost (an evolved unit takes 2). It
+## picks no Commander, ultimate or relic unless told: `--commander=ID`,
+## `--ultimate=ID`, `--relics=a,b` (locks bypassed; the ultimate auto-casts).
+## Extra summary line: evolutions made (evo@fight), sigils found and held,
+## ultimates cast, Soul meter fills.
 class_name RunBot
 extends RefCounted
 
@@ -29,7 +37,7 @@ static func run() -> int:
 	var first := 0  # Checksum of the first repeat.
 	var ok := true
 	for rep in maxi(1, int(opt["repeat"])):
-		var sum := play(run_seed, budget, rep == 0) if not opt.has("descents") else MetaBot.play(run_seed, maxi(1, int(opt["descents"])), rep == 0)
+		var sum := play(run_seed, budget, rep == 0, opt) if not opt.has("descents") else MetaBot.play(run_seed, maxi(1, int(opt["descents"])), rep == 0, opt)
 		if rep == 0:
 			first = sum
 		elif sum != first:
@@ -40,9 +48,33 @@ static func run() -> int:
 	return 0 if ok else 1
 
 
-## Plays one descent of `budget` fights; prints the summary when `verbose`; returns its checksum.
-static func play(run_seed: int, budget: int, verbose: bool) -> int:
-	var s := RunState.new_run(run_seed)
+## Applies the loadout flags of `opt` (commander, ultimate, relics) to meta
+## save `m`, bypassing locks; returns true when any was given.
+static func loadout_flags(m: MetaState, opt: Dictionary) -> bool:
+	var any := false
+	if opt.has("commander") and CommanderData.COMMANDERS.has(String(opt["commander"])):
+		m.commander = String(opt["commander"])
+		any = true
+	if opt.has("ultimate") and UltimateData.ULTIMATES.has(String(opt["ultimate"])):
+		m.ultimate = String(opt["ultimate"])
+		any = true
+	if opt.has("relics"):
+		for id: String in String(opt["relics"]).split(",", false):
+			if RelicData.RELICS.has(id):
+				m.owned.append(id)
+				m.relics.append(id)
+				m.ossuary["relic_altar"] = 2  # Room for up to three.
+				any = true
+	return any
+
+
+## Plays one descent of `budget` fights; prints the summary when `verbose`;
+## returns its checksum. `opt` = the parsed flags (loadout flags read here).
+static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}) -> int:
+	var m := MetaState.new()  # Only used with loadout flags (the baselines play without a meta save).
+	var s := RunState.new_run(run_seed, MetaModifiers.of(m)) if loadout_flags(m, opt) else RunState.new_run(run_seed)
+	var ults := 0  # Ultimates cast.
+	var fills := 0  # Soul meter fills.
 	var upgrades := 0  # Upgrades bought since Farm mode began.
 	var lost_at: Dictionary = {}  # Wave -> pushes lost there.
 	var sums := PackedStringArray()  # Per-fight sim checksums.
@@ -61,6 +93,8 @@ static func play(run_seed: int, budget: int, verbose: bool) -> int:
 		sim.run()
 		sums.append(str(sim.checksum()))
 		var res := Descent.finish(s, sim)
+		ults += int(res["ults"])
+		fills += int(res["soul_fills"])
 		if f == 0:
 			first_fight = "WIN" if bool(res["won"]) else "LOSS"
 		if bool(res["first_boss"]):
@@ -93,8 +127,17 @@ static func play(run_seed: int, budget: int, verbose: bool) -> int:
 		print("bot: class_levels=%s" % ",".join(lv))
 		print("bot: first_fight=%s boss_first_clears=%s" % [first_fight, " ".join(boss_at)])
 		print("bot: wall=wave %d (lost pushes there=%d) curve=%s" % [wall, int(lost_at.get(wall, 0)), " ".join(curve)])
+		print(part1_line(s, ults, fills))
 		print("checksum=%d" % sum)
 	return sum
+
+
+## The Part I summary line of run `s` ("bot: evolutions=... sigils_found=... ults=... soul_fills=...").
+static func part1_line(s: RunState, ults: int, fills: int) -> String:
+	var held := Sigils.all_held(s)
+	held.sort()
+	return "bot: evolutions=%s sigils_found=%d held=%s ults=%d soul_fills=%d" % [
+			" ".join(s.evolved) if not s.evolved.is_empty() else "-", s.sigils_found, ",".join(held), ults, fills]
 
 
 ## One turn between fights; returns the upgrades bought (levels and merges).
@@ -107,6 +150,9 @@ static func turn(s: RunState) -> int:
 		if _useful_offer(s) >= 0 or s.bone < Shop.reroll_cost(s) + ShopData.BOT_REROLL_RESERVE:
 			break
 		Shop.reroll(s)
+	if s.sigil_offer != "" and s.bone >= 2 * Sigils.offer_price(s):
+		Sigils.buy_offer(s)
+	_equip(s)
 	_arrange(s)
 	while true:
 		var best := ""  # Cheapest board class to level.
@@ -163,9 +209,36 @@ static func _sell_weakest(s: RunState, keep: String) -> bool:
 	return true
 
 
-## Strength score of unit `u` for board selection.
+## Equips the inventory's sigils: an evolution sigil on a 3-star of its class
+## with a free slot (kept in the inventory while the bot owns a 2-star of that
+## class); any other on the strongest board unit with a free slot.
+static func _equip(s: RunState) -> void:
+	for id: String in s.sigils.duplicate():
+		var from := ""  # Class this sigil evolves ("" = none).
+		for ev: String in EvolutionData.EVOLUTIONS:
+			if String(EvolutionData.EVOLUTIONS[ev]["sigil"]) == id:
+				from = String(EvolutionData.EVOLUTIONS[ev]["from"])
+		var pick: Dictionary = {}
+		var keep := false  # Wait for a 3-star of `from`.
+		for u: Dictionary in s.units:
+			if from != "" and String(u["kind"]) == from and String(u["evo"]) == "" and int(u["stars"]) >= 2:
+				keep = true
+				if int(u["stars"]) >= EvolutionData.STARS and (u["sigils"] as Array).size() < Sigils.slots(u):
+					pick = u
+					break
+		if pick.is_empty() and not keep:
+			var best := -1.0
+			for u: Dictionary in s.board_units():
+				if (u["sigils"] as Array).size() < Sigils.slots(u) and _score(s, u) > best:
+					best = _score(s, u)
+					pick = u
+		if not pick.is_empty():
+			Sigils.equip(s, int(pick["uid"]), id)
+
+
+## Strength score of unit `u` for board selection (an evolved unit x BOT_EVO_SCORE).
 static func _score(s: RunState, u: Dictionary) -> float:
-	return Descent.unit_mult(s, u) * float(ShopData.TIER_COST[Shop.tier_of(String(u["kind"]))])
+	return Descent.unit_mult(s, u) * float(ShopData.TIER_COST[Shop.tier_of(String(u["kind"]))]) * (ShopData.BOT_EVO_SCORE if String(u.get("evo", "")) != "" else 1.0)
 
 
 ## Puts the strongest Army Cap units on the board: front roles in rows 0
@@ -176,7 +249,12 @@ static func _arrange(s: RunState) -> void:
 		var sa := _score(s, a)
 		var sb := _score(s, b)
 		return sa > sb or (sa == sb and int(a["uid"]) < int(b["uid"])))
-	var chosen: Array = all.slice(0, s.army_cap())
+	var chosen: Array = []  # Strongest units whose Army Cap cost fits.
+	var cost := 0
+	for u: Dictionary in all:
+		if cost + Evolutions.cap_cost(u) <= s.army_cap():
+			chosen.append(u)
+			cost += Evolutions.cap_cost(u)
 	var front: Array = []
 	var back: Array = []
 	for u: Dictionary in chosen:

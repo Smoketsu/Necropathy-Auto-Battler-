@@ -19,3 +19,35 @@ static func open(s: RunState, kind: String) -> bool:
 	if u.size() == 1 and u.has("boss"):
 		return m != null and m.bosses_cleared.has(String(u["boss"]))
 	return false
+
+
+## True when the Part I item `id` (a Commander, an ultimate) with unlock
+## condition `cond` is open for meta save `m` (null = only {} is open): {} =
+## open; {"wave": N} = best wave ever >= N; {"boss": kind} = that boss ever
+## beaten; {"ash": price} = bought once (MetaState.owned, Loadout.buy()).
+## Any other condition stays closed.
+static func met(m: MetaState, id: String, cond: Dictionary) -> bool:
+	if cond.is_empty():
+		return true
+	if m == null or cond.size() != 1:
+		return false
+	if cond.has("wave"):
+		return m.best_wave_ever >= int(cond["wave"])
+	if cond.has("boss"):
+		return m.bosses_cleared.has(String(cond["boss"]))
+	if cond.has("ash"):
+		return m.owned.has(id)
+	return false
+
+
+## Short lock text of condition `cond` for the UI ("" = no condition):
+## "Reach wave 30", "Beat Sir Alaric" (the boss's EnemyData name when known), "60 Soul Ash".
+static func reason(cond: Dictionary) -> String:
+	if cond.has("wave"):
+		return "Reach wave %d" % int(cond["wave"])
+	if cond.has("boss"):
+		var k := String(cond["boss"])
+		return "Beat %s" % (String(EnemyData.KINDS[k]["name"]) if EnemyData.KINDS.has(k) else k.capitalize())
+	if cond.has("ash"):
+		return "%d Soul Ash" % int(cond["ash"])
+	return ""
