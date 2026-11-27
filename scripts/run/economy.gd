@@ -16,7 +16,7 @@ static func enemy_scale(wave: int) -> float:
 ## so a wrapped Act I lap still costs like the act it stands in for (DECISIONS I1).
 static func act_of_wave(wave: int) -> int:
 	var loc := Campaign.locate(wave)  # Where the wave sits.
-	return int(loc["lap"]) * CampaignData.ACTS.size() + int(loc["act_index"]) + 1
+	return int(loc["lap"]) * Campaign.acts().size() + int(loc["act_index"]) + 1
 
 
 ## True when wave `wave` is a stage boss wave (10, 20, ...).

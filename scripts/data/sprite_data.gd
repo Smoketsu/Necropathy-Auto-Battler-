@@ -77,6 +77,54 @@ const HEIGHTS: Dictionary = {
 	"bosses/alaric": 120.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"bosses/vael": 120.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"bosses/seraphine": 130.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	# Acts IV-V (the Last Line, the Shogunate): Gravewatch art pass sizes, copied with their art.
+	"city/atlas": 54.0,  # TUNING (not in GDD) elite Super, male strongman: broad and tall (Blitz 44)
+	"city/attack_helicopter": 44.0,  # TUNING (not in GDD) a flying vehicle facing right (40 art px and 2 empty rows above and below for the hover bob): about 84 long with the tail boom, the rotor disc on top; hover strip
+	"city/aurora": 48.0,  # TUNING (not in GDD) elite Super, female (figure redesign): body ~44, the hair and cape above; she hovers (glide strip, bust and hip box sway)
+	"city/big_sal": 52.0,  # TUNING (not in GDD) miniboss tier on foot, male: a huge enforcer in a pinstripe suit, the sledgehammer above his shoulder
+	"city/blitz": 44.0,  # TUNING (not in GDD) the reference Super, male: a sprinting speedster with a winged helmet; dash strip
+	"city/conscript": 32.0,  # TUNING (not in GDD) army fodder (the rifleman 40, the thug 30): the bayonet above
+	"city/field_medic": 44.0,  # TUNING (not in GDD) support tier, female (figure redesign, clothed): the ponytail above; bust rig, `swish`, idle strip
+	"city/gang_gunner": 30.0,  # TUNING (not in GDD) ranged gang fodder: two pistols held out sideways (about 38 wide with the muzzle flashes)
+	"city/machine_gunner": 40.0,  # TUNING (not in GDD) heavy ranged soldier, male: kneeling behind a belt-fed gun (about 46 wide with the gun and bipod)
+	"city/mammoth": 60.0,  # TUNING (not in GDD) miniboss tier: the super-heavy tank, two turrets, about 108 long (the tank 78); drive strip
+	"city/nightjar": 48.0,  # TUNING (not in GDD) elite Super, male vigilante: the cowl and the spread cloak
+	"city/rifleman": 40.0,  # TUNING (not in GDD) army ranged soldier: olive drab, helmet, a rifle at the shoulder
+	"city/riot_cop": 44.0,  # TUNING (not in GDD) soldier tier: black riot armour behind a tall clear shield (the shield is an armour_front, drawn on the right)
+	"city/squad_car": 32.0,  # TUNING (not in GDD) a police car, drawn from above-front facing right: 64 wide x 32 high (the brief\'s ~64 is its length); drive strip
+	"city/street_thug": 30.0,  # TUNING (not in GDD) gang fodder: a hooded man with a raised bat, body ~30
+	"city/swat_breacher": 44.0,  # TUNING (not in GDD) soldier tier: helmet, visor, vest, a shotgun across the body
+	"city/tank": 52.0,  # TUNING (not in GDD) army vehicle, drawn from above-front facing right: about 78 wide x 52 high (the brief\'s ~80 is its length; the antenna and turret on top); drive strip
+	"shogunate/ashigaru": 46.0,  # TUNING (not in GDD) fodder: body ~32 (hat to sandals), the long yari rising far above the hat
+	"shogunate/general_left": 100.0,  # TUNING (not in GDD) miniboss tier: the huge black war horse and the antler crest
+	"shogunate/hatamoto": 72.0,  # TUNING (not in GDD) elite tier: body ~46, the tall white sashimono banner rising far above the helmet
+	"shogunate/kappa": 34.0,  # TUNING (not in GDD) fodder: a squat river imp, the water dish on top
+	"shogunate/kiba_musha": 60.0,  # TUNING (not in GDD) a horse and rider, about 1.2 x as long as tall
+	"shogunate/kirin": 96.0,  # TUNING (not in GDD) miniboss tier: a tall beast, the horn and mane on top
+	"shogunate/kitsune": 52.0,  # TUNING (not in GDD) support tier: body ~44, her ears and tails above (the figure redesign)
+	"shogunate/kunoichi": 52.0,  # TUNING (not in GDD) elite tier (elites are also drawn larger): body ~46, the hair knot and scarf above
+	"shogunate/ninja": 40.0,  # TUNING (not in GDD) soldier tier, a crouching figure
+	"shogunate/oni": 80.0,  # TUNING (not in GDD) night heavy tier (60-72 and up): a huge red ogre, the horns and the club
+	"shogunate/onryo": 36.0,  # TUNING (not in GDD) night fodder: a floating ghost (34) + two empty rows on top for the hover bob (walk_cycle.py "hover")
+	"shogunate/samurai": 56.0,  # TUNING (not in GDD) soldier tier: body ~50, the crescent crest above
+	"shogunate/shuten_doji": 112.0,  # TUNING (not in GDD) miniboss tier (104+, Polyphemus 112): the Oni King, the barrel on his shoulder
+	"shogunate/sohei": 56.0,  # TUNING (not in GDD) soldier tier: body ~46, the naginata's blade above
+	"shogunate/teppo_gunner": 46.0,  # TUNING (not in GDD) ranged soldier: body ~44, the arquebus held level
+	"bosses/don_marrow": 72.0,  # TUNING (not in GDD) boss tier, male: the Kingpin in a white suit, a gold cane and a gold minigun (body radius 18, drawn larger)
+	"bosses/don_marrow_strike": 67.0,  # TUNING (not in GDD) boss attack pose (strike: firing his big rotary gun forward in a blazing burst with a muzzle flash; BossPoseData 3): body as tall as the still; the pose sets the height
+	"bosses/harrow": 72.0,  # TUNING (not in GDD) boss tier, male: General Harrow in olive power armour, the hammer on his shoulder (drawn larger than his 30 px body)
+	"bosses/harrow_strike": 90.0,  # TUNING (not in GDD) boss attack pose (strike: bringing his huge hammer down in a crushing overhead blow; BossPoseData 3): body as tall as the still; the pose sets the height
+	"bosses/harrow_command": 60.0,  # TUNING (not in GDD) boss tier: his six-wheeled command car, the General in the roof hatch (phase 1)
+	"bosses/paragon": 64.0,  # TUNING (not in GDD) boss tier, male: the strongest man alive, the cape behind
+	"bosses/paragon_strike": 56.0,  # TUNING (not in GDD) boss attack pose (strike: throwing a powerful punch forward; BossPoseData 3): body as tall as the still; the pose sets the height
+	"bosses/kage": 64.0,  # TUNING (not in GDD) boss tier for a slender figure (a ninja grandmaster, not a giant): body ~58, the hair and scarf above; her clones wear it
+	"bosses/kage_strike": 55.0,  # TUNING (not in GDD) boss attack pose (strike: mid-slash lunging forward with a blade thrust out in a quick cut; BossPoseData 3): body as tall as the still; the pose sets the height
+	"bosses/shogun": 116.0,  # TUNING (not in GDD) boss tier: the crescent crest and the raised war fan (Achilles 120)
+	"bosses/shogun_duel": 100.0,  # TUNING (not in GDD) duel pose: low iai stance, the blade drawn level (BossPoseData 3)
+	"bosses/amaterasu": 116.0,  # TUNING (not in GDD) boss tier: a goddess, her sun crown and mirror above
+	"bosses/amaterasu_mirror": 112.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): the mirror raised high
+	"summons/fallen_hero": 46.0,  # TUNING (not in GDD) a raised Super (male): the tattered cape behind
+	"summons/bound_oni": 60.0,  # TUNING (not in GDD) a heavy summon (Abomination ~56), the horns and kanabō above
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.
@@ -110,6 +158,7 @@ const FLAT_SIZES: Dictionary = {
 	"projectiles/frost_bolt": 22.0,  # TUNING (not in GDD)
 	"projectiles/radiant_bolt": 20.0,  # TUNING (not in GDD)
 	"projectiles/corpse_boulder": 16.0,  # TUNING (not in GDD) catapult skull boulder
+	"projectiles/iron_shell": 20.0,  # TUNING (not in GDD) Acts IV-V bullets, teppo balls and tank shells (Gravewatch art)
 }
 ## Longest side (px) for a flat sprite key missing from FLAT_SIZES.
 const DEFAULT_FLAT_SIZE: float = 20.0  # TUNING (not in GDD)

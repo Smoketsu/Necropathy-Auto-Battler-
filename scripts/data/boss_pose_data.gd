@@ -15,4 +15,10 @@ const POSES: Dictionary = {
 	"bosses/alaric": {1: "windup", 2: "charge", 3: "strike"},  # TUNING (not in GDD) hammer raised / shoulder charge / hammer slammed down
 	"bosses/vael": {1: "windup", 2: "guard", 3: "strike"},  # TUNING (not in GDD) flaming sword raised / Shieldwall / cleave follow-through
 	"bosses/seraphine": {1: "cast", 3: "cast"},  # TUNING (not in GDD) relic staff raised in a cast
+	"bosses/don_marrow": {3: "strike"},  # TUNING (not in GDD) Gravewatch: firing his rotary gun in a burst (also his sweep wind-up)
+	"bosses/harrow": {2: "command", 3: "strike"},  # TUNING (not in GDD) Gravewatch: his command car (calls, the carpet line) / the hammer brought down
+	"bosses/paragon": {3: "strike"},  # TUNING (not in GDD) Gravewatch: a punch thrown forward
+	"bosses/kage": {3: "strike"},  # TUNING (not in GDD) Gravewatch: mid-slash lunge (also her shadow strike)
+	"bosses/shogun": {3: "duel"},  # TUNING (not in GDD) Gravewatch: the low iai stance, blade drawn (every cut)
+	"bosses/amaterasu": {1: "mirror", 3: "mirror"},  # TUNING (not in GDD) Gravewatch: the mirror raised (her beams and blows; DECISIONS Z9 there)
 }

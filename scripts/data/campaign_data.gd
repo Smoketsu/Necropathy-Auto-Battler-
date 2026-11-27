@@ -24,6 +24,21 @@ const ACTS: Array[Dictionary] = [
 	},
 ]
 
+## Later acts' data files (one line per act), each a script with constants:
+##   ACT    — an ACTS row (keys above) plus "position" (1-based campaign place,
+##            1..15) and optionally "rule_id" (ActRule script
+##            scripts/enemies/rules/<rule_id>.gd, the act's shared rule, GDD §5.2)
+##            and "rule_args" (that rule's numbers, documented in the rule file);
+##   STAGES — its three stage rows (keys below);
+##   KINDS  — its enemy kinds (EnemyData.KINDS keys).
+## Campaign merges them: an act joins the campaign ORDER only once every act
+## before its position exists (Acts IV-V wait for Acts II-III); a forced act
+## (--act=ID) works at any time.
+const ACT_FILES: Array[String] = [
+	"res://scripts/data/acts/city_act_data.gd",  # GDD §7.3 Act IV, the Last Line (position 4)
+	"res://scripts/data/acts/shogunate_act_data.gd",  # GDD §7.3 Act V, the Shogunate (position 5)
+]
+
 ## Stage id -> row:
 ##   name     — display name.
 ##   floor    — SpriteData key of its arena tile.

@@ -9,7 +9,7 @@
 ##
 ## Tick order: think (targets) -> steer (movement) -> separation passes
 ## (body-blocking) -> act (Rites, heals, wards, attacks) -> enemy traits and
-## boss kits (EnemyTrait.step) -> delayed effects due (later()) -> bleeds ->
+## boss kits (EnemyTrait.step) -> the act rule (ActRule.step) -> delayed effects due (later()) -> bleeds ->
 ## synergy regen -> shots fly and land -> spawned units join -> win / loss
 ## check (a side wiped out; Dawn at DAWN_TICKS = loss).
 class_name BattleSim
@@ -55,6 +55,9 @@ var syn_hits: Array = []
 ## Last Rites (Ossuary, set by Descent.begin()): true until the first undead to
 ## fall this wave is spared at 1 HP (CombatResolver.kill()). Default off.
 var last_rites: bool = false
+## The act's shared rule for this fight (ActRule.for_fight(): The Draw, the
+## escalation clock, ...); null for acts without one (Act I). GDD §5.2.
+var rule: ActRule = null
 ## Delayed effects (telegraphed blows, landing boulders): Array of [due tick, Callable],
 ## in scheduling order; run by step() after the units act (later()).
 var _later: Array = []
@@ -77,8 +80,9 @@ func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int) -> void
 	for e: Dictionary in board:
 		_add_unit(BattleUnit.UNDEAD, e, UnitData.UNITS[e["kind"]])
 	for e: Dictionary in enemy_board:
-		_add_unit(BattleUnit.ENEMY, e, EnemyData.KINDS[e["kind"]])
+		_add_unit(BattleUnit.ENEMY, e, Campaign.kind(e["kind"]))
 	Synergies.setup(self, board)
+	rule = ActRule.for_fight(self, enemy_board)
 
 
 ## Arena position (px) of cell `cell` (Vector2i(col, row), row 0 = front) on side `side`'s grid.
@@ -160,7 +164,7 @@ func _run_later() -> void:
 func _flush_spawns() -> void:
 	for s: Array in _spawns:
 		var side := int(s[0])  # Its side.
-		var row: Dictionary = EnemyData.KINDS[s[1]] if side == BattleUnit.ENEMY else UnitData.UNITS[s[1]]
+		var row: Dictionary = Campaign.kind(s[1]) if side == BattleUnit.ENEMY else UnitData.UNITS[s[1]]
 		var u := _add_unit(side, {"kind": s[1], "cell": Vector2i(-1, -1), "mult": s[3]}, row, (s[2] as Vector2).clamp(BoardData.ARENA_RECT.position, BoardData.ARENA_RECT.end))
 		if record_events:
 			emit({"type": "spawn", "src": -1, "dst": u.id})
@@ -202,6 +206,8 @@ func step() -> void:
 	for u: BattleUnit in units:
 		if u.alive and u.kit != null:
 			u.kit.step(self, u)
+	if rule != null:
+		rule.step(self)
 	_run_later()
 	CombatResolver.step_dots(self)
 	Synergies.step(self)

@@ -21,7 +21,7 @@ static func build(act: String, wave: int, run_seed: int, template: String = "") 
 	var rng := RandomNumberGenerator.new()  # Formation-only random source.
 	rng.seed = [run_seed, wave, "formation"].hash()
 	var loc := Campaign.locate(wave, act)
-	var st: Dictionary = CampaignData.STAGES[loc["stage"]]
+	var st: Dictionary = Campaign.stage_row(loc["stage"])
 	var wis := int(loc["wave_in_stage"])  # Wave in its stage (1..10).
 	var first_lap := int(loc["lap"]) == 0  # The opening only softens the very first waves.
 	var span: Array = (st.get("opening", {}) as Dictionary).get(wis, FormationData.COUNTS[wis]) if first_lap else FormationData.COUNTS[wis]  # [min, max] enemies.
