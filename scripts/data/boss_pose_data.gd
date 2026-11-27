@@ -44,4 +44,7 @@ const POSES: Dictionary = {
 	"host/seraiel": {1: "raised", 3: "raised"},  # TUNING (not in GDD) Gravewatch: the sword raised overhead (the Sword, the Gate and every blow)
 	"host/throne": {1: "open", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the wheels parted, the Core open / the wheels thrust forward
 	"host/voice": {1: "unveiled", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the face wings lowered (Be Not Afraid) / wings flung forward
+	"wild/stag_king": {1: "horn", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the horn raised (the Hunt) / antlers lowered in a goring thrust
+	"wild/summer_queen": {1: "mask", 3: "strike"},  # TUNING (not in GDD) Gravewatch: behind her mask (the Masque) / one arm swept forward in petals
+	"wild/green_mother": {1: "cast", 2: "burial", 3: "cast"},  # TUNING (not in GDD) Gravewatch: arms raised (the Turning, every blow) / hands to the earth (the Burial)
 }

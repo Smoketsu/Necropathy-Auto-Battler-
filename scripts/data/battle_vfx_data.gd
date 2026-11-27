@@ -154,7 +154,7 @@ const DEATH_TIME: float = 0.5  # TUNING (not in GDD)
 # --- Act I content: statuses, bosses, telegraphs (DECISIONS C11) ---------------------------
 
 ## Status marks in priority order: the first active one tints the body and shows its icon.
-const STATUS_ORDER: Array[String] = ["charmed", "freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally", "berserk", "holmgang"]  # TUNING (not in GDD)
+const STATUS_ORDER: Array[String] = ["charmed", "freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally", "berserk", "holmgang", "buried", "rooted"]  # TUNING (not in GDD)
 ## Status -> body tint (components above 1 brighten; Gravewatch TdVfxData.STATUS_TINT).
 const STATUS_TINT: Dictionary = {
 	"charmed": Color(1.45, 0.7, 1.15),  # TUNING (not in GDD) charm pink: turned against its own side (Acts VIII-IX)
@@ -172,6 +172,8 @@ const STATUS_TINT: Dictionary = {
 	"rally": Color(1.15, 1.0, 0.9),  # TUNING (not in GDD)
 	"berserk": Color(1.45, 0.7, 0.6),  # TUNING (not in GDD) Act VI Berserkergang: blood-red rage
 	"holmgang": Color(1.3, 1.15, 0.75),  # TUNING (not in GDD) Sigrun in the duel: gold
+	"buried": Color(0.8, 0.62, 0.42),  # TUNING (not in GDD) Act XV the Green Mother's Burial: earth brown (Gravewatch burial_tint)
+	"rooted": Color(0.85, 1.15, 0.6),  # TUNING (not in GDD) Act XV thickets and roots: moss green (Gravewatch root_tint / warn_tint)
 }
 ## Status -> icon index in td/vfx_status.png (Gravewatch's 7 icons: burning, rot,
 ## cursed, slowed, frozen, weakened, charmed). A status missing here shows no icon.

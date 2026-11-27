@@ -150,6 +150,22 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
 		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
 	],  # TUNING (not in GDD)
+	# The bonds board with Act XV's class swapped in: a World-Root Warden (the Ossuary
+	# Oak's 3-star evolution) for the Abomination and an Ossuary Oak for the Gargoyle.
+	"act15": [
+		{"kind": "ossuary_oak", "cell": Vector2i(3, 0), "stars": 3, "evo": "world_root_warden", "mult": 1.8},
+		{"kind": "warrior", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "bound_ophan", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "ossuary_oak", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warrior", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "mage", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "banshee", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "frost_wraith", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "archer", "cell": Vector2i(1, 3), "stars": 2, "mult": 1.8},
+		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
+	],  # TUNING (not in GDD)
 	# Five base classes, eight units: a three-Warrior front, casters behind.
 	"default": [
 		{"kind": "warrior", "cell": Vector2i(2, 0)},

@@ -75,13 +75,17 @@ const SIGILS: Dictionary = {
 	# Act X: Necropathy's Turning Bones (the Throne of Bones' paired passive: "the wheel turns faster").
 	"turning_bones": {"name": "Turning Bones", "icon": "turning_bones", "desc": "+20% Rite charge, +7% attack speed", "global": false,
 		"stats": {"rite": 0.2, "rate": 0.93}},  # TUNING (not in GDD) Necropathy turn_damage / turn_haste: rolls come sooner
+	# Act XV: Necropathy's Heartwood ("Deep Roots" there; the World-Root Warden's paired passive: "lashes harder and wider").
+	"heartwood": {"name": "Heartwood", "icon": "heartwood", "desc": "+12% damage, +15% Rite charge", "global": false,
+		"stats": {"damage": 0.12, "rite": 0.15}},  # TUNING (not in GDD) Necropathy heart_damage +30% at Lv 5, split with lashes coming sooner
 }
 
 ## Sigil ids in a fixed order (deterministic picks, the UI's inventory order).
 const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command", "soul_recycling", "unholy_resilience",
 	"bound_souls", "unholy_precision", "forbidden_knowledge", "bone_plating", "blood_scent", "mournsong", "siegecraft",
 	"dark_benediction", "slow_match", "thirst_eternal", "grave_masonry", "fallen_grace", "cold_iron", "answering_words",
-	"origin_story", "onis_resolve", "myrmidon_oath", "sweet_surrender", "crown_of_horns", "turning_bones"]  # TUNING (not in GDD)
+	"origin_story", "onis_resolve", "myrmidon_oath", "sweet_surrender", "crown_of_horns", "turning_bones",
+	"heartwood"]  # TUNING (not in GDD)
 
 ## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
 const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2

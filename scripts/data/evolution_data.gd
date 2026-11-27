@@ -114,6 +114,11 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy throne_of_bones mult (max_hp 1.5, damage 1.3)
 		"set": {"radius": 15.0},  # Necropathy radius 15
 		"rite_args": {"damage_mult": 2.8, "roll_w_px": 12.0, "roll_back": 1}},  # Necropathy roll_damage x1.4, roll_rim x1.5, roll_back 1
+	# Act XV: Necropathy's World-Root Warden (Ossuary Oak + Heartwood, "Deep Roots" there): lashes harder and wider, and roots.
+	"world_root_warden": {"from": "ossuary_oak", "name": "World-Root Warden", "sprite": "summons/world_root_warden", "sigil": "heartwood",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy world_root_warden mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 18.0},  # Necropathy radius 18
+		"rite_args": {"damage_mult": 1.96, "r_tiles": 2.6, "root_s": 1.2}},  # Necropathy lash_damage x1.4, lash_radius x1.3, root_time 1.2 s
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").
