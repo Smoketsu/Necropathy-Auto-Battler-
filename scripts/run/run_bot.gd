@@ -15,7 +15,7 @@
 ## Part I systems: the bot equips every sigil it finds (an evolution sigil on
 ## its matching 3-star class first, kept while it owns a 2-star of that class, otherwise
 ## on the strongest board unit with a free slot), buys the shop's sigil offer
-## when rich, and fields units by Army Cap cost (an evolved unit takes 2). It
+## when rich with an empty inventory and a free board slot, and fields units by Army Cap cost (an evolved unit takes 2). It
 ## picks no Commander, ultimate or relic unless told: `--commander=ID`,
 ## `--ultimate=ID`, `--relics=a,b` (locks bypassed; the ultimate auto-casts).
 ## Extra summary line: evolutions made (evo@fight), sigils found and held,
@@ -132,12 +132,12 @@ static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}
 	return sum
 
 
-## The Part I summary line of run `s` ("bot: evolutions=... sigils_found=... ults=... soul_fills=...").
+## The Part I summary line of run `s` ("bot: evolutions=evo@fight ... sigils_found=N
+## equipped=N inventory=N ults=N soul_fills=N").
 static func part1_line(s: RunState, ults: int, fills: int) -> String:
-	var held := Sigils.all_held(s)
-	held.sort()
-	return "bot: evolutions=%s sigils_found=%d held=%s ults=%d soul_fills=%d" % [
-			" ".join(s.evolved) if not s.evolved.is_empty() else "-", s.sigils_found, ",".join(held), ults, fills]
+	var held := Sigils.all_held(s).size()  # Every sigil the run holds.
+	return "bot: evolutions=%s sigils_found=%d equipped=%d inventory=%d ults=%d soul_fills=%d" % [
+			" ".join(s.evolved) if not s.evolved.is_empty() else "-", s.sigils_found, held - s.sigils.size(), s.sigils.size(), ults, fills]
 
 
 ## One turn between fights; returns the upgrades bought (levels and merges).
@@ -150,7 +150,7 @@ static func turn(s: RunState) -> int:
 		if _useful_offer(s) >= 0 or s.bone < Shop.reroll_cost(s) + ShopData.BOT_REROLL_RESERVE:
 			break
 		Shop.reroll(s)
-	if s.sigil_offer != "" and s.bone >= 2 * Sigils.offer_price(s):
+	if s.sigil_offer != "" and s.bone >= 2 * Sigils.offer_price(s) and s.sigils.is_empty() and _free_slot_on_board(s):
 		Sigils.buy_offer(s)
 	_equip(s)
 	_arrange(s)
@@ -207,6 +207,14 @@ static func _sell_weakest(s: RunState, keep: String) -> bool:
 		return false
 	Shop.sell(s, int(pick["uid"]))
 	return true
+
+
+## True when a board unit has a free sigil slot (the bot buys a shop sigil only then, with an empty inventory).
+static func _free_slot_on_board(s: RunState) -> bool:
+	for u: Dictionary in s.board_units():
+		if (u["sigils"] as Array).size() < Sigils.slots(u):
+			return true
+	return false
 
 
 ## Equips the inventory's sigils: an evolution sigil on a 3-star of its class

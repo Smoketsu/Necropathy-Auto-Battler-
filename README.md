@@ -62,9 +62,12 @@ the best wave every 50 fights and a checksum. Baselines, 300 fights (Act I
 repeats past wave 30, prices x1.35 per lap):
 
 ```
-seed 1: best_wave=59 boss_first_clears=10@40 20@59 30@130 40@172 50@214 wall=wave 30 checksum=4273193034
-seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave 40 checksum=1131747795
+seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@119 40@144 50@175 60@271 wall=wave 30 checksum=3900164943
+seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@84 40@134 50@169 60@262 wall=wave 40 checksum=1763683398
 ```
+(Re-recorded with the Part I systems: the bot now equips the sigils bosses and
+minibosses drop and evolves its 3-star units; before them both seeds stopped
+at wave 59, checksums 4273193034 / 1131747795.)
 
 ### Meta layer (logic only, milestone 3)
 
@@ -75,8 +78,19 @@ godot --headless -- --autotest --bot --descents=4 --seed=1       # Reckons and b
 Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
 last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
 Profane Oath. The multi-descent bot's table and the tuning are in
-`docs/BALANCE.md`. Baselines, 3 descents: seed 1 best waves 59 / 89 / 99
-checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
+`docs/BALANCE.md`. Baselines, 3 descents (with the Part I systems): seed 1
+best waves 87 / 89 / 99 checksum=904887949; seed 2 59 / 87 / 99
+checksum=913950174 (before them: 59 / 89 / 99 checksum=1935292208 and
+69 / 99 / 99 checksum=2970969170).
+
+### Part I systems (logic only, milestone 4)
+
+Evolutions, sigils, Commanders, the Soul meter and ultimates, relics (API in
+CLAUDE.md "Part I systems API", decisions S1-S14). `--bot [--commander=ID]
+[--ultimate=ID] [--relics=a,b]` adds a `bot: evolutions=... sigils_found=...`
+line; `--run-check` / `--meta-check` cover them; the battle view previews them
+with `--view-evolve --view-commander=ID --view-ultimate=ID`. The fixed-board
+autotest checksum is unchanged (no Commander, ultimate or sigil by default).
 
 ## Tree
 
