@@ -2,7 +2,7 @@
 ## heavy iai cut"; Necropathy's DrawCuts): the first `draws` hits an enemy lands
 ## in a fight (`draws_full` in waves 6-9, the rule at full strength) are iai cuts
 ## dealing x draw_mult. Any enemy hit counts (a blow, a shot, a boss special),
-## not DoTs. Emits "draw" {src, dst} for the view's white cut line.
+## not DoTs. Emits "draw" {src, from, to} for the view's white cut line.
 ## rule_args: draw_mult (x damage), draws (cuts in waves 1-5 and 10), draws_full
 ## (cuts in waves 6-9).
 extends ActRule
@@ -23,7 +23,7 @@ func hit(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float) -> flo
 	left -= 1
 	cuts += 1
 	if sim.record_events:
-		sim.emit({"type": "draw", "src": src.id, "dst": dst.id})
+		sim.emit({"type": "draw", "src": src.id, "from": src.pos, "to": dst.pos})
 	return amount * float(args.get("draw_mult", 1.0))
 
 

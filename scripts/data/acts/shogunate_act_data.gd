@@ -158,7 +158,7 @@ const KINDS: Dictionary = {
 		"range": 3.0, "speed": 46.0, "radius": 11.0, "mass": 0.9, "armour": 0.0,  # TUNING (not in GDD)
 		"attack": "blast", "shot": "projectiles/radiant_bolt", "shot_speed": 300.0, "splash": 1.0,  # TUNING (not in GDD) fox-fire bolts
 		"sound": "mage_burst",
-		"trait": "shogunate/kitsune", "trait_args": {"first_s": 3.0, "every_s": 9.0, "count": 2, "max": 4, "kind": "fox_fire", "gap_px": 28.0},  # TUNING (not in GDD) Gravewatch count 2, max 4
+		"trait": "shogunate/kitsune", "trait_args": {"first_s": 3.0, "every_s": 9.0, "count": 2, "max": 4, "kind": "fox_fire", "gap_px": 28.0, "conjure_tele_s": 0.5},  # TUNING (not in GDD) Gravewatch count 2, max 4
 	},
 	# A fox-fire illusion: soaks blows, fades after a while.
 	"fox_fire": {
