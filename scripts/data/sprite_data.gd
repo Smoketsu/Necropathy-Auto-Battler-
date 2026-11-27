@@ -297,6 +297,57 @@ const HEIGHTS: Dictionary = {
 	"summons/prince_of_hell": 72.0,  # TUNING (not in GDD) a summon
 	"summons/black_paragon": 54.0,  # TUNING (not in GDD) a summon
 	"summons/oni_lord": 70.0,  # TUNING (not in GDD) a summon
+	# Acts XIII-XIV (the Concord of Stars, the Age of Titans) and their act units, copied from Gravewatch / Necropathy: grid art, height = the PNG's.
+	"bosses/harvester": 96.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/harvester_strike": 79.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/harvester_true": 112.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/hive_mother": 96.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/hive_mother_cast": 96.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/hive_mother_flight": 100.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/hive_mother_strike": 96.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/vrask_tal": 84.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/vrask_tal_strike": 73.0,  # TUNING (not in GDD) boss attack / form art
+	"concord/acid_spitter": 32.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/brood_matriarch": 64.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/broodling": 22.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/burrower": 34.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/grey_drone": 28.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/grey_overseer": 38.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/lumen_sentinel": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/luminous_archon": 64.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/prism": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/vault_beast": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/vrask_hunter": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/warbeast": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/bog_croc": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/clubtail": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/duckbill": 56.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/frill_spitter": 32.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/gravejaw": 104.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/gravejaw_roar": 104.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/horncharger": 48.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/ironbrow": 80.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/ironbrow_broken": 80.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/ironbrow_strike": 75.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/ironjaw": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/longneck": 80.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/mother_clubtail": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/primeval_nest": 32.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/razorclaw": 34.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/razorclaw_alpha": 38.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/scarmaw": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/scarmaw_guard": 40.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/scarmaw_leap": 60.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/scuttler": 12.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/skyraider": 36.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/stormwing": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/thunderwing": 64.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/tyrant": 72.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"structures/reap_emitter": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"summons/black_mothership": 40.0,  # TUNING (not in GDD) a summon
+	"summons/bonehorn": 34.0,  # TUNING (not in GDD) a summon
+	"summons/fossil_tyrant": 44.0,  # TUNING (not in GDD) a summon
+	"summons/ghost_saucer": 34.0,  # TUNING (not in GDD) a summon
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.
@@ -340,6 +391,7 @@ const FLAT_SIZES: Dictionary = {
 	"corsair/grapple_hook": 16.0,  # TUNING (not in GDD) a GRAPPLING HOOK, an object
 	"corsair/cursed_coin": 12.0,  # TUNING (not in GDD) Marrec's cursed coin, 12 x 12 (Pillow, the act's brass ramp)
 	"projectiles/iron_shell": 20.0,  # TUNING (not in GDD) Acts IV-V bullets, teppo balls and tank shells (Gravewatch art)
+	"concord/saucer": 60.0,  # TUNING (not in GDD) Act XIII Abduction: the saucer that swoops in over a lifted unit, at art size (Gravewatch concord/saucer)
 }
 ## Longest side (px) for a flat sprite key missing from FLAT_SIZES.
 const DEFAULT_FLAT_SIZE: float = 20.0  # TUNING (not in GDD)

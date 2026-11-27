@@ -41,4 +41,10 @@ const POSES: Dictionary = {
 	"bosses/moloch": {3: "strike"},  # TUNING (not in GDD) Gravewatch: a massive fist slammed down
 	"bosses/lilith": {3: "strike"},  # TUNING (not in GDD) Gravewatch: one clawed hand lashed forward (her demon form is its own still, bosses/lilith_demon)
 	"bosses/morning_star": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the burning blade swept forward (the Beast is its own still, bosses/morning_star_beast)
+	"bosses/hive_mother": {1: "cast", 3: "strike"},  # TUNING (not in GDD) Necropathy: claws raised over the egg sac / thrust down (her Flight form is its own still, bosses/hive_mother_flight)
+	"bosses/vrask_tal": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the wrist blades lunging forward
+	"bosses/harvester": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the reaping arm swung (its true form is its own still, bosses/harvester_true)
+	"primeval/scarmaw": {1: "leap", 3: "leap"},  # TUNING (not in GDD) Necropathy: crouched to spring / in the air (her leaps and her rakes)
+	"primeval/ironbrow": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the horns driven forward (the Break is its own still, primeval/ironbrow_broken)
+	"primeval/gravejaw": {1: "roar", 3: "roar"},  # TUNING (not in GDD) Necropathy: jaws wide, head up (the Roar, the Bite and his blows)
 }

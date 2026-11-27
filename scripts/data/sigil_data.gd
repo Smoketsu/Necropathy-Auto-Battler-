@@ -72,13 +72,19 @@ const SIGILS: Dictionary = {
 		"stats": {"rite": 0.25}},  # TUNING (not in GDD) Necropathy: the Succubus's passive (longer, more charms)
 	"crown_of_horns": {"name": "Crown of Horns", "icon": "crown_of_horns", "desc": "+15% damage", "global": false,
 		"stats": {"damage": 0.15}},  # TUNING (not in GDD) Necropathy: the Archfiend's passive
+	# Evolution sigils of the act units of Acts XIII-XIV (DECISIONS A13-2, A14-2; Necropathy's paired passives).
+	"crop_circles": {"name": "Crop Circles", "icon": "crop_circles", "desc": "+25% Rite charge", "global": false,
+		"stats": {"rite": 0.25}},  # TUNING (not in GDD) Necropathy: the Ghost Saucer's passive (lifted foes hang longer)
+	"petrified_horns": {"name": "Petrified Horns", "icon": "petrified_horns", "desc": "+12% damage, +10% HP", "global": false,
+		"stats": {"damage": 0.12, "hp": 0.1}},  # TUNING (not in GDD) Necropathy: the Bonehorn's passive (harder horns)
 }
 
 ## Sigil ids in a fixed order (deterministic picks, the UI's inventory order).
 const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command", "soul_recycling", "unholy_resilience",
 	"bound_souls", "unholy_precision", "forbidden_knowledge", "bone_plating", "blood_scent", "mournsong", "siegecraft",
 	"dark_benediction", "slow_match", "thirst_eternal", "grave_masonry", "fallen_grace", "cold_iron", "answering_words",
-	"origin_story", "onis_resolve", "myrmidon_oath", "sweet_surrender", "crown_of_horns"]  # TUNING (not in GDD)
+	"origin_story", "onis_resolve", "myrmidon_oath", "sweet_surrender", "crown_of_horns",
+	"crop_circles", "petrified_horns"]  # TUNING (not in GDD) Acts XIII-XIV appended last
 
 ## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
 const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2

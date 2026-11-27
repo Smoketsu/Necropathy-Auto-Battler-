@@ -99,6 +99,8 @@ const ACT_FILES: Array = [
 	preload("res://scripts/data/acts/dynasty_act_data.gd"),  # GDD §7.3 Act VII, the Necropolis Dynasty (waves 181-210)
 	preload("res://scripts/data/acts/pantheon_act_data.gd"),  # GDD §7.3 Act VIII, the Olympian Republic (waves 211-240 once Acts VI-VII sit before it)
 	preload("res://scripts/data/acts/inferno_act_data.gd"),  # GDD §7.3 Act IX, the Inferno (waves 241-270 after Acts VI-VIII)
+	preload("res://scripts/data/acts/concord_act_data.gd"),  # GDD §7.3 Act XIII, the Concord of Stars (waves 361-390 once Acts X-XII sit before it)
+	preload("res://scripts/data/acts/primeval_act_data.gd"),  # GDD §7.3 Act XIV, the Age of Titans (waves 391-420 once Acts X-XII sit before it)
 ]
 
 ## Every act in campaign order: Act I's row, then each ACT_FILES script's ACT.

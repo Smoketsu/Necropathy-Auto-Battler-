@@ -213,9 +213,10 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 
 
 ## Brings fallen undead `u` back at `frac` of its max HP (Dread Rally, the
-## Lich's Phylactery): the one revive path. Emits "reassemble".
+## Lich's Phylactery): the one revive path. Emits "reassemble". A lifted unit
+## (lift()) is not fallen: it is left alone.
 static func revive(sim: BattleSim, u: BattleUnit, frac: float) -> void:
-	if u.alive or u.expires > 0:
+	if u.alive or u.expires > 0 or u.vars.has("lifted"):
 		return
 	u.alive = true
 	u.hp = maxf(1.0, u.max_hp * frac)
@@ -260,6 +261,35 @@ static func _drop_targets(sim: BattleSim, u: BattleUnit) -> void:
 	for o: BattleUnit in sim.units:
 		if o.target == u:
 			o.target = null
+
+
+## Lifts `dst` out of the fight for `seconds` (Act XIII's Abduction, the
+## Harvester's reap emitters, the Ghost Saucer's lift): the one lift path. The
+## unit leaves every loop (alive = false: no targeting, no blows, no damage)
+## without dying, then comes back where it stood with the HP it had. A lifted
+## enemy counts in sim.pending (the fight cannot be won while it hangs). Bosses,
+## minibosses, charmed units and the last unit of a side on the ground are never
+## lifted. Emits "lift" / "drop". False when nothing happened.
+## u.vars: "lifted" (true while it hangs).
+static func lift(sim: BattleSim, src: BattleUnit, dst: BattleUnit, seconds: float) -> bool:
+	if dst == null or not dst.alive or seconds <= 0.0 or String(dst.row.get("rank", "")) in ["boss", "miniboss"] \
+			or dst.vars.has("charm_home") or sim.survivors(dst.side) <= 1:
+		return false
+	dst.alive = false
+	dst.vars["lifted"] = true
+	_drop_targets(sim, dst)
+	if dst.side == BattleUnit.ENEMY:
+		sim.pending += 1
+	if sim.record_events:
+		sim.emit({"type": "lift", "src": src.id if src != null else -1, "dst": dst.id})
+	sim.later(seconds, func() -> void:
+		dst.alive = true
+		dst.vars.erase("lifted")
+		if dst.side == BattleUnit.ENEMY:
+			sim.pending -= 1
+		if sim.record_events:
+			sim.emit({"type": "drop", "src": -1, "dst": dst.id}))
+	return true
 
 
 ## Removes `u` without a death (a Grave Tide Risen crumbling): no kill

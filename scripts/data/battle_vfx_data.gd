@@ -247,3 +247,17 @@ const COMMANDER_ALPHA: float = 1.0  # TUNING (not in GDD)
 const COMMANDER_DISC: Color = Color(0.3, 0.85, 0.75, 0.25)  # TUNING (not in GDD)
 ## Fx ids that announce the act rule on the main screen (BattleView.announce: a Boarding landing, src -1 = the act rule, not a boss crew).
 const RULE_FX: Array[String] = ["tide_splash"]  # TUNING (not in GDD) DECISIONS W5
+
+# --- Acts XIII-XIV: Abduction's lift and the Stampedes' herd (DECISIONS A13-1, A14-1) --------
+## Height (px) of the streak a lifted unit leaves going up the tractor beam (CombatResolver.lift()).
+const LIFT_PX: float = 120.0  # TUNING (not in GDD)
+## Diameter (px) of the beam flash when a unit is lifted or dropped back.
+const LIFT_FX_D: float = 56.0  # TUNING (not in GDD)
+## Beasts drawn in one herd: offset (px) of each from the lane's centre point (x along the run, y across the lane).
+const HERD_OFFSETS: Array[Vector2] = [Vector2(0, -14), Vector2(26, 6), Vector2(-22, 12)]  # TUNING (not in GDD) three abreast, staggered
+## Scale of a herd beast's sprite (x its art size). Range 0.4-1.5.
+const HERD_SCALE: float = 0.75  # TUNING (not in GDD) a 48 x 56 duckbill drawn 36 x 42 px
+## Height (px) of a galloping beast's hop.
+const HERD_BOB: float = 4.0  # TUNING (not in GDD)
+## Hops per herd segment (one segment is a few ticks of the run).
+const HERD_BOUNDS: float = 1.0  # TUNING (not in GDD)
