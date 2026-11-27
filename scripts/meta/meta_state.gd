@@ -4,8 +4,9 @@
 ## descents, permanent unit unlocks (boss first clears, the best wave ever),
 ## lifetime stats and the farm-result ring of the offline estimate.
 ## Effects reach a run only through MetaModifiers (RunState.meta).
-## A second prestige layer (Lichdom, GDD §9.3) adds its own fields here and
-## resets soul_ash / ossuary / oath on its own reset; nothing else moves.
+## The second prestige layer (Lichdom, GDD §9.3) and the endgame keep their
+## fields in the "p2" block; Lichdom resets soul_ash / ossuary / oath / the pin
+## (Lichdom.lichdom()); nothing else moves.
 class_name MetaState
 extends RefCounted
 
@@ -44,14 +45,71 @@ var pinned_sigil: String = ""
 ## The last MetaData.FARM_RING farm fights, oldest first: [sim ticks incl. the pause, Bone paid, won 0|1] (ints keep JSON exact).
 var farm_ring: Array = []
 
+# --- Prestige II and the endgame (GDD §7.4, §9.3-§9.5; saved in to_dict()'s "p2" block) ---
+## Phylacteries in hand (>= 0; spent on automation).
+var phylacteries: int = 0
+## Phylacteries earned over the save's life (>= 0; each one is x LichdomData.PHYLACTERY_MULT, spending never lowers it).
+var phylacteries_total: int = 0
+## Lichdoms made (>= 0).
+var lichdoms: int = 0
+## Best wave won since the last Lichdom (read through cycle_best(); only kept once lichdoms > 0).
+var cycle_best_wave: int = 0
+## Automation id (LichdomData.AUTOMATION) -> switched on (bool); a missing id = not bought.
+var automation: Dictionary = {}
+## Bone auto-level and auto-shop always leave in hand (>= 0).
+var auto_reserve: int = 0
+## Auto-Reckon's wave: Reckon once the descent's best wave reaches it (0 = at the Soul Ash per hour peak). Range 0-10000.
+var auto_reckon_wave: int = 0
+## Auto-Reckon's tracking of the current descent: {"seed": run seed, "ticks": sim ticks, "peak": best Soul Ash per sim hour} ({} = none).
+var auto_track: Dictionary = {}
+## Formation memory: up to LichdomData.FORMATION_SLOTS boards, each an Array of [kind, col, row] ([] = empty slot).
+var formations: Array = []
+## Formation memory slot restored after a reset (-1 = none). Range -1..FORMATION_SLOTS-1.
+var formation_slot: int = -1
+## Class id -> mastery level 1..3 (GDD §9.4; a missing class = 0).
+var masteries: Dictionary = {}
+## Best Last Claim record: waves cleared past the last built wave (>= 0).
+var last_claim_best: int = 0
+## Oath trial ids won at least once (TrialData).
+var trials_won: Array = []
+## Cosmetic flags earned (trial rewards; TrialData "flag"), never power.
+var cosmetics: Array = []
+
 
 ## Level of Ossuary upgrade `id` (0 = not bought).
 func level(id: String) -> int:
 	return int(ossuary.get(id, 0))
 
 
-## The whole state as a JSON-safe Dictionary.
+## Best wave of this Lichdom cycle (the first cycle's best is the best ever).
+func cycle_best() -> int:
+	return best_wave_ever if lichdoms == 0 else cycle_best_wave
+
+
+## The prestige-II fields as a JSON-safe Dictionary.
+func _p2() -> Dictionary:
+	return {
+		"phylacteries": phylacteries, "phylacteries_total": phylacteries_total, "lichdoms": lichdoms,
+		"cycle_best_wave": cycle_best_wave, "automation": automation.duplicate(), "auto_reserve": auto_reserve,
+		"auto_reckon_wave": auto_reckon_wave, "auto_track": auto_track.duplicate(), "formations": formations.duplicate(true),
+		"formation_slot": formation_slot, "masteries": masteries.duplicate(), "last_claim_best": last_claim_best,
+		"trials_won": trials_won.duplicate(), "cosmetics": cosmetics.duplicate(),
+	}
+
+
+## The whole state as a JSON-safe Dictionary. The "p2" block appears only when
+## a prestige-II field differs from its default, so an older state keeps its
+## checksum (DECISIONS L8).
 func to_dict() -> Dictionary:
+	var d := _base_dict()
+	var p := _p2()
+	if JSON.stringify(p, "", true) != JSON.stringify(MetaState.new()._p2(), "", true):
+		d["p2"] = p
+	return d
+
+
+## The fields of the first meta layer (save version 2).
+func _base_dict() -> Dictionary:
 	return {
 		"soul_ash": soul_ash, "soul_ash_total": soul_ash_total, "ossuary": ossuary.duplicate(),
 		"oath": oath, "difficulty": difficulty, "best_wave_ever": best_wave_ever,
@@ -92,6 +150,29 @@ static func from_dict(d: Dictionary) -> MetaState:
 		for v in d.get(k, []):
 			(m.get(k) as Array).append(String(v))
 	m.pinned_sigil = String(d.get("pinned_sigil", ""))
+	var p: Dictionary = d.get("p2", {})
+	for k: String in ["phylacteries", "phylacteries_total", "lichdoms", "cycle_best_wave", "auto_reserve",
+			"auto_reckon_wave", "last_claim_best"]:
+		m.set(k, int(p.get(k, 0)))
+	m.formation_slot = int(p.get("formation_slot", -1))
+	var au: Dictionary = p.get("automation", {})
+	for k: String in au:
+		if LichdomData.AUTOMATION.has(k):
+			m.automation[k] = bool(au[k])
+	var tr: Dictionary = p.get("auto_track", {})
+	if not tr.is_empty():
+		m.auto_track = {"seed": int(tr["seed"]), "ticks": int(tr["ticks"]), "peak": float(tr["peak"])}
+	for f in p.get("formations", []):
+		var slot: Array = []
+		for e in f:
+			slot.append([String(e[0]), int(e[1]), int(e[2])])
+		m.formations.append(slot)
+	var ms: Dictionary = p.get("masteries", {})
+	for k: String in ms:
+		m.masteries[k] = int(ms[k])
+	for k: String in ["trials_won", "cosmetics"]:
+		for v in p.get(k, []):
+			(m.get(k) as Array).append(String(v))
 	return m
 
 

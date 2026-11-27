@@ -152,17 +152,9 @@ static func turn(s: RunState) -> int:
 		Shop.reroll(s)
 	if s.sigil_offer != "" and s.bone >= 2 * Sigils.offer_price(s) and s.sigils.is_empty() and _free_slot_on_board(s):
 		Sigils.buy_offer(s)
-	_equip(s)
+	Policy.equip_sigils(s)
 	_arrange(s)
-	while true:
-		var best := ""  # Cheapest board class to level.
-		for u: Dictionary in s.board_units():
-			var k := String(u["kind"])
-			if best == "" or s.class_level_cost(k) < s.class_level_cost(best) or (s.class_level_cost(k) == s.class_level_cost(best) and k < best):
-				best = k
-		if best == "" or not s.level_class(best):
-			break
-		ups += 1
+	ups += Policy.level_cheapest(s)
 	return ups
 
 
@@ -217,45 +209,13 @@ static func _free_slot_on_board(s: RunState) -> bool:
 	return false
 
 
-## Equips the inventory's sigils: an evolution sigil on a 3-star of its class
-## with a free slot (kept in the inventory while the bot owns a 2-star of that
-## class); any other on the strongest board unit with a free slot.
-static func _equip(s: RunState) -> void:
-	for id: String in s.sigils.duplicate():
-		var from := ""  # Class this sigil evolves ("" = none).
-		for ev: String in EvolutionData.EVOLUTIONS:
-			if String(EvolutionData.EVOLUTIONS[ev]["sigil"]) == id:
-				from = String(EvolutionData.EVOLUTIONS[ev]["from"])
-		var pick: Dictionary = {}
-		var keep := false  # Wait for a 3-star of `from`.
-		for u: Dictionary in s.units:
-			if from != "" and String(u["kind"]) == from and String(u["evo"]) == "" and int(u["stars"]) >= 2:
-				keep = true
-				if int(u["stars"]) >= EvolutionData.STARS and (u["sigils"] as Array).size() < Sigils.slots(u):
-					pick = u
-					break
-		if pick.is_empty() and not keep:
-			var best := -1.0
-			for u: Dictionary in s.board_units():
-				if (u["sigils"] as Array).size() < Sigils.slots(u) and _score(s, u) > best:
-					best = _score(s, u)
-					pick = u
-		if not pick.is_empty():
-			Sigils.equip(s, int(pick["uid"]), id)
-
-
-## Strength score of unit `u` for board selection (an evolved unit x BOT_EVO_SCORE).
-static func _score(s: RunState, u: Dictionary) -> float:
-	return Descent.unit_mult(s, u) * float(ShopData.TIER_COST[Shop.tier_of(String(u["kind"]))]) * (ShopData.BOT_EVO_SCORE if String(u.get("evo", "")) != "" else 1.0)
-
-
 ## Puts the strongest Army Cap units on the board: front roles in rows 0
 ## then 1, the rest in rows 3 then 2, each row filled centre out.
 static func _arrange(s: RunState) -> void:
 	var all: Array = s.units.duplicate()
 	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var sa := _score(s, a)
-		var sb := _score(s, b)
+		var sa := Policy.score(s, a)
+		var sb := Policy.score(s, b)
 		return sa > sb or (sa == sb and int(a["uid"]) < int(b["uid"])))
 	var chosen: Array = []  # Strongest units whose Army Cap cost fits.
 	var cost := 0

@@ -21,8 +21,8 @@ static func unit_mult(s: RunState, u: Dictionary) -> float:
 ## units (RunState.fielded_units(), uid order; stars feed the Bonds, which need
 ## 2; mult stays unit_mult()'s alone). THE composition point of every other
 ## factor, as entry keys (neutral values change nothing in the sim):
-##   hp_mult    Ossuary (Necrotic Marrow) x relics / Commander front row (s.meta.loadout) x sigils
-##   dmg_mult   Ossuary (Sharpened Bones, Commander's Presence) x War Drum x sigils
+##   hp_mult    Ossuary (Necrotic Marrow) x Phylacteries x relics / Commander front row (s.meta.loadout) x mastery x sigils
+##   dmg_mult   Ossuary (Sharpened Bones, Commander's Presence) x Phylacteries x War Drum x mastery x sigils
 ##   armour_add Ossuary (Bone Mail) + sigils;   rite_gain Ossuary x Bone Flute x sigils
 ##   evo        the unit's evolution (Evolutions.row());  rate_mult / speed_mult / crit_add / area_guard: sigils only
 static func sim_board(s: RunState) -> Array:
@@ -37,8 +37,9 @@ static func sim_board(s: RunState) -> Array:
 	var rite := s.meta.rite_gain() * lo.rite_gain()  # Quickened Rites x Bone Flute.
 	for u: Dictionary in units:
 		var cell := RunState.cell_of(u)  # Its cell (row 0 = front).
+		var mm := s.meta.mastery_mult(String(u["kind"]))  # Its class mastery (1 = none).
 		var e := {"kind": String(u["kind"]), "cell": cell, "mult": unit_mult(s, u), "stars": int(u["stars"]),
-				"hp_mult": hp * lo.hp_mult(cell.y == 0), "dmg_mult": dmg, "armour_add": s.meta.armour_add(), "rite_gain": rite}
+				"hp_mult": hp * lo.hp_mult(cell.y == 0) * mm, "dmg_mult": dmg * mm, "armour_add": s.meta.armour_add(), "rite_gain": rite}
 		var sm := Sigils.entry_mods(u)  # Its sigils ({} = none).
 		if not sm.is_empty():
 			e["hp_mult"] = float(e["hp_mult"]) * float(sm["hp_mult"])
@@ -55,7 +56,7 @@ static func sim_board(s: RunState) -> Array:
 
 ## The enemy board of the next fight (difficulty and Oath applied here, the one place).
 static func enemy_board(s: RunState) -> Array:
-	var out := FormationBuilder.build("", s.wave, s.run_seed)  # Campaign order.
+	var out := LastClaim.enemy_board(s) if LastClaim.active(s) else FormationBuilder.build("", s.wave, s.run_seed)  # Campaign order (two acts in the Last Claim).
 	var em := s.meta.enemy_mult()  # Difficulty x Oath.
 	if em != 1.0:
 		for e: Dictionary in out:
@@ -65,7 +66,7 @@ static func enemy_board(s: RunState) -> Array:
 
 ## The next fight, ready to step (the caller may turn on record_events).
 static func begin(s: RunState) -> BattleSim:
-	var sim := BattleSim.new(sim_board(s), enemy_board(s), s.run_seed, s.wave)
+	var sim := BattleSim.new(sim_board(s), enemy_board(s), s.run_seed, s.wave, LastClaim.act_key(s))  # "" = the wave's act.
 	sim.last_rites = s.meta.last_rites()
 	Auras.configure(sim, s.meta)  # Commander aura, relics, ultimate and Soul meter.
 	return sim
@@ -73,7 +74,8 @@ static func begin(s: RunState) -> BattleSim:
 
 ## Applies a finished fight `sim` (of wave s.wave) to `s` and rolls the shop.
 ## Returns {"wave", "won", "bone", "first_boss", "farm" (the mode after it),
-## "sigils" (ids dropped), "ults" (ultimates cast), "soul_fills" (Soul meter fills)}.
+## "sigils" (ids dropped), "ults" (ultimates cast), "soul_fills" (Soul meter fills),
+## "auto" (automation actions taken after it, Automation.after_fight())}.
 static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 	var w := s.wave  # Wave just fought.
 	var won := sim.winner == BattleUnit.UNDEAD
@@ -108,6 +110,7 @@ static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 	var res := {"wave": w, "won": won, "bone": pay, "first_boss": first_boss, "farm": s.farm, "sigils": dropped,
 			"ults": sim.ults_cast, "soul_fills": sim.soul_fills}
 	s.meta.on_fight(s, sim, res, farmed)
+	res["auto"] = Automation.after_fight(s, sim)  # The one automation hook: actions taken ([] without automation).
 	return res
 
 

@@ -65,6 +65,9 @@ var minis_cleared: Array = []
 var sigils_found: int = 0
 ## Evolutions made this descent, "evo@fight" (fight = the next fight's number when it happened).
 var evolved: Array = []
+## First Last Claim wave of this descent (LastClaim.enter(); GDD §7.4): from it on every wave mixes
+## two acts (0 = not in the Last Claim). Saved only when set (older runs keep their checksum). Range 0 or > the last built wave.
+var claim_from: int = 0
 ## The meta layer's modifiers (the one path for Ossuary / difficulty / Oath
 ## effects). Not saved with the run: SaveGame re-attaches it on load. Neutral by default.
 var meta: MetaModifiers = MetaModifiers.new()
@@ -318,6 +321,14 @@ func copies_owned(kind: String) -> int:
 
 ## The whole state as a JSON-safe Dictionary.
 func to_dict() -> Dictionary:
+	var d := _dict()
+	if claim_from > 0:
+		d["claim_from"] = claim_from
+	return d
+
+
+## to_dict() without the Last Claim flag.
+func _dict() -> Dictionary:
 	return {
 		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "bone": bone,
 		"necro_level": necro_level, "units": units.duplicate(true), "next_uid": next_uid,
@@ -361,6 +372,7 @@ static func from_dict(d: Dictionary) -> RunState:
 	s.sigils_found = int(d.get("sigils_found", 0))
 	for x in d.get("evolved", []):
 		s.evolved.append(String(x))
+	s.claim_from = int(d.get("claim_from", 0))
 	return s
 
 
