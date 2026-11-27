@@ -73,9 +73,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts89), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
-court / city / shogunate; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / pantheon / inferno; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -101,7 +101,7 @@ scripts/combat/   battle_sim.gd (BattleSim: one wave), battle_unit.gd (BattleUni
                   spatial_hash.gd, auras.gd (Auras: Commander aura, Soul meter, ultimates)
 scripts/enemies/  formation_builder.gd, campaign.gd (Campaign), enemy_trait.gd + traits/<id>.gd,
                   boss_kit.gd (BossKit) + bosses/<id>.gd, boss_strikes.gd (BossStrikes), kit_moves.gd (KitMoves),
-                  act_rule.gd (ActRule) + rules/<rule_id>.gd (Boarding, Bloodfeast, escalation, The Draw)
+                  act_rule.gd (ActRule) + rules/<rule_id>.gd (Boarding, Bloodfeast, escalation, The Draw, Wrath, Temptation)
 scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
 scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
                   run_bot.gd (--bot), run_check.gd (--run-check)
@@ -248,7 +248,7 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## Part I campaign: Acts I-V (waves 1-150; DECISIONS C1-C15, A2-A5, J1-J4)
+## The campaign: Acts I-V (waves 1-150) and Acts VIII-IX (DECISIONS C1-C15, A2-A5, A8-A9, J1-J4)
 
 | Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
 |---|---|---|---|---|
@@ -257,14 +257,23 @@ the seed-1 checksum must not move.
 | III the Sanguine Court (`court`, 61-90) | `acts/court_act_data.gd`; `rules/bloodfeast.gd` **Bloodfeast**: an enemy's damaging blow heals it 15% of what landed (30% in waves 6-9) | ravensmoor, witchwood, castle_sanguis | Old Greymane, the Bog Mother, the Chiropteran King / Vargr, Isolde Vane, Queen Carmilla and the Elder | Blood Spawn (Carmilla; `bloodthirst`) |
 | IV the Last Line (`city`, 91-120) | `acts/city_act_data.gd`; `rules/escalation.gd` **the escalation clock**: the stage's next tiers called as reinforcements (stage key `calls`; 1 call, 2 in waves 6-9) | skid_row, fort_kessler, liberty_heights | Big Sal, the Mammoth, Atlas / Don Marrow, General Harrow, Paragon | Fallen Hero (Paragon; `hero_slam`) |
 | V the Shogunate (`shogunate`, 121-150) | `acts/shogunate_act_data.gd`; `rules/draw.gd` **The Draw**: the first enemy hit of a fight is an iai cut x3 (three in waves 6-9) | province, kurogane, sun_road | Shuten-doji, the General of the Left, the Kirin / Kage, Shogun Kurogane, Amaterasu | Bound Oni (Amaterasu; `kanabo`) |
+| VIII the Olympian Republic (`pantheon`, 211-240 after VI-VII) | `acts/pantheon_act_data.gd`; `rules/wrath.gd` **Wrath of the Gods**: every 9 s (6 s in waves 6-9) two telegraphed circles (the densest knot of the field, the densest undead knot) deal 15% max HP to BOTH armies + the stage's status (stage key `wrath`) | ilion, olympus, underworld | Polyphemus (Shuten-doji's kit), Ares (the General's kit), Cerberus / Achilles (shield and heel, rage), Zeus (colossus), Hades (Reclaiming) | Myrmidon Shade (Hades; `phalanx_thrust`) |
+| IX the Inferno (`inferno`, 241-270 after VIII) | `acts/inferno_act_data.gd`; `rules/temptation.gd` **Temptation**: every 10 s the strongest undead (two in waves 6-9) are kissed and charmed 4 s through `CombatResolver.charm()` | burning_gate, silk_palace, pandemonium | the Gatekeeper, Naamah (and Agrat), the Fallen Seraph General / Moloch, Lilith (demon form), the Morning Star (the Beast) | Succubus (Lilith; `allure`), Archfiend (the Morning Star; `hellfire_cleave`) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
 is read by `Unlocks.met()` (units through `Unlocks.open()`, Commanders and
 ultimates through `Loadout`). Traits by act: `corsair/` (powder_keg, lunge,
 hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
-`shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire). Statuses
-`cover`, `power_armour`; view events `draw` {src, from, to}, `rule` {src,
+`shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire), `pantheon/`
+(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah).
+**Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
+seconds) -> bool` is the one path (the unit's `side` flips and flips back via
+`sim.later()`; never a boss / miniboss or a side's last unit; status
+`charmed`). Kit helpers: Hades' static `row_of_circles()` (also Moloch's fire
+waves). Evolutions Black Paragon / Oni Lord / Legion of Tartarus / Lilim
+Matriarch / Prince of Hell (`hero_slam` `chain`, `kanabo` `quake_*`). Statuses
+`cover`, `power_armour`, `charmed`; view events `draw` {src, from, to}, `rule` {src,
 text}. Each stage has its own floor (`STAGES.floor`), drawn by the battle view
 through its one `_set_floor(sim)` (the main screen's board too).
 

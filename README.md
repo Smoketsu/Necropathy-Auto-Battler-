@@ -45,11 +45,16 @@ Act III the Sanguine Court (61-90; **Bloodfeast**: enemies heal on hit; Vargr,
 Isolde Vane, Queen Carmilla and the Elder), Act IV the Last Line (91-120; **the
 escalation clock**: the city calls reinforcements by tier; Don Marrow, General
 Harrow, Paragon), Act V the Shogunate (121-150; **The Draw**: the first enemy
-hit of a fight is an iai cut x3; Kage, Shogun Kurogane, Amaterasu). Each stage
+hit of a fight is an iai cut x3; Kage, Shogun Kurogane, Amaterasu). Part II's
+Act VIII the Olympian Republic (**Wrath of the Gods**: telegraphed strikes hit
+both armies; Achilles, Zeus, Hades) and Act IX the Inferno (**Temptation**:
+hell's kiss charms your strongest undead to fight for it for a few seconds;
+Moloch, Lilith, the Morning Star) follow Act V in `ACT_FILES` (waves 211-270
+once Acts VI-VII sit before them; play them with `--act=pantheon|inferno`). Each stage
 has its own floor, enemy table and miniboss. Act-unlocked classes: Powder
 Wraith (Vandermere), Blood Spawn (Carmilla), Fallen Seraph (Seraphine),
 Fallen Hero (Paragon), Bound Oni (Amaterasu), Bone Golem (Warriors' 10,000
-kills). Part I systems: a 3-star unit holding its paired sigil evolves (gold
+kills), Myrmidon Shade (Hades), Succubus (Lilith), Archfiend (the Morning Star). Part I systems: a 3-star unit holding its paired sigil evolves (gold
 ring, costs 2 Army Cap); bosses drop sigils; Commanders, ultimates and relics
 are chosen between descents (logic; their panels come next).
 
@@ -68,7 +73,7 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts89] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|pantheon|inferno] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -77,13 +82,16 @@ damage dealt by each side, Rites cast), a summary, a checksum of every
 wave's final state, the board's kinships and bonds, Rites by class and one
 line per miniboss / boss (phases reached, specials cast, result) and the act
 rules' counters (`act rules: boarders=N blood_healed=X escalation_calls=N
-reinforcements=N draw_cuts=N`, "none" in Act I). It never touches `user://`.
+reinforcements=N draw_cuts=N wrath_strikes=N wrath_hit_undead=N wrath_hit_enemy=N
+tempted=N`, "none" in Act I). It never touches `user://`.
 Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --board-mult=4` (Crow), `--wave-from=90 --waves=1 --seed=2 --board=bonds
 --board-mult=150` (Carmilla and the Elder), `--wave-from=110 --waves=1
 --board=bonds --board-mult=1500` (Harrow), `--wave-from=150 --waves=1
---board=bonds --board-mult=15000` (Amaterasu); the `unlocks` and `acts45`
-boards field the act-unlocked classes.
+--board=bonds --board-mult=15000` (Amaterasu), `--act=pantheon --wave-from=211
+--waves=10 --board=bonds --board-mult=1100000` (the Shores of Ilion and Achilles;
+docs/BALANCE.md "Acts VIII-IX" for every stage); the `unlocks`, `acts45` and
+`acts89` boards field the act-unlocked classes (`acts89` with their evolutions).
 
 ### Baseline (seed 1, default board, 10 waves)
 
@@ -107,7 +115,8 @@ The screen check runs the real screen headless: scripted actions (buy, drag,
 tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
 a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
-Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=164606550`.
+Baseline seed 1, 45 fights: `best_wave=19 bosses=[10] checksum=3042455434`
+(re-recorded with Acts VIII-IX's sigils, DECISIONS A8-3; before 164606550).
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
 `acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
@@ -151,11 +160,12 @@ the best wave every 50 fights, the Part I line (evolutions, sigils) and a
 checksum. Baselines, 300 fights (campaign order, Part I systems on):
 
 ```
-seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@119 40@144 50@228 60@277 wall=wave 50 checksum=590774958
-seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@84 40@130 50@212 60@252 wall=wave 40 checksum=3145873921
+seed 1: best_wave=69 fights=300 wins=236 losses=64 checksum=55220473
+seed 2: best_wave=69 fights=300 wins=242 losses=58 checksum=2330079343
 ```
-(Re-recorded at the integration of Acts II-V and the Part I systems, DECISIONS
-J1-J4; before it: 3900164943 / 1763683398 on the systems branch.)
+(Re-recorded with Acts VIII-IX: their five evolution sigils joined
+SigilData.ORDER and moved the seeded sigil picks, DECISIONS A8-3; before:
+590774958 / 3145873921 at the integration of Acts II-V and the Part I systems.)
 
 ### Meta layer (logic only, milestone 3)
 
@@ -167,8 +177,9 @@ Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
 last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
 Profane Oath. The multi-descent bot's table and the tuning are in
 `docs/BALANCE.md` ("Part I integrated"). Baselines (integration, DECISIONS
-J1-J4): 2 descents seed 1 49 / 89 checksum=1289905111 (the CI run); 20
-descents seed 1 checksum=194584430, seed 2 3951360043, seed 3 1575725106
+J1-J4): 2 descents seed 1 checksum=470462448 (the CI run; Acts VIII-IX's
+sigils, DECISIONS A8-3; before 1289905111 at 49 / 89); 20
+descents (before Acts VIII-IX; not re-run since) seed 1 checksum=194584430, seed 2 3951360043, seed 3 1575725106
 (wave 150 first cleared in descent 13 / 16 / 12).
 
 ### Part I systems (logic only, milestone 4)
@@ -202,12 +213,13 @@ autotest checksum is unchanged (no Commander, ultimate or sigil by default).
   Gravewatch (SpriteBank and the sharp-pixel shader, the UI kit and type
   tiers, a lean sampled-sound player).
 - `assets/`: only the art and sounds in use (the undead and their evolutions,
-  Commanders, the five acts' enemies and bosses, projectiles and effects, a
+  Commanders, the seven acts' enemies and bosses, projectiles and effects, a
   floor per stage, icons, the UI kit, fonts).
 
 ## Known limits
 
-- Part I (Acts I-V, waves 1-150) exists; past 150 the campaign wraps to Act I.
+- Part I (Acts I-V, waves 1-150) and Acts VIII-IX exist; past the last act
+  the campaign wraps to Act I.
   The portrait (phone) layout is not built.
 - Sigils, Commanders, ultimates and relics have no screen panels yet (logic,
   bots and checks only); the main screen shows evolved units, sigil drops and
