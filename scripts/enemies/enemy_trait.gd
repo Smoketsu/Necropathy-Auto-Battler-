@@ -8,6 +8,7 @@
 ##   incoming(sim, u, src, amount)     a damage factor on hits it takes (one factor
 ##                                     in CombatResolver.damage(), before armour).
 ##   on_attack(sim, u, t)              after each of its basic attacks on `t`.
+##   on_death(sim, u)                  right after it died (CombatResolver.kill()).
 ## Deal damage, heal and apply statuses only through CombatResolver; randomness
 ## only from sim.rng; spawn only through sim.spawn().
 class_name EnemyTrait
@@ -53,4 +54,9 @@ func incoming(_sim: BattleSim, _u: BattleUnit, _src: BattleUnit, amount: float) 
 
 ## After `u`'s basic attack on `t`.
 func on_attack(_sim: BattleSim, _u: BattleUnit, _t: BattleUnit) -> void:
+	pass
+
+
+## Right after `u` died (it is no longer alive).
+func on_death(_sim: BattleSim, _u: BattleUnit) -> void:
 	pass

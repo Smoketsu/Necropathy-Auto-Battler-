@@ -15,4 +15,10 @@ const POSES: Dictionary = {
 	"bosses/alaric": {1: "windup", 2: "charge", 3: "strike"},  # TUNING (not in GDD) hammer raised / shoulder charge / hammer slammed down
 	"bosses/vael": {1: "windup", 2: "guard", 3: "strike"},  # TUNING (not in GDD) flaming sword raised / Shieldwall / cleave follow-through
 	"bosses/seraphine": {1: "cast", 3: "cast"},  # TUNING (not in GDD) relic staff raised in a cast
+	"corsair/crow": {3: "strike"},  # TUNING (not in GDD) strike pose, Captain Crow: swinging his cutlass in a wide slash across his body (Gravewatch boss-poses)
+	"corsair/marrec": {3: "strike"},  # TUNING (not in GDD) strike pose, Admiral Marrec: bringing his sabre down in a hard overhead chop (Gravewatch boss-poses)
+	"corsair/vandermere": {3: "strike"},  # TUNING (not in GDD) strike pose, Captain Vandermere: a ghostly arm and spectral cutlass lunging forward out of the helm in a stab (Gravewatch boss-poses)
+	"bosses/vargr": {3: "strike"},  # TUNING (not in GDD) strike pose, Vargr: mid-lunge (Gravewatch boss-poses)
+	"bosses/isolde": {3: "strike"},  # TUNING (not in GDD) strike pose, Isolde Vane: thrusting one hand forward and casting a hex (Gravewatch boss-poses)
+	"bosses/carmilla": {3: "strike"},  # TUNING (not in GDD) strike pose, Queen Carmilla: one clawed hand raked forward in a vicious swipe (Gravewatch boss-poses)
 }

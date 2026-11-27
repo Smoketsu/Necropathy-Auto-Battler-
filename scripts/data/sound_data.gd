@@ -35,4 +35,6 @@ const SOUNDS: Dictionary = {
 	"player_death": {"volume_db": -7.0, "max_voices": 1, "min_interval": 1000, "pitch_var": 0.0},  # TUNING (not in GDD) a lost wave
 	"panel_open": {"volume_db": -23.0, "max_voices": 1, "min_interval": 80, "pitch_var": 0.04},  # TUNING (not in GDD) a menu opens (UiMotion)
 	"panel_close": {"volume_db": -25.0, "max_voices": 1, "min_interval": 80, "pitch_var": 0.04},  # TUNING (not in GDD) a menu closes (UiMotion)
+	"corpse_burst": {"volume_db": -16.0, "max_voices": 2, "min_interval": 90, "pitch_var": 0.1},  # TUNING (not in GDD) kegs, broadsides, blood pools
+	"rogue_dash": {"volume_db": -20.0, "max_voices": 2, "min_interval": 80, "pitch_var": 0.1},  # TUNING (not in GDD) dashes, leaps, lunges, hooks
 }

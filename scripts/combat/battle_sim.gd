@@ -55,6 +55,18 @@ var syn_hits: Array = []
 ## Last Rites (Ossuary, set by Descent.begin()): true until the first undead to
 ## fall this wave is spared at 1 HP (CombatResolver.kill()). Default off.
 var last_rites: bool = false
+## Act id of this fight (CampaignData.ACTS; from the wave in campaign order unless given).
+var act: String = ""
+## The act's shared rule (ActRule, scripts/combat/act_rules/<act>.gd; null = none, Act I).
+var rule: ActRule = null
+## The act's rule_args (CampaignData.ACTS row; {} without a rule).
+var rule_args: Dictionary = {}
+## True when this wave has the act's rule at full strength (waves 6-9 of a stage).
+var rule_full: bool = false
+## The act rule's counters this fight (e.g. "boarders", "blood_healed"; read by the autotest).
+var rule_stats: Dictionary = {}
+## Enemies still to arrive (held boarders, called crews): the fight cannot be won while > 0.
+var pending: int = 0
 ## Delayed effects (telegraphed blows, landing boulders): Array of [due tick, Callable],
 ## in scheduling order; run by step() after the units act (later()).
 var _later: Array = []
@@ -70,12 +82,20 @@ var _buf: Array = []
 ## (Descent.sim_board(), from MetaModifiers): hp_mult (x HP), dmg_mult (x
 ## damage), armour_add (+ armour fraction), rite_gain (Rite charge x; Spirit
 ## multiplies on top); absent = neutral. The undead board's
-## synergies are applied once here (Synergies.setup()).
-func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int) -> void:
+## synergies are applied once here (Synergies.setup()). `p_act` = the act whose
+## rule applies ("" = the wave's act in campaign order); the act rule may hold
+## back part of the enemy board (ActRule.board()).
+func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int, p_act: String = "") -> void:
 	wave = p_wave
 	rng.seed = run_seed ^ p_wave
+	act = p_act if p_act != "" else String(Campaign.locate(p_wave)["act"])
+	rule = ActRule.for_act(act)
 	for e: Dictionary in board:
 		_add_unit(BattleUnit.UNDEAD, e, UnitData.UNITS[e["kind"]])
+	if rule != null:
+		rule_args = Campaign.act_row(act).get("rule_args", {})
+		rule_full = ActRule.full_at(p_wave, act)
+		enemy_board = rule.board(self, enemy_board)
 	for e: Dictionary in enemy_board:
 		_add_unit(BattleUnit.ENEMY, e, EnemyData.KINDS[e["kind"]])
 	Synergies.setup(self, board)
@@ -298,7 +318,7 @@ func _check_end() -> void:
 	for u: BattleUnit in units:
 		if u.alive:
 			alive[u.side] += 1
-	if alive[BattleUnit.ENEMY] == 0:
+	if alive[BattleUnit.ENEMY] == 0 and pending <= 0:
 		done = true
 		winner = BattleUnit.UNDEAD
 	elif alive[BattleUnit.UNDEAD] == 0:

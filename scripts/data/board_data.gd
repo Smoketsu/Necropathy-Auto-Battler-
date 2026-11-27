@@ -60,6 +60,17 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "corpse_catapult", "cell": Vector2i(3, 3)},
 		{"kind": "mender", "cell": Vector2i(5, 3)},
 	],  # TUNING (not in GDD)
+	# The four act-unlocked classes (Powder Wraith, Blood Spawn, Bone Golem, Fallen Seraph) beside a core.
+	"unlocks": [
+		{"kind": "bone_golem", "cell": Vector2i(3, 0)},
+		{"kind": "warrior", "cell": Vector2i(2, 0)},
+		{"kind": "blood_spawn", "cell": Vector2i(4, 0)},
+		{"kind": "powder_wraith", "cell": Vector2i(1, 1)},
+		{"kind": "powder_wraith", "cell": Vector2i(5, 1)},
+		{"kind": "fallen_seraph", "cell": Vector2i(3, 2)},
+		{"kind": "mender", "cell": Vector2i(2, 3)},
+		{"kind": "archer", "cell": Vector2i(4, 3)},
+	],  # TUNING (not in GDD)
 	# The same twelve at two stars (x1.8, GDD §3.3): 13 of the 14 Bonds on (no Golem yet).
 	"bonds": [
 		{"kind": "bone_hound", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},

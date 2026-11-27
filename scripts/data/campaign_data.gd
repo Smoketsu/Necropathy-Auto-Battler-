@@ -1,9 +1,12 @@
 ## CampaignData: the campaign's acts and stages (GDD §2.2, §7.1, §7.3). Each act
 ## is three stages of 10 waves; each stage has its name, floor, enemy table,
-## miniboss (wave 5) and boss (wave 10). Act I (the Crimson Covenant) is built;
-## the other 14 acts are new ACTS rows + STAGES rows (their kinds in their own
-## enemy data file). Campaign (scripts/enemies/campaign.gd) maps a wave to its
-## act / stage and FormationBuilder reads the stage. Data only, no logic.
+## miniboss (wave 5) and boss (wave 10). Act I (the Crimson Covenant) lives
+## here (COVENANT_ACTS, COVENANT_STAGES); every later act is ONE data file
+## scripts/data/acts/<act_id>_act_data.gd (consts ACT, STAGES, KINDS) listed
+## once in ACT_FILES. ACTS / STAGES are the merged lists every reader uses,
+## built once at load by the two merge helpers at the end (the only code here).
+## Campaign (scripts/enemies/campaign.gd) maps a wave to its act / stage and
+## FormationBuilder reads the stage.
 class_name CampaignData
 extends RefCounted
 
@@ -15,7 +18,9 @@ extends RefCounted
 ##   rule       — the act's shared rule in words (GDD §5.2).
 ##   rule_kinds — enemy kinds that carry the rule: their weight is x RULE_WEIGHT_MULT
 ##                in waves RULE_FULL_FROM..RULE_FULL_TO ("the act's rule at full strength").
-const ACTS: Array[Dictionary] = [
+##   rule_args  — optional: the act rule's numbers (ActRule script
+##                scripts/combat/act_rules/<id>.gd, switched on by the act id; keys there).
+const COVENANT_ACTS: Array[Dictionary] = [
 	{
 		"id": "covenant", "name": "the Crimson Covenant", "numeral": "I",  # GDD §7.3
 		"stages": ["graveyard", "crimson_march", "sanctum"],  # GDD §2.2
@@ -35,7 +40,7 @@ const ACTS: Array[Dictionary] = [
 ##   opening  — optional: wave in stage -> [min, max] enemies, overriding
 ##              FormationData.COUNTS (the first stage's gentle start, DECISIONS C10).
 ##   opening_mult — optional: wave in stage -> HP / damage multiplier of those waves (0..1).
-const STAGES: Dictionary = {
+const COVENANT_STAGES: Dictionary = {
 	"graveyard": {
 		"name": "the Desecrated Graveyard", "floor": "tiles/graveyard",  # GDD §2.2
 		"miniboss": "inquisitor", "boss": "alaric",  # GDD §7.2; miniboss DECISIONS C5
@@ -79,3 +84,31 @@ const RULE_WEIGHT_MULT: float = 2.5  # TUNING (not in GDD) GDD §7.1 "the act's 
 const RULE_FULL_FROM: int = 6  # GDD §7.1
 ## See RULE_FULL_FROM.
 const RULE_FULL_TO: int = 9  # GDD §7.1
+
+## Later acts' data files in campaign order, ONE line per act (each script has
+## const ACT (an ACTS row), STAGES (its three stage rows) and KINDS (its enemy rows)).
+const ACT_FILES: Array = [
+	preload("res://scripts/data/acts/corsair_act_data.gd"),  # Act II, the Black Tide
+	preload("res://scripts/data/acts/court_act_data.gd"),  # Act III, the Sanguine Court
+]
+
+## Every act in campaign order: Act I's row, then each ACT_FILES script's ACT.
+static var ACTS: Array[Dictionary] = _merged_acts()
+## Every stage id -> row: Act I's, then each ACT_FILES script's STAGES.
+static var STAGES: Dictionary = _merged_stages()
+
+
+## COVENANT_ACTS + every ACT_FILES ACT row (load-time merge).
+static func _merged_acts() -> Array[Dictionary]:
+	var out: Array[Dictionary] = COVENANT_ACTS.duplicate()
+	for f: GDScript in ACT_FILES:
+		out.append(f.get_script_constant_map()["ACT"])
+	return out
+
+
+## COVENANT_STAGES + every ACT_FILES STAGES (load-time merge).
+static func _merged_stages() -> Dictionary:
+	var out: Dictionary = COVENANT_STAGES.duplicate()
+	for f: GDScript in ACT_FILES:
+		out.merge(f.get_script_constant_map()["STAGES"])
+	return out

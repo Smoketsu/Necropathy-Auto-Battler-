@@ -37,6 +37,26 @@ Open the project and press Play: a fresh descent starts on the main screen.
 
 There are no saves yet: each launch is a new descent. The M1 battle view
 prototype is still there: `-- --view-board=bonds --view-wave=10 --view-seed=1 --view-speed=1`.
+Open the project and press Play: a fixed test board (three Skeleton Warriors,
+a Crypt Warder, an Undead Mage, two Skeletal Archers, a Grave Mender) fights
+Covenant formations wave after wave. A win advances the wave, a loss drops
+back one; the next wave starts by itself after 2 s. The button in the top bar
+cycles the watch speed 1x / 2x / 4x. Act I content (milestone 2): the twelve
+base classes with their Rites, the seven Kinships and fourteen Bonds
+(`scripts/combat/synergies.gd`), Act I's three stages (waves 1-30, then they
+wrap) with their own enemy tables, three minibosses and Sir Alaric, Marshal
+Vael and Grand Inquisitor Seraphine with telegraphed attacks and phases.
+Acts II and III (waves 31-90, then the campaign wraps): the Black Tide (the
+Smuggler's Cutter, the Treasure Galleon, the Maelstrom; its rule Boarding
+lands part of each wave on your flank after 5 s) and the Sanguine Court
+(Ravensmoor, the Witchwood, Castle Sanguis; Bloodfeast heals enemies on hit),
+each stage with its own floor, enemy table, miniboss and boss (Captain Crow,
+Admiral Marrec, Captain Vandermere, Vargr, Isolde Vane, Queen Carmilla and
+the Elder), plus four act-unlocked classes (Powder Wraith, Blood Spawn, Bone
+Golem, Fallen Seraph). View flags: `-- --view-board=bonds --view-wave=10
+--view-seed=1 --view-speed=1 [--view-mult=X]` (`--view-mult` scales the board
+to watch late bosses, e.g. `--view-wave=90 --view-seed=2 --view-mult=150`
+reaches the Elder).
 
 Under the hood every fight is a `BattleSim`: both armies are one unit type,
 stepped at a fixed 20 ticks/s, seeded `run_seed ^ wave`, with no nodes, so it
@@ -54,8 +74,12 @@ tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + see
 The autotest prints one line per wave (result, ticks, survivors, enemy count,
 damage dealt by each side, Rites cast), a summary, a checksum of every
 wave's final state, the board's kinships and bonds, Rites by class and one
-line per miniboss / boss (phases reached, specials cast, result). It never
-touches `user://`.
+line per miniboss / boss (phases reached, specials cast, result) and the act
+rules' counters (`act rules: boarders=N blood_healed=X`). It never touches
+`user://`. Late bosses: `--wave-from=40 --waves=1 --board=bonds
+--board-mult=4` (Crow), `--wave-from=90 --waves=1 --seed=2 --board=bonds
+--board-mult=150` (Carmilla and the Elder); the `unlocks` board fields the four
+act-unlocked classes.
 
 ### Baseline (seed 1, default board, 10 waves)
 
@@ -122,9 +146,12 @@ the best wave every 50 fights and a checksum. Baselines, 300 fights (Act I
 repeats past wave 30, prices x1.35 per lap):
 
 ```
-seed 1: best_wave=59 boss_first_clears=10@40 20@59 30@130 40@172 50@214 wall=wave 30 checksum=4273193034
-seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave 40 checksum=1131747795
+seed 1: best_wave=59 boss_first_clears=10@40 20@59 30@130 40@143 50@243 wall=wave 50 checksum=1372482404
+seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@147 50@234 wall=wave 50 checksum=924087088
 ```
+(Acts II-III changed them: waves 31+ are the Black Tide, so the waves past 30
+are Crow at 40 and Marrec at 50 instead of Act I's second lap. Before:
+seed 1 checksum=4273193034, seed 2 checksum=1131747795.)
 
 ### Meta layer (logic only, milestone 3)
 
@@ -135,8 +162,12 @@ godot --headless -- --autotest --bot --descents=4 --seed=1       # Reckons and b
 Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
 last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
 Profane Oath. The multi-descent bot's table and the tuning are in
-`docs/BALANCE.md`. Baselines, 3 descents: seed 1 best waves 59 / 89 / 99
-checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
+`docs/BALANCE.md`. Baselines with Acts II-III, 4 descents: seed 1 best waves
+59 / 77 / 79 / 99 (walls: Vandermere 60, Vargr's stage 78, Isolde 80, Isolde
+80 beaten in descent 4) checksum=975628690; seed 2 59 / 79 / 79 / 99
+checksum=314508010; 3 descents seed 3: 59 / 69 / 88 checksum=4074614526.
+(Before Acts II-III, 3 descents on Act I laps: seed 1 59 / 89 / 99
+checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.)
 
 ## Tree
 
@@ -163,6 +194,9 @@ checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
 ## Known limits
 
 - Only Act I's three stages exist. The portrait (phone) layout is not built.
+- The shop, bench, stars, levels and Bone exist as logic only (no screen yet);
+  saves, offline, Reckoning and the Ossuary exist as logic only too (no menus
+  yet). Acts I-III exist (waves 1-90; past 90 the campaign wraps to Act I).
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web build was checked in headless Chromium (desktop and an 844 x 390

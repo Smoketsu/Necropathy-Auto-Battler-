@@ -14,8 +14,9 @@
 ##   x target's "dmg_in" statuses x target's synergy guard (Synergies.guard_mult())
 ##   x target's trait / kit (EnemyTrait.incoming(): a frontal shield)
 ##   x (1 - armour)
-##   -> barrier absorbs first -> HP -> Rite charge -> on-hit rules (row
-##   "hit_status", Synergies.on_hit()) -> kill at 0.
+##   -> barrier absorbs first -> HP -> Rite charge -> the act rule
+##   (ActRule.on_dealt(): Bloodfeast) -> kill at 0 (then the dead unit's
+##   EnemyTrait.on_death()) -> on-hit rules (row "hit_status", Synergies.on_hit()).
 ## A later rule (kinship, Bond, act rule) adds ONE factor here, in this order.
 class_name CombatResolver
 extends RefCounted
@@ -53,6 +54,8 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		src.dealt += absorbed + lost
 	if sim.record_events:
 		sim.emit({"type": "hit", "src": src.id if src != null else -1, "dst": dst.id, "amount": absorbed + lost, "crit": crit, "area": area, "dot": dot})
+	if sim.rule != null:  # The act's rule (Bloodfeast heals the attacker).
+		sim.rule.on_dealt(sim, src, dst, absorbed + lost, dot)
 	if dst.hp <= 0.0:
 		kill(sim, dst, src)
 	if src != null and not dot and dst.alive:
@@ -191,3 +194,5 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 	if sim.record_events:
 		sim.emit({"type": "death", "src": src.id if src != null else -1, "dst": dst.id})
 	Synergies.on_death(sim, dst, src)
+	if dst.kit != null:  # Its own death rule (a keg that bursts, a blood pool).
+		dst.kit.on_death(sim, dst)

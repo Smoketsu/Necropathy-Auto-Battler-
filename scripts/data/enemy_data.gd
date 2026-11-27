@@ -1,6 +1,7 @@
 ## EnemyData: the enemy kinds (GDD §5.2, §7). Each stage's enemy table, miniboss
 ## and boss live in CampaignData.STAGES. A later act puts its kinds in its own
-## data file and merges them here with one line.
+## data file (const KINDS of scripts/data/acts/<act_id>_act_data.gd, listed in
+## CampaignData.ACT_FILES); KINDS at the end is Act I's rows merged with theirs at load.
 ## Rows use exactly UnitData's keys (documented there: "trait", "kit" and their
 ## args are the enemy-only ones), plus:
 ##   rank   — "fodder" | "elite" | "miniboss" | "boss" (boss_half statuses, boss
@@ -12,8 +13,8 @@
 class_name EnemyData
 extends RefCounted
 
-## Kind id -> row (UnitData keys + rank).
-const KINDS: Dictionary = {
+## Act I's kind id -> row (UnitData keys + rank).
+const COVENANT_KINDS: Dictionary = {
 	# Necropathy: "Weak basic infantry, mass waves."
 	"recruit": {
 		"name": "Covenant Recruit", "sprite": "enemies/recruit", "role": "skirmisher", "rank": "fodder",
@@ -232,3 +233,14 @@ const KINDS: Dictionary = {
 		},
 	},
 }
+
+## Every enemy kind id -> row: COVENANT_KINDS, then each CampaignData.ACT_FILES script's KINDS.
+static var KINDS: Dictionary = _merged()
+
+
+## COVENANT_KINDS + every act file's KINDS (load-time merge).
+static func _merged() -> Dictionary:
+	var out: Dictionary = COVENANT_KINDS.duplicate()
+	for f: GDScript in CampaignData.ACT_FILES:
+		out.merge(f.get_script_constant_map()["KINDS"])
+	return out
