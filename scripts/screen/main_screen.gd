@@ -348,7 +348,7 @@ func act_buy(i: int) -> String:
 	Sfx.play("purchase")
 	for u: Dictionary in s.units:
 		if before.has(int(u["uid"])) and int(u["stars"]) > int(before[int(u["uid"])]):
-			top.banner("%s · %d stars" % [String(UnitData.UNITS[u["kind"]]["name"]), int(u["stars"])], ScreenData.GOLD)
+			top.banner("%s · %d stars" % [String(Evolutions.row(u)["name"]), int(u["stars"])], ScreenData.GOLD)
 			Sfx.play("summon_rise")
 	_changed()
 	return ""
@@ -362,7 +362,7 @@ func move_reason(uid: int, target: Dictionary) -> String:
 	var from_board := int(u["slot"]) < 0  # It stands on the board now.
 	if fighting() and (from_board or target.has("cell")):
 		return String(ScreenData.WORDS["locked_board"])
-	if target.has("cell") and not from_board and s.unit_at(target["cell"]).is_empty() and s.board_units().size() >= s.army_cap():
+	if target.has("cell") and not s.fits(uid, target["cell"]):
 		return String(ScreenData.WORDS["cap"])
 	return ""
 
@@ -393,7 +393,7 @@ func act_sell(uid: int) -> String:
 	if fighting() and int(u["slot"]) < 0:
 		_changed(false)
 		return _refuse(String(ScreenData.WORDS["locked_board"]))
-	var name_s := String(UnitData.UNITS[u["kind"]]["name"])
+	var name_s := String(Evolutions.row(u)["name"])
 	var v := Shop.sell(s, uid)
 	if selected == uid:
 		selected = -1
@@ -577,11 +577,18 @@ func show_unit_detail(uid: int, rect: Rect2) -> void:
 	if u.is_empty() or dragging >= 0:
 		hide_detail()
 		return
-	var lines := unit_lines(String(u["kind"]), int(u["stars"]), Descent.unit_mult(s, u))
+	var lines := unit_lines(String(u["kind"]), int(u["stars"]), Descent.unit_mult(s, u), Evolutions.row(u))
+	if s.sitting_out().has(uid):
+		lines.append(String(ScreenData.WORDS["sits_out"]))
+	if not (u.get("sigils", []) as Array).is_empty():
+		var names := PackedStringArray()  # Its sigils' names.
+		for g: String in u["sigils"]:
+			names.append(String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g)
+		lines.append("Sigils: %s" % ", ".join(names))
 	lines.append("Sell +%s" % NumFmt.short(Shop.sell_value(s, uid)))
 	for h: Callable in unit_card_hooks:
 		lines.append_array(h.call(uid))
-	detail.show_lines(String(UnitData.UNITS[u["kind"]]["name"]), ScreenData.GOLD, lines, rect)
+	detail.show_lines(String(Evolutions.row(u)["name"]), ScreenData.GOLD, lines, rect)
 
 
 ## Detail card of shop offer `i`.
@@ -618,9 +625,11 @@ static func _odds_text(lv: int) -> String:
 	return "/".join(od)
 
 
-## The unit card's lines for class `kind` at `stars` with multiplier `mult` applied.
-func unit_lines(kind: String, stars: int, mult: float) -> Array:
-	var row: Dictionary = UnitData.UNITS[kind]
+## The unit card's lines for class `kind` at `stars` with multiplier `mult`
+## applied; `row` = the row it fights with (an evolved unit's Evolutions.row(); {} = the class row).
+func unit_lines(kind: String, stars: int, mult: float, row: Dictionary = {}) -> Array:
+	if row.is_empty():
+		row = UnitData.UNITS[kind]
 	var kn := String(row.get("kinship", ""))
 	var lines: Array = [
 		"%d-star · Lv %d · Tier %d" % [stars, s.class_level(kind), Shop.tier_of(kind)],
@@ -674,6 +683,8 @@ func _on_fight_done() -> void:
 	else:
 		top.banner(String(ScreenData.WORDS["dawn" if sim.timed_out else "defeat"]) + pay, ScreenData.CRIMSON)
 		Sfx.play("player_death")
+	for g: String in res.get("sigils", []):  # Sigils dropped (Part I; equipped elsewhere).
+		top.banner("%s: %s" % [String(ScreenData.WORDS["sigil"]), String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g], ScreenData.GOLD)
 	for k: String in _open_classes():
 		if not open_before.has(k):
 			top.banner("New: %s" % String(UnitData.UNITS[k]["name"]), ScreenData.SOUL)
@@ -861,7 +872,7 @@ func _check_actions() -> void:
 			act_reroll()
 		tries += 1
 	_expect(s.units.any(func(u: Dictionary) -> bool: return int(u["stars"]) >= 2), "a merge to 2 stars")
-	while s.board_units().size() < s.army_cap() and not s.bench_units().is_empty():
+	while s.board_cost() < s.army_cap() and not s.bench_units().is_empty():
 		var free := Vector2i(-1, -1)  # A free board cell.
 		for c in BoardData.COLS:
 			if s.unit_at(Vector2i(c, 3)).is_empty():

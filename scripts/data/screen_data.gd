@@ -61,6 +61,8 @@ const SHOP_BUTTON_H: float = 34.0  # TUNING (not in GDD)
 const UNIT_ICON_PX: float = 40.0  # TUNING (not in GDD)
 ## Top of the unit icon inside a bench slot (layout px).
 const BENCH_ICON_TOP: float = 8.0  # TUNING (not in GDD)
+## Px the gold ring of an evolved unit reaches past its icon box (bench, sitting-out cells). Range 0-8.
+const EVO_RING_GROW: float = 3.0  # TUNING (not in GDD) gold = evolution (UI colour rule)
 ## Bench star pip size and gap (layout px).
 const BENCH_PIP_PX: float = 14.0  # TUNING (not in GDD)
 ## See BENCH_PIP_PX.
@@ -192,6 +194,7 @@ const WORDS: Dictionary = {
 	"locked_board": "Board locked until the wave ends", "empty_board": "Place a unit first", "top": "Top level",
 	"sold_out": "None left", "place_hint": "Place, then Fight", "pushing": "Pushing next wave",
 	"wait": "After this wave",
+	"sits_out": "Sits out: over the Army Cap", "sigil": "Sigil",
 }
 
 ## Stat key (RunState.class_preview()) -> its short name in the class panel.

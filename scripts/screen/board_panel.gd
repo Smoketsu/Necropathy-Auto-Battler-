@@ -12,7 +12,7 @@ var screen: MainScreen = null
 var view: BattleView = null
 ## Board cell slots by cell (Vector2i -> UnitSlot).
 var cells: Dictionary = {}
-## Army Cap readout ("Army 2/3 · Lv 1").
+## Army Cap readout ("Army 2/3 · Lv 1": the board's cost / the cap; crimson when over it).
 var _army: Label = null
 ## Phase readout under it ("Next wave" / "Fighting").
 var _phase: Label = null
@@ -49,9 +49,11 @@ func build(scr: MainScreen) -> void:
 ## Re-reads the state.
 func refresh() -> void:
 	var s := screen.s
-	var n := s.board_units().size()
+	var n := s.board_cost()  # Army Cap used (an evolved unit costs 2).
 	_army.text = "Army %d/%d · Lv %d" % [n, s.army_cap(), s.necro_level]
-	_army.add_theme_color_override("font_color", ScreenData.GOLD if n == s.army_cap() else UiTheme.TEXT)
+	_army.add_theme_color_override("font_color", ScreenData.CRIMSON if n > s.army_cap() else (ScreenData.GOLD if n == s.army_cap() else UiTheme.TEXT))
 	_phase.text = "Fighting: board locked" if screen.fighting() else "Wave %d ahead" % s.wave
+	var out := s.sitting_out()  # Uids over the cap (drawn dimmed: they do not fight).
 	for u: UnitSlot in cells.values():
+		u.modulate.a = ScreenData.INACTIVE_ALPHA if out.has(u.unit_uid()) else 1.0
 		u.queue_redraw()

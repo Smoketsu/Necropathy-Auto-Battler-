@@ -39,6 +39,12 @@ static func row(e: Dictionary) -> Dictionary:
 	return _rows[evo]
 
 
+## Icon stem (assets/sprites/icons/<stem>.png) of owned unit `u`: its evolution's id, else its class.
+static func icon(u: Dictionary) -> String:
+	var evo := String(u.get("evo", ""))
+	return evo if evo != "" else String(u["kind"])
+
+
 ## Army Cap unit `u` takes on the board (2 when evolved, else 1).
 static func cap_cost(u: Dictionary) -> int:
 	return EvolutionData.CAP_COST if String(u.get("evo", "")) != "" else 1

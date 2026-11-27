@@ -198,8 +198,7 @@ func place(uid: int, cell: Vector2i) -> bool:
 	var other := unit_at(cell)  # Unit already on the target cell.
 	if other == u:
 		return true
-	var from_bench := int(u["slot"]) >= 0  # Coming from the bench.
-	if from_bench and board_cost() - (0 if other.is_empty() else Evolutions.cap_cost(other)) + Evolutions.cap_cost(u) > army_cap():
+	if not fits(uid, cell):
 		return false
 	if not other.is_empty():
 		other["slot"] = u["slot"]
@@ -207,6 +206,17 @@ func place(uid: int, cell: Vector2i) -> bool:
 	u["slot"] = -1
 	u["cell"] = [cell.x, cell.y]
 	return true
+
+
+## True when moving unit `uid` onto `cell` keeps the board's cost within the
+## Army Cap (a board unit moving or a swap that does not raise the cost always
+## fits). The one cap test: place() and the main screen's move_reason() ask it.
+func fits(uid: int, cell: Vector2i) -> bool:
+	var u := unit(uid)
+	if u.is_empty() or int(u["slot"]) < 0:
+		return true
+	var other := unit_at(cell)  # Unit swapped back to the bench.
+	return board_cost() - (0 if other.is_empty() else Evolutions.cap_cost(other)) + Evolutions.cap_cost(u) <= army_cap()
 
 
 ## Moves unit `uid` to bench slot `slot` (-1 = the lowest free slot), swapping

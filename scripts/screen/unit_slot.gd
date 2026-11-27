@@ -86,7 +86,7 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	if uid < 0:
 		return null
 	var u := screen.s.unit(uid)
-	var prev := IconArt.make(String(u["kind"]), ScreenData.UNIT_ICON_PX)  # Follows the pointer.
+	var prev := IconArt.make(Evolutions.icon(u), ScreenData.UNIT_ICON_PX)  # Follows the pointer.
 	prev.position = -Vector2.ONE * ScreenData.UNIT_ICON_PX * 0.5
 	var holder := Control.new()  # Centres the icon on the pointer.
 	holder.add_child(prev)
@@ -109,8 +109,17 @@ func _draw() -> void:
 	if not is_board() and uid >= 0:
 		var u := screen.s.unit(uid)
 		var ip := ScreenData.UNIT_ICON_PX  # Icon box (px).
-		SpriteBank.draw_icon_art(self, String(u["kind"]), Rect2((size.x - ip) * 0.5, ScreenData.BENCH_ICON_TOP, ip, ip))
+		var box := Rect2((size.x - ip) * 0.5, ScreenData.BENCH_ICON_TOP, ip, ip)  # Icon rect.
+		_draw_evo_ring(u, box)
+		SpriteBank.draw_icon_art(self, Evolutions.icon(u), box)
 		_draw_pips(int(u["stars"]), Vector2(size.x * 0.5, size.y - ScreenData.BENCH_PIP_BOTTOM))
+	elif is_board() and uid >= 0 and screen.s.sitting_out().has(uid):
+		# Over the Army Cap: not in the fight (nor the preview), so its icon shows here (dimmed by BoardPanel).
+		var u := screen.s.unit(uid)
+		var ip := ScreenData.UNIT_ICON_PX  # Icon box (px).
+		var box := Rect2((size - Vector2(ip, ip)) * 0.5, Vector2(ip, ip))  # Icon rect.
+		_draw_evo_ring(u, box)
+		SpriteBank.draw_icon_art(self, Evolutions.icon(u), box)
 	var over := ""  # Cell overlay to draw.
 	if uid >= 0 and uid == screen.selected:
 		over = ScreenData.CELL_SELECT
@@ -123,6 +132,13 @@ func _draw() -> void:
 	var tex := SpriteBank.texture(over) if over != "" else null
 	if tex != null:
 		draw_texture_rect(tex, r, false)
+
+
+## An evolved unit's gold ring behind its icon in `box` (BattleVfxData.EVO_RIM, the battle view's rim colour).
+func _draw_evo_ring(u: Dictionary, box: Rect2) -> void:
+	var ring := SpriteBank.texture("td/range_ring") if String(u.get("evo", "")) != "" else null
+	if ring != null:
+		draw_texture_rect(ring, box.grow(ScreenData.EVO_RING_GROW), false, BattleVfxData.EVO_RIM)
 
 
 ## Star pips centred on `c` (the bench; board units show theirs under the sprite).
