@@ -125,6 +125,7 @@ const STATUSES: Dictionary = {
 	"exposed": {"dmg_in": 1.3},  # TUNING (not in GDD) Necropathy Eclipse: +30% damage taken after the darkness
 	"eclipse_slow": {"move": 0.4},  # TUNING (not in GDD) Necropathy Eclipse on bosses: slowed 60% (never frozen)
 	"windup": {"stops": true, "buff": true},  # TUNING (not in GDD) a boss / miniboss winding up or dashing (BossKit): no walking, no blows
+	"charmed": {},  # TUNING (not in GDD) a MARK: the unit fights for the other side while it lasts (CombatResolver.charm(): Temptation, the Succubus, Lilith, Moloch)
 }
 
 # --- DoTs (bleed) ------------------------------------------------------------------------------

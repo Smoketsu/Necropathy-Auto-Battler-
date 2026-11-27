@@ -62,6 +62,27 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.5, "damage": 1.3, "heal": 1.4},  # TUNING (not in GDD)
 		"set": {"ward": 20.0},  # TUNING (not in GDD) heals AND wards (the Warder's 14 x 1.4)
 		"rite_args": {"heal": 18.0, "radius_tiles": 5.0}},  # TUNING (not in GDD)
+	# Act units of Acts IV-V and VIII-IX (Necropathy summon_evolution_data.gd pairings; DECISIONS A8-3, A9-3).
+	"black_paragon": {"from": "fallen_hero", "name": "Black Paragon", "sprite": "summons/black_paragon", "sigil": "origin_story",
+		"mult": {"hp": 1.5, "damage": 1.35},  # Necropathy black_paragon mult (max_hp 1.5, damage 1.35)
+		"set": {"radius": 13.0},  # Necropathy radius 13
+		"rite_args": {"chain": 1, "stun_s": 0.6, "radius_tiles": 2.2}},  # Necropathy chain_slams 1, slam_stun 0.6, slam_radius x1.2
+	"oni_lord": {"from": "bound_oni", "name": "Oni Lord", "sprite": "summons/oni_lord", "sigil": "onis_resolve",
+		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy oni_lord mult (max_hp 1.4, damage 1.3)
+		"set": {"radius": 17.0, "mass": 8.0},  # Necropathy radius 17; mass TUNING (block_mass 10)
+		"rite_args": {"quake_r_tiles": 2.8, "quake_frac": 0.5}},  # Necropathy quake_radius 92 px, quake_fraction 0.5
+	"legion_of_tartarus": {"from": "myrmidon_shade", "name": "Legion of Tartarus", "sprite": "summons/legion_of_tartarus", "sigil": "myrmidon_oath",
+		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy legion_of_tartarus mult (max_hp 1.4, damage 1.3)
+		"set": {"radius": 11.0, "mass": 3.5, "armour": 0.25},  # Necropathy radius 11; mass / armour TUNING (harder shields)
+		"rite_args": {"pierce_n": 3, "pierce_frac": 0.8, "grip_s": 1.0, "wall_s": 3.5}},  # Necropathy pierce_count 2 (+1), grip_time 1.0; wall TUNING (wall_cut 0.45)
+	"lilim_matriarch": {"from": "succubus", "name": "Lilim Matriarch", "sprite": "summons/lilim_matriarch", "sigil": "sweet_surrender",
+		"mult": {"hp": 1.35, "damage": 1.3},  # Necropathy lilim_matriarch mult (max_hp 1.35, damage 1.3)
+		"set": {"radius": 12.0},  # Necropathy radius 12
+		"rite_args": {"charm_targets": 2, "spread_tiles": 2.8}},  # Necropathy charm_targets 2, charm_spread 90 px
+	"prince_of_hell": {"from": "archfiend", "name": "Prince of Hell", "sprite": "summons/prince_of_hell", "sigil": "crown_of_horns",
+		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy prince_of_hell mult (max_hp 1.4, damage 1.3)
+		"set": {"radius": 17.0, "mass": 9.0},  # Necropathy radius 17; mass TUNING (block_mass 10)
+		"rite_args": {"arc_deg": 180.0, "weaken_s": 3.0}},  # Necropathy cleave_arc 180 (a full circle), dread_duration 3
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").

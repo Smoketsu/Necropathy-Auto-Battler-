@@ -223,6 +223,43 @@ static func revive(sim: BattleSim, u: BattleUnit, frac: float) -> void:
 		sim.emit({"type": "reassemble", "src": -1, "dst": u.id})
 
 
+## Charms `dst` for `seconds` (Temptation, the Succubus's kiss, Lilith, Moloch's
+## swallow; Acts VIII-IX): the one charm path. Its side flips, so it fights for
+## the other army (every side test reads `side`), then flips back when the charm
+## ends (a later charm extends it). Bosses, minibosses and the last living unit
+## of a side (a charm alone never ends a fight) are never charmed; a
+## Constructs status guard stops it ("charmed" is not a buff). Targets on it and
+## its own target are dropped both times. False when nothing happened.
+## u.vars: "charm_home" (its real side while charmed), "charm_until" (end tick).
+static func charm(sim: BattleSim, src: BattleUnit, dst: BattleUnit, seconds: float) -> bool:
+	if dst == null or not dst.alive or seconds <= 0.0 or String(dst.row.get("rank", "")) in ["boss", "miniboss"]:
+		return false
+	if not dst.vars.has("charm_home") and sim.survivors(dst.side) <= 1:  # Never the last of its side: a charm alone never ends a fight.
+		return false
+	apply_status(sim, src, dst, "charmed", seconds)
+	if not has_status(sim, dst, "charmed"):
+		return false
+	dst.vars["charm_until"] = int(dst.statuses["charmed"][0])
+	if not dst.vars.has("charm_home"):
+		dst.vars["charm_home"] = dst.side
+		dst.side = BattleUnit.ENEMY if dst.side == BattleUnit.UNDEAD else BattleUnit.UNDEAD
+		_drop_targets(sim, dst)
+	sim.later(seconds, func() -> void:
+		if dst.vars.has("charm_home") and sim.tick >= int(dst.vars["charm_until"]):
+			dst.side = int(dst.vars["charm_home"])
+			dst.vars.erase("charm_home")
+			_drop_targets(sim, dst))
+	return true
+
+
+## Clears `u`'s target and every target on `u` (it just changed sides).
+static func _drop_targets(sim: BattleSim, u: BattleUnit) -> void:
+	u.target = null
+	for o: BattleUnit in sim.units:
+		if o.target == u:
+			o.target = null
+
+
 ## Removes `u` without a death (a Grave Tide Risen crumbling): no kill
 ## credit, no death rules. Emits "death" with no source.
 static func unsummon(sim: BattleSim, u: BattleUnit) -> void:

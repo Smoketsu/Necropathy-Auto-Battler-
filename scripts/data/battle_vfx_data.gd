@@ -154,9 +154,10 @@ const DEATH_TIME: float = 0.5  # TUNING (not in GDD)
 # --- Act I content: statuses, bosses, telegraphs (DECISIONS C11) ---------------------------
 
 ## Status marks in priority order: the first active one tints the body and shows its icon.
-const STATUS_ORDER: Array[String] = ["freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally"]  # TUNING (not in GDD)
+const STATUS_ORDER: Array[String] = ["charmed", "freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally"]  # TUNING (not in GDD)
 ## Status -> body tint (components above 1 brighten; Gravewatch TdVfxData.STATUS_TINT).
 const STATUS_TINT: Dictionary = {
+	"charmed": Color(1.45, 0.7, 1.15),  # TUNING (not in GDD) charm pink: turned against its own side (Acts VIII-IX)
 	"freeze": Color(0.55, 0.85, 1.6),  # TUNING (not in GDD) clearly iced
 	"stun": Color(1.25, 1.2, 0.8),  # TUNING (not in GDD) dazed gold
 	"chill": Color(0.75, 0.92, 1.2),  # TUNING (not in GDD) chilled blue
@@ -172,7 +173,7 @@ const STATUS_TINT: Dictionary = {
 }
 ## Status -> icon index in td/vfx_status.png (Gravewatch's 7 icons: burning, rot,
 ## cursed, slowed, frozen, weakened, charmed). A status missing here shows no icon.
-const STATUS_ICON: Dictionary = {"bleed": 0, "mark": 2, "chill": 3, "freeze": 4, "weaken": 5}  # TUNING (not in GDD)
+const STATUS_ICON: Dictionary = {"bleed": 0, "mark": 2, "chill": 3, "freeze": 4, "weaken": 5, "charmed": 6}  # TUNING (not in GDD)
 ## Status icon art size (texels) and drawn scale.
 const STATUS_ICON_PX: int = 9  # TUNING (not in GDD) art size
 ## See STATUS_ICON_PX.

@@ -48,12 +48,23 @@ const SIGILS: Dictionary = {
 		"stats": {"damage": 0.15}},  # TUNING (not in GDD) Necropathy: more damage to structures and elites
 	"dark_benediction": {"name": "Dark Benediction", "icon": "dark_benediction", "desc": "+20% HP", "global": false,
 		"stats": {"hp": 0.2}},  # TUNING (not in GDD)
+	# Evolution sigils of the act units of Acts IV-V and VIII-IX (DECISIONS A8-3, A9-3; Necropathy's paired passives).
+	"origin_story": {"name": "Origin Story", "icon": "origin_story", "desc": "+8% damage, +8% crit chance", "global": false,
+		"stats": {"damage": 0.08, "crit": 0.08}},  # TUNING (not in GDD) Necropathy: the Fallen Hero's passive
+	"onis_resolve": {"name": "Oni's Resolve", "icon": "onis_resolve", "desc": "+15% HP, +5% armour", "global": false,
+		"stats": {"hp": 0.15, "armour": 0.05}},  # TUNING (not in GDD) Necropathy: the Bound Oni's passive
+	"myrmidon_oath": {"name": "Myrmidon Oath", "icon": "myrmidon_oath", "desc": "+8% armour, +10% HP", "global": false,
+		"stats": {"armour": 0.08, "hp": 0.1}},  # TUNING (not in GDD) Necropathy: the Myrmidon Shade's passive (harder shields)
+	"sweet_surrender": {"name": "Sweet Surrender", "icon": "sweet_surrender", "desc": "+25% Rite charge", "global": false,
+		"stats": {"rite": 0.25}},  # TUNING (not in GDD) Necropathy: the Succubus's passive (longer, more charms)
+	"crown_of_horns": {"name": "Crown of Horns", "icon": "crown_of_horns", "desc": "+15% damage", "global": false,
+		"stats": {"damage": 0.15}},  # TUNING (not in GDD) Necropathy: the Archfiend's passive
 }
 
 ## Sigil ids in a fixed order (deterministic picks, the UI's inventory order).
 const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command", "soul_recycling", "unholy_resilience",
 	"bound_souls", "unholy_precision", "forbidden_knowledge", "bone_plating", "blood_scent", "mournsong", "siegecraft",
-	"dark_benediction"]  # TUNING (not in GDD)
+	"dark_benediction", "origin_story", "onis_resolve", "myrmidon_oath", "sweet_surrender", "crown_of_horns"]  # TUNING (not in GDD)
 
 ## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
 const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2
@@ -65,6 +76,8 @@ const BOSS_SIGILS: Dictionary = {
 	"alaric": "dark_command",  # TUNING (not in GDD) the Warrior's sigil first: Death Knights by Vael
 	"vael": "unholy_precision",  # TUNING (not in GDD)
 	"seraphine": "dark_benediction",  # TUNING (not in GDD) she is beaten by the clergy she fought
+	"paragon": "origin_story",  # TUNING (not in GDD) DECISIONS A8-3: the Fallen Hero's sigil from the boss that opens it
+	"amaterasu": "onis_resolve",  # TUNING (not in GDD) DECISIONS A8-3: the Bound Oni's sigil from the boss that opens it
 }
 
 ## Chance (0-1) a miniboss wave's first clear in a descent drops a random sigil.

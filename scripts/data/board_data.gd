@@ -102,6 +102,23 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
 		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
 	],  # TUNING (not in GDD)
+	# The acts45 board with the Acts VIII-IX classes in (Myrmidon Shades for the Hound
+	# and Rogue, an Archfiend for the Abomination, a Succubus for the Archer) and the
+	# Acts IV-V classes evolved (Black Paragon, Oni Lord): their Rites in a real fight.
+	"acts89": [
+		{"kind": "myrmidon_shade", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "bound_oni", "cell": Vector2i(2, 0), "stars": 3, "mult": 3.2, "evo": "oni_lord"},
+		{"kind": "archfiend", "cell": Vector2i(3, 0), "stars": 2, "mult": 1.8},
+		{"kind": "fallen_hero", "cell": Vector2i(4, 0), "stars": 3, "mult": 3.2, "evo": "black_paragon"},
+		{"kind": "myrmidon_shade", "cell": Vector2i(5, 0), "stars": 3, "mult": 3.2, "evo": "legion_of_tartarus"},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "mage", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "banshee", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "frost_wraith", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "succubus", "cell": Vector2i(1, 3), "stars": 3, "mult": 3.2, "evo": "lilim_matriarch"},
+		{"kind": "succubus", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "archfiend", "cell": Vector2i(5, 3), "stars": 3, "mult": 3.2, "evo": "prince_of_hell"},
+	],  # TUNING (not in GDD)
 	# Five base classes, eight units: a three-Warrior front, casters behind.
 	"default": [
 		{"kind": "warrior", "cell": Vector2i(2, 0)},
