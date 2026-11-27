@@ -36,6 +36,7 @@ static func make(p_shell: Shell, p_from_ossuary: bool = false) -> LoadoutScreen:
 	o.title_text = MenuData.LOADOUT_TITLE
 	o.show_ash = true
 	o.ash_value = p_shell.meta.soul_ash
+	o.phyl_value = MenuScreen.phyl_of(p_shell.meta)
 	o.back.connect(o._leave)
 	return o
 

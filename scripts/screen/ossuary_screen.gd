@@ -35,6 +35,7 @@ static func make(p_shell: Shell) -> OssuaryScreen:
 	o.title_text = MenuData.OSSUARY_TITLE
 	o.show_ash = true
 	o.ash_value = p_shell.meta.soul_ash
+	o.phyl_value = MenuScreen.phyl_of(p_shell.meta)
 	o.tree = OssuaryData.TREES[0]
 	o.back.connect(o._leave)
 	return o

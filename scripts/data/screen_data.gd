@@ -202,6 +202,10 @@ const WORDS: Dictionary = {
 	"sold_out": "None left", "place_hint": "Place, then Fight", "pushing": "Pushing next wave",
 	"wait": "After this wave",
 	"sits_out": "Sits out: over the Army Cap", "sigil": "Sigil",
+	"skip": "Skip", "skipping": "Skipping · %s waves/s · +%s Bone", "skip_on": "Skipping farm waves",
+	"skip_off": "Watching farm waves", "trial": "Trial", "trial_busy": "A trial is playing",
+	"feat": "Feat: %s", "claim_label": "Last Claim · %s + %s · Wave %d", "claim_in": "Into the Last Claim",
+	"trial_label": "Trial · %s · %d/%d",
 }
 
 ## Stat key (RunState.class_preview()) -> its short name in the class panel.
@@ -290,3 +294,23 @@ const DETAIL_Z: int = 20  # TUNING (not in GDD)
 const RAIL_PAD: float = 20.0  # TUNING (not in GDD)
 ## Share of a wrapped line's width a word-wrapped name may fill (word breaks waste the rest). Range 0.5-1.
 const WRAP_SLACK: float = 0.8  # TUNING (not in GDD)
+
+## --- Prestige II on the main screen (GDD §5.4, §7.4, §9.3; DECISIONS X1-X8) -------------
+
+## Skip animations: wall time (ms) the screen lets FarmSkip use per frame (measured by the screen). Range 1-30.
+const SKIP_BUDGET_MS: float = 6.0  # TUNING (not in GDD) GDD §5.4
+## Skip animations: sim ticks per FarmSkip.advance() call inside the budget. Range 20-2000.
+const SKIP_SLICE_TICKS: int = 120  # TUNING (not in GDD)
+## Skip animations: save at most this often (s, real time) while skipping. Range 0.5-30.
+const SKIP_SAVE_S: float = 2.0  # TUNING (not in GDD)
+## Skip animations: seconds (real time) over which the waves-per-second readout is averaged. Range 0.5-10.
+const SKIP_RATE_S: float = 2.0  # TUNING (not in GDD)
+## Automation action id (Descent.finish()["auto"] "id:n") -> its banner ("%d" = n).
+const AUTO_WORDS: Dictionary = {
+	"auto_level": "Auto-level x%d", "auto_shop": "Auto-shop x%d", "auto_equip": "Auto-equip x%d",
+	"formation_memory": "Formation restored (%d)",
+}  # TUNING (not in GDD)
+## Banner colour of automation actions (soul-teal: done for you; colour rule).
+const AUTO_COLOUR: Color = Color(0.35, 1.0, 0.65)  # TUNING (not in GDD)
+## Screen check: farm fights the FarmSkip comparison plays. Range 1-20.
+const CHECK_SKIP_FIGHTS: int = 4  # TUNING (not in GDD)

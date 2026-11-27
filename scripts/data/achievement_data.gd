@@ -9,7 +9,8 @@ extends RefCounted
 const ORDER: Array[String] = [
 	"first_reckoning", "reckoner", "ashen_habit", "first_lichdom", "twice_undying", "phylactery_hoard",
 	"wave_25", "wave_60", "wave_100", "wave_150", "wave_200",
-	"alaric_falls", "seraphine_falls", "vandermere_falls", "carmilla_falls", "paragon_falls", "amaterasu_falls", "bosses_10",
+	"alaric_falls", "seraphine_falls", "vandermere_falls", "carmilla_falls", "paragon_falls", "amaterasu_falls",
+	"odin_falls", "osiris_falls", "hades_falls", "morning_star_falls", "voice_falls", "bosses_10", "bosses_30",
 	"warrior_kills", "archer_kills", "mage_kills", "kills_100k",
 	"first_mastery", "grand_master", "evolver", "claimant", "deep_claim", "trial_taker",
 ]  # TUNING (not in GDD)
@@ -39,6 +40,12 @@ const ACHIEVEMENTS: Dictionary = {
 	"carmilla_falls": {"name": "Red Dawn", "desc": "Beat Queen Carmilla", "stat": "boss:carmilla", "n": 1},
 	"paragon_falls": {"name": "No More Heroes", "desc": "Beat Paragon", "stat": "boss:paragon", "n": 1},
 	"amaterasu_falls": {"name": "Eclipse", "desc": "Beat Amaterasu", "stat": "boss:amaterasu", "n": 1},
+	"odin_falls": {"name": "Twilight", "desc": "Beat Odin and Fenrir", "stat": "boss:odin", "n": 1},  # TUNING (not in GDD) DECISIONS X7
+	"osiris_falls": {"name": "Weighed and Wanting", "desc": "Beat Osiris and Ammit", "stat": "boss:osiris", "n": 1},  # TUNING (not in GDD) DECISIONS X7
+	"hades_falls": {"name": "Empty Throne", "desc": "Beat Hades", "stat": "boss:hades", "n": 1},  # TUNING (not in GDD) DECISIONS X7
+	"morning_star_falls": {"name": "Fallen Twice", "desc": "Beat the Morning Star", "stat": "boss:morning_star", "n": 1},  # TUNING (not in GDD) DECISIONS X7
+	"voice_falls": {"name": "The Last Word", "desc": "Beat the Voice", "stat": "boss:host_voice", "n": 1},  # TUNING (not in GDD) DECISIONS X7
+	"bosses_30": {"name": "Every Crown", "desc": "Beat 30 different bosses", "stat": "bosses", "n": 30},  # TUNING (not in GDD) DECISIONS X7
 	"bosses_10": {"name": "Bosscaller", "desc": "Beat 10 different bosses", "stat": "bosses", "n": 10},
 	"warrior_kills": {"name": "Shieldwall", "desc": "Warriors kill 10,000 enemies", "stat": "kills:warrior", "n": 10000},
 	"archer_kills": {"name": "Bone Rain", "desc": "Archers kill 10,000 enemies", "stat": "kills:archer", "n": 10000},

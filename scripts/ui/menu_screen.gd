@@ -27,6 +27,8 @@ var accent: String = "violet"
 var overlay: bool = false
 ## Soul Ash shown in the header pill (set before adding the screen; refresh with set_ash()).
 var ash_value: int = 0
+## Phylacteries in hand shown in a second header pill (-1 = hidden; set with phyl_of() before adding the screen).
+var phyl_value: int = -1
 ## True: a Back button in the header.
 var has_back: bool = true
 ## True: the Soul Ash held shows top-right in the header.
@@ -43,6 +45,8 @@ var back_button: Button = null
 var title_label: Label = null
 ## The Soul Ash count in the header (null unless show_ash).
 var ash_label: Label = null
+## The Phylactery count in the header (null unless phyl_value >= 0).
+var phyl_label: Label = null
 ## The ornate content panel (scaled down to fit its area).
 var panel: PanelContainer = null
 ## The area the panel is centred in.
@@ -155,7 +159,24 @@ func _header() -> HBoxContainer:
 		var pill := ash_pill(ash_value)  # Soul Ash held.
 		ash_label = pill.get_meta("label") as Label
 		right.add_child(pill)
+	if phyl_value >= 0:
+		var pp := ash_pill(phyl_value, MenuData.PHYL_ICON_STEM)  # Phylacteries in hand (once any were earned).
+		phyl_label = pp.get_meta("label") as Label
+		right.add_child(pp)
+	left.custom_minimum_size.x = maxf(left.custom_minimum_size.x, right.get_combined_minimum_size().x)  # Title stays centred.
 	return row
+
+
+## The header's Phylactery value for `m`: the Phylacteries in hand, or -1 (no pill) before the first was earned.
+static func phyl_of(m: MetaState) -> int:
+	return m.phylacteries if m != null and (m.phylacteries_total > 0 or m.phylacteries > 0) else -1
+
+
+## Shows `v` Phylacteries in the header pill (no-op without one).
+func set_phyl(v: int) -> void:
+	phyl_value = v
+	if phyl_label != null:
+		phyl_label.text = NumFmt.short(v)
 
 
 ## Shows `v` Soul Ash in the header pill.
@@ -165,8 +186,8 @@ func set_ash(v: int) -> void:
 		ash_label.text = NumFmt.short(v)
 
 
-## A Soul Ash pill (icon + `amount`) in a dim kit panel; its number Label is meta "label".
-static func ash_pill(amount: int) -> PanelContainer:
+## A Soul Ash pill (icon `stem` + `amount`) in a dim kit panel; its number Label is meta "label".
+static func ash_pill(amount: int, stem: String = MenuData.ASH_ICON_STEM) -> PanelContainer:
 	var p := PanelContainer.new()  # The pill.
 	p.add_theme_stylebox_override("panel", UiTheme.style("panel", "dim"))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -176,7 +197,7 @@ static func ash_pill(amount: int) -> PanelContainer:
 	r.add_theme_constant_override("separation", 6)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(r)
-	r.add_child(IconArt.make(MenuData.ASH_ICON_STEM, MenuData.ASH_ICON))
+	r.add_child(IconArt.make(stem, MenuData.ASH_ICON))
 	var l := UiTheme.tier_label(NumFmt.short(amount), UiTheme.Tier.NAME, UiTheme.TEXT_GOLD)  # The amount.
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	r.add_child(l)

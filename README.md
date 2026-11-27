@@ -243,6 +243,35 @@ autotest checksum is unchanged (no Commander, ultimate or sigil by default).
   `index.html?ot_flags=--autoplay=11` (the bot plays the real save fast to wave
   11, then hands it back).
 
+### Prestige II on the main screen (DECISIONS X1-X9)
+
+- Right rail, once the endgame is near: Lichdom (gold when open, else the
+  wave it opens at) and Claim (the Last Claim, once wave 300 was cleared).
+  Lichdom asks first (Cancel focused) with the Phylacteries paid, the unit /
+  Bone multiplier before and after, what resets and what stays; then the
+  new cycle starts and the Vault opens. Phylacteries show beside Soul Ash in
+  the menus once earned.
+- Vault (title / pause menu): Automation (buy with Phylacteries, On / Off,
+  Bone reserve, Auto-Reckon wave or "Peak", three formation-memory boards)
+  and Trials (play an Oath trial on the board, then Claim its reward).
+  Automation's actions after a fight show as soul-teal banners; Auto-Reckon
+  happens between fights with a gold banner.
+- Skip (top bar, while farming): farm waves resolve without being drawn
+  (6 ms of each frame), with "Skipping · waves/s · +Bone" in the banner slot;
+  any board action, Fight, Push or a prestige stops it cleanly. A minimised
+  window skips farm waves by itself.
+- Last Claim: the label names its two acts ("Last Claim · VII + III · Wave
+  N"), the rail its record and depth. Codex: Masteries and Feats tabs; Records
+  add Lichdoms, Phylacteries, the Last Claim record, trials. A newly earned
+  feat is a gold banner.
+- `--screen-check` also takes a Lichdom from the rail, buys / switches /
+  steps automation in the Vault, saves and picks a formation board, sees
+  auto-level act after a fight, enters the Last Claim and plays a two-act
+  wave, plays a trial on the board (its checksum must equal `Trials.play()`)
+  and claims it, checks a skipped farm run against the same fights watched
+  (`screen: skip fights=... checksum=... watched=...`) and saves / loads all
+  of it (with `--meta-save`). Demo: `--screen-demo=endgame`.
+
 ## Tree
 
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,

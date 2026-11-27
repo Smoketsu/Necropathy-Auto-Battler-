@@ -1,6 +1,6 @@
 ## TitleMenu: the title screen at launch and the pause menu in play (one
 ## screen, two titles): Continue (on a fresh descent with no Commander it
-## opens the Loadout first), Ossuary, Codex, Settings, Quit (hidden on the Web
+## opens the Loadout first), Ossuary, Vault (automation and trials), Codex, Settings, Quit (hidden on the Web
 ## build; asks first, Cancel focused). At launch it shows the game's name and
 ## the lifetime records (MetaState); as the pause menu, Back / Esc continue.
 class_name TitleMenu
@@ -22,6 +22,7 @@ static func make(p_shell: Shell, launch: bool) -> TitleMenu:
 	m.hints = [["ui_accept", "Select"]] if launch else MenuData.DEFAULT_HINTS
 	m.show_ash = true
 	m.ash_value = p_shell.meta.soul_ash
+	m.phyl_value = MenuScreen.phyl_of(p_shell.meta)
 	m.back.connect(p_shell.close_menu)
 	return m
 
@@ -61,6 +62,8 @@ func _pick(id: String) -> void:
 				shell.close_menu()
 		"codex":
 			shell.open_codex()
+		"vault":
+			shell.open_vault()
 		"ossuary":
 			shell.open_ossuary()
 		"settings":

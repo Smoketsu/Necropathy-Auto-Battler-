@@ -4,7 +4,9 @@
 ## another, inside the bar so nothing covers the board; a banner takes the
 ## wave label's room while it shows), Bone with a count-up, and the flow
 ## buttons: Fight, watch speed, March On, Pause, Menu (the title / pause
-## menu), and while farming a crimson Push button. Hover / tap on the wave
+## menu), and while farming a crimson Push button and Skip (Skip animations:
+## soul-teal while on; the banner slot then reads "Skipping · waves/s · Bone").
+## In the Last Claim the label names its two acts, in an Oath trial the trial. Hover / tap on the wave
 ## label shows the act's rule; act-rule calls arrive as violet banners. Each button carries its input-hint chip. Buttons call the
 ## screen's actions.
 class_name TopBar
@@ -30,6 +32,8 @@ var _pause: Button = null
 var _push: Button = null
 ## See _fight.
 var _menu: Button = null
+## See _fight (Skip animations; shown while farming).
+var _skip: Button = null
 ## Queued banners: [text, colour, seconds].
 var _queue: Array = []
 ## Seconds the current banner has left (<= 0 = none showing).
@@ -66,6 +70,7 @@ func build(scr: MainScreen) -> void:
 	row.add_child(_banner)
 	_push = _button(row, String(ScreenData.WORDS["push"]), "", scr.act_push)
 	UiTheme.style_button(_push, "button", "crimson")
+	_skip = _button(row, String(ScreenData.WORDS["skip"]), "", scr.act_skip)
 	row.add_child(IconArt.make(ScreenData.BONE_ICON, ScreenData.CLASS_ICON_PX))
 	_bone = UiTheme.tier_label("0", UiTheme.Tier.HEADER, ScreenData.GOLD)
 	_bone.custom_minimum_size.x = ScreenData.BONE_LABEL_W
@@ -107,6 +112,13 @@ static func fit_chip_button(b: Button, words: Array, action: String) -> void:
 
 ## Detail card under the wave label: the act's name and its rule (GDD §5.2).
 func _rule_hint() -> void:
+	if LastClaim.active(screen.s):  # Two acts this wave: both names and both rules.
+		var lines: Array = []
+		for id: String in LastClaim.acts(screen.s.run_seed, screen.s.wave):
+			var r := Campaign.act_row(id)
+			lines.append("%s: %s" % [String(r.get("name", "")), String(r.get("rule", ""))])
+		screen.show_text_detail(MenuData.CLAIM, false, lines, _wave.get_global_rect())
+		return
 	var act := Campaign.act_row(String(Campaign.locate(screen.s.wave)["act"]))
 	screen.show_text_detail("Act %s · %s" % [String(act.get("numeral", "")), String(act.get("name", ""))], false,
 			[String(act.get("rule", ""))], _wave.get_global_rect())
@@ -116,15 +128,22 @@ func _rule_hint() -> void:
 func refresh() -> void:
 	var s := screen.s
 	_wave.text = Campaign.label(s.wave) + (" · " + String(ScreenData.WORDS["farm"]) if s.farm else "")
-	_wave.add_theme_color_override("font_color", ScreenData.CRIMSON if s.farm else ScreenData.GOLD)
+	if LastClaim.active(s):
+		var ab := LastClaim.acts(s.run_seed, s.wave)
+		_wave.text = String(ScreenData.WORDS["claim_label"]) % [String(Campaign.act_row(ab[0])["numeral"]), String(Campaign.act_row(ab[1])["numeral"]), s.wave]
+	if screen.trial_label() != "":
+		_wave.text = screen.trial_label()
+	_wave.add_theme_color_override("font_color", ScreenData.CRIMSON if s.farm or LastClaim.active(s) else ScreenData.GOLD)
 	_push.visible = s.farm
+	_skip.visible = s.farm
+	UiTheme.style_button(_skip, "button", "soul" if Settings.skip_farm else "")
 	_push.text = String(ScreenData.WORDS["wait"]) if screen.push_queued else String(ScreenData.WORDS["push"])
 	var sp := screen.speeds()  # Offered watch speeds.
 	_speed.text = "%dx" % int(sp[mini(screen.speed_index, sp.size() - 1)])
 	UiTheme.style_button(_march, "button", "soul" if s.march_on else "")
 	_pause.text = String(ScreenData.WORDS["resume"]) if screen.paused else String(ScreenData.WORDS["pause"])
 	UiTheme.style_button(_pause, "button", "gold" if screen.paused else "")
-	_fight.disabled = screen.fighting()
+	_fight.disabled = screen.fighting() or screen.trial_label() != ""
 	if absf(float(s.bone) - _shown_bone) > 0.5 and _count_t >= ScreenData.COUNT_UP_S:
 		_count_from = _shown_bone
 		_count_t = 0.0

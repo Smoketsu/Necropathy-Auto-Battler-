@@ -13,6 +13,15 @@
 ## begins again. A fresh run's first wave waits for Fight. Pause freezes the
 ## fight and the pause timer, never the shop.
 ##
+## Prestige II (DECISIONS X1-X8): act_lichdom() / act_claim() / act_trial(id)
+## / act_skip(); Skip animations resolves farm waves through FarmSkip inside a
+## per-frame time budget the screen measures (also while the window is
+## minimised or the Web page hidden), automation's actions after a fight show
+## as soul-teal banners, Auto-Reckon is asked for between fights
+## (auto_reckon_requested; the Shell Reckons), a newly earned achievement shows
+## as a gold "Feat" banner (Achievements.newly()), and an Oath trial's waves
+## play on this board (trial_done carries the result to the Shell).
+##
 ## Every player action is an act_*() method returning "" (done) or the short
 ## reason it was refused (also shown in the top bar with the "denied" sound),
 ## so mouse, touch, keys, pad, the screen bot and the screen check share one
@@ -36,6 +45,12 @@ signal reckon_requested
 ## Emitted after a change worth saving at once outside a fight result: a sigil equipped / taken off /
 ## bought / pinned (an evolution is permanent and discovers its recipe; DECISIONS W4). The Shell saves.
 signal save_requested
+## Emitted by act_lichdom() when a Lichdom is open: the Shell shows the confirm dialog.
+signal lichdom_requested
+## Emitted (deferred, between fights) when Automation.wants_reckon(s): the Shell Reckons at once and announces it.
+signal auto_reckon_requested
+## Emitted when an Oath trial played on the board ends: `result` as Trials.play() returns it ({id, won, waves_won, waves, checksum}).
+signal trial_done(id: String, result: Dictionary)
 
 ## The descent on screen (null until start()).
 var s: RunState = null
@@ -104,6 +119,9 @@ var _bot_ups: int = 0
 var _sums: PackedStringArray = PackedStringArray()
 ## Screen check: fights to play, fights played, checks run, failures.
 var _check_target: int = ScreenData.CHECK_FIGHTS
+## The bot fights asked for (--screen-check=N); _check_target stays out of reach until the bot part starts,
+## so fights played by the scripted checks (Shell's included) never end the check early.
+var _check_goal: int = ScreenData.CHECK_FIGHTS
 ## See _check_target.
 var _check_played: int = 0
 ## See _check_target.
@@ -122,15 +140,36 @@ var _paused_before_menu: bool = false
 ## appended to an owned unit's detail card (a sigil equipped on it, a Commander
 ## aura). Empty until those systems register here; nothing else reads it.
 var unit_card_hooks: Array[Callable] = []
+## Skip animations: the skipper farming now (null = not skipping).
+var _skip: FarmSkip = null
+## Skip animations: farm waves resolved and Bone they paid since skipping began (the readout).
+var _skip_waves: int = 0
+## See _skip_waves.
+var _skip_bone: int = 0
+## Skip animations: real-time stamps (ms) of the recent resolved waves (the waves-per-second readout; UI only).
+var _skip_times: PackedInt64Array = PackedInt64Array()
+## Skip animations: real time (ms) of the last save / panel refresh while skipping.
+var _skip_saved_ms: int = 0
+## See _skip_saved_ms.
+var _skip_ui_ms: int = 0
+## True while the window is minimised or the Web page hidden (the Shell sets web_hidden): farm waves skip then.
+var web_hidden: bool = false
+## The Oath trial on the board ({} = none): {"id", "i": wave index, "won": waves won, "sums": per-wave checksums}.
+var _trial: Dictionary = {}
+## Achievements already earned (Achievements.earned()), to banner the new ones; reset when the MetaState changes.
+var _feats: Array = []
+## The MetaState _feats belongs to (a new game / load starts a new list without banners).
+var _feats_meta: MetaState = null
 
 
-## The launch flags: the command line, plus on the Web build the page's ?ot_flags=a,b (only --autoplay is read from it).
+## The launch flags: the command line, plus on the Web build the page's ?ot_flags=a,b (only --autoplay=N,
+## --screen-demo=ID and --seed=N are read from it: browser test hooks).
 static func launch_flags() -> PackedStringArray:
 	var out := OS.get_cmdline_user_args()
 	if OS.has_feature("web"):
 		var q := String(JavaScriptBridge.eval("new URLSearchParams(location.search).get('ot_flags') || ''", true))
 		for f: String in q.split(",", false):
-			if f.begins_with("--autoplay="):
+			if f.begins_with("--autoplay=") or f.begins_with("--screen-demo=") or f.begins_with("--seed="):
 				out.append(f)
 	return out
 
@@ -156,7 +195,8 @@ func _ready() -> void:
 		elif a == "--screen-check" or a.begins_with("--screen-check="):
 			check = true
 			if a.contains("="):
-				_check_target = maxi(1, int(a.get_slice("=", 1)))
+				_check_goal = maxi(1, int(a.get_slice("=", 1)))
+			_check_target = 1 << 30
 		elif a == "--screen-bot":
 			bot = true
 		elif a.begins_with("--screen-speed="):
@@ -230,7 +270,15 @@ func start(state: RunState) -> void:
 	if _sim != null:
 		_sim.release()
 		_sim = null
+	if _skip != null and _skip.sim != null:
+		_skip.sim.release()  # A replaced descent drops its skipper's half-run fight (never applied).
+	_skip = null
+	_trial = {}
 	s = state
+	var st := state.meta.state if state.meta != null else null
+	if st != _feats_meta:
+		_feats_meta = st
+		_feats = Achievements.earned(st) if st != null else []
 	selected = -1
 	dragging = -1
 	push_queued = false
@@ -243,7 +291,7 @@ func start(state: RunState) -> void:
 ## Global rect of a named control, for scripted input (ScreenDemo): "offer:N",
 ## "slot:N" (bench), "cell:C,R" (board), "class:N" (Nth class Level button),
 ## "reroll", "lock", "level", "fight", "speed", "march", "pause", "push",
-## "menu", "reckon", "ossuary", "cast", "auto", "tab:levels" / "tab:sigils", "sigil:N" (Nth inventory
+## "menu", "reckon", "ossuary", "lichdom", "claim", "skip", "cast", "auto", "tab:levels" / "tab:sigils", "sigil:N" (Nth inventory
 ## chip), "held:N" (Nth slot of the selected unit), "sigil_buy", "pin", "unit:KIND" (first unit of a class).
 ## Rect2() when unknown.
 func target_rect(t: String) -> Rect2:
@@ -263,8 +311,10 @@ func target_rect(t: String) -> Rect2:
 			c = shop.get(k)
 		"fight", "speed", "march", "pause", "push", "menu":
 			c = top.get("_" + k)
-		"reckon", "ossuary":
+		"reckon", "ossuary", "lichdom", "claim":
 			c = boss.get(k + "_button")
+		"skip":
+			c = top.get("_skip")
 		"cast", "auto":
 			c = commander.get(k + "_button")
 		"tab":
@@ -296,8 +346,9 @@ func fighting() -> bool:
 func _changed(rebuild: bool = true) -> void:
 	if s == null:
 		return
-	if rebuild and not fighting() and _hold <= 0.0:
+	if rebuild and not fighting() and _hold <= 0.0 and _skip == null:
 		_show_preview()
+	_toast_feats()
 	for p: Control in panels:
 		p.call("refresh")
 
@@ -311,7 +362,7 @@ func _show_preview() -> void:
 
 
 func _exit_tree() -> void:
-	for sim: BattleSim in [_sim, _preview]:
+	for sim: BattleSim in [_sim, _preview, _skip.sim if _skip != null else null]:
 		if sim != null:
 			sim.release()
 
@@ -332,14 +383,22 @@ func _process(delta: float) -> void:
 		s.march_on = false
 		_countdown = -1.0
 		_changed(false)
+	if _wants_skip():
+		_skip_frame(ScreenData.SKIP_BUDGET_MS)
+		return
+	if _skip != null and not menu_open and not paused:  # Skip switched off, the page back, or Farm mode left: finish cleanly.
+		_stop_skip()
 	if paused or fighting():
 		return
 	var dt := 1.0e6 if check or fast else delta * speeds()[speed_index]  # Pause time passed (view s).
 	if _hold > 0.0:
 		_hold -= dt
 		if _hold <= 0.0:
-			_changed()
-	if _countdown >= 0.0:
+			if not _trial.is_empty():
+				_start_trial_wave()
+			else:
+				_changed()
+	if _countdown >= 0.0 and _trial.is_empty():
 		_countdown -= dt
 		if _countdown < 0.0:
 			_countdown = -1.0
@@ -359,8 +418,9 @@ func _refuse(r: String) -> String:
 
 ## Starts the next wave now.
 func act_fight() -> String:
-	if fighting():
+	if fighting() or not _trial.is_empty():
 		return ""
+	_stop_skip()
 	started = true
 	if bot:
 		_bot_turn()
@@ -433,6 +493,7 @@ func move_reason(uid: int, target: Dictionary) -> String:
 ## Moves unit `uid` to `target` (a board cell or a bench slot; swaps with what stands there).
 func act_move(uid: int, target: Dictionary) -> String:
 	dragging = -1
+	_stop_skip()
 	var r := move_reason(uid, target)
 	if r != "":
 		_changed(false)
@@ -449,6 +510,7 @@ func act_move(uid: int, target: Dictionary) -> String:
 ## Sells unit `uid` (refund from Shop.sell_value()).
 func act_sell(uid: int) -> String:
 	dragging = -1
+	_stop_skip()
 	var u := s.unit(uid)
 	if u.is_empty():
 		_changed(false)
@@ -508,6 +570,7 @@ func act_level_class(kind: String) -> String:
 func act_push() -> String:
 	if not s.farm:
 		return ""
+	_stop_skip()
 	if fighting():
 		push_queued = not push_queued
 	else:
@@ -569,6 +632,7 @@ func act_ossuary() -> String:
 
 ## Asks to Reckon (the Shell shows the confirm dialog); refused while the Reckoning is closed.
 func act_reckon() -> String:
+	_stop_skip()
 	var pv := Prestige.preview(s)
 	if not bool(pv["open"]):
 		return _refuse(MenuData.RECKON_LOCKED % [int(pv["open_at"]), s.best_wave])
@@ -688,6 +752,7 @@ func _sigil_lock(uid: int) -> String:
 
 ## Equips inventory sigil `id` on unit `uid` (Sigils.equip(); evolves a matching 3-star class on the spot).
 func act_equip(uid: int, id: String) -> String:
+	_stop_skip()
 	var r := _sigil_lock(uid)
 	if r == "":
 		var evos := _evos()
@@ -709,6 +774,7 @@ func act_equip(uid: int, id: String) -> String:
 
 ## Takes sigil `id` off unit `uid` back into the inventory (Sigils.unequip()).
 func act_unequip(uid: int, id: String) -> String:
+	_stop_skip()
 	var r := _sigil_lock(uid)
 	if r == "":
 		r = Sigils.unequip(s, uid, id)
@@ -911,6 +977,8 @@ func unit_lines(kind: String, stars: int, mult: float, row: Dictionary = {}) -> 
 func idle_hint() -> String:
 	if s == null or fighting():
 		return ""
+	if _skip != null:
+		return String(ScreenData.WORDS["skipping"]) % [skip_rate_text(), NumFmt.short(_skip_bone)]
 	if paused:
 		return String(ScreenData.WORDS["resume"])
 	if s.board_units().is_empty() or not started:
@@ -926,6 +994,9 @@ func idle_hint() -> String:
 func _on_fight_done() -> void:
 	var sim := _sim
 	if sim == null:
+		return
+	if not _trial.is_empty():
+		_trial_wave_done(sim)
 		return
 	var open_before := _open_classes()
 	var res := Descent.finish(s, sim)
@@ -953,10 +1024,13 @@ func _on_fight_done() -> void:
 		if not open_before.has(k):
 			top.banner("New: %s" % String(UnitData.UNITS[k]["name"]), ScreenData.SOUL)
 			Sfx.play("chest_open")
+	_announce_auto(res)
 	if push_queued:
 		push_queued = false
 		Descent.push(s)
 	fight_applied.emit(s)  # SAVE HOOK: the save system writes the state here.
+	if not check and Automation.wants_reckon(s):
+		auto_reckon_requested.emit.call_deferred()  # Between fights: the Shell Reckons (it replaces the run).
 	_hold = ScreenData.RESULT_HOLD_S
 	_countdown = CombatData.MARCH_ON_PAUSE_S if s.march_on and started else -1.0
 	if check:
@@ -982,6 +1056,224 @@ func _bot_turn() -> void:
 	if s.farm and _bot_ups >= ShopData.BOT_PUSH_UPGRADES:
 		Descent.push(s)
 		_bot_ups = 0
+
+
+# =====================================================================================
+# Prestige II: Lichdom, the Last Claim, Skip animations, trials, feats (DECISIONS X1-X8)
+# =====================================================================================
+
+## Asks for a Lichdom (the Shell shows the confirm dialog); refused, with its reason, while closed.
+func act_lichdom() -> String:
+	_stop_skip()
+	var pv := Lichdom.preview(s)
+	if not bool(pv["open"]):
+		return _refuse(MenuData.LICHDOM + ": " + MenuData.LICHDOM_LOCKED % [int(pv["open_at"]), int(pv["best"])])
+	if not _trial.is_empty():
+		return _refuse(String(ScreenData.WORDS["trial_busy"]))
+	lichdom_requested.emit()
+	return ""
+
+
+## Enters the Last Claim (LastClaim.enter(): the next fight is its first wave); refused with the reason.
+func act_claim() -> String:
+	_stop_skip()
+	if fighting():
+		return _refuse(String(MenuData.VAULT_WORDS["busy"]))
+	var why := LastClaim.enter(s)
+	if why != "":
+		return _refuse(why)
+	top.banner(String(ScreenData.WORDS["claim_in"]), ScreenData.CRIMSON, ScreenData.BANNER_S * 1.5)
+	Sfx.play("boss_arrive")
+	save_requested.emit()
+	_changed()
+	return ""
+
+
+## Skip animations on / off (the device setting Settings.skip_farm; farm waves only). Off: the fight in progress is finished at once.
+func act_skip() -> String:
+	Settings.set_option("skip_farm", not Settings.skip_farm)
+	if not Settings.skip_farm:
+		_stop_skip()
+	top.banner(String(ScreenData.WORDS["skip_on" if Settings.skip_farm else "skip_off"]), ScreenData.SOUL)
+	Sfx.play("ui_tick")
+	_changed(false)
+	return ""
+
+
+## True while farm waves resolve without being drawn.
+func skipping() -> bool:
+	return _skip != null
+
+
+## True when this frame should resolve farm waves through FarmSkip: farming, Skip on (or the window hidden),
+## no watched fight, trial, pause, menu or bot.
+func _wants_skip() -> bool:
+	var hidden := web_hidden or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED
+	return s.farm and (Settings.skip_farm or hidden) and not fighting() and _trial.is_empty() and not paused \
+			and not menu_open and not bot and _hold <= 0.0
+
+
+## Resolves farm waves for at most `budget_ms` of this frame (FarmSkip.advance() in slices; the budget is the
+## screen's own clock, the fights never see it). Saves and refreshes the panels at most every SKIP_SAVE_S.
+func _skip_frame(budget_ms: float) -> void:
+	if _skip == null:
+		_skip = FarmSkip.of(s)
+		_skip_waves = 0
+		_skip_bone = 0
+		_skip_times.clear()
+		_countdown = -1.0
+		if _preview != null:
+			_preview.release()
+			_preview = null
+	var t0 := Time.get_ticks_usec()  # UI timing only (the budget).
+	var done: Array = []
+	while true:  # At least one slice per frame, then as many as the budget allows.
+		done.append_array(_skip.advance(ScreenData.SKIP_SLICE_TICKS))
+		if _skip.stopped != "" or float(Time.get_ticks_usec() - t0) >= budget_ms * 1000.0:
+			break
+	for res: Dictionary in done:
+		_skip_result(res)
+	var now := Time.get_ticks_msec()
+	var stop := _skip.stopped
+	if stop != "":
+		_skip = null
+		_end_skip()
+		if stop == "reckon":
+			auto_reckon_requested.emit.call_deferred()
+		return
+	if not done.is_empty() and now - _skip_saved_ms >= int(ScreenData.SKIP_SAVE_S * 1000.0):
+		_skip_saved_ms = now
+		fight_applied.emit(s)  # SAVE HOOK (throttled while skipping).
+	if now - _skip_ui_ms >= 250:
+		_skip_ui_ms = now
+		_changed(false)
+
+
+## One farm wave resolved while skipping: the readout counters; a sigil drop still gets its banner.
+func _skip_result(res: Dictionary) -> void:
+	_skip_waves += 1
+	_skip_bone += int(res["bone"])
+	_skip_times.append(Time.get_ticks_msec())
+	for g: String in res.get("sigils", []):
+		top.banner("%s: %s" % [String(ScreenData.WORDS["sigil"]), String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g], ScreenData.GOLD)
+
+
+## The readout's waves per second over the last SKIP_RATE_S (one decimal).
+func skip_rate_text() -> String:
+	var now := Time.get_ticks_msec()
+	var win := int(ScreenData.SKIP_RATE_S * 1000.0)
+	var n := 0
+	for t: int in _skip_times:
+		if now - t <= win:
+			n += 1
+	while _skip_times.size() > 0 and now - _skip_times[0] > win:
+		_skip_times.remove_at(0)
+	return "%.1f" % (float(n) / ScreenData.SKIP_RATE_S)
+
+
+## Stops skipping cleanly: the fight in progress is played out headless and applied (FarmSkip.stop()), then saved.
+func _stop_skip() -> void:
+	if _skip == null:
+		return
+	var fs := _skip
+	_skip = null
+	for res: Dictionary in fs.stop():
+		_skip_result(res)
+	_end_skip()
+
+
+## After skipping ends: save, show the result, resume March On's pause, show the next fight.
+func _end_skip() -> void:
+	fight_applied.emit(s)
+	if _skip_waves > 0:
+		top.banner(String(ScreenData.WORDS["skipping"]) % [skip_rate_text(), NumFmt.short(_skip_bone)], ScreenData.SOUL)
+	_countdown = CombatData.MARCH_ON_PAUSE_S if s.march_on and started else -1.0
+	_changed()
+
+
+## Banners for automation's actions after a watched fight (Descent.finish()["auto"]: "id:n").
+func _announce_auto(res: Dictionary) -> void:
+	if check or fast:
+		return
+	for a: String in res.get("auto", []):
+		var id := a.get_slice(":", 0)
+		if ScreenData.AUTO_WORDS.has(id):
+			top.banner(String(ScreenData.AUTO_WORDS[id]) % int(a.get_slice(":", 1)), ScreenData.AUTO_COLOUR)
+
+
+## A gold "Feat" banner for each achievement earned since the last look (Achievements.newly()).
+func _toast_feats() -> void:
+	var m := s.meta.state if s.meta != null else null
+	if m == null or m != _feats_meta:
+		return
+	var now := Achievements.earned(m)
+	for id: String in Achievements.newly(m, _feats):
+		top.banner(String(ScreenData.WORDS["feat"]) % String(AchievementData.ACHIEVEMENTS[id]["name"]), ScreenData.GOLD, ScreenData.BANNER_S * 1.5)
+		Sfx.play("chest_open")
+	_feats = now
+
+
+## Plays Oath trial `id` on the board (Trials.sim(), wave by wave; nothing of the descent changes). Refused mid-fight.
+func act_trial(id: String) -> String:
+	if not TrialData.TRIALS.has(id):
+		return "Unknown"
+	if fighting() or not _trial.is_empty():
+		return _refuse(String(MenuData.VAULT_WORDS["busy"]))
+	_stop_skip()
+	_countdown = -1.0
+	_trial = {"id": id, "i": 0, "won": 0, "sums": PackedStringArray()}
+	_start_trial_wave()
+	return ""
+
+
+## The trial's label for the top bar ("" outside a trial).
+func trial_label() -> String:
+	if _trial.is_empty():
+		return ""
+	var t: Dictionary = TrialData.TRIALS[String(_trial["id"])]
+	return String(ScreenData.WORDS["trial_label"]) % [String(t["name"]), mini(int(_trial["i"]) + 1, int(t["waves"])), int(t["waves"])]
+
+
+## Starts the trial's next wave on the board (stepped with events, like a fight).
+func _start_trial_wave() -> void:
+	if _preview != null:
+		_preview.release()
+		_preview = null
+	_hold = 0.0
+	top.clear_banners()
+	_sim = Trials.sim(String(_trial["id"]), int(_trial["i"]))
+	_sim.record_events = true
+	_rule_seen.clear()
+	board.view.show_sim(_sim)
+	board.view.running = not paused
+	top.banner(trial_label(), ScreenData.GOLD)
+	_changed(false)
+
+
+## A trial wave ended: count it, then the next wave after the result hold, or the result (trial_done).
+func _trial_wave_done(sim: BattleSim) -> void:
+	var won := sim.winner == BattleUnit.UNDEAD
+	var sums := _trial["sums"] as PackedStringArray  # A packed array is a value: append, then store it back.
+	sums.append(str(sim.checksum()))
+	_trial["sums"] = sums
+	_trial["won"] = int(_trial["won"]) + (1 if won else 0)
+	_trial["i"] = int(_trial["i"]) + 1
+	_sim = null
+	top.banner(String(ScreenData.WORDS["victory" if won else ("dawn" if sim.timed_out else "defeat")]), ScreenData.GOLD if won else ScreenData.CRIMSON)
+	var id := String(_trial["id"])
+	var n := int(TrialData.TRIALS[id]["waves"])
+	if int(_trial["i"]) < n:
+		if check:
+			_start_trial_wave()
+		else:
+			_hold = ScreenData.RESULT_HOLD_S
+		return
+	var res := {"id": id, "won": int(_trial["won"]) == n, "waves_won": int(_trial["won"]), "waves": n,
+			"checksum": "|".join(_trial["sums"] as PackedStringArray).hash()}
+	_trial = {}
+	_hold = ScreenData.RESULT_HOLD_S
+	_changed(false)
+	trial_done.emit(id, res)
 
 
 # =====================================================================================
@@ -1093,13 +1385,15 @@ func _expect(ok: bool, what: String) -> void:
 
 ## Scripted actions on a throwaway run, then the bot descent.
 func _run_check() -> void:
-	print("AUTOTEST SCREEN seed=%d fights=%d" % [_flag_seed, _check_target])
+	print("AUTOTEST SCREEN seed=%d fights=%d" % [_flag_seed, _check_goal])
 	var nf := NumFmt.check()
 	_expect(nf == "", "number format " + nf)
 	bot = false
 	_check_actions()
 	bot = true
 	_sums.clear()
+	_check_target = _check_goal
+	_check_played = 0
 	_bot_ups = 0
 	start(RunState.new_run(_flag_seed))
 
@@ -1182,6 +1476,7 @@ func _check_actions() -> void:
 	_sim.release()
 	_sim = null
 	_check_part1()
+	_check_skip()
 	print("screen: actions %s (%d checks)" % ["ok" if _fails.is_empty() else "FAIL", _checks])
 
 
@@ -1291,6 +1586,88 @@ func _check_part1() -> void:
 	_sim.release()
 	_sim = null
 	_expect(_announced == 2, "act rule announced (%d)" % _announced)
+
+
+## Skip animations (DECISIONS X4): farm waves resolved by the screen's FarmSkip (a slice per call, then stopped
+## mid-fight) give exactly the run of the same number of fights played the normal way (Fight, watched, applied).
+func _check_skip() -> void:
+	var a := _check_run(12, null, 6)
+	a.farm = true
+	a.wave = 8
+	var snap := a.to_dict()  # Both runs start here.
+	var was := Settings.skip_farm
+	Settings.skip_farm = true
+	_skip_frame(0.0)
+	_expect(skipping() and String(ScreenData.WORDS["skipping"]).begins_with(idle_hint().get_slice(" ", 0)), "skipping shows its readout")
+	var guard := 0
+	while _skip_waves < ScreenData.CHECK_SKIP_FIGHTS and guard < 100000:
+		_skip_frame(0.0)
+		guard += 1
+	_stop_skip()  # The fight in progress is played out and applied.
+	var n := _skip_waves
+	var skipped := s.checksum()
+	Settings.skip_farm = was
+	_expect(not skipping() and n >= ScreenData.CHECK_SKIP_FIGHTS, "skip stops cleanly (%d fights)" % n)
+	var b := RunState.from_dict(snap)
+	start(b)
+	for i in n:
+		_expect(act_fight() == "" and fighting(), "farm fight %d starts" % i)
+		_sim.run()
+		_on_fight_done()
+	_expect(s.checksum() == skipped and b.fights == a.fights, "skipped farm waves == the same fights watched (%d)" % n)
+	print("screen: skip fights=%d checksum=%d watched=%d" % [n, skipped, s.checksum()])
+
+
+## The endgame through the screen, on the Shell's MetaState `m` (Shell.check_meta() calls it after a Lichdom):
+## automation acting after a fight, the Last Claim's entry and its two-act wave, an Oath trial on the board.
+## Returns the trial's result as the screen reported it.
+func check_endgame(m: MetaState) -> Dictionary:
+	# Automation acts after a fight (auto-level bought and on): the class levels rise, banners name it.
+	var r := _check_run(6, m, 2)
+	r.bone = 100000
+	var lv0 := 0
+	for k: String in r.class_levels:
+		lv0 += int(r.class_levels[k])
+	_expect(act_fight() == "", "fight with automation")
+	_sim.run()
+	_on_fight_done()
+	var lv1 := 0
+	for k: String in r.class_levels:
+		lv1 += int(r.class_levels[k])
+	_expect(lv1 > lv0, "auto-level acted after the fight (%d -> %d)" % [lv0, lv1])
+	# The Last Claim: refused before, entered at the last built wave, a two-act wave on the board.
+	var last := LastClaim.last_wave()
+	r = _check_run(last + 1, m, 40)
+	_expect(act_claim() != "" and r.claim_from == 0, "Last Claim refused before wave %d" % last)
+	m.best_wave_ever = maxi(m.best_wave_ever, last)
+	boss.refresh()
+	_expect(boss.claim_button.visible and not boss.claim_button.disabled, "the Claim button opens")
+	_expect(act_claim() == "" and r.claim_from == last + 1 and LastClaim.active(r), "enter the Last Claim")
+	top.refresh()
+	_expect(top._wave.text.begins_with(String(ScreenData.WORDS["claim_label"]).get_slice(" ·", 0)), "the label names the Last Claim")
+	_expect(act_fight() == "" and _sim.act.contains("+"), "a Last Claim wave mixes two acts")
+	_sim.run()
+	_on_fight_done()
+	_expect(m.last_claim_best >= 0 and int(LastClaim.info(r)["best"]) == m.last_claim_best, "the Last Claim record is kept")
+	# An Oath trial on the board, wave by wave, against the headless play.
+	var id := String(TrialData.ORDER[TrialData.ORDER.size() - 2])
+	var got := {}
+	var cb := func(tid: String, res: Dictionary) -> void:  # Lambdas capture by value: fill the shared Dictionary.
+		got.merge(res, true)
+		got["id"] = tid
+	trial_done.connect(cb)
+	_expect(act_trial(id) == "" and fighting() and trial_label() != "", "a trial starts on the board")
+	_expect(act_fight() == "" and act_trial(id) != "", "no fight or second trial during a trial")
+	var guard := 0
+	while _sim != null and guard < 20:
+		_sim.run()
+		_on_fight_done()
+		guard += 1
+	trial_done.disconnect(cb)
+	var ref := Trials.play(id)
+	_expect(not got.is_empty() and int(got["checksum"]) == int(ref["checksum"]) and bool(got["won"]) == bool(ref["won"]), "trial on the board == Trials.play()")
+	print("screen: trial %s won=%s waves=%d/%d checksum=%d" % [id, got.get("won", false), int(got.get("waves_won", 0)), int(got.get("waves", 0)), int(got.get("checksum", 0))])
+	return got
 
 
 ## Prints the summary, compares with RunBot, quits.

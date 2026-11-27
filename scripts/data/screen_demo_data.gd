@@ -34,6 +34,9 @@ extends RefCounted
 const DRAG_STEPS: int = 12  # TUNING (not in GDD)
 ## Longest any wait step may block before the demo gives up and quits (s). Range 10-3600.
 const WAIT_CAP_S: float = 900.0  # TUNING (not in GDD)
+## Seconds a "shot" step holds when no screenshot folder is given (the Web build: "DEMO at <name>" on the
+## console, then this pause so a browser driver can take the picture). Range 0.2-5.
+const WEB_SHOT_HOLD_S: float = 1.0  # TUNING (not in GDD)
 
 ## Seconds between progress lines while a step blocks. Range 1-60.
 const PROGRESS_S: float = 5.0  # TUNING (not in GDD)
@@ -150,6 +153,41 @@ const SCRIPTS: Dictionary = {
 		["shot", "p1_codex"],
 		["click", "button:Evolutions"], ["wait", 0.5],
 		["shot", "p1_codex_evolutions"],
+		["quit"],
+	],
+	# Prestige II (DECISIONS X1-X8): the rail's Lichdom button and its dialog, the Vault (buy automation, the
+	# trials list), an Oath trial on the board and its claim, the Last Claim's entry and a two-act wave, Skip
+	# animations' readout, the Codex's Masteries and Feats.
+	"endgame": [
+		["march", false], ["wait", 1.0],
+		["jump", 151, "acts67", 80], ["ever", 150], ["mastery", "warrior", 2], ["mastery", "archer", 1], ["wait", 0.6],
+		["hover", "lichdom"], ["wait", 0.3],
+		["shot", "eg_rail_lichdom"],
+		["click", "lichdom"], ["wait", 1.0],
+		["shot", "eg_lichdom_dialog"],
+		["press", KEY_RIGHT], ["wait", 0.2], ["press", KEY_ENTER], ["wait", 1.5],
+		["click", "button:1"], ["wait", 0.4], ["click", "button:1"], ["wait", 0.6],
+		["shot", "eg_vault"],
+		["click", "button:Trials"], ["wait", 0.6],
+		["shot", "eg_trials"],
+		["press", KEY_ESCAPE], ["wait", 0.8],
+		["trial", "tide_and_blade"], ["wait", 2.5],
+		["shot", "eg_trial_fight"],
+		["fast", true], ["no_trial"], ["fast", false], ["wait", 1.0],
+		["shot", "eg_trial_claim"],
+		["press", KEY_RIGHT], ["wait", 0.2], ["press", KEY_ENTER], ["wait", 1.0],
+		["jump", 301, "acts89", 140], ["ever", 300], ["wait", 0.6],
+		["shot", "eg_claim_rail"],
+		["click", "claim"], ["wait", 0.8], ["click", "fight"], ["fighting"], ["wait", 2.5],
+		["shot", "eg_claim_fight"],
+		["idle"], ["wait", 0.5],
+		["jump", 41, "default", 30], ["farm", true], ["wait", 0.4], ["click", "skip"], ["wait", 2.5],
+		["shot", "eg_skipping"],
+		["click", "skip"], ["wait", 0.8],
+		["click", "menu"], ["wait", 0.8], ["click", "button:Codex"], ["wait", 0.8], ["click", "button:Masteries"], ["wait", 0.5],
+		["shot", "eg_codex_masteries"],
+		["click", "button:Feats"], ["wait", 0.5],
+		["shot", "eg_codex_feats"],
 		["quit"],
 	],
 	# The rail's Reckon button and its confirm dialog (Cancel focused)

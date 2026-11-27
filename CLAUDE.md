@@ -115,7 +115,7 @@ scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
                   class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo),
                   touch_rail, commander_panel, sigil_panel, sprite_portrait; shell.gd (Shell: save, menus),
-                  title_menu, ossuary_screen, loadout_screen, codex_screen, settings_screen, offline_card
+                  title_menu, ossuary_screen, loadout_screen, codex_screen, vault_screen, settings_screen, offline_card
 scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), unit_sprite.gd, battle_vfx.gd
 scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS), campaign_data,
                   shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
@@ -434,6 +434,28 @@ ultimate / relics through `Loadout`), CodexScreen (read from the data tables),
 SettingsScreen, OfflineCard. Hook still free: `MainScreen.unit_card_hooks`. Web build:
 README "Web build"; Playwright drives it (taps map layout px through the
 centred layout; the phone TouchRail adds 140 px).
+## Prestige II on screen (DECISIONS X1-X9)
+
+Rail: `BossRail.endgame_row` (Lichdom / Claim, shown once a Lichdom is open or
+taken or the Last Claim open) -> `MainScreen.act_lichdom()` (emits
+`lichdom_requested`; `Shell.ask_lichdom()` dialog, `Shell.lichdom()`) and
+`act_claim()` (`LastClaim.enter()`). `VaultScreen` (Shell.open_vault(tab);
+tabs automation / trials; public `buy / toggle / step_reserve / step_reckon /
+save_slot / use_slot / play / claim`). Codex tabs masteries / feats. Menus show
+Phylacteries with `phyl_value = MenuScreen.phyl_of(meta)` (a second header pill).
+Skip animations: `act_skip()` toggles `Settings.skip_farm`; `_skip_frame(budget_ms)`
+drives `FarmSkip` (budget measured by the screen), `_stop_skip()` before any
+board action / Fight / Push / prestige; `web_hidden` (Shell, Web
+visibilitychange) or a minimised window skips too. Trials: `act_trial(id)` plays
+`Trials.sim()` waves on the board, `trial_done(id, result)` -> Shell (Claim /
+Later, `trial_pending`, `claim_trial()`). Auto-Reckon: `auto_reckon_requested`
+(deferred, after the fight is saved) -> `Shell.auto_reckon()`. Feats:
+`_toast_feats()` in `_changed()` (Achievements.newly()). Automation banners:
+`ScreenData.AUTO_WORDS`. Words / sizes: MenuData "Prestige II screens",
+ScreenData "Prestige II on the main screen". Check: `MainScreen._check_skip()`,
+`check_endgame(m)`, `Shell._check_endgame()`; demo `--screen-demo=endgame`.
+Boot splash: `tools/ot_splash.py` -> `assets/ui/splash.png`.
+
 ## Part I systems API (milestone 4, logic only; DECISIONS S1-S14)
 
 Evolutions, sigils, Commanders, the Soul meter and ultimates, relics (GDD §3.3,
@@ -570,9 +592,11 @@ Built:
   Ossuary, difficulty, the Profane Oath, the multi-descent bot.
 - Part I systems (S1-S14, logic): evolutions, sigils, Commanders, the Soul
   meter and ultimates, relics (see "Part I systems API").
-- Prestige II and the endgame (L1-L9, logic only, no UI yet): Lichdom and
+- Prestige II and the endgame (L1-L9 logic, X1-X9 screens): Lichdom and
   Phylacteries, automation, masteries, skip-farm, the Last Claim, Oath trials,
-  achievements (see "Prestige II and endgame API").
+  achievements (see "Prestige II and endgame API" and "Prestige II on screen"):
+  the rail's Lichdom / Claim, the Vault, Skip, trials on the board, the
+  Codex's Masteries and Feats, the boot splash.
 - The main screen (U1-U12, J4) and menus and saves (V1-V11): playable; it
   shows the later acts' floors, labels, units and bosses, evolved units (gold
   ring), sigil drops and the cost-based Army Cap. The Web build exports and

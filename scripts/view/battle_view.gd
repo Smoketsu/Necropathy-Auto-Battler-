@@ -160,7 +160,7 @@ func show_sim(s: BattleSim) -> void:
 ## The ONE floor pick: the tile of `s`'s stage (Campaign.stage(wave, act) "floor";
 ## BattleVfxData.FLOOR as fallback); the floor layer redraws only when it changes.
 func _set_floor(s: BattleSim) -> void:
-	var fk := String(Campaign.stage(s.wave, s.act).get("floor", BattleVfxData.FLOOR))  # The stage's tile.
+	var fk := String(Campaign.stage(s.wave, s.act.get_slice("+", 0)).get("floor", BattleVfxData.FLOOR))  # The stage's tile ("a+b": the first act's, whose table it uses).
 	if fk != _floor_key:
 		_floor_key = fk
 		_floor.queue_redraw()
@@ -319,7 +319,14 @@ func _draw_commander(ci: CanvasItem) -> void:
 
 ## The short name of the fight's act rule (its rule text before the colon: "The Draw", "Boarding").
 func _rule_name() -> String:
-	return String(Campaign.act_row(sim.act).get("rule", "")).get_slice(":", 0) if sim != null else ""
+	if sim == null:
+		return ""
+	var names := PackedStringArray()  # "a+b" (the Last Claim, a trial): both acts' rule names.
+	for id: String in sim.act.split("+", false):
+		var r := String(Campaign.act_row(id).get("rule", "")).get_slice(":", 0)
+		if r != "":
+			names.append(r)
+	return " + ".join(names)
 
 
 ## Adds a UnitSprite for every sim unit that has none yet (the wave's units, then

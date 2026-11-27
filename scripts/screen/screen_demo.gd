@@ -120,6 +120,12 @@ func _step(st: Array, delta: float) -> bool:
 			_jump(int(st[1]), String(st[2]), int(st[3]))
 		"loadout", "grant", "know", "unevolve", "bone", "relic", "meta_ash":
 			_part1(op, st)
+		"ever", "phyl", "farm", "mastery":
+			_endgame(op, st)
+		"trial":
+			screen.act_trial(String(st[1]))
+		"no_trial":
+			return screen.trial_label() == ""
 		"bot":
 			screen.bot = bool(st[1])
 		"fast":
@@ -131,6 +137,14 @@ func _step(st: Array, delta: float) -> bool:
 			if screen.s.march_on != bool(st[1]):
 				screen.act_march()
 		"shot":
+			if _shots == "":  # No folder (the Web build): announce it and hold, so a browser driver can take the picture.
+				if _wait <= 0.0:
+					print("DEMO at %s" % String(st[1]))
+					_wait = ScreenDemoData.WEB_SHOT_HOLD_S
+				_wait -= delta
+				if _wait > 0.0:
+					return false
+				_wait = 0.0
 			if _shots != "":
 				var path := _shots.path_join(String(st[1]) + ".png")
 				get_viewport().get_texture().get_image().save_png(path)
@@ -190,6 +204,24 @@ func _part1(op: String, st: Array) -> void:
 			m.relics.append(String(st[1]))
 		"meta_ash":
 			m.soul_ash = int(st[1])
+	screen.refresh_all()
+
+
+## Endgame screenshot shortcuts (demos only, never a game rule): "ever" [w] sets the lifetime best wave (opens a
+## Lichdom / the Last Claim), "phyl" [n] gives n Phylacteries (in hand and earned), "farm" [on] sets Farm mode,
+## "mastery" [class, level] sets a class mastery. Each refreshes the screen.
+func _endgame(op: String, st: Array) -> void:
+	var m := screen.s.meta.state
+	match op:
+		"ever":
+			m.best_wave_ever = maxi(m.best_wave_ever, int(st[1]))
+		"phyl":
+			m.phylacteries += int(st[1])
+			m.phylacteries_total += int(st[1])
+		"farm":
+			screen.s.farm = bool(st[1])
+		"mastery":
+			m.masteries[String(st[1])] = int(st[2])
 	screen.refresh_all()
 
 

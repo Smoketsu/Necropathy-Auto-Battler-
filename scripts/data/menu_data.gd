@@ -42,9 +42,9 @@ const BACKDROP_OVERLAY: float = 0.86  # TUNING (not in GDD)
 # --- Title / pause menu ------------------------------------------------------------------
 
 ## Title menu buttons in order: [id, word]. "quit" is hidden on the Web build.
-const TITLE_ITEMS: Array = [["continue", "Continue"], ["ossuary", "Ossuary"], ["codex", "Codex"], ["settings", "Settings"], ["quit", "Quit"]]  # TUNING (not in GDD)
+const TITLE_ITEMS: Array = [["continue", "Continue"], ["ossuary", "Ossuary"], ["vault", "Vault"], ["codex", "Codex"], ["settings", "Settings"], ["quit", "Quit"]]  # TUNING (not in GDD)
 ## Width / height (layout px) of a title menu button.
-const TITLE_BUTTON := Vector2(260.0, 52.0)  # TUNING (not in GDD)
+const TITLE_BUTTON := Vector2(260.0, 48.0)  # TUNING (not in GDD)
 ## The title screen's name (TITLE tier).
 const GAME_TITLE: String = "Ossuary Tactics"  # GDD §1
 ## The line under it (BODY tier).
@@ -195,7 +195,7 @@ const LOADOUT_WORDS: Dictionary = {
 ## Codex screen title and the title / pause menu entry (GDD §10; DECISIONS W6).
 const CODEX: String = "Codex"  # TUNING (not in GDD)
 ## Codex tabs: [id, word].
-const CODEX_TABS: Array = [["units", "Units"], ["evolutions", "Evolutions"], ["commanders", "Commanders"], ["records", "Records"]]  # TUNING (not in GDD)
+const CODEX_TABS: Array = [["units", "Units"], ["evolutions", "Evolutions"], ["commanders", "Commanders"], ["masteries", "Masteries"], ["feats", "Feats"], ["records", "Records"]]  # TUNING (not in GDD)
 ## Codex tile size (a unit, evolution or Commander; layout px).
 const CODEX_TILE := Vector2(136.0, 112.0)  # TUNING (not in GDD)
 ## Tiles per Codex row. Range 4-9.
@@ -207,5 +207,63 @@ const CODEX_LIST_H: float = 400.0  # TUNING (not in GDD)
 ## Codex lines.
 const CODEX_WORDS: Dictionary = {
 	"unknown": "Undiscovered", "kills": "%s kills", "records": ["Best wave", "Reckonings", "Soul Ash earned",
-	"Soul Ash now", "Bosses beaten", "Evolutions found", "Kills"], "open": "Open",
+	"Soul Ash now", "Bosses beaten", "Evolutions found", "Kills", "Lichdoms", "Phylacteries earned", "Last Claim record",
+	"Trials won"], "open": "Open",
+	"mastery": "Mastery %d/%d", "mastery_next": "Lv %d: +%d%%", "mastery_top": "Mastered +%d%%",
+	"feat_count": "%d / %d feats earned",
 }  # TUNING (not in GDD)
+
+# --- Prestige II screens (GDD §5.4, §7.4, §9.1, §9.3-§9.5; DECISIONS X1-X8) ----------------
+
+## Icon stem of a Phylactery (assets/sprites/icons/<stem>.png; the Lich's Phylactery relic art).
+const PHYL_ICON_STEM: String = "relic_lichs_phylactery"  # GDD §9.3
+## Rail buttons (one word each): take a Lichdom, enter the Last Claim.
+const LICHDOM: String = "Lichdom"  # GDD §9.1
+## See LICHDOM.
+const CLAIM: String = "Claim"  # GDD §7.4
+## Rail lines: a Lichdom pays now / opens at a wave / pays more at the next boss wave.
+const LICHDOM_NOW: String = "+%d Phylacteries"  # TUNING (not in GDD)
+## See LICHDOM_NOW (wave it opens at, this cycle's best; the refusal reason too).
+const LICHDOM_LOCKED: String = "At wave %d · best %d"  # TUNING (not in GDD)
+## See LICHDOM_NOW (next boss wave, Phylacteries paid there).
+const LICHDOM_NEXT: String = "Wave %d pays %d"  # TUNING (not in GDD)
+## Rail line of the Last Claim: the record and this descent's depth.
+const CLAIM_LINE: String = "Record %d · now %d"  # TUNING (not in GDD)
+## Confirm before a Lichdom (title, confirm word); the body is LICHDOM_BODY.
+const LICHDOM_ASK := ["Lichdom?", "Lichdom"]  # TUNING (not in GDD)
+## Lichdom dialog body: Phylacteries now, multiplier before / after, what resets, what stays.
+const LICHDOM_BODY: String = "+%d Phylacteries: units and Bone x%s -> x%s.\nResets: %s.\nKeeps: %s."  # TUNING (not in GDD)
+## Banner after a Lichdom (Phylacteries paid).
+const LICHED: String = "A Lich rises: +%d Phylacteries"  # TUNING (not in GDD)
+## Banner after an Auto-Reckon (Soul Ash paid).
+const AUTO_RECKONED: String = "Auto-Reckon: +%s Soul Ash"  # TUNING (not in GDD)
+## The Vault: title, title-menu word, tabs.
+const VAULT_TITLE: String = "Phylactery Vault"  # TUNING (not in GDD)
+## See VAULT_TITLE.
+const VAULT: String = "Vault"  # TUNING (not in GDD)
+## Vault tabs: [id, word].
+const VAULT_TABS: Array = [["automation", "Automation"], ["trials", "Trials"]]  # TUNING (not in GDD)
+## Width (layout px) of the Vault's content column.
+const VAULT_W: float = 900.0  # TUNING (not in GDD)
+## Width (layout px) of a Vault row's name column.
+const VAULT_NAME_W: float = 200.0  # TUNING (not in GDD)
+## Size (layout px) of a Vault row button (Buy / On / Play / Claim) and of a stepper's arrows.
+const VAULT_BUTTON := Vector2(120.0, 44.0)  # TUNING (not in GDD)
+## See VAULT_BUTTON (the - / + arrows of a stepper).
+const STEP_BUTTON := Vector2(48.0, 44.0)  # TUNING (not in GDD)
+## Width (layout px) of a stepper's value label.
+const STEP_VALUE_W: float = 120.0  # TUNING (not in GDD)
+## Bone reserve choices of auto-level / auto-shop (the stepper walks this list). Ascending, >= 0.
+const RESERVE_STEPS: Array[int] = [0, 50, 200, 1000, 5000, 25000, 100000, 1000000, 10000000]  # TUNING (not in GDD)
+## Auto-Reckon wave choices (0 = at the Soul Ash per hour peak; the stepper walks this list). Ascending, >= 0.
+const RECKON_STEPS: Array[int] = [0, 40, 60, 80, 100, 120, 150, 180, 210, 240, 270, 300, 400, 500]  # TUNING (not in GDD)
+## Vault words (short lines, one-word buttons).
+const VAULT_WORDS: Dictionary = {
+	"buy": "%d", "on": "On", "off": "Off", "owned": "Owned", "need": "Earn Phylacteries with a Lichdom (wave %d)",
+	"reserve": "Bone reserve", "reckon_at": "Auto-Reckon at", "peak": "Peak", "wave": "Wave %d",
+	"slot": "Board %d", "save": "Save", "use": "Use", "used": "In use", "empty": "Empty", "units": "%d units",
+	"formations": "Formation memory", "play": "Play", "claim": "Claim", "won": "Won", "waves": "%d waves",
+	"busy": "Finish the wave first", "trial_note": "Fixed boards and seeds: no upgrade applies",
+}  # TUNING (not in GDD)
+## Trial result dialog: title won / lost, body (waves won, waves, reward), confirm word, cancel word.
+const TRIAL_RESULT := ["Trial won", "Trial lost", "%d / %d waves won. %s", "Claim", "Later"]  # TUNING (not in GDD)
