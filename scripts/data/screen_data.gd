@@ -164,6 +164,12 @@ const BANNER_POP_S: float = 0.18  # TUNING (not in GDD)
 const SELL_HOLD_S: float = 0.5  # TUNING (not in GDD)
 ## Ticks per frame of the headless screen check (--screen-check). Range 100-100000.
 const CHECK_TICKS_PER_FRAME: int = 4000  # TUNING (not in GDD)
+## Ticks after the Soul meter fills at which the screen check's manual Cast fires. Range 0-200.
+const CHECK_CAST_DELAY: int = 5  # TUNING (not in GDD)
+## Waves and class levels the screen check probes for a fight whose Soul meter fills mid-fight (the manual Cast).
+const CHECK_CAST_WAVES: Array[int] = [5, 8, 12, 15, 20]  # TUNING (not in GDD)
+## See CHECK_CAST_WAVES.
+const CHECK_CAST_LEVELS: Array[int] = [3, 8, 15, 30]  # TUNING (not in GDD)
 ## Default fights of --screen-check (enough to reach and fight Sir Alaric on seed 1). Range 1-1000.
 const CHECK_FIGHTS: int = 45  # TUNING (not in GDD)
 
@@ -180,6 +186,7 @@ const ACTIONS: Dictionary = {
 	"ot_pause": [[KEY_SPACE], [JOY_BUTTON_START]],  # GDD §10.2
 	"ot_speed": [[KEY_TAB], [JOY_BUTTON_RIGHT_SHOULDER]],  # GDD §10.2
 	"ot_fight": [[KEY_F], [JOY_BUTTON_LEFT_SHOULDER]],  # TUNING (not in GDD) start the next wave now
+	"ot_ult": [[KEY_U], [JOY_BUTTON_LEFT_STICK]],  # TUNING (not in GDD) cast the ultimate (GDD §8.1 "ultimate button")
 	"ot_menu": [[KEY_ESCAPE], [JOY_BUTTON_BACK]],  # TUNING (not in GDD) the title / pause menu (Esc first clears a selection)
 }
 
@@ -220,3 +227,66 @@ const RITE_TEXT: Dictionary = {
 
 ## Short suffixes by power of 1000 (index 1 = thousands); past the last, scientific (1.2e12).
 const NUM_SUFFIXES: Array[String] = ["", "K", "M", "B"]  # GDD §10.3 "1.2K, 3.4M, 5.6B, then 1.2e12"
+
+## --- Part I panels: Commander box, sigils, act rules (DECISIONS W1-W8) ----------
+
+## Boss portrait height in the right rail once the Commander box shares it (layout px; width from BOSS_BOX).
+const BOSS_BOX_SHORT: float = 80.0  # TUNING (not in GDD) DECISIONS W1
+## Lines a long boss name may wrap to in the right rail before it is cut (its full name is the tooltip). Range 1-3.
+const BOSS_NAME_LINES: int = 2  # TUNING (not in GDD) DECISIONS W1
+## Commander portrait box in the right rail (layout px).
+const COMMANDER_BOX: Vector2 = Vector2(40, 44)  # TUNING (not in GDD)
+## Soul meter height (layout px).
+const SOUL_BAR_H: float = 12.0  # TUNING (not in GDD)
+## Height of the Cast / Auto buttons under the Soul meter (layout px).
+const ULT_BUTTON_H: float = 34.0  # TUNING (not in GDD)
+## Width of the Auto toggle beside Cast (layout px).
+const AUTO_BUTTON_W: float = 58.0  # TUNING (not in GDD)
+## Soul meter fill colours: filling (violet) and full (soul-teal, ready to cast).
+const SOUL_FILL: Color = Color(0.55, 0.4, 0.9)  # TUNING (not in GDD)
+## See SOUL_FILL.
+const SOUL_FULL: Color = Color(0.35, 1.0, 0.65)  # TUNING (not in GDD) soul-teal = ready (colour rule)
+
+## Class-panel tab button height ("Levels" / "Sigils"; layout px).
+const PANEL_TAB_H: float = 26.0  # TUNING (not in GDD)
+## Class-panel tab button width (layout px).
+const PANEL_TAB_W: float = 96.0  # TUNING (not in GDD)
+## A sigil chip (inventory, a unit's slots, the shop offer; layout px, square).
+const SIGIL_PX: float = 40.0  # TUNING (not in GDD)
+## Icon inside a sigil chip (layout px, square).
+const SIGIL_ICON_PX: float = 28.0  # TUNING (not in GDD)
+## Gap between sigil chips (layout px).
+const SIGIL_GAP: float = 4.0  # TUNING (not in GDD)
+## Small sigil marks drawn on a bench slot's top-right corner, one per held sigil (layout px).
+const SIGIL_MARK_PX: float = 14.0  # TUNING (not in GDD)
+## Buy / Pin button width in the sigil panel (layout px).
+const SIGIL_BUTTON_W: float = 84.0  # TUNING (not in GDD)
+
+## Evolution flourish on the unit's slot: real seconds, and how far the gold ring grows (x the slot size).
+const EVO_FLOURISH_S: float = 0.7  # TUNING (not in GDD) DECISIONS W3
+## See EVO_FLOURISH_S. Range 1-3.
+const EVO_FLOURISH_GROW: float = 1.8  # TUNING (not in GDD)
+
+## Act-rule banners: shown at most once per fight per text, for this long (s).
+const RULE_BANNER_S: float = 1.2  # TUNING (not in GDD) DECISIONS W5
+## Rule banner colour (violet base: information, not danger).
+const RULE_COLOUR: Color = Color(0.78, 0.66, 1.0)  # TUNING (not in GDD)
+
+## Part I words (one-word buttons, short lines).
+const PART1_WORDS: Dictionary = {
+	"levels": "Levels", "sigils": "Sigils", "buy": "Buy", "pin": "Pin", "unpin": "Unpin", "cast": "Cast", "auto": "Auto",
+	"no_commander": "No Commander", "pick_hint": "Pick one in the Ossuary", "no_ultimate": "No ultimate",
+	"pick_unit": "Select a unit for its slots", "no_sigils": "No sigils yet: bosses drop them",
+	"offer": "Shop sigil", "evolved": "Evolved: %s", "equipped": "%s on %s", "unequipped": "%s back",
+	"not_full": "Soul meter not full", "between": "Only in a fight", "pinned": "Pinned through the Reckoning",
+	"global": "Global sigil", "evolves": "With %s: %s at 3 stars", "slots": "Sigils %d/%d", "ready": "%s ready",
+	"auto_on": "Auto casts when full", "auto_off": "Cast by hand", "rule": "Act rule",
+}
+## Tint of a locked / unknown portrait (a dark silhouette; Codex, pickers).
+const SILHOUETTE: Color = Color(0, 0, 0, 0.85)  # TUNING (not in GDD)
+## z_index of the detail card (above the battle view's bars, z 2-4, and its effects).
+const DETAIL_Z: int = 20  # TUNING (not in GDD)
+## Horizontal padding inside a rail panel (its frame margins; layout px).
+const RAIL_PAD: float = 20.0  # TUNING (not in GDD)
+## Share of a wrapped line's width a word-wrapped name may fill (word breaks waste the rest). Range 0.5-1.
+const WRAP_SLACK: float = 0.8  # TUNING (not in GDD)

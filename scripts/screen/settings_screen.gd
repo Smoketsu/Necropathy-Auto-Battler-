@@ -34,6 +34,7 @@ func _build(b: VBoxContainer) -> void:
 	_toggle(b, "scientific")
 	if shell.screen.s.meta != null and shell.screen.s.meta.watch_8x():
 		_toggle(b, "watch_8x")
+	_toggle(b, "auto_ult")
 	b.add_child(UiTheme.divider())
 	var codes := HBoxContainer.new()
 	codes.add_theme_constant_override("separation", 10)

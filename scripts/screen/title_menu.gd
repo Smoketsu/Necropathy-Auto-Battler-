@@ -1,5 +1,6 @@
 ## TitleMenu: the title screen at launch and the pause menu in play (one
-## screen, two titles): Continue, Ossuary, Settings, Quit (hidden on the Web
+## screen, two titles): Continue (on a fresh descent with no Commander it
+## opens the Loadout first), Ossuary, Codex, Settings, Quit (hidden on the Web
 ## build; asks first, Cancel focused). At launch it shows the game's name and
 ## the lifetime records (MetaState); as the pause menu, Back / Esc continue.
 class_name TitleMenu
@@ -54,7 +55,12 @@ func _build(b: VBoxContainer) -> void:
 func _pick(id: String) -> void:
 	match id:
 		"continue":
-			shell.close_menu()
+			if shell.wants_loadout():
+				shell.open_loadout()
+			else:
+				shell.close_menu()
+		"codex":
+			shell.open_codex()
 		"ossuary":
 			shell.open_ossuary()
 		"settings":

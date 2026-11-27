@@ -3,7 +3,8 @@
 ## the real change one more level makes for its best-starred copy ("HP 108 ->
 ## 117 · DMG 18 -> 19", from RunState.class_preview()), and a Level button
 ## with the cost (soul-teal when affordable, crimson when not). Levelling goes
-## through MainScreen.act_level_class().
+## through MainScreen.act_level_class(). A second tab, Sigils, shows the
+## SigilPanel in the same corner (GDD §8.2; it turns soul-teal when a sigil drops).
 class_name ClassPanel
 extends PanelContainer
 
@@ -15,6 +16,16 @@ var _list: VBoxContainer = null
 var _kinds: Array = []
 ## Per row: [stats label, level button, name label].
 var _rows: Array = []
+## Tab buttons by id ("levels", "sigils"; GDD §8.2: the sigil panel shares this corner).
+var tabs: Dictionary = {}
+## The class-level list (the "levels" tab).
+var _levels: Control = null
+## The sigil panel (the "sigils" tab).
+var sigils: SigilPanel = null
+## The tab shown.
+var tab: String = "levels"
+## True while a sigil arrived that the Sigils tab has not shown yet (its tab turns soul-teal: new).
+var sigil_news: bool = false
 
 
 ## Builds the panel for `scr`.
@@ -24,7 +35,18 @@ func build(scr: MainScreen) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
 	add_child(box)
-	box.add_child(UiTheme.tier_label("Class levels", UiTheme.Tier.LABEL, UiTheme.TEXT_DIM))
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 4)
+	box.add_child(head)
+	for id: String in ["levels", "sigils"]:
+		var tb := Button.new()
+		tb.text = String(ScreenData.PART1_WORDS[id])
+		tb.custom_minimum_size = Vector2(ScreenData.PANEL_TAB_W, ScreenData.PANEL_TAB_H)
+		tb.focus_mode = Control.FOCUS_ALL
+		UiTheme.set_tier(tb, UiTheme.Tier.BODY)
+		tb.pressed.connect(show_tab.bind(id))
+		head.add_child(tb)
+		tabs[id] = tb
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -33,6 +55,21 @@ func build(scr: MainScreen) -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 2)
 	scroll.add_child(_list)
+	_levels = scroll
+	sigils = SigilPanel.new()
+	sigils.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sigils.visible = false
+	box.add_child(sigils)
+	sigils.build(scr)
+
+
+## Shows tab `id` ("levels" / "sigils").
+func show_tab(id: String) -> void:
+	tab = id
+	if id == "sigils":
+		sigil_news = false
+	Sfx.play("ui_tick")
+	refresh()
 
 
 ## The owned classes, cheapest tier first, then by name.
@@ -46,8 +83,18 @@ func _owned() -> Array:
 	return ks
 
 
-## Re-reads the levels and previews.
+## Re-reads the levels and previews (and the sigil tab when shown).
 func refresh() -> void:
+	_levels.visible = tab == "levels"
+	sigils.visible = tab == "sigils"
+	for id: String in tabs:
+		var on := id == tab
+		var news := id == "sigils" and sigil_news and not on
+		UiTheme.style_button(tabs[id], "button", "gold" if on else ("soul" if news else ""))
+	(tabs["sigils"] as Button).text = "%s %d" % [String(ScreenData.PART1_WORDS["sigils"]), screen.s.sigils.size()] \
+			if not screen.s.sigils.is_empty() else String(ScreenData.PART1_WORDS["sigils"])
+	if sigils.visible:
+		sigils.refresh()
 	var ks := _owned()
 	if ks != _kinds:
 		_rebuild(ks)

@@ -19,6 +19,10 @@ extends Node2D
 
 ## Emitted (embedded mode) once the sim being stepped is done.
 signal fight_done
+## Emitted (embedded mode) when the fight announces something worth a top-bar
+## banner: an act rule's call (escalation tiers), its first Boarding landing or
+## The Draw (the act rule's name), or an ultimate cast (its name). Visual only.
+signal announce(text: String)
 
 ## True when a MainScreen owns the flow (no HUD, no wave loop; see the header).
 var embedded: bool = false
@@ -313,6 +317,11 @@ func _draw_commander(ci: CanvasItem) -> void:
 	SpriteBank.draw(ci, String(CommanderData.COMMANDERS[sim.commander]["sprite"]), p, false, Color(1, 1, 1, BattleVfxData.COMMANDER_ALPHA))
 
 
+## The short name of the fight's act rule (its rule text before the colon: "The Draw", "Boarding").
+func _rule_name() -> String:
+	return String(Campaign.act_row(sim.act).get("rule", "")).get_slice(":", 0) if sim != null else ""
+
+
 ## Adds a UnitSprite for every sim unit that has none yet (the wave's units, then
 ## anyone spawned mid-fight: Vael's squad, Seraphine's attendants).
 func _add_sprites() -> void:
@@ -346,7 +355,9 @@ func _play_events() -> void:
 			"draw":
 				_vfx.draw_cut(ev["from"], ev["to"])
 				Sfx.play("spear_cast")
+				announce.emit(_rule_name())
 			"rule":
+				announce.emit(String(ev["text"]))
 				if _status != null:
 					_status.text = String(ev["text"])
 					_status.add_theme_color_override("font_color", BattleVfxData.RULE_TEXT)
@@ -357,6 +368,8 @@ func _play_events() -> void:
 				Sfx.play("rogue_dash")
 			"fx":
 				_vfx.fx(String(ev["id"]), ev["pos"], float(ev["size"]), float(ev.get("angle", 0.0)))
+				if BattleVfxData.RULE_FX.has(String(ev["id"])) and src == null:  # The act rule itself (src -1), not a boss's crew.
+					announce.emit(_rule_name())
 				Sfx.play(String(BattleVfxData.FX_SOUNDS.get(String(ev["id"]), "")))
 			"phase":
 				_vfx.rite(src)
@@ -393,7 +406,9 @@ func _play_events() -> void:
 				_vfx.add(BattleVfx.Kind.ANIM, at, BattleVfxData.ULT_FX_D, BattleVfxData.ULT_TIME, Color.WHITE, id)
 				var r := _vfx.add(BattleVfx.Kind.RING, at, BattleVfxData.ULT_RING_R, BattleVfxData.ULT_TIME, BattleVfxData.ULT_TINT)
 				r.size0 = 20.0
-				_status.text = String(UltimateData.ULTIMATES[id]["name"])
+				if _status != null:  # Embedded (the main screen) has no status line: it banners instead.
+					_status.text = String(UltimateData.ULTIMATES[id]["name"])
+				announce.emit(String(UltimateData.ULTIMATES[id]["name"]))
 				Sfx.play("mage_burst")
 			"death":
 				dst.die(_time)

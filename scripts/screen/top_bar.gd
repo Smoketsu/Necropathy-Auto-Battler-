@@ -4,7 +4,8 @@
 ## another, inside the bar so nothing covers the board; a banner takes the
 ## wave label's room while it shows), Bone with a count-up, and the flow
 ## buttons: Fight, watch speed, March On, Pause, Menu (the title / pause
-## menu), and while farming a crimson Push button. Each button carries its input-hint chip. Buttons call the
+## menu), and while farming a crimson Push button. Hover / tap on the wave
+## label shows the act's rule; act-rule calls arrive as violet banners. Each button carries its input-hint chip. Buttons call the
 ## screen's actions.
 class_name TopBar
 extends PanelContainer
@@ -50,6 +51,12 @@ func build(scr: MainScreen) -> void:
 	add_child(row)
 	_wave = UiTheme.tier_label("", UiTheme.Tier.NAME, ScreenData.GOLD)
 	_wave.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_wave.mouse_filter = Control.MOUSE_FILTER_STOP  # Hover / tap: the act and its rule (DECISIONS W5).
+	_wave.mouse_entered.connect(_rule_hint)
+	_wave.mouse_exited.connect(scr.hide_detail)
+	_wave.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventScreenTouch or (e is InputEventMouseButton and (e as InputEventMouseButton).pressed):
+			_rule_hint())
 	row.add_child(_wave)
 	_banner = UiTheme.tier_label("", UiTheme.Tier.NAME)
 	_banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -96,6 +103,13 @@ static func fit_chip_button(b: Button, words: Array, action: String) -> void:
 		w = maxf(w, f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
 	var chip := float(InputHints.chip_width(InputHints.glyph(action, InputHints.Device.KEYBOARD)))  # Keyboard chip (the widest).
 	b.custom_minimum_size.x = w + chip + ScreenData.CHIP_INSET + ScreenData.CHIP_BUTTON_PAD
+
+
+## Detail card under the wave label: the act's name and its rule (GDD §5.2).
+func _rule_hint() -> void:
+	var act := Campaign.act_row(String(Campaign.locate(screen.s.wave)["act"]))
+	screen.show_text_detail("Act %s · %s" % [String(act.get("numeral", "")), String(act.get("name", ""))], false,
+			[String(act.get("rule", ""))], _wave.get_global_rect())
 
 
 ## Re-reads the state.

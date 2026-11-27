@@ -8,9 +8,9 @@
 ## Oath pickers (Ossuary.set_difficulty() / set_oath()), live only between
 ## descents (DECISIONS V2) with their enemy / Soul Ash multipliers
 ## (MetaModifiers), and Refund all (asks first, Cancel focused). Between
-## descents a Descend button closes it (Shell.descend()). HOOK: relic picks
-## before a descent go in `before_descent_box` (shown only between descents;
-## empty today). Every change is saved by the Shell (meta_changed()).
+## descents a Descend button closes it (Shell.descend()). Loadout opens the
+## LoadoutScreen (Commander, ultimate, relics; Back returns here);
+## `before_descent_box` (between descents only) shows the current picks. Every change is saved by the Shell (meta_changed()).
 class_name OssuaryScreen
 extends MenuScreen
 
@@ -56,11 +56,17 @@ func _build(b: VBoxContainer) -> void:
 	before_descent_box = VBoxContainer.new()
 	before_descent_box.visible = shell.between
 	b.add_child(before_descent_box)
+	var m := shell.meta
+	var w: Dictionary = MenuData.LOADOUT_WORDS
+	var cn := String(CommanderData.COMMANDERS[m.commander]["name"]) if CommanderData.COMMANDERS.has(m.commander) else String(w["none"])
+	var un := String(UltimateData.ULTIMATES[m.ultimate]["name"]) if UltimateData.ULTIMATES.has(m.ultimate) else String(w["none"])
+	before_descent_box.add_child(_centred(String(w["summary"]) % [cn, un, m.relics.size()], ScreenData.GOLD))
 	_refresh()
 
 
 func _after_nav() -> void:
 	var r := button(nav, MenuData.REFUND, refund, "crimson")
+	button(nav, MenuData.LOADOUT, func() -> void: shell.open_loadout(true), "soul" if shell.between else "")
 	r.disabled = Ossuary.spent(shell.meta) == 0
 	if shell.between:
 		button(nav, MenuData.DESCEND, _leave, "gold")

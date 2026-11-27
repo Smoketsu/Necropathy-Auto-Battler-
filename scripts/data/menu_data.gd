@@ -42,7 +42,7 @@ const BACKDROP_OVERLAY: float = 0.86  # TUNING (not in GDD)
 # --- Title / pause menu ------------------------------------------------------------------
 
 ## Title menu buttons in order: [id, word]. "quit" is hidden on the Web build.
-const TITLE_ITEMS: Array = [["continue", "Continue"], ["ossuary", "Ossuary"], ["settings", "Settings"], ["quit", "Quit"]]  # TUNING (not in GDD)
+const TITLE_ITEMS: Array = [["continue", "Continue"], ["ossuary", "Ossuary"], ["codex", "Codex"], ["settings", "Settings"], ["quit", "Quit"]]  # TUNING (not in GDD)
 ## Width / height (layout px) of a title menu button.
 const TITLE_BUTTON := Vector2(260.0, 52.0)  # TUNING (not in GDD)
 ## The title screen's name (TITLE tier).
@@ -157,7 +157,7 @@ const SLIDER_W: float = 320.0  # TUNING (not in GDD)
 ## Row labels.
 const SETTINGS_ROWS: Dictionary = {
 	"volume": "Volume", "reduce_motion": "Reduce motion", "scientific": "Scientific numbers",
-	"watch_8x": "8x watch speed", "save": "Save code", "new_game": "New game",
+	"watch_8x": "8x watch speed", "auto_ult": "Auto ultimate", "save": "Save code", "new_game": "New game",
 }  # GDD §10.3 (scientific notation), §5.4 (8x)
 ## New game button word / confirm dialog (title, body, confirm word).
 const NEW_GAME: String = "Wipe"  # TUNING (not in GDD)
@@ -170,3 +170,42 @@ const NEW_GAME_ASK := ["New Game?", "Every Soul Ash, upgrade, unlock and record 
 const MENU: String = "Menu"  # TUNING (not in GDD)
 ## Rail button height (Reckon, Ossuary; layout px).
 const RAIL_BUTTON_H: float = 44.0  # TUNING (not in GDD)
+
+## --- Loadout and Codex (Part I screens; DECISIONS W2, W6) ------------------------
+
+## Loadout screen title (Commander, ultimate, relics: picked between descents, GDD §8.1 / §8.3).
+const LOADOUT_TITLE: String = "Loadout"  # TUNING (not in GDD)
+## The Ossuary / title button that opens it (one word).
+const LOADOUT: String = "Loadout"  # TUNING (not in GDD)
+## Loadout tabs: [id, word].
+const LOADOUT_TABS: Array = [["commander", "Commander"], ["ultimate", "Ultimate"], ["relics", "Relics"]]  # GDD §8
+## Loadout card size (a Commander / ultimate / relic; layout px).
+const LOADOUT_CARD := Vector2(270.0, 118.0)  # TUNING (not in GDD)
+## Cards per row in the Loadout grids. Range 2-4.
+const LOADOUT_COLS: int = 3  # TUNING (not in GDD)
+## Portrait / icon box on a Loadout card (layout px).
+const LOADOUT_ART := Vector2(52.0, 64.0)  # TUNING (not in GDD)
+## Loadout lines.
+const LOADOUT_WORDS: Dictionary = {
+	"pick_now": "Picks apply to this descent", "pick_later": "Locked during a descent: change after a Reckoning",
+	"slots": "Relic slots %d/%d", "owned": "Owned", "equip": "Equip", "remove": "Remove", "chosen": "Chosen",
+	"none": "None", "pick": "Pick", "summary": "%s · %s · %d relics", "fresh": "Pick your Commander",
+}  # TUNING (not in GDD)
+
+## Codex screen title and the title / pause menu entry (GDD §10; DECISIONS W6).
+const CODEX: String = "Codex"  # TUNING (not in GDD)
+## Codex tabs: [id, word].
+const CODEX_TABS: Array = [["units", "Units"], ["evolutions", "Evolutions"], ["commanders", "Commanders"], ["records", "Records"]]  # TUNING (not in GDD)
+## Codex tile size (a unit, evolution or Commander; layout px).
+const CODEX_TILE := Vector2(136.0, 112.0)  # TUNING (not in GDD)
+## Tiles per Codex row. Range 4-9.
+const CODEX_COLS: int = 7  # TUNING (not in GDD)
+## Portrait box on a Codex tile (layout px).
+const CODEX_ART := Vector2(56.0, 56.0)  # TUNING (not in GDD)
+## Height of the Codex's scrolling list (layout px; fits 1280 x 720 with the header and hints).
+const CODEX_LIST_H: float = 400.0  # TUNING (not in GDD)
+## Codex lines.
+const CODEX_WORDS: Dictionary = {
+	"unknown": "Undiscovered", "kills": "%s kills", "records": ["Best wave", "Reckonings", "Soul Ash earned",
+	"Soul Ash now", "Bosses beaten", "Evolutions found", "Kills"], "open": "Open",
+}  # TUNING (not in GDD)

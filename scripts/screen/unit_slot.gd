@@ -5,7 +5,9 @@
 ## selects or moves (MainScreen.on_slot_pressed), a drag carries {"uid"} to
 ## another slot (move) or to the shop (sell), keys and pads reach it through
 ## focus. Reads the RunState through its screen; every change goes through
-## the screen's actions, never here.
+## the screen's actions, never here. A dragged sigil dropped here goes onto
+## the unit (MainScreen.drop_sigil()); a bench slot marks its unit's sigils;
+## an evolution plays a short gold flourish on the slot (flourish()).
 class_name UnitSlot
 extends Button
 
@@ -17,6 +19,8 @@ var cell: Vector2i = Vector2i(-1, -1)
 var slot: int = -1
 ## True while the pointer is over it (hover overlay).
 var _hover: bool = false
+## Real-time ms when the evolution flourish started (0 = none; DECISIONS W3).
+var _flourish_at: int = 0
 
 
 ## A board cell slot.
@@ -44,6 +48,7 @@ static func bench(scr: MainScreen, i: int) -> UnitSlot:
 
 
 func _setup() -> void:
+	set_process(false)  # Only while a flourish plays.
 	focus_mode = Control.FOCUS_ALL
 	action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	pressed.connect(func() -> void: screen.on_slot_pressed(self))
@@ -96,11 +101,32 @@ func _get_drag_data(_at: Vector2) -> Variant:
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	if data is Dictionary and (data as Dictionary).has("sigil"):  # A sigil onto the unit standing here.
+		return unit_uid() >= 0
 	return data is Dictionary and (data as Dictionary).has("uid")
 
 
 func _drop_data(_at: Vector2, data: Variant) -> void:
+	if (data as Dictionary).has("sigil"):
+		screen.drop_sigil(data, unit_uid())
+		return
 	screen.act_move(int((data as Dictionary)["uid"]), target())
+
+
+## Starts the evolution flourish: a gold ring grows out of the slot and fades (real time; skipped
+## under the autotest and Reduce motion, where the banner alone marks it).
+func flourish() -> void:
+	if not UiMotion.enabled():
+		return
+	_flourish_at = Time.get_ticks_msec()
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+	if _flourish_at == 0 or Time.get_ticks_msec() - _flourish_at > int(ScreenData.EVO_FLOURISH_S * 1000.0):
+		_flourish_at = 0
+		set_process(false)
 
 
 func _draw() -> void:
@@ -132,6 +158,23 @@ func _draw() -> void:
 	var tex := SpriteBank.texture(over) if over != "" else null
 	if tex != null:
 		draw_texture_rect(tex, r, false)
+	if uid >= 0 and not is_board():
+		_draw_sigil_marks(screen.s.unit(uid))
+	if _flourish_at > 0:
+		var p := clampf(float(Time.get_ticks_msec() - _flourish_at) / (ScreenData.EVO_FLOURISH_S * 1000.0), 0.0, 1.0)
+		var ring := SpriteBank.texture("td/range_ring")
+		if ring != null:
+			var g := r.grow(r.size.x * (ScreenData.EVO_FLOURISH_GROW - 1.0) * 0.5 * p)
+			draw_texture_rect(ring, g, false, Color(BattleVfxData.EVO_RIM, 1.0 - p))
+
+
+## One small icon per held sigil along the bench slot's top edge (who holds what at a glance).
+func _draw_sigil_marks(u: Dictionary) -> void:
+	var px := ScreenData.SIGIL_MARK_PX
+	var held: Array = u.get("sigils", [])
+	for i in held.size():
+		if SigilData.SIGILS.has(String(held[i])):
+			SpriteBank.draw_icon_art(self, String(SigilData.SIGILS[held[i]]["icon"]), Rect2(size.x - px * float(i + 1) - 2.0, 2.0, px, px))
 
 
 ## An evolved unit's gold ring behind its icon in `box` (BattleVfxData.EVO_RIM, the battle view's rim colour).

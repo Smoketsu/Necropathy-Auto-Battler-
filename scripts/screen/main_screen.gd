@@ -72,6 +72,16 @@ var shop: ShopPanel = null
 var classes: ClassPanel = null
 ## See top.
 var detail: DetailCard = null
+## The Commander box in the right rail (portrait, Soul meter, Cast / Auto).
+var commander: CommanderPanel = null
+## The sigil panel (the class panel's second tab: a unit's slots, the shop sigil, the inventory).
+var sigils: SigilPanel = null
+## Sigil id picked in the inventory for tap-then-tap equipping ("" = none).
+var sel_sigil: String = ""
+## Act-rule banner texts already shown this fight (each once per fight).
+var _rule_seen: Dictionary = {}
+## Announcements received from the battle view (the screen check counts them).
+var _announced: int = 0
 ## The phone's thumb column (null off a phone; hidden when the spare width is too small).
 var rail: TouchRail = null
 ## The fight being stepped (null between fights).
@@ -150,7 +160,11 @@ func _ready() -> void:
 	shop.build(self)
 	classes = _place(ClassPanel.new(), ScreenData.CLASSES) as ClassPanel
 	classes.build(self)
-	panels = [top, kin, boss, board, shop, classes]
+	commander = CommanderPanel.new()
+	commander.build(self, boss.commander_box)
+	sigils = classes.sigils
+	board.view.announce.connect(_on_announce)
+	panels = [top, kin, boss, board, shop, classes, commander]
 	if TouchSupport.is_mobile():
 		rail = TouchRail.new()
 		rail.build(self)
@@ -159,6 +173,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_layout)
 	_fit_layout()
 	detail = DetailCard.new()
+	detail.z_index = ScreenData.DETAIL_Z  # Above the battle view's raised bars and effects.
 	add_child(detail)
 	if check:
 		_run_check.call_deferred()
@@ -207,7 +222,8 @@ func start(state: RunState) -> void:
 ## Global rect of a named control, for scripted input (ScreenDemo): "offer:N",
 ## "slot:N" (bench), "cell:C,R" (board), "class:N" (Nth class Level button),
 ## "reroll", "lock", "level", "fight", "speed", "march", "pause", "push",
-## "menu", "reckon", "ossuary".
+## "menu", "reckon", "ossuary", "cast", "auto", "tab:levels" / "tab:sigils", "sigil:N" (Nth inventory
+## chip), "held:N" (Nth slot of the selected unit), "sigil_buy", "pin", "unit:KIND" (first unit of a class).
 ## Rect2() when unknown.
 func target_rect(t: String) -> Rect2:
 	var k := t.get_slice(":", 0)
@@ -228,6 +244,20 @@ func target_rect(t: String) -> Rect2:
 			c = top.get("_" + k)
 		"reckon", "ossuary":
 			c = boss.get(k + "_button")
+		"cast", "auto":
+			c = commander.get(k + "_button")
+		"tab":
+			c = classes.tabs.get(arg)
+		"sigil", "held":
+			c = sigils.chip(k, int(arg))
+		"sigil_buy", "pin":
+			c = sigils.get(k.replace("sigil_", "") + "_button")
+		"unit":  # The slot of the first owned unit of class `arg` (board or bench).
+			for sl: UnitSlot in shop.slots + board.cells.values():
+				var uid := sl.unit_uid()
+				if uid >= 0 and String(s.unit(uid)["kind"]) == arg:
+					c = sl
+					break
 	return c.get_global_rect() if c != null else Rect2()
 
 
@@ -321,6 +351,9 @@ func act_fight() -> String:
 		_preview = null
 	_sim = Descent.begin(s)
 	_sim.record_events = true
+	if not auto_ult():
+		_sim.auto_ult = 0  # Manual casting (Settings.auto_ult off): the documented input; Cast queues it.
+	_rule_seen.clear()
 	board.view.show_sim(_sim)
 	board.view.running = not paused
 	var kind := Campaign.wave_kind(s.wave)
@@ -341,6 +374,7 @@ func act_buy(i: int) -> String:
 	var before := {}  # uid -> stars before the buy (merge banners).
 	for u: Dictionary in s.units:
 		before[int(u["uid"])] = int(u["stars"])
+	var evos := _evos()
 	if not Shop.buy(s, i):
 		if kind == "" or Shop.pool_left(s, kind) <= 0:
 			return _refuse(String(ScreenData.WORDS["sold_out"]))
@@ -351,6 +385,7 @@ func act_buy(i: int) -> String:
 			top.banner("%s · %d stars" % [String(Evolutions.row(u)["name"]), int(u["stars"])], ScreenData.GOLD)
 			Sfx.play("summon_rise")
 	_changed()
+	_announce_evos(evos)
 	return ""
 
 
@@ -513,6 +548,56 @@ func act_reckon() -> String:
 	return ""
 
 
+## The fight on screen: the stepped one, else the next fight's preview (null before start()).
+func current_sim() -> BattleSim:
+	return _sim if _sim != null else _preview
+
+
+## True when the ultimate is never cast by hand: farm mode, the bot, the checks and fast-forward.
+func forced_auto() -> bool:
+	return s != null and (s.farm or bot or check or fast)
+
+
+## True when fights auto-cast the ultimate (the sim's default): forced, or the Auto setting.
+func auto_ult() -> bool:
+	return forced_auto() or Settings.auto_ult
+
+
+## Casts the ultimate now (sim.cast_ultimate(): queued for the next tick).
+func act_ult() -> String:
+	if not fighting():
+		return _refuse(String(ScreenData.PART1_WORDS["between"]))
+	if _sim.ultimate == "":
+		return _refuse(String(ScreenData.PART1_WORDS["no_ultimate"]))
+	if not _sim.cast_ultimate():
+		return _refuse(String(ScreenData.PART1_WORDS["not_full"]))
+	Sfx.play("ui_confirm")
+	_changed(false)
+	return ""
+
+
+## Auto-cast on / off (the device setting; applies to the running fight too). Refused while forced.
+func act_auto_ult() -> String:
+	if forced_auto():
+		return ""
+	Settings.set_option("auto_ult", not Settings.auto_ult)
+	if _sim != null:
+		_sim.auto_ult = UltimateData.AUTO_FOES if Settings.auto_ult else 0
+	top.banner(String(ScreenData.PART1_WORDS["auto_on" if Settings.auto_ult else "auto_off"]), ScreenData.SOUL)
+	Sfx.play("ui_tick")
+	_changed(false)
+	return ""
+
+
+## A rule / ultimate announcement from the battle view (BattleView.announce): one top-bar banner per text per fight.
+func _on_announce(text: String) -> void:
+	_announced += 1
+	if text == "" or _rule_seen.has(text) or check or fast:
+		return
+	_rule_seen[text] = true
+	top.banner(text, ScreenData.RULE_COLOUR, ScreenData.RULE_BANNER_S)
+
+
 ## Refreshes every panel and the next-fight preview (the meta changed under the run: an Ossuary buy, a picker).
 func refresh_all() -> void:
 	_changed()
@@ -533,12 +618,143 @@ func set_menu_open(on: bool) -> void:
 
 
 # =====================================================================================
+# Sigils (GDD §8.2; every rule through Sigils)
+# =====================================================================================
+
+## uid -> evo of every owned unit (to see what an action evolved).
+func _evos() -> Dictionary:
+	var out := {}
+	for u: Dictionary in s.units:
+		out[int(u["uid"])] = String(u.get("evo", ""))
+	return out
+
+
+## The evolution moment for every unit whose evo changed since `before`: a gold banner with the new name, the
+## gold flourish on its slot, the sound (DECISIONS W3).
+func _announce_evos(before: Dictionary) -> void:
+	for u: Dictionary in s.units:
+		var uid := int(u["uid"])
+		if String(u.get("evo", "")) != "" and String(before.get(uid, "")) == "":
+			top.banner(String(ScreenData.PART1_WORDS["evolved"]) % String(Evolutions.row(u)["name"]), ScreenData.GOLD, ScreenData.BANNER_S * 1.5)
+			Sfx.play("chest_open")
+			for sl: UnitSlot in shop.slots + board.cells.values():
+				if sl.unit_uid() == uid:
+					sl.flourish()
+
+
+## Picks inventory sigil `id` for tap-then-tap equipping (again: drops the pick).
+func pick_sigil(id: String) -> void:
+	sel_sigil = "" if sel_sigil == id else id
+	selected = -1 if sel_sigil != "" else selected
+	Sfx.play("ui_tick")
+	_changed(false)
+
+
+## Why equipping or unequipping on unit `uid` is refused now ("" = allowed): a board unit waits for the wave's end.
+func _sigil_lock(uid: int) -> String:
+	var u := s.unit(uid)
+	if fighting() and not u.is_empty() and int(u["slot"]) < 0:
+		return String(ScreenData.WORDS["locked_board"])
+	return ""
+
+
+## Equips inventory sigil `id` on unit `uid` (Sigils.equip(); evolves a matching 3-star class on the spot).
+func act_equip(uid: int, id: String) -> String:
+	var r := _sigil_lock(uid)
+	if r == "":
+		var evos := _evos()
+		r = Sigils.equip(s, uid, id)
+		if r == "":
+			hide_detail()  # Its card would show the old slots.
+			sel_sigil = ""
+			selected = uid if s.unit(uid).size() > 0 else -1
+			if String(s.unit(uid).get("evo", "")) == String(evos.get(uid, "")):  # Evolved: its own banner says it all.
+				top.banner(String(ScreenData.PART1_WORDS["equipped"]) % [String(SigilData.SIGILS[id]["name"]), String(Evolutions.row(s.unit(uid))["name"])], ScreenData.SOUL)
+				Sfx.play("purchase")
+			_changed()
+			_announce_evos(evos)
+			return ""
+	_changed(false)
+	return _refuse(r)
+
+
+## Takes sigil `id` off unit `uid` back into the inventory (Sigils.unequip()).
+func act_unequip(uid: int, id: String) -> String:
+	var r := _sigil_lock(uid)
+	if r == "":
+		r = Sigils.unequip(s, uid, id)
+	if r != "":
+		return _refuse(r)
+	top.banner(String(ScreenData.PART1_WORDS["unequipped"]) % String(SigilData.SIGILS[id]["name"]), ScreenData.SOUL)
+	Sfx.play("ui_tick")
+	_changed()
+	return ""
+
+
+## A dragged sigil {"sigil", "from": holder uid or -1} landed on unit `uid` (-1 = the inventory).
+func drop_sigil(data: Dictionary, uid: int) -> void:
+	var id := String(data["sigil"])
+	var from := int(data.get("from", -1))
+	if from >= 0 and from != uid:
+		if act_unequip(from, id) != "":
+			return
+	if uid >= 0 and uid != from:
+		act_equip(uid, id)
+
+
+## Buys the shop's sigil offer (Sigils.buy_offer()).
+func act_buy_sigil() -> String:
+	var r := Sigils.buy_offer(s)
+	if r != "":
+		return _refuse(r)
+	Sfx.play("purchase")
+	_changed(false)
+	return ""
+
+
+## Pins sigil `id` through the next Reckoning, or unpins it when it is the pinned one (Sigils.pin(); the Reliquary).
+func act_pin(id: String) -> String:
+	var m := s.meta.state if s.meta != null else null
+	var r := Sigils.pin(s, "" if m != null and m.pinned_sigil == id else id)
+	if r != "":
+		return _refuse(r)
+	if m != null and m.pinned_sigil != "":
+		top.banner(String(ScreenData.PART1_WORDS["pinned"]), ScreenData.GOLD)
+	Sfx.play("ui_tick")
+	fight_applied.emit(s)  # The pin lives on the MetaState: save it now.
+	_changed(false)
+	return ""
+
+
+## Detail card of sigil `id` (held by `uid`, -1 = inventory / offer): its effect, global, pinned, and its
+## evolution recipes once discovered (Evolutions.known(); never before).
+func show_sigil_detail(id: String, rect: Rect2, _uid: int) -> void:
+	if dragging >= 0 or not SigilData.SIGILS.has(id):
+		return
+	var row: Dictionary = SigilData.SIGILS[id]
+	var lines: Array = [String(row["desc"])]
+	if bool(row.get("global", false)):
+		lines.append(String(ScreenData.PART1_WORDS["global"]))
+	var m := s.meta.state if s.meta != null else null
+	for evo: String in EvolutionData.EVOLUTIONS:
+		var ev: Dictionary = EvolutionData.EVOLUTIONS[evo]
+		if String(ev["sigil"]) == id and m != null and Evolutions.known(m, evo):
+			lines.append(String(ScreenData.PART1_WORDS["evolves"]) % [String(UnitData.UNITS[ev["from"]]["name"]), String(ev["name"])])
+	if m != null and m.pinned_sigil == id:
+		lines.append(String(ScreenData.PART1_WORDS["pinned"]))
+	detail.show_lines(String(row["name"]), ScreenData.GOLD, lines, rect)
+
+
+# =====================================================================================
 # Slots, drags, details
 # =====================================================================================
 
 ## A slot was clicked / tapped / activated: select, deselect, or move the selection there.
 func on_slot_pressed(slot: UnitSlot) -> void:
 	var here := slot.unit_uid()
+	if sel_sigil != "" and here >= 0:  # A picked sigil goes onto the tapped unit.
+		act_equip(here, sel_sigil)
+		return
 	if selected < 0:
 		if here >= 0:
 			selected = here
@@ -580,11 +796,16 @@ func show_unit_detail(uid: int, rect: Rect2) -> void:
 	var lines := unit_lines(String(u["kind"]), int(u["stars"]), Descent.unit_mult(s, u), Evolutions.row(u))
 	if s.sitting_out().has(uid):
 		lines.append(String(ScreenData.WORDS["sits_out"]))
-	if not (u.get("sigils", []) as Array).is_empty():
-		var names := PackedStringArray()  # Its sigils' names.
-		for g: String in u["sigils"]:
-			names.append(String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g)
-		lines.append("Sigils: %s" % ", ".join(names))
+	var names := PackedStringArray()  # Its sigils' names.
+	for g: String in u.get("sigils", []):
+		names.append(String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g)
+	lines.append((String(ScreenData.PART1_WORDS["slots"]) % [names.size(), Sigils.slots(u)]) + (": " + ", ".join(names) if not names.is_empty() else ""))
+	var m := s.meta.state if s.meta != null else null
+	if String(u.get("evo", "")) == "" and m != null:
+		for evo: String in Evolutions.of_class(String(u["kind"])):  # A recipe only once discovered (GDD §8.2).
+			if Evolutions.known(m, evo):
+				var ev: Dictionary = EvolutionData.EVOLUTIONS[evo]
+				lines.append(String(ScreenData.PART1_WORDS["evolves"]) % [String(SigilData.SIGILS[ev["sigil"]]["name"]), String(ev["name"])])
 	lines.append("Sell +%s" % NumFmt.short(Shop.sell_value(s, uid)))
 	for h: Callable in unit_card_hooks:
 		lines.append_array(h.call(uid))
@@ -683,7 +904,9 @@ func _on_fight_done() -> void:
 	else:
 		top.banner(String(ScreenData.WORDS["dawn" if sim.timed_out else "defeat"]) + pay, ScreenData.CRIMSON)
 		Sfx.play("player_death")
-	for g: String in res.get("sigils", []):  # Sigils dropped (Part I; equipped elsewhere).
+	if not (res.get("sigils", []) as Array).is_empty():
+		classes.sigil_news = classes.tab != "sigils"
+	for g: String in res.get("sigils", []):  # Sigils dropped (Part I; equipped in the sigil panel).
 		top.banner("%s: %s" % [String(ScreenData.WORDS["sigil"]), String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g], ScreenData.GOLD)
 	for k: String in _open_classes():
 		if not open_before.has(k):
@@ -770,8 +993,11 @@ func _input(event: InputEvent) -> void:
 		act_speed()
 	elif event.is_action_pressed("ot_fight"):
 		act_fight()
-	elif event.is_action_pressed("ui_cancel") and selected >= 0:
+	elif event.is_action_pressed("ot_ult"):
+		act_ult()
+	elif event.is_action_pressed("ui_cancel") and (selected >= 0 or sel_sigil != ""):
 		selected = -1
+		sel_sigil = ""
 		_changed(false)
 	elif event.is_action_pressed("ot_menu"):
 		act_menu()
@@ -906,7 +1132,116 @@ func _check_actions() -> void:
 	_expect(act_reroll() == "", "shop works in a fight")
 	_sim.release()
 	_sim = null
+	_check_part1()
 	print("screen: actions %s (%d checks)" % ["ok" if _fails.is_empty() else "FAIL", _checks])
+
+
+## A throwaway run with the default test board at `stars`, its classes at level `lv`, next fight wave `w`,
+## on MetaState `m` (null = none).
+func _check_run(w: int, m: MetaState, lv: int = 1) -> RunState:
+	var r := RunState.new_run(_flag_seed + 2000, MetaModifiers.of(m) if m != null else null)
+	r.units.clear()
+	for e: Dictionary in BoardData.TEST_BOARDS["default"]:
+		var u := r.add_unit(String(e["kind"]), 1, 0, -1)
+		u["cell"] = [(e["cell"] as Vector2i).x, (e["cell"] as Vector2i).y]
+		r.class_levels[String(e["kind"])] = lv
+	r.wave = w
+	r.best_wave = w - 1
+	start(r)
+	return r
+
+
+## Part I panels (DECISIONS W1-W8): equip / unequip, evolve by sigil, the shop's sigil offer, the
+## manual Cast at a fixed tick against a headless cast at the same tick, the rule banners, every boss name in the rail.
+func _check_part1() -> void:
+	var r := _check_run(1, null)
+	var uid := int(r.units[0]["uid"])
+	Sigils.grant(r, "necrotic_vigor")
+	_expect(act_equip(uid, "necrotic_vigor") == "" and (r.unit(uid)["sigils"] as Array).has("necrotic_vigor") and r.sigils.is_empty(), "equip a sigil")
+	_expect(act_unequip(uid, "necrotic_vigor") == "" and r.sigils.has("necrotic_vigor"), "unequip a sigil")
+	pick_sigil("necrotic_vigor")
+	on_slot_pressed(board.cells[RunState.cell_of(r.unit(uid))])
+	_expect((r.unit(uid)["sigils"] as Array).has("necrotic_vigor") and sel_sigil == "", "tap a sigil, then a unit")
+	_expect(act_equip(uid, "necrotic_vigor") != "", "equip refused when not held")
+	var w := r.add_unit("warrior", 3, 0, 0)  # A 3-star Warrior on the bench.
+	Sigils.grant(r, "dark_command")
+	_expect(act_equip(int(w["uid"]), "dark_command") == "" and String(w["evo"]) == "death_knight", "evolve by sigil")
+	Sigils.grant(r, "bound_souls")
+	drop_sigil({"sigil": "bound_souls", "from": -1}, int(w["uid"]))
+	_expect((w["sigils"] as Array).has("bound_souls"), "drag a sigil onto a unit")
+	drop_sigil({"sigil": "bound_souls", "from": int(w["uid"])}, -1)
+	_expect(r.sigils.has("bound_souls"), "drag a sigil back to the inventory")
+	r.wave = (SigilData.SHOP_FROM_ACT - 1) * FormationData.WAVES_PER_STAGE * 3 + 1  # The first wave of Act IV.
+	r.bone = 10000000
+	Sigils.roll_offer(r)
+	var n := r.sigils.size()
+	_expect(r.sigil_offer != "" and act_buy_sigil() == "" and r.sigils.size() == n + 1 and r.sigil_offer == "", "buy the shop's sigil")
+	_expect(act_buy_sigil() != "", "no second sigil from one offer")
+	# Every act's boss name fits the rail (DECISIONS W1).
+	for st: String in CampaignData.STAGES:
+		r.wave = 1
+		while String(Campaign.stage(r.wave)["boss"]) != String(CampaignData.STAGES[st]["boss"]) and r.wave < 1000:
+			r.wave += FormationData.WAVES_PER_STAGE
+		boss.refresh()
+		_expect(boss.get_combined_minimum_size().x <= ScreenData.RIGHT.size.x + 0.5, "boss rail fits: " + String(CampaignData.STAGES[st]["boss"]))
+	# The manual Cast: the screen's path at a fixed tick == a headless cast at the same tick.
+	var m := MetaState.new()
+	m.ultimate = "dread_rally"
+	var pick := [0, 0, -1]  # [wave, class level, cast tick]: the first probe fight whose meter fills mid-fight.
+	for pw: int in ScreenData.CHECK_CAST_WAVES:
+		for plv: int in ScreenData.CHECK_CAST_LEVELS:
+			if pick[2] >= 0:
+				break
+			var probe := Descent.begin(_check_run(pw, m, plv))
+			probe.auto_ult = 0
+			while not probe.done and probe.soul < UltimateData.SOUL_MAX:
+				probe.step()
+			var full_at := probe.tick
+			while not probe.done and probe.tick < full_at + ScreenData.CHECK_CAST_DELAY + 1:
+				probe.step()
+			if not probe.done:
+				pick = [pw, plv, full_at + ScreenData.CHECK_CAST_DELAY]
+			probe.release()
+	var at := int(pick[2])
+	var was := Settings.auto_ult
+	Settings.auto_ult = false
+	check = false  # The check forces auto-cast; this part plays the player's manual path.
+	r = _check_run(int(pick[0]), m, int(pick[1]))
+	act_fight()
+	_expect(fighting() and _sim.auto_ult == 0, "manual casting when Auto is off")
+	_expect(act_ult() != "", "Cast refused before the meter is full")
+	while not _sim.done and _sim.tick < at:
+		_sim.step()
+	var why := act_ult()
+	var cast_ok := why == "" and at >= 0
+	if not cast_ok:
+		print("screen: part1 cast refused: %s done=%s soul=%.0f" % [why, _sim.done, _sim.soul])
+	_sim.run()
+	var screen_sum := _sim.checksum()
+	var ults := _sim.ults_cast
+	_sim.release()
+	_sim = null
+	check = true
+	Settings.auto_ult = was
+	var ref := Descent.begin(_check_run(int(pick[0]), m, int(pick[1])))
+	ref.auto_ult = 0
+	while not ref.done and ref.tick < at:
+		ref.step()
+	ref.cast_ultimate()
+	ref.run()
+	_expect(cast_ok and ults == 1 and ref.ults_cast == 1 and screen_sum == ref.checksum(), "manual cast matches a headless cast at tick %d" % at)
+	print("screen: part1 cast_tick=%d ults=%d checksum=%d ref=%d" % [at, ults, screen_sum, ref.checksum()])
+	ref.release()
+	# Act-rule banners: the view's rule events reach the screen (one banner per text per fight).
+	_announced = 0
+	_check_run(91, null, 1)
+	act_fight()
+	_sim.events = [{"type": "rule", "src": -1, "text": "Police"}, {"type": "draw", "src": -1, "from": Vector2.ZERO, "to": Vector2.ONE}]
+	board.view._play_events()
+	_sim.events = []
+	_sim.release()
+	_sim = null
+	_expect(_announced == 2, "act rule announced (%d)" % _announced)
 
 
 ## Prints the summary, compares with RunBot, quits.

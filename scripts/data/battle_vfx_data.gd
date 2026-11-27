@@ -242,3 +242,5 @@ const ULT_TINT: Color = Color(0.62, 0.4, 1.0, 0.9)  # TUNING (not in GDD) player
 const COMMANDER_ALPHA: float = 1.0  # TUNING (not in GDD)
 ## See COMMANDER_ALPHA.
 const COMMANDER_DISC: Color = Color(0.3, 0.85, 0.75, 0.25)  # TUNING (not in GDD)
+## Fx ids that announce the act rule on the main screen (BattleView.announce: a Boarding landing, src -1 = the act rule, not a boss crew).
+const RULE_FX: Array[String] = ["tide_splash"]  # TUNING (not in GDD) DECISIONS W5

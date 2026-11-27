@@ -118,6 +118,8 @@ func _step(st: Array, delta: float) -> bool:
 			screen.refresh_all()
 		"jump":
 			_jump(int(st[1]), String(st[2]), int(st[3]))
+		"loadout", "grant", "know", "unevolve", "bone", "relic", "meta_ash":
+			_part1(op, st)
 		"bot":
 			screen.bot = bool(st[1])
 		"fast":
@@ -163,12 +165,55 @@ func _jump(wave: int, board_id: String, level: int) -> void:
 	screen._changed()
 
 
-## Centre of target `t` in viewport px.
+## Part I screenshot shortcuts (demos only, never a game rule): "loadout" [commander, ultimate] sets the
+## MetaState's picks, "grant" [sigil] adds one to the inventory, "know" [evolution] marks a recipe found,
+## "unevolve" clears every evolution, "bone" [n] sets the Bone, "relic" [id] owns and equips a relic,
+## "meta_ash" [n] sets the Soul Ash. Each refreshes the screen.
+func _part1(op: String, st: Array) -> void:
+	var s := screen.s
+	var m := s.meta.state
+	match op:
+		"loadout":
+			m.commander = String(st[1])
+			m.ultimate = String(st[2])
+		"grant":
+			Sigils.grant(s, String(st[1]))
+		"know":
+			m.evolutions.append(String(st[1]))
+		"unevolve":
+			for u: Dictionary in s.units:
+				u["evo"] = ""
+		"bone":
+			s.bone = int(st[1])
+		"relic":
+			m.owned.append(String(st[1]))
+			m.relics.append(String(st[1]))
+		"meta_ash":
+			m.soul_ash = int(st[1])
+	screen.refresh_all()
+
+
+## Centre of target `t` in viewport px; "button:<text>" = a Button with that text in the open menu.
 func _at(t: String) -> Vector2:
+	if t.begins_with("button:"):
+		var b := _find_button(get_tree().root, t.get_slice(":", 1))
+		if b != null:
+			return get_viewport().get_screen_transform() * b.get_global_rect().get_center()
 	var r := screen.target_rect(t)
 	if r.size == Vector2.ZERO:
 		print("DEMO unknown target %s" % t)
 	return get_viewport().get_screen_transform() * r.get_center()
+
+
+## The first visible Button under `n` whose text is `text` (menus), or null.
+static func _find_button(n: Node, text: String) -> Button:
+	if n is Button and (n as Button).text == text and (n as Button).is_visible_in_tree():
+		return n
+	for c in n.get_children():
+		var b := _find_button(c, text)
+		if b != null:
+			return b
+	return null
 
 
 func _motion(p: Vector2, held: bool) -> void:

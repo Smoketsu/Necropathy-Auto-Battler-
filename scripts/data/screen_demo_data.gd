@@ -11,6 +11,10 @@
 ##   ["press", keycode]     — press and release a raw key (Key; menus: KEY_RIGHT, KEY_ENTER).
 ##   ["jump", w, board, lv] — demos only: the board becomes TEST_BOARDS[board] at 3 stars (one unit
 ##                            evolved), classes at level lv, the next fight wave w (late-act screenshots).
+##   ["loadout", cmd, ult]  — demos only: the MetaState's Commander and ultimate (ScreenDemo._part1()).
+##   ["grant", sigil] / ["know", evolution] / ["unevolve"] / ["bone", n] / ["relic", id] / ["meta_ash", n]
+##                          — demos only: a sigil in the inventory, a recipe found, no evolutions, the Bone,
+##                            a relic owned and equipped, the Soul Ash.
 ##   ["best_wave", n]       — raise the descent's best wave to n (a screenshot shortcut to open the Reckoning; demos only).
 ##   ["idle"]               — wait until between fights with the next formation shown.
 ##   ["fighting"]           — wait until a fight is being stepped.
@@ -21,7 +25,8 @@
 ##   ["march", on]          — set March On (bool) through its button if it differs.
 ##   ["shot", name]         — save the screen to <--screen-shots dir>/<name>.png.
 ##   ["quit"]               — quit (exit 0).
-## Targets: MainScreen.target_rect() names ("offer:0", "slot:2", "cell:3,0", "class:0", "reroll", ...).
+## Targets: MainScreen.target_rect() names ("offer:0", "slot:2", "cell:3,0", "class:0", "reroll", "unit:warrior",
+## "tab:sigils", "sigil:0", "held:0", "sigil_buy", "pin", "cast", "auto", ...) or "button:<text>" (a menu button).
 class_name ScreenDemoData
 extends RefCounted
 
@@ -89,6 +94,46 @@ const SCRIPTS: Dictionary = {
 		["jump", 100, "acts45", 75], ["wait", 0.8],
 		["click", "fight"], ["fighting"], ["wait", 4.0],
 		["shot", "act4_fight"],
+		["quit"],
+	],
+	# Part I panels (DECISIONS W1-W8): the Commander box with a manual Cast, the sigil tab, equip by
+	# tap-then-tap, evolve by sigil (the gold flourish), unequip, drag a sigil, the Act IV shop sigil,
+	# the act-rule banners, the Loadout and the Codex.
+	"part1": [
+		["march", false], ["wait", 1.0],
+		["loadout", "fallen_confessor", "dread_rally"],
+		["jump", 40, "unlocks", 30], ["unevolve"],
+		["grant", "dark_command"], ["grant", "necrotic_vigor"], ["grant", "bone_plating"], ["know", "death_knight"],
+		["wait", 0.5], ["click", "tab:sigils"], ["wait", 0.4],
+		["hover", "sigil:0"], ["wait", 0.4],
+		["shot", "p1_sigils"],
+		["click", "sigil:1"], ["wait", 0.2], ["click", "unit:warrior"], ["wait", 0.25],
+		["shot", "p1_evolve"],
+		["wait", 1.0], ["click", "sigil:0"], ["wait", 0.2], ["click", "unit:archer"], ["wait", 0.4],
+		["click", "held:0"], ["wait", 0.4],
+		["drag", "sigil:0", "unit:mender"], ["wait", 0.5],
+		["hover", "unit:mender"], ["wait", 0.4],
+		["shot", "p1_equipped"],
+		["click", "auto"], ["wait", 0.3],
+		["click", "fight"], ["fighting"], ["wait", 6.0],
+		["hover", "cast"], ["wait", 0.3],
+		["shot", "p1_meter"],
+		["click", "cast"], ["wait", 0.6],
+		["shot", "p1_cast"],
+		["click", "auto"],
+		["idle"], ["wait", 0.5],
+		["jump", 100, "acts45", 75], ["bone", 900000], ["click", "reroll"], ["wait", 0.5],
+		["click", "tab:sigils"], ["wait", 0.3],
+		["shot", "p1_shop_sigil"],
+		["click", "sigil_buy"], ["wait", 0.3],
+		["click", "fight"], ["fighting"], ["wait", 1.2],
+		["shot", "p1_rule_banner"],
+		["idle"], ["wait", 0.3],
+		["meta_ash", 120], ["click", "ossuary"], ["wait", 1.0],
+		["click", "button:Loadout"], ["wait", 1.0],
+		["shot", "p1_loadout"],
+		["click", "button:Relics"], ["wait", 0.5],
+		["shot", "p1_relics"],
 		["quit"],
 	],
 	# The rail's Reckon button and its confirm dialog (Cancel focused)

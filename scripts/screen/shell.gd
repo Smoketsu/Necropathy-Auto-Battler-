@@ -57,7 +57,10 @@ func _ready() -> void:
 	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.theme = theme
 	layer.add_child(host)
-	screen.fight_applied.connect(func(_s: RunState) -> void: save())
+	screen.fight_applied.connect(func(_s: RunState) -> void:
+		if screen.s.fights > 0:
+			between = false  # The descent has begun: the pickers lock (DECISIONS V2, W2).
+		save())
 	screen.menu_requested.connect(open_title.bind(false))
 	screen.ossuary_requested.connect(open_ossuary)
 	screen.reckon_requested.connect(ask_reckon)
@@ -145,6 +148,21 @@ func open_ossuary() -> void:
 ## The Settings screen.
 func open_settings() -> void:
 	_open(SettingsScreen.make(self))
+
+
+## The Loadout (Commander, ultimate, relics; `from_ossuary`: Back returns there).
+func open_loadout(from_ossuary: bool = false) -> void:
+	_open(LoadoutScreen.make(self, from_ossuary))
+
+
+## The Codex (units, evolutions, Commanders, lifetime records).
+func open_codex() -> void:
+	_open(CodexScreen.make(self))
+
+
+## True on a fresh descent with no Commander picked yet (Continue opens the Loadout first; DECISIONS W2).
+func wants_loadout() -> bool:
+	return between and screen.s.fights == 0 and meta.commander == "" and not _scripted
 
 
 ## Closing the Ossuary between descents: rebuild the untouched descent so rows
@@ -247,6 +265,21 @@ func check_meta() -> void:
 	screen._expect(oss.pick_difficulty("lich") and meta.difficulty == "lich", "difficulty picker between descents")
 	oss.refund()  # Under the autotest the confirm dialog is skipped (UiMotion off; see OssuaryScreen.refund()).
 	screen._expect(meta.level("sharpened_bones") == 0 and meta.soul_ash == ash0, "ossuary refund all")
+	# The Loadout between descents (DECISIONS W2): pick a Commander and an ultimate, buy and slot a relic.
+	open_loadout(true)
+	var lo := menu as LoadoutScreen
+	screen._expect(lo.pick("gravecaller") == "" and meta.commander == "gravecaller", "pick a Commander")
+	screen._expect(lo.pick("barrow_warden") != "" and meta.commander == "gravecaller", "a locked Commander is refused")
+	lo.tab = "ultimate"
+	screen._expect(lo.pick("dread_rally") == "" and meta.ultimate == "dread_rally", "pick an ultimate")
+	lo.tab = "relics"
+	meta.soul_ash += Loadout.price("bone_abacus")
+	screen._expect(lo.buy("bone_abacus") == "" and meta.owned.has("bone_abacus"), "buy a relic")
+	screen._expect(lo.toggle_relic("bone_abacus") == "" and meta.relics.has("bone_abacus"), "slot a relic")
+	screen._expect(lo.toggle_relic("hollow_crown") != "", "an unowned relic is refused")
+	screen.refresh_all()
+	screen._expect(screen.commander._name.text == String(CommanderData.COMMANDERS["gravecaller"]["name"]), "the rail shows the Commander")
+	open_ossuary()
 	descend()
 	var probe := OssuaryScreen.make(self)  # Never added: only its picker rule is asked.
 	screen._expect(not between and not probe.pick_difficulty("initiate"), "pickers locked in a descent")

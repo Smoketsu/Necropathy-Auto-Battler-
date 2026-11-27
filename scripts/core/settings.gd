@@ -22,6 +22,9 @@ var reduce_motion: bool = false
 var scientific: bool = false
 ## True = the speed button also offers 8x (only when the run's meta allows it; MetaModifiers.watch_8x()).
 var watch_8x: bool = true
+## True = fights cast the ultimate by themselves when the Soul meter is full (the sim's default,
+## UltimateData.AUTO_FOES); false = only Cast does (farm, bots and checks always auto-cast).
+var auto_ult: bool = true
 
 
 func _ready() -> void:
@@ -32,6 +35,7 @@ func _ready() -> void:
 		reduce_motion = bool(cfg.get_value("feel", "reduce_motion", reduce_motion))
 		scientific = bool(cfg.get_value("feel", "scientific", scientific))
 		watch_8x = bool(cfg.get_value("feel", "watch_8x", watch_8x))
+		auto_ult = bool(cfg.get_value("feel", "auto_ult", auto_ult))
 	_apply()
 
 
@@ -44,10 +48,11 @@ func save_settings() -> void:
 	cfg.set_value("feel", "reduce_motion", reduce_motion)
 	cfg.set_value("feel", "scientific", scientific)
 	cfg.set_value("feel", "watch_8x", watch_8x)
+	cfg.set_value("feel", "auto_ult", auto_ult)
 	cfg.save(MenuData.SETTINGS_PATH)
 
 
-## Sets option `key` ("volume", "reduce_motion", "scientific", "watch_8x") to `value`, applies and saves it.
+## Sets option `key` ("volume", "reduce_motion", "scientific", "watch_8x", "auto_ult") to `value`, applies and saves it.
 func set_option(key: String, value: Variant) -> void:
 	set(key, value)
 	volume = clampf(volume, 0.0, 1.0)
