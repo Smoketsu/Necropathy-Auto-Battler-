@@ -100,6 +100,30 @@ I's do); every boss is a gate a little above its regulars and falls by k 1
 Act I's). Before the fixes Liberty Heights' waves 6-9 fielded 5-6 tanks (the
 tank was a rule kind) and walled at k 0.7 with Paragon at 1000 HP.
 
+## Acts VIII-IX: stage gates (DECISIONS A8-2, A9-2, A9-4)
+
+Same probe as Acts IV-V, at the waves these acts take once Acts VI-VII sit
+before them (211-270): `--act=pantheon|inferno --wave-from=W --waves=10
+--board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3 (the `--act` keeps the
+wave inside the act, so the curve is the real one). "reg" = regular waves won
+(of 8); then the miniboss and the boss (boss HP left when lost).
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Shores of Ilion (211) | reg 8, Polyphemus W / W / L 16%, Achilles L 52-73% | reg 8, mb W, Achilles W / L 28% / L 0% | all W |
+| Mount Olympus (221) | reg 8, mb W, Zeus L 33-81% | reg 8, mb W, Zeus W / L 1% / L 20% | all W |
+| Asphodel Underworld (231) | reg 8, mb W, Hades L 42-48% | all W | all W |
+| Burning Gate (241) | reg 8, mb W, Moloch L 55-95% | reg 8, mb W, Moloch L 37% / L 61% / W | all W |
+| Palace of Silk and Ash (251) | reg 5-7, Naamah W / L 75% / W, Lilith L 46-88% | reg 6-8, mb W, Lilith W / L 71% / L 68% | reg 7-8, mb W, Lilith W / W / L 0% |
+| Pandemonium (261) | reg 4-6, Seraph General W / L 51% / W, Morning Star L 86-93% | reg 5-8, mb W, Morning Star W / L 85% / L 79% | reg 8, mb W, Morning Star W / L 7% / W |
+
+Reading: every miniboss falls where its stage's regulars fall; every boss is
+a gate a little above its regulars and falls by k 1, the act finales (Lilith's
+palace, the Morning Star) hardest, as Paragon is Act IV's. Temptation is the
+sharpest rule so far: with it off the Palace's regulars at k 0.7 go 6 -> 8 of 8
+(seeds 2-3). Before the fixes (A9-4) Lilith still stood at k 1 on two seeds and
+waves were lost the instant the last two undead were kissed.
+
 ## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
 
 All three branches merged (Acts II-III, Acts IV-V, the Part I systems): the

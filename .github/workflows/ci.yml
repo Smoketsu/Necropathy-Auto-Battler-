@@ -71,7 +71,7 @@ jobs:
             echo "::error::Errors in the autotest"; exit 1
           fi
 
-      - name: Acts II-VII (every stage, miniboss and boss once, campaign order)
+      - name: Acts II-IX (every stage, miniboss and boss once, campaign order)
         run: |
           set -euo pipefail
           timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=bonds --wave-from=31 --waves=30 --board-mult=8 2>&1 | tee act2.log
@@ -80,8 +80,10 @@ jobs:
           timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=bonds --wave-from=121 --waves=30 --board-mult=3000 2>&1 | tee act5.log
           timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=bonds --wave-from=151 --waves=30 --board-mult=20000 2>&1 | tee act6.log
           timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts67 --wave-from=181 --waves=30 --board-mult=150000 2>&1 | tee act7.log
-          for f in act2.log act3.log act4.log act5.log act6.log act7.log; do grep -qF "AUTOTEST DONE" "$f"; done
-          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" act2.log act3.log act4.log act5.log act6.log act7.log; then
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts89 --wave-from=211 --waves=30 --board-mult=1500000 2>&1 | tee act8.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts89 --wave-from=241 --waves=30 --board-mult=11000000 2>&1 | tee act9.log
+          for f in act2.log act3.log act4.log act5.log act6.log act7.log act8.log act9.log; do grep -qF "AUTOTEST DONE" "$f"; done
+          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" act2.log act3.log act4.log act5.log act6.log act7.log act8.log act9.log; then
             echo "::error::Errors in the act autotests"; exit 1
           fi
 

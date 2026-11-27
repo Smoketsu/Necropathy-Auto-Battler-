@@ -244,6 +244,59 @@ const HEIGHTS: Dictionary = {
 	"summons/nosferatu": 52.0,  # TUNING (not in GDD) its evolution, taller
 	"summons/ossuary_titan": 104.0,  # TUNING (not in GDD) its evolution, the tallest summon (Bone Colossus 100); the crowned huge-skull torso (108 wide)
 	"summons/ruin_seraph": 60.0,  # TUNING (not in GDD) ART_BIBLE manifest size (body ~52, the thorn halo above)
+	# Acts VIII-IX (the Olympian Republic, the Inferno) and their act units, copied from Gravewatch: grid art, height = the PNG's.
+	"inferno/damned": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/demon_brute": 84.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/fallen_angel": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/gatekeeper": 108.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/hell_knight": 54.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/imp": 32.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/lava_hound": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/lilim_witch": 56.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/pit_cultist": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/seraph_general": 92.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/succubus": 56.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/twin_agrat": 62.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"inferno/twin_naamah": 62.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/amazon": 70.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/ares": 96.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/bronze_titan": 96.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/centaur_archer": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/cerberus": 92.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/cyclops": 70.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/gorgon": 54.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/hero": 58.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/hoplite": 56.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/legionary": 56.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/moon_hound": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/polyphemus": 112.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/shade_archer": 40.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/shade_of_dead": 36.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"pantheon/wolf_of_rome": 36.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/achilles": 120.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/achilles_strike": 80.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/achilles_rage": 120.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/zeus": 124.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/zeus_cast": 128.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/zeus_colossus": 176.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/hades": 116.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/hades_bident": 108.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/moloch": 124.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/moloch_strike": 123.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/lilith": 112.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/lilith_strike": 104.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/lilith_demon": 124.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/morning_star": 116.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/morning_star_strike": 96.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/morning_star_beast": 140.0,  # TUNING (not in GDD) boss attack / form art
+	"summons/myrmidon_shade": 46.0,  # TUNING (not in GDD) a summon
+	"summons/legion_of_tartarus": 54.0,  # TUNING (not in GDD) a summon
+	"summons/bound_succubus": 52.0,  # TUNING (not in GDD) a summon
+	"summons/lilim_matriarch": 62.0,  # TUNING (not in GDD) a summon
+	"summons/archfiend": 62.0,  # TUNING (not in GDD) a summon
+	"summons/prince_of_hell": 72.0,  # TUNING (not in GDD) a summon
+	"summons/black_paragon": 54.0,  # TUNING (not in GDD) a summon
+	"summons/oni_lord": 70.0,  # TUNING (not in GDD) a summon
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.

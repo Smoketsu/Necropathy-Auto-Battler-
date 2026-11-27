@@ -342,6 +342,45 @@ const UNITS: Dictionary = {
 		"attack": "melee",
 		"rite": "stone_reform",
 		"rite_args": {"reassemble_hp": 0.5, "r_tiles": 1.6, "damage_mult": 1.5, "stun_s": 0.5},  # GDD §3.1 "reassembles once" at half health (Necropathy reassemble_hp 0.5); shockwave TUNING (Necropathy reform_radius 50 px)
+	},
+	# ------------------------------------------------ Act-unlocked classes of Acts VIII-IX (GDD §3.1, §7.3; DECISIONS A8-2, A9-2)
+	# Necropathy Myrmidon Shade (Act VIII finale class): undead hoplites that lock shields and spear through.
+	"myrmidon_shade": {
+		"name": "Myrmidon Shade", "sprite": "summons/myrmidon_shade", "role": "frontline", "kinship": "champions", "tier": 3,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "hades"},  # GDD §3.1 "Myrmidon (Hades)"
+		"hp": 150.0,  # TUNING (not in GDD) tier 3 frontline (Abomination 190, Gargoyle 130): bronze and a big shield
+		"damage": 13.0,  # TUNING (not in GDD) a spear thrust
+		"interval": 1.25,  # TUNING (not in GDD) Necropathy attack_interval 1.25
+		"range": 1.4, "speed": 80.0, "radius": 10.0, "mass": 2.5, "armour": 0.2,  # TUNING (not in GDD) the spear outreaches a sword; Necropathy move_speed 80
+		"attack": "melee",
+		"rite": "phalanx_thrust",
+		"rite_args": {"damage_mult": 1.8, "pierce_n": 1, "pierce_tiles": 1.2, "pierce_frac": 0.6, "grip_s": 0.0, "wall_tiles": 2.0, "wall_s": 2.5},  # TUNING (not in GDD) Necropathy pierce_fraction 0.6, wall_size 3
+		"sound": "enemy_hit",
+	},
+	# Necropathy Succubus (Act IX class, Lilith): a bound succubus behind the ring; her kiss turns a foe.
+	"succubus": {
+		"name": "Succubus", "sprite": "summons/bound_succubus", "role": "support", "kinship": "bound", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "lilith"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Lilith)
+		"hp": 130.0,  # TUNING (not in GDD) tier 4 support, frail (Banshee 85 x1.5)
+		"damage": 18.0,  # TUNING (not in GDD) a kiss bolt (Banshee 11 x1.6)
+		"interval": 1.6,  # TUNING (not in GDD) Necropathy attack_interval 1.6
+		"range": 4.0, "speed": 96.0, "radius": 10.0, "mass": 0.8, "armour": 0.0,  # TUNING (not in GDD) Necropathy 160 px reach, a flier
+		"attack": "shot", "shot": "projectiles/shadow_bolt", "shot_speed": 280.0,  # TUNING (not in GDD) Necropathy projectile_speed 280
+		"rite": "allure",
+		"rite_args": {"range_tiles": 4.5, "telegraph_s": 0.6, "charm_s": 3.0, "charm_targets": 1, "spread_tiles": 2.0},  # TUNING (not in GDD) Necropathy charm_windup 0.6, charm_duration 3
+		"sound": "spear_cast",
+	},
+	# Necropathy Archfiend (Act IX finale class, the Morning Star): a winged heavy demon whose cleaver sweeps ranks aside.
+	"archfiend": {
+		"name": "Archfiend", "sprite": "summons/archfiend", "role": "frontline", "kinship": "bound", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "morning_star"},  # GDD §3.1 "Each by the same boss as in Necropathy" (the Morning Star)
+		"hp": 500.0,  # TUNING (not in GDD) tier 5 heavy (Bone Golem t4 420 x1.2)
+		"damage": 38.0,  # TUNING (not in GDD) a cleaver blow (Bone Golem 34)
+		"interval": 1.6,  # TUNING (not in GDD) Necropathy attack_interval 1.6
+		"range": 1.3, "speed": 70.0, "radius": 15.0, "mass": 7.0, "armour": 0.25,  # TUNING (not in GDD) Necropathy long cleaver, 70 px/s, radius 15
+		"attack": "melee",
+		"rite": "hellfire_cleave",
+		"rite_args": {"r_tiles": 1.8, "arc_deg": 70.0, "telegraph_s": 0.4, "damage_mult": 1.8, "weaken_s": 0.0},  # TUNING (not in GDD) Necropathy cleave_radius 46 px, cleave_arc 70, windup 0.4
 		"sound": "enemy_hit",
 	},
 }

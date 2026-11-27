@@ -35,4 +35,10 @@ const POSES: Dictionary = {
 	"dynasty/sekhmet": {3: "strike"},  # TUNING (not in GDD) Gravewatch: slashing forward with a clawed hand
 	"dynasty/osiris": {3: "strike"},  # TUNING (not in GDD) Gravewatch: seated on his throne, leaning forward
 	"dynasty/ammit": {3: "strike"},  # TUNING (not in GDD) Gravewatch: lunging with jaws wide open in a snapping bite
+	"bosses/achilles": {1: "strike", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the low spear lunge (his blows and the lunge's wind-up; the rage is its own still, bosses/achilles_rage)
+	"bosses/zeus": {1: "cast", 3: "cast"},  # TUNING (not in GDD) Gravewatch: the thunderbolt raised (storms, the bolt, his blows; the true form is its own still, bosses/zeus_colossus)
+	"bosses/hades": {1: "bident", 3: "bident"},  # TUNING (not in GDD) Gravewatch: the bident swept forward (fissures, calls, blows)
+	"bosses/moloch": {3: "strike"},  # TUNING (not in GDD) Gravewatch: a massive fist slammed down
+	"bosses/lilith": {3: "strike"},  # TUNING (not in GDD) Gravewatch: one clawed hand lashed forward (her demon form is its own still, bosses/lilith_demon)
+	"bosses/morning_star": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the burning blade swept forward (the Beast is its own still, bosses/morning_star_beast)
 }
