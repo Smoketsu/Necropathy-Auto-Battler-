@@ -16,7 +16,7 @@ var sim: BattleSim = null
 ## Fights finished by this skipper (>= 0).
 var fights: int = 0
 ## Why it stopped ("" = still farming; "pushed" = the run left Farm mode;
-## "reckon" = Auto-Reckon wants a Reckoning, the caller does it).
+## "reckon" = Auto-Reckon wants a Reckoning, the caller does it; "stopped" = stop() was called).
 var stopped: String = ""
 
 
@@ -27,13 +27,32 @@ static func of(s: RunState) -> FarmSkip:
 	return f
 
 
+## Stops skipping after the fight in progress: that fight is played to its
+## end headless and applied (Descent.finish()), so no fight is left half-run
+## (call it before a push or when the player goes back to watching). Returns
+## its result ([] when none was in progress).
+func stop() -> Array:
+	var out: Array = []
+	if sim != null:
+		sim.run()
+		out.append(Descent.finish(run, sim))
+		fights += 1
+		sim = null
+	if stopped == "":
+		stopped = "stopped"
+	return out
+
+
 ## Steps at most `max_ticks` sim ticks (>= 1); returns the results of the fights
 ## finished in this slice (Descent.finish() Dictionaries, in order).
 func advance(max_ticks: int) -> Array:
 	var out: Array = []
 	var left := maxi(1, max_ticks)  # Ticks still allowed in this slice.
 	while left > 0 and stopped == "":
-		if not run.farm:
+		if not run.farm:  # Pushed without stop(): the unfinished farm fight is dropped, nothing applied.
+			if sim != null:
+				sim.release()
+				sim = null
 			stopped = "pushed"
 			break
 		if sim == null:

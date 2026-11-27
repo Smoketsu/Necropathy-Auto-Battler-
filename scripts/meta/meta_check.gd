@@ -83,6 +83,7 @@ static func run() -> int:
 	_ok(SaveGame.decode("{not json").is_empty() and SaveGame.decode('{"version": 99, "meta": {}}').is_empty(), "bad / newer saves refused")
 	_files(m, n)
 	_fails.append_array(Part1Check.meta_checks())  # Reliquary pin, Commander auras, relics.
+	_fails.append_array(EndgameCheck.run())  # Lichdom, automation, masteries, farm skip, Last Claim, trials, achievements.
 	for f: String in _fails:
 		print("META CHECK FAIL: " + f)
 	print("META CHECK OK" if _fails.is_empty() else "META CHECK FAILED (%d)" % _fails.size())

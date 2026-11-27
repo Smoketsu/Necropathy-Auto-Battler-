@@ -14,7 +14,7 @@ const LICHDOM_WAVE: int = 150  # GDD §9.1 "First clear of Act V (wave 150)"
 ## W = the best wave of this Lichdom cycle (0 below LICHDOM_WAVE). Range 0.1-20.
 const PHY_SCALE: float = 3.0  # TUNING (not in GDD) DECISIONS L1
 ## Exponent of the Phylactery formula (> 1 rewards going past wave 150). Range 1-8.
-const PHY_EXP: float = 3.0  # TUNING (not in GDD) DECISIONS L1
+const PHY_EXP: float = 1.0  # TUNING (not in GDD) DECISIONS L1
 ## Unit HP, unit damage and Bone multiplier per Phylactery EARNED (x this^n, multiplicative). Range 1-3.
 const PHYLACTERY_MULT: float = 1.25  # GDD §9.3 "+25% to all unit stats and Bone, multiplicative"
 

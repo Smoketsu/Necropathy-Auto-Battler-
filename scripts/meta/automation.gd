@@ -102,7 +102,7 @@ static func restore(s: RunState) -> int:
 		if pick.is_empty():
 			continue
 		used[int(pick["uid"])] = true
-		if RunState.cell_of(pick) != cell or int(pick["slot"]) >= 0:
+		if int(pick["slot"]) >= 0 or RunState.cell_of(pick) != cell:  # Bench units have no cell.
 			if s.place(int(pick["uid"]), cell):
 				moved += 1
 	return moved
