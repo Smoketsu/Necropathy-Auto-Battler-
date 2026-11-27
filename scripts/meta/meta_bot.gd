@@ -9,14 +9,16 @@
 ## Prints one line per descent (best wave, fights and sim hours to reach it,
 ## Soul Ash earned, Soul Ash per sim hour, the wall, the time to reach the
 ## previous descent's best wave), a compact wave-vs-time curve per descent,
-## the Ossuary bought, and a checksum.
+## the Ossuary bought, the Part I line (evolutions, sigils, ultimates; loadout
+## flags as RunBot's: --commander= / --ultimate= / --relics=), and a checksum.
 class_name MetaBot
 extends RefCounted
 
 
 ## Plays `n` descents from seed `run_seed`; prints when `verbose`; returns the checksum.
-static func play(run_seed: int, n: int, verbose: bool) -> int:
+static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> int:
 	var m := MetaState.new()
+	RunBot.loadout_flags(m, opt)
 	var mm := MetaModifiers.of(m)
 	var s := RunState.new_run(run_seed, mm)
 	var sums := PackedStringArray()  # Per-fight sim checksums.
@@ -34,6 +36,8 @@ static func play(run_seed: int, n: int, verbose: bool) -> int:
 		var next_mark := step_ticks
 		var start_wave := s.wave
 		var f := 0
+		var ults := 0  # Ultimates cast this descent.
+		var fills := 0  # Soul meter fills this descent.
 		while f < MetaData.BOT_MAX_FIGHTS:
 			upgrades += RunBot.turn(s)
 			if s.farm and upgrades >= ShopData.BOT_PUSH_UPGRADES:
@@ -45,6 +49,8 @@ static func play(run_seed: int, n: int, verbose: bool) -> int:
 			sim.run()
 			sums.append(str(sim.checksum()))
 			var res := Descent.finish(s, sim)
+			ults += int(res["ults"])
+			fills += int(res["soul_fills"])
 			f += 1
 			ticks += sim.tick + roundi(MetaData.WAVE_PAUSE_S * float(CombatData.TICK_RATE))
 			while ticks >= next_mark:
@@ -76,6 +82,7 @@ static func play(run_seed: int, n: int, verbose: bool) -> int:
 					d + 1, start_wave, best, best_at_fight, _hf(best_at_ticks), f, hours, ash, float(ash) / maxf(hours, 0.001),
 					wall, int(lost_at.get(wall, 0)), (_h(prev_at) + "h") if prev_at >= 0 else "-"])
 			print("descent %d curve: %s" % [d + 1, " ".join(curve)])
+			print("descent %d %s" % [d + 1, RunBot.part1_line(s, ults, fills).trim_prefix("bot: ")])
 		prev_best = best
 		var next := Prestige.reckon(s)
 		if next == null:

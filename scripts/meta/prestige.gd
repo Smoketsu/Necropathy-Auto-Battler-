@@ -44,4 +44,6 @@ static func reckon(s: RunState) -> RunState:
 	m.soul_ash_total += ash
 	m.best_wave_ever = maxi(m.best_wave_ever, s.best_wave)
 	m.reckonings += 1
-	return RunState.new_run(absi([s.run_seed, m.reckonings, "reckon"].hash()) % 1000000007, s.meta)
+	var n := RunState.new_run(absi([s.run_seed, m.reckonings, "reckon"].hash()) % 1000000007, s.meta)
+	Sigils.carry(s, n)  # Sigils are lost, except the one pinned by the Reliquary.
+	return n

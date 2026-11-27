@@ -64,6 +64,34 @@ var act: String = ""
 var rule: ActRule = null
 ## Enemies still to arrive (held boarders, called crews): the fight cannot be won while > 0.
 var pending: int = 0
+## --- Part I systems (Auras.configure(), from Descent.begin(); all neutral by default) ---
+## Soul meter (0..UltimateData.SOUL_MAX): filled by the undead's kills (Auras.on_kill()).
+var soul: float = 0.0
+## Soul meter gain multiplier (Dark Tithe). x1+.
+var soul_gain: float = 1.0
+## Ultimate id cast when the meter is full (UltimateData; "" = none).
+var ultimate: String = ""
+## Ultimate power (War Drum's cost): scales every number of the cast. 0..1+.
+var ult_power: float = 1.0
+## Auto-cast policy: cast when full and at least this many foes (or a boss /
+## miniboss) are alive; 0 = manual only (cast_ultimate()).
+var auto_ult: int = 0
+## Ultimates cast this wave (summary counter).
+var ults_cast: int = 0
+## Times the Soul meter filled this wave (summary counter).
+var soul_fills: int = 0
+## The Commander's aura {key: value} (CommanderData aura keys; {} = none).
+var aura: Dictionary = {}
+## The Commander id standing behind the back row ("" = none; a non-combatant the view draws).
+var commander: String = ""
+## Enemy deaths so far this wave (the Carrion Lord's Grave Harvest).
+var enemy_deaths: int = 0
+## Lich's Phylactery: HP fraction the first undead to fall revives at (0 = off / spent).
+var revive_first: float = 0.0
+## Grave Tide: tick its window ends (exclusive; 0 = off).
+var tide_until: int = 0
+## A cast queued by cast_ultimate(), applied at the start of the next tick.
+var ult_queued: bool = false
 ## Delayed effects (telegraphed blows, landing boulders): Array of [due tick, Callable],
 ## in scheduling order; run by step() after the units act (later()).
 var _later: Array = []
@@ -78,7 +106,9 @@ var _buf: Array = []
 ## from EnemyData.KINDS); seeded with run_seed ^ wave. Optional meta keys
 ## (Descent.sim_board(), from MetaModifiers): hp_mult (x HP), dmg_mult (x
 ## damage), armour_add (+ armour fraction), rite_gain (Rite charge x; Spirit
-## multiplies on top); absent = neutral. The undead board's
+## multiplies on top); Part I keys (Descent.sim_board()): evo (evolution id),
+## rate_mult (interval x), speed_mult (move x), crit_add (+crit), area_guard
+## (area damage ignored); absent = neutral. The undead board's
 ## synergies are applied once here (Synergies.setup()). `p_act` = the act whose
 ## rule applies ("" = the wave's act in campaign order); the act rule may hold
 ## back part of the enemy board (ActRule.board()).
@@ -88,7 +118,7 @@ func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int, p_act: 
 	act = p_act if p_act != "" else String(Campaign.locate(p_wave)["act"])
 	rule = ActRule.for_fight(self, act)
 	for e: Dictionary in board:
-		_add_unit(BattleUnit.UNDEAD, e, UnitData.UNITS[e["kind"]])
+		_add_unit(BattleUnit.UNDEAD, e, Evolutions.row(e))  # The base row, or its evolution's (key "evo").
 	if rule != null:
 		enemy_board = rule.board(self, enemy_board)
 	for e: Dictionary in enemy_board:
@@ -122,9 +152,12 @@ func _add_unit(side: int, e: Dictionary, row: Dictionary, at: Variant = null) ->
 	u.damage = float(row["damage"]) * m * float(e.get("dmg_mult", 1.0))
 	u.heal_amount = float(row.get("heal", 0.0)) * m
 	u.ward_amount = float(row.get("ward", 0.0)) * m
-	u.interval = float(row["interval"])
+	u.interval = float(row["interval"]) * float(e.get("rate_mult", 1.0))
 	u.reach = (float(row["range"]) - 1.0) * BoardData.TILE_PX + CombatData.MELEE_REACH_PX
-	u.speed = float(row["speed"])
+	u.speed = float(row["speed"]) * float(e.get("speed_mult", 1.0))
+	u.crit_add = float(e.get("crit_add", 0.0))
+	u.area_guard = float(e.get("area_guard", 0.0))
+	u.evo = String(e.get("evo", ""))
 	u.radius = float(row["radius"])
 	u.mass = float(row.get("mass", 1.0))
 	u.armour = float(row.get("armour", 0.0)) + float(e.get("armour_add", 0.0))
@@ -153,8 +186,9 @@ func later(seconds: float, fn: Callable) -> void:
 ## Adds a unit of `kind` (EnemyData.KINDS for ENEMY, UnitData.UNITS for UNDEAD) of
 ## side `side` at arena px `pos` with HP / damage multiplier `mult`, at the end of
 ## this tick (so no loop over `units` changes under it). Emits "spawn".
-func spawn(side: int, kind: String, pos: Vector2, mult: float) -> void:
-	_spawns.append([side, kind, pos, mult])
+## `life_s` > 0: it crumbles after that many seconds (Grave Tide's Risen).
+func spawn(side: int, kind: String, pos: Vector2, mult: float, life_s: float = 0.0) -> void:
+	_spawns.append([side, kind, pos, mult, life_s])
 
 
 ## Runs the delayed effects due by now (see later()).
@@ -179,6 +213,8 @@ func _flush_spawns() -> void:
 		var side := int(s[0])  # Its side.
 		var row: Dictionary = EnemyData.KINDS[s[1]] if side == BattleUnit.ENEMY else UnitData.UNITS[s[1]]
 		var u := _add_unit(side, {"kind": s[1], "cell": Vector2i(-1, -1), "mult": s[3]}, row, (s[2] as Vector2).clamp(BoardData.ARENA_RECT.position, BoardData.ARENA_RECT.end))
+		if float(s[4]) > 0.0:
+			u.expires = tick + maxi(1, roundi(float(s[4]) * float(CombatData.TICK_RATE)))
 		if record_events:
 			emit({"type": "spawn", "src": -1, "dst": u.id})
 	_spawns.clear()
@@ -196,6 +232,7 @@ func step() -> void:
 		return
 	tick += 1
 	events.clear()
+	Auras.step(self)  # Queued / auto ultimate casts and expiring Risen, at the tick boundary.
 	for i in range(shots.size() - 1, -1, -1):
 		if not shots[i].alive:
 			shots.remove_at(i)
@@ -309,6 +346,16 @@ func _step_shots() -> void:
 				CombatResolver.damage(self, s.src, e, s.damage, true)
 		elif s.dst.alive:
 			CombatResolver.damage(self, s.src, s.dst, s.damage)
+
+
+## Queues a cast of the ultimate for the start of the next tick (the one
+## deterministic way to cast: same tick in, same fight out). False when there
+## is no ultimate, the meter is not full, a cast is already queued or the fight is over.
+func cast_ultimate() -> bool:
+	if done or ultimate == "" or ult_queued or soul < UltimateData.SOUL_MAX:
+		return false
+	ult_queued = true
+	return true
 
 
 ## Ends the fight when a side has no living unit, or at Dawn (a loss).

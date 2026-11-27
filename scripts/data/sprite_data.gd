@@ -171,6 +171,24 @@ const HEIGHTS: Dictionary = {
 	"bosses/amaterasu_mirror": 112.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): the mirror raised high
 	"summons/fallen_hero": 46.0,  # TUNING (not in GDD) a raised Super (male): the tattered cape behind
 	"summons/bound_oni": 60.0,  # TUNING (not in GDD) a heavy summon (Abomination ~56), the horns and kanabō above
+	# Part I systems: evolved units (EvolutionData) and Commanders (CommanderData), copied from Necropathy.
+	"summons/death_knight": 52.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/gravebow": 54.0,  # TUNING (not in GDD) Necropathy art pass size
+	"summons/lich": 52.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/bone_colossus": 100.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/shadow_reaper": 48.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/cathedral_horror": 64.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/winter_revenant": 56.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/hellhound": 40.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/keening_lady": 56.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/ossuary_engine": 72.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/bishop": 64.0,  # TUNING (not in GDD) Necropathy art pass size (the halo above the mitre)
+	"player/necromancer": 56.0,  # TUNING (not in GDD) ART_BIBLE manifest size (the Gravecaller)
+	"player/bone_oracle": 54.0,  # TUNING (not in GDD) Necropathy art pass size
+	"player/fallen_confessor": 48.0,  # TUNING (not in GDD) Necropathy art pass size
+	"player/carrion_lord": 52.0,  # TUNING (not in GDD) Necropathy art pass size
+	"player/plague_scholar": 48.0,  # TUNING (not in GDD) Necropathy art pass size
+	"player/barrow_warden": 59.0,  # TUNING (not in GDD) Necropathy art pass size
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.

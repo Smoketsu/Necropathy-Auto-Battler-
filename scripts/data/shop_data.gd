@@ -57,3 +57,5 @@ const BOT_PUSH_UPGRADES: int = 2  # TUNING (not in GDD)
 const BOT_REROLL_RESERVE: int = 20  # TUNING (not in GDD)
 ## Default fight budget of `--bot` (fights played before the summary). Range 1-100000.
 const BOT_FIGHTS: int = 300  # TUNING (not in GDD)
+## The bot's board-selection score of an evolved unit, x its plain score (it takes 2 Army Cap). Range 1-3.
+const BOT_EVO_SCORE: float = 1.6  # TUNING (not in GDD)

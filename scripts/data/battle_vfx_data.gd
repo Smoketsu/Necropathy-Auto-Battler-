@@ -224,3 +224,21 @@ const DRAW_OVER: float = 40.0  # TUNING (not in GDD)
 const DRAW_SLASH_D: float = 64.0  # TUNING (not in GDD)
 ## Colour of an act rule's banner text in the status line (the escalation clock's tier).
 const RULE_TEXT: Color = Color(1.0, 0.62, 0.3)  # TUNING (not in GDD) crimson-gold = danger
+# --- Part I systems (evolved units, ultimates, the Commander) -----------------------------------
+
+## Gold rim at an evolved unit's feet (the td/range_ring mask, flattened): colour, and width as a fraction of the sprite height.
+const EVO_RIM: Color = Color(1.4, 1.1, 0.35, 1.0)  # TUNING (not in GDD) gold = evolution (UI colour rule)
+## See EVO_RIM.
+const EVO_RIM_W: float = 0.9  # TUNING (not in GDD)
+## Ultimate cast: diameter (px) and time (s) of its effect strip (effects/<ultimate id>).
+const ULT_FX_D: float = 300.0  # TUNING (not in GDD)
+## See ULT_FX_D.
+const ULT_TIME: float = 0.9  # TUNING (not in GDD)
+## Ultimate cast: ring end radius (px) over the army and its colour.
+const ULT_RING_R: float = 170.0  # TUNING (not in GDD)
+## See ULT_RING_R.
+const ULT_TINT: Color = Color(0.62, 0.4, 1.0, 0.9)  # TUNING (not in GDD) player violet (Necropathy ultimate colour)
+## The Commander's stand: sprite opacity (he never fights) and the soul-teal pedestal disc colour.
+const COMMANDER_ALPHA: float = 1.0  # TUNING (not in GDD)
+## See COMMANDER_ALPHA.
+const COMMANDER_DISC: Color = Color(0.3, 0.85, 0.75, 0.25)  # TUNING (not in GDD)

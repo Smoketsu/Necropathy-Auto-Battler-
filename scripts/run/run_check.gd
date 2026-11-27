@@ -75,6 +75,7 @@ static func run() -> int:
 	_ok(Shop.unlocked(u, "corpse_catapult"), "corpse_catapult open after wave 27")
 	var b: Array = Descent.sim_board(s)
 	_ok(not b.is_empty() and int(b[0]["stars"]) == int(s.board_units()[0]["stars"]), "stars on sim board entries")
+	_fails.append_array(Part1Check.run_checks())  # Evolutions, sigils, the ultimate cast.
 	for f: String in _fails:
 		print("RUN CHECK FAIL: " + f)
 	print("RUN CHECK OK" if _fails.is_empty() else "RUN CHECK FAILED (%d)" % _fails.size())

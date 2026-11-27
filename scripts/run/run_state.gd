@@ -11,6 +11,8 @@
 ##   paid  — Bone paid for every copy merged into it (the sell refund base).
 ##   cell  — [col, row] on the board (row 0 = front), or [] when on the bench.
 ##   slot  — bench slot 0..BENCH_SLOTS-1, or -1 when on the board.
+##   evo   — EvolutionData id once evolved ("" = not evolved; kind stays the base class).
+##   sigils — SigilData ids it holds (at most Sigils.slots(u)).
 class_name RunState
 extends RefCounted
 
@@ -53,6 +55,16 @@ var losses: int = 0  # Fights lost (a Dawn timeout counts).
 var bone_earned: int = 0
 ## Bone spent (shop, rerolls, levels; sells are not netted out).
 var bone_spent: int = 0
+## Sigil inventory: SigilData ids not held by any unit (repeats allowed; GDD §8.2).
+var sigils: Array = []
+## The shop's sigil offer this roll (SigilData id, "" = none; Act IV on, Sigils.roll_offer()).
+var sigil_offer: String = ""
+## Miniboss waves already cleared in this descent (one 25% sigil roll each).
+var minis_cleared: Array = []
+## Sigils found this descent (drops and purchases; for the summary).
+var sigils_found: int = 0
+## Evolutions made this descent, "evo@fight" (fight = the next fight's number when it happened).
+var evolved: Array = []
 ## The meta layer's modifiers (the one path for Ossuary / difficulty / Oath
 ## effects). Not saved with the run: SaveGame re-attaches it on load. Neutral by default.
 var meta: MetaModifiers = MetaModifiers.new()
@@ -78,13 +90,50 @@ static func new_run(p_seed: int, mm: MetaModifiers = null) -> RunState:
 		var k := MetaData.VANGUARD_KIND
 		s.add_unit(k, 2, ShopData.MERGE_COPIES * Shop.price(s, k), 0)
 	s.free_rolls += s.meta.free_rolls()
+	if s.meta.loadout.relic("tier1_start") > 0.0:  # Deathlord's Seal: a 1-star of every open tier-1 class.
+		var ks: Array = UnitData.UNITS.keys()
+		ks.sort()
+		for k: String in ks:
+			if Shop.tier_of(k) == 1 and Unlocks.open(s, k) and s.free_slot() >= 0:
+				s.add_unit(k, 1, Shop.price(s, k), s.free_slot())
+		Merge.resolve(s)
 	Shop.roll(s)
 	return s
 
 
-## Army Cap: units allowed on the board.
+## Army Cap: board cost allowed (an evolved unit costs 2; Ossuary, relics, Grave Dominion add).
 func army_cap() -> int:
-	return necro_level + ShopData.CAP_BONUS + meta.army_cap_bonus()
+	return necro_level + ShopData.CAP_BONUS + meta.army_cap_bonus() + meta.loadout.army_cap_bonus() + Sigils.cap_bonus(self)
+
+
+## Army Cap the board's units take (Evolutions.cap_cost() each).
+func board_cost() -> int:
+	var n := 0
+	for u: Dictionary in board_units():
+		n += Evolutions.cap_cost(u)
+	return n
+
+
+## Board units that fight: uid order while their cost fits the Army Cap (the
+## rest sit out, e.g. after an evolution on a full board or losing a Grave Dominion).
+func fielded_units() -> Array:
+	var out: Array = []
+	var used := 0
+	for u: Dictionary in board_units():
+		used += Evolutions.cap_cost(u)
+		if used <= army_cap():
+			out.append(u)
+	return out
+
+
+## Uids of board units sitting out this fight (see fielded_units()).
+func sitting_out() -> Array:
+	var f := fielded_units()
+	var out: Array = []
+	for u: Dictionary in board_units():
+		if not f.has(u):
+			out.append(int(u["uid"]))
+	return out
 
 
 ## Act (1-based) of the next fight.
@@ -150,7 +199,7 @@ func place(uid: int, cell: Vector2i) -> bool:
 	if other == u:
 		return true
 	var from_bench := int(u["slot"]) >= 0  # Coming from the bench.
-	if from_bench and other.is_empty() and board_units().size() >= army_cap():
+	if from_bench and board_cost() - (0 if other.is_empty() else Evolutions.cap_cost(other)) + Evolutions.cap_cost(u) > army_cap():
 		return false
 	if not other.is_empty():
 		other["slot"] = u["slot"]
@@ -242,7 +291,7 @@ func spend(amount: int) -> bool:
 
 ## Adds a new unit of `kind` at `stars` to bench slot `slot`; returns it.
 func add_unit(kind: String, stars: int, paid: int, slot: int) -> Dictionary:
-	var u := {"uid": next_uid, "kind": kind, "stars": stars, "paid": paid, "cell": [], "slot": slot}
+	var u := {"uid": next_uid, "kind": kind, "stars": stars, "paid": paid, "cell": [], "slot": slot, "evo": "", "sigils": []}
 	next_uid += 1
 	units.append(u)
 	return u
@@ -266,6 +315,8 @@ func to_dict() -> Dictionary:
 		"free_rolls": free_rolls, "rolls": rolls, "farm": farm, "march_on": march_on,
 		"bosses_cleared": bosses_cleared.duplicate(), "fights": fights, "wins": wins, "losses": losses,
 		"bone_earned": bone_earned, "bone_spent": bone_spent,
+		"sigils": sigils.duplicate(), "sigil_offer": sigil_offer, "minis_cleared": minis_cleared.duplicate(),
+		"sigils_found": sigils_found, "evolved": evolved.duplicate(),
 	}
 
 
@@ -283,13 +334,23 @@ static func from_dict(d: Dictionary) -> RunState:
 		var cell: Array = u["cell"]  # [] or [col, row].
 		s.units.append({"uid": int(u["uid"]), "kind": String(u["kind"]), "stars": int(u["stars"]),
 				"paid": int(u["paid"]), "cell": [] if cell.is_empty() else [int(cell[0]), int(cell[1])],
-				"slot": int(u["slot"])})
+				"slot": int(u["slot"]), "evo": String(u.get("evo", "")), "sigils": []})
+		for x in u.get("sigils", []):
+			(s.units[-1]["sigils"] as Array).append(String(x))
 	for k: String in d["class_levels"]:
 		s.class_levels[k] = int(d["class_levels"][k])
 	for o in d["offers"]:
 		s.offers.append(String(o))
 	for b in d["bosses_cleared"]:
 		s.bosses_cleared.append(int(b))
+	for x in d.get("sigils", []):
+		s.sigils.append(String(x))
+	s.sigil_offer = String(d.get("sigil_offer", ""))
+	for x in d.get("minis_cleared", []):
+		s.minis_cleared.append(int(x))
+	s.sigils_found = int(d.get("sigils_found", 0))
+	for x in d.get("evolved", []):
+		s.evolved.append(String(x))
 	return s
 
 

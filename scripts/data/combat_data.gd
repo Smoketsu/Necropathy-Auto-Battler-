@@ -120,6 +120,10 @@ const STATUSES: Dictionary = {
 	"shieldwall": {"dmg_in": 0.5, "move": 0.5, "buff": true},  # TUNING (not in GDD) Marshal Vael's Shieldwall (Necropathy 0.5 gets through)
 	"cover": {"dmg_in": 0.6, "buff": true},  # TUNING (not in GDD) Don Marrow's Last Stand behind his limo (Gravewatch cover_mult 0.6)
 	"power_armour": {"dmg_in": 0.75, "buff": true},  # TUNING (not in GDD) General Harrow's Hammer (Gravewatch +4 flat armour)
+	"dread_rally": {"dmg_out": 1.4, "attack": 0.714, "buff": true},  # GDD §8.1 Dread Rally: +40% damage and attack speed
+	"decree": {"dmg_in": 0.5, "buff": true},  # TUNING (not in GDD) Necropathy Sovereign's Decree: 50% less damage taken
+	"exposed": {"dmg_in": 1.3},  # TUNING (not in GDD) Necropathy Eclipse: +30% damage taken after the darkness
+	"eclipse_slow": {"move": 0.4},  # TUNING (not in GDD) Necropathy Eclipse on bosses: slowed 60% (never frozen)
 	"windup": {"stops": true, "buff": true},  # TUNING (not in GDD) a boss / miniboss winding up or dashing (BossKit): no walking, no blows
 }
 

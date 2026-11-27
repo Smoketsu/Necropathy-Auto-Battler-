@@ -152,6 +152,14 @@ func _draw_body(ci: CanvasItem) -> void:
 	if _pose > 0 and _big:
 		if SpriteBank.draw_pose(ci, _key, _pose, Vector2.ZERO, _flashing, _tint):
 			return
+	if unit.evo != "":  # Evolved: a gold rim at its feet (the ring mask, flattened) under the body.
+		var ring := SpriteBank.texture("td/range_ring")
+		if ring != null:
+			var h := SpriteBank.drawn_height(_key)  # Sprite height (px).
+			var w := h * BattleVfxData.EVO_RIM_W  # Rim width (px).
+			ci.draw_set_transform(Vector2(0.0, h * (SpriteData.CENTER_OFFSET + 0.5) - 2.0), 0.0, Vector2(1.0, SpriteData.SHADOW_SQUASH))
+			ci.draw_texture_rect(ring, Rect2(-w * 0.5, -w * 0.5, w, w), false, BattleVfxData.EVO_RIM)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if not SpriteBank.draw(ci, _key, Vector2.ZERO, _flashing, _tint):
 		SpriteBank.draw_disc(ci, Vector2.ZERO, unit.radius, BattleVfxData.BAR_UNDEAD if unit.side == BattleUnit.UNDEAD else BattleVfxData.BAR_ENEMY)
 

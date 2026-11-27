@@ -8,12 +8,14 @@
 ##
 ## Damage order (damage()): base amount
 ##   x attacker's "dmg_out" statuses x attacker's synergy damage (syn_dmg)
+##   x the Commander's aura (Auras.dmg_mult(): the Carrion Lord's Grave Harvest)
 ##   x row "undead_mult" (undead targets)
 ##   x the Bond mark bonus (Synergies.hit_mult(): one per hit, the highest, half on bosses)
 ##   x crit (sim.rng; CombatData.BASE_CRIT + row "crit"; not on DoTs)
 ##   x the act rule (ActRule.hit(): The Draw's iai cut; attacker present, not on DoTs)
 ##   x target's "dmg_in" statuses x target's synergy guard (Synergies.guard_mult())
 ##   x target's trait / kit (EnemyTrait.incoming(): a frontal shield)
+##   x (1 - area_guard) on area hits (Unholy Resilience sigil)
 ##   x (1 - armour)
 ##   -> barrier absorbs first -> HP -> Rite charge -> the act rule
 ##   (ActRule.on_dealt(): Bloodfeast) -> kill at 0 (then the dead unit's
@@ -33,11 +35,11 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 	var dmg := amount  # Running damage (HP).
 	var crit := false  # Rolled a crit.
 	if src != null and not dot:
-		dmg *= status_mult(sim, src, "dmg_out") * src.syn_dmg
+		dmg *= status_mult(sim, src, "dmg_out") * src.syn_dmg * Auras.dmg_mult(sim, src)
 		if dst.undead:
 			dmg *= float(src.row.get("undead_mult", 1.0))
 		dmg *= Synergies.hit_mult(sim, src, dst)
-		crit = sim.rng.randf() < CombatData.BASE_CRIT + float(src.row.get("crit", 0.0))
+		crit = sim.rng.randf() < CombatData.BASE_CRIT + float(src.row.get("crit", 0.0)) + src.crit_add
 		if crit:
 			dmg *= CombatData.CRIT_MULT
 		if sim.rule != null:
@@ -45,6 +47,8 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 	dmg *= status_mult(sim, dst, "dmg_in") * Synergies.guard_mult(sim, dst)
 	if dst.kit != null:
 		dmg = dst.kit.incoming(sim, dst, src, dmg)
+	if area:
+		dmg *= 1.0 - dst.area_guard
 	dmg *= 1.0 - clampf(dst.armour, 0.0, CombatData.ARMOUR_CAP)
 	var absorbed := minf(dst.barrier, dmg)  # Taken by the barrier.
 	dst.barrier -= absorbed
@@ -104,6 +108,7 @@ static func heal(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float
 		src.healed += got
 	if sim.record_events:
 		sim.emit({"type": "heal", "src": src.id if src != null else -1, "dst": dst.id, "amount": got})
+	Auras.on_heal(sim, src, dst, got)
 	return got
 
 
@@ -138,6 +143,7 @@ static func apply_status(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: S
 	dst.statuses[id] = [maxi(int(old[0]), until), maxf(float(old[1]) if int(old[0]) > sim.tick else 0.0, power)]
 	if sim.record_events:
 		sim.emit({"type": "status", "src": src.id if src != null else -1, "dst": dst.id, "status": id})
+	Auras.on_status(sim, src, dst, id, seconds, power)
 
 
 ## Product of row key `key` ("move", "attack", "dmg_out", "dmg_in") over
@@ -187,6 +193,8 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 		if sim.record_events:
 			sim.emit({"type": "reassemble", "src": -1, "dst": dst.id})
 		return
+	if Auras.spare(sim, dst):  # Lich's Phylactery (relic).
+		return
 	dst.alive = false
 	dst.hp = 0.0
 	dst.barrier = 0.0
@@ -199,3 +207,31 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 	Synergies.on_death(sim, dst, src)
 	if dst.kit != null:  # Its own death rule (a keg that bursts, a blood pool).
 		dst.kit.on_death(sim, dst)
+	Auras.on_kill(sim, dst, src)
+
+
+## Brings fallen undead `u` back at `frac` of its max HP (Dread Rally, the
+## Lich's Phylactery): the one revive path. Emits "reassemble".
+static func revive(sim: BattleSim, u: BattleUnit, frac: float) -> void:
+	if u.alive or u.expires > 0:
+		return
+	u.alive = true
+	u.hp = maxf(1.0, u.max_hp * frac)
+	u.statuses.clear()
+	u.cooldown = 0
+	if sim.record_events:
+		sim.emit({"type": "reassemble", "src": -1, "dst": u.id})
+
+
+## Removes `u` without a death (a Grave Tide Risen crumbling): no kill
+## credit, no death rules. Emits "death" with no source.
+static func unsummon(sim: BattleSim, u: BattleUnit) -> void:
+	if not u.alive:
+		return
+	u.alive = false
+	u.hp = 0.0
+	u.barrier = 0.0
+	u.target = null
+	u.dots.clear()
+	if sim.record_events:
+		sim.emit({"type": "death", "src": -1, "dst": u.id})

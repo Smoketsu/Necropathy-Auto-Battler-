@@ -152,6 +152,12 @@ seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@147 50@234 wall=wave
 (Acts II-III changed them: waves 31+ are the Black Tide, so the waves past 30
 are Crow at 40 and Marrec at 50 instead of Act I's second lap. Before:
 seed 1 checksum=4273193034, seed 2 checksum=1131747795.)
+seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@119 40@144 50@175 60@271 wall=wave 30 checksum=3900164943
+seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@84 40@134 50@169 60@262 wall=wave 40 checksum=1763683398
+```
+(Re-recorded with the Part I systems: the bot now equips the sigils bosses and
+minibosses drop and evolves its 3-star units; before them both seeds stopped
+at wave 59, checksums 4273193034 / 1131747795.)
 
 ### Meta layer (logic only, milestone 3)
 
@@ -182,6 +188,19 @@ with their own floors and enemy tables, three minibosses, three bosses with
 phases and strike poses, and one unlockable class (Fallen Hero by Paragon,
 Bound Oni by Amaterasu). The autotest adds an `act rule:` line. Stage gates:
 `docs/BALANCE.md` "Acts IV-V".
+`docs/BALANCE.md`. Baselines, 3 descents (with the Part I systems): seed 1
+best waves 87 / 89 / 99 checksum=904887949; seed 2 59 / 87 / 99
+checksum=913950174 (before them: 59 / 89 / 99 checksum=1935292208 and
+69 / 99 / 99 checksum=2970969170).
+
+### Part I systems (logic only, milestone 4)
+
+Evolutions, sigils, Commanders, the Soul meter and ultimates, relics (API in
+CLAUDE.md "Part I systems API", decisions S1-S14). `--bot [--commander=ID]
+[--ultimate=ID] [--relics=a,b]` adds a `bot: evolutions=... sigils_found=...`
+line; `--run-check` / `--meta-check` cover them; the battle view previews them
+with `--view-evolve --view-commander=ID --view-ultimate=ID`. The fixed-board
+autotest checksum is unchanged (no Commander, ultimate or sigil by default).
 
 ## Tree
 

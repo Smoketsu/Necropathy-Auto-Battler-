@@ -40,7 +40,7 @@
 ##              = opens when the run's best wave reaches N (GDD §3.1; read by the
 ##              run layer's shop, never by the sim); {"boss": id} = opens once that
 ##              boss kind was ever beaten; {"kills": {"class": id, "n": N}} = opens once
-##              that class has killed N foes in total (MetaState.kills; Unlocks.open()).
+##              that class has killed N foes in total (MetaState.kills); all read by Unlocks (the one reader).
 ##   tint     — optional (enemy rows): Color multiplied into the sprite (view only).
 ##   trait    — optional (enemy rows): EnemyTrait id = scripts/enemies/traits/<id>.gd
 ##              (a passive: auras, frontal shields, a lash). Its numbers in "trait_args".

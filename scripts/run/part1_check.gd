@@ -1,0 +1,225 @@
+## Part1Check: the self-checks of the Part I systems, appended to the run
+## layer's `--run-check` (run_checks(): evolutions, sigils, Army Cap, save
+## round trip, the ultimate cast tick) and the meta layer's `--meta-check`
+## (meta_checks(): the Reliquary pin through a Reckoning, each Commander aura
+## and each relic changing exactly its stated number). Headless, no user://.
+## Each returns the failures found (empty = all good).
+class_name Part1Check
+extends RefCounted
+
+## Failures found by the current call.
+static var _fails: PackedStringArray = []
+
+
+## Run-layer checks.
+static func run_checks() -> PackedStringArray:
+	_fails = PackedStringArray()
+	var s := RunState.new_run(21)
+	s.bone = 100000
+	s.necro_level = 10
+	# Evolution: a 2-star Warrior holding Dark Command stays a Warrior; at 3 stars it evolves.
+	var w := _buy(s, "warrior", 3)
+	_ok(int(w["stars"]) == 2 and String(w["evo"]) == "", "3 warriors -> one 2-star")
+	Sigils.grant(s, "dark_command")
+	_ok(Sigils.equip(s, int(w["uid"]), "dark_command") == "" and String(w["evo"]) == "", "2-star + sigil: no evolution")
+	w = _buy(s, "warrior", 6)
+	_ok(String(w["evo"]) == "death_knight" and not (w["sigils"] as Array).has("dark_command"), "3-star + Dark Command -> Death Knight (sigil consumed)")
+	# The wrong sigil does nothing; the right one evolves on equip.
+	var a := _buy(s, "archer", 9)
+	Sigils.grant(s, "necrotic_vigor")
+	Sigils.equip(s, int(a["uid"]), "necrotic_vigor")
+	_ok(String(a["evo"]) == "", "3-star + a global sigil: no evolution")
+	Sigils.grant(s, "unholy_precision")
+	_ok(Sigils.equip(s, int(a["uid"]), "unholy_precision") == "" and String(a["evo"]) == "gravebow", "3-star + Unholy Precision -> Gravebow on equip")
+	Sigils.grant(s, "bound_souls")
+	Sigils.grant(s, "bone_plating")
+	_ok(Sigils.equip(s, int(a["uid"]), "bound_souls") == "" and Sigils.equip(s, int(a["uid"]), "bone_plating") == "Slots full", "2 sigil slots on a 3-star")
+	# Mender 3-star + Warder 3-star + Dark Benediction -> the Profane Bishop (the Warder is consumed).
+	var me := _buy(s, "mender", 9)
+	Sigils.grant(s, "dark_benediction")
+	Sigils.equip(s, int(me["uid"]), "dark_benediction")
+	_ok(String(me["evo"]) == "", "Bishop waits for a 3-star Warder")
+	_buy(s, "warder", 9)
+	_ok(String(me["evo"]) == "profane_bishop" and s.copies_owned("warder") == 0, "Mender + Warder + Dark Benediction -> Profane Bishop")
+	# Army Cap: an evolved unit takes 2.
+	var t := RunState.new_run(22)
+	t.bone = 100000
+	var dk := _buy(t, "warrior", 9)
+	Sigils.grant(t, "dark_command")
+	Sigils.equip(t, int(dk["uid"]), "dark_command")
+	var h := _buy(t, "archer", 1)
+	var h2 := _buy(t, "mage", 1)
+	_ok(t.army_cap() == 3 and t.place(int(dk["uid"]), Vector2i(3, 0)) and t.place(int(h["uid"]), Vector2i(3, 3)), "evolved unit + one more fit Army Cap 3")
+	_ok(t.board_cost() == 3 and not t.place(int(h2["uid"]), Vector2i(2, 3)), "a third unit is refused (evolved costs 2)")
+	# Sigil stats reach the sim board through the one composition point.
+	var b: Array = Descent.sim_board(t)
+	var e_dk: Dictionary = b[0] if String(b[0]["kind"]) == "warrior" else b[1]
+	_ok(String(e_dk.get("evo", "")) == "death_knight" and not e_dk.has("rate_mult"), "evo on the board entry (consumed sigil gives nothing)")
+	var sim := BattleSim.new(b, FormationBuilder.build("", 1, 1), 1, 1)
+	var dku: BattleUnit = sim.units[0] if sim.units[0].kind == "warrior" else sim.units[1]
+	_ok(dku.evo == "death_knight" and String(dku.row["sprite"]) == "summons/death_knight"
+			and is_equal_approx(dku.max_hp, 60.0 * 1.5 * ShopData.STAR_MULT[3]), "the sim builds the Death Knight row (HP x1.5)")
+	sim.release()
+	Sigils.grant(t, "necrotic_vigor")
+	Sigils.equip(t, int(h["uid"]), "necrotic_vigor")
+	b = Descent.sim_board(t)
+	var e_h: Dictionary = b[0] if String(b[0]["kind"]) == "archer" else b[1]
+	_ok(is_equal_approx(float(e_h["hp_mult"]), 1.25), "Necrotic Vigor: +25% HP on the entry")
+	# Save round trip keeps evolutions and sigils.
+	var copy := RunState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	_ok(copy.checksum() == t.checksum() and String(copy.unit(int(dk["uid"]))["evo"]) == "death_knight"
+			and (copy.unit(int(h["uid"]))["sigils"] as Array) == ["necrotic_vigor"], "evolution and sigils survive save / load")
+	Descent.play(t)
+	Descent.play(copy)
+	_ok(copy.checksum() == t.checksum(), "same play after the round trip")
+	# Selling gives the sigils back.
+	Shop.sell(t, int(h["uid"]))
+	_ok(t.sigils.has("necrotic_vigor"), "a sold unit's sigils return to the inventory")
+	# The ultimate: a cast queued on the same tick gives the same fight.
+	var sums: Array = []
+	for i in 3:
+		var u := BattleSim.new(BoardData.TEST_BOARDS["default"], FormationBuilder.build("", 8, 1), 1, 8)
+		u.ultimate = "dread_rally"
+		u.soul = UltimateData.SOUL_MAX
+		for k in 40:
+			u.step()
+		if i < 2:
+			_ok(u.cast_ultimate(), "cast_ultimate() queues on a full meter")
+		u.run()
+		sums.append(u.checksum())
+		_ok(u.ults_cast == (1 if i < 2 else 0), "cast count %d" % i)
+	_ok(sums[0] == sums[1] and sums[0] != sums[2], "same cast tick -> same checksum (and the cast changes the fight)")
+	return _fails
+
+
+## Meta-layer checks.
+static func meta_checks() -> PackedStringArray:
+	_fails = PackedStringArray()
+	# Reckoning: sigils are lost, except the one pinned by the Reliquary.
+	for pinned in [false, true]:
+		var m := MetaState.new()
+		m.soul_ash = 1000
+		var s := RunState.new_run(31, MetaModifiers.of(m))
+		Sigils.grant(s, "dark_command")
+		Sigils.grant(s, "necrotic_vigor")
+		if pinned:
+			_ok(Sigils.pin(s, "necrotic_vigor") != "", "pin refused without the Reliquary")
+			Ossuary.buy(m, "reliquary")
+			_ok(Sigils.pin(s, "necrotic_vigor") == "", "pin with the Reliquary")
+		s.best_wave = 30
+		var n := Prestige.reckon(s)
+		_ok(n != null and n.sigils == (["necrotic_vigor"] if pinned else []), "Reckoning keeps only the pinned sigil (pinned=%s)" % pinned)
+	# Commanders: each aura changes exactly its number.
+	var gc := _loaded({"commander": "gravecaller"})
+	var plain := RunState.new_run(41)
+	_ok(_win_pay(gc) == Economy.bone_reward(4, false, 1.1) and _win_pay(plain) == Economy.bone_reward(4, false, 1.0), "Gravecaller: +10% Bone per win")
+	var bw := _loaded({"commander": "barrow_warden"})
+	_place_two(bw)
+	var be: Array = Descent.sim_board(bw)
+	_ok(is_equal_approx(float(be[0]["hp_mult"]), 1.2) and is_equal_approx(float(be[1]["hp_mult"]), 1.0), "Barrow Warden: front row +20% HP only")
+	var sim := BattleSim.new([{"kind": "warrior", "cell": Vector2i(3, 0)}, {"kind": "archer", "cell": Vector2i(3, 3)},
+			{"kind": "mender", "cell": Vector2i(2, 3)}, {"kind": "bone_hound", "cell": Vector2i(4, 0)}, {"kind": "rogue", "cell": Vector2i(1, 0)}],
+			FormationBuilder.build("", 4, 1), 1, 4)
+	sim.aura = {"reassemble": 1}
+	Auras.setup(sim)
+	_ok(int(sim.units[0].vars.get("reassemble_left", 0)) == 2, "Bone Oracle: one extra reassembly")
+	sim.aura = {"clergy_ward": 0.5}
+	sim.units[0].hp = 10.0
+	var got := CombatResolver.heal(sim, sim.units[2], sim.units[0], 8.0)
+	_ok(is_equal_approx(sim.units[0].barrier, got * 0.5), "Fallen Confessor: Clergy heals ward for half")
+	sim.aura = {"kill_dmg": 0.01}
+	sim.enemy_deaths = 3
+	_ok(is_equal_approx(Auras.dmg_mult(sim, sim.units[0]), 1.03) and is_equal_approx(Auras.dmg_mult(sim, sim.units[5]), 1.0), "Carrion Lord: +1% damage per enemy death (undead only)")
+	sim.aura = {"contagion": 30.0}
+	sim.step()
+	var foe := sim.units[5]
+	CombatResolver.apply_status(sim, sim.units[0], foe, "weaken", 3.0)
+	var spread := 0
+	for u: BattleUnit in sim.units:
+		if u.side == BattleUnit.ENEMY and u != foe and CombatResolver.has_status(sim, u, "weaken"):
+			spread += 1
+	_ok(spread == 1, "Plague Scholar: a status spreads to exactly one more foe")
+	sim.release()
+	# Relics: each changes exactly its numbers.
+	var hc := _loaded({"relics": "hollow_crown"})
+	_ok(hc.army_cap() == 4 and is_equal_approx(hc.meta.loadout.hp_mult(false), 0.9), "Hollow Crown: +1 Army Cap, -10% HP")
+	var wd := _loaded({"relics": "war_drum"})
+	_ok(is_equal_approx(wd.meta.loadout.dmg_mult(), 1.12) and is_equal_approx(wd.meta.loadout.ult_power(), 0.9), "War Drum: +12% damage, -10% ultimate power")
+	var bf := _loaded({"relics": "bone_flute"})
+	_ok(is_equal_approx(bf.meta.loadout.rite_gain(), 1.15) and is_equal_approx(bf.meta.loadout.hp_mult(false), 0.9), "Bone Flute: +15% Rite, -10% HP")
+	var ds := _loaded({"relics": "deathlords_seal"})
+	var t1 := 0  # Open tier-1 classes.
+	for k: String in UnitData.UNITS:
+		if Shop.tier_of(k) == 1 and Unlocks.open(ds, k):
+			t1 += 1
+	_ok(ds.units.size() == t1 and is_equal_approx(ds.meta.loadout.hp_mult(false), 0.85), "Deathlord's Seal: a 1-star of each open tier-1 class, -15% HP")
+	var gl := _loaded({"relics": "grave_lantern"})
+	_ok(Sigils.after_win(gl, 10, true).size() == 2 and Sigils.after_win(RunState.new_run(1), 10, true).size() == 1, "Grave Lantern: +1 sigil per boss first clear")
+	_ok(roundi(gl.meta.loadout.relic("shop_sigil_every")) == 2, "Grave Lantern: shop sigil every 2nd roll")
+	var ph := _loaded({"relics": "lichs_phylactery"})
+	var ps := Descent.begin(ph)
+	_ok(is_equal_approx(ps.revive_first, 0.4) and is_equal_approx(ph.meta.loadout.hp_mult(false), 0.8), "Lich's Phylactery: revive at 40%, -20% HP")
+	ps.release()
+	var bb := _loaded({"relics": "black_banner"})
+	var bs := Descent.begin(bb)
+	_ok(is_equal_approx(bs.soul, UltimateData.SOUL_MAX * 0.5), "Black Banner: Soul meter starts half full")
+	bs.release()
+	var ab := _loaded({"relics": "bone_abacus"})
+	ab.wave = 5
+	var rolls := ab.free_rolls
+	var asim := Descent.begin(ab)
+	asim.winner = BattleUnit.UNDEAD
+	Descent.finish(ab, asim)
+	_ok(ab.free_rolls == rolls + 1, "Bone Abacus: a free reroll on wave 5")
+	# Loadout picks and locks.
+	var lm := MetaState.new()
+	_ok(Loadout.pick_commander(lm, "bone_oracle") == "Reach wave 30" and Loadout.pick_commander(lm, "gravecaller") == "" and lm.commander == "gravecaller", "Commander locks")
+	_ok(Loadout.pick_ultimate(lm, "grave_tide") != "" and Loadout.pick_ultimate(lm, "dread_rally") == "", "ultimate locks")
+	lm.soul_ash = 100
+	_ok(Loadout.buy(lm, "plague_scholar") == "" and Loadout.pick_commander(lm, "plague_scholar") == "", "Soul Ash buys the Plague Scholar")
+	_ok(Loadout.equip_relic(lm, "war_drum") == "Not owned" and Loadout.buy(lm, "war_drum") == "" and Loadout.equip_relic(lm, "war_drum") == "", "a relic is bought, then equipped")
+	_ok(Loadout.buy(lm, "black_banner") != "" and Loadout.equip_relic(lm, "war_drum") == "", "Soul Ash runs out; equipping twice is a no-op")
+	return _fails
+
+
+## A fresh run (seed 41) under a meta save with `flags` applied as the bot's loadout flags.
+static func _loaded(flags: Dictionary) -> RunState:
+	var m := MetaState.new()
+	RunBot.loadout_flags(m, flags)
+	m.ossuary.erase("relic_altar")
+	return RunState.new_run(41, MetaModifiers.of(m))
+
+
+## Puts a Warrior on the front row and an Archer on the back row of `s`.
+static func _place_two(s: RunState) -> void:
+	s.bone = 1000
+	var a := _buy(s, "warrior", 1)
+	s.place(int(a["uid"]), Vector2i(3, 0))
+	var b := _buy(s, "archer", 1)
+	s.place(int(b["uid"]), Vector2i(3, 3))
+
+
+## Bone paid by a forced win of wave 4 in `s`.
+static func _win_pay(s: RunState) -> int:
+	s.wave = 4
+	var sim := Descent.begin(s)
+	sim.winner = BattleUnit.UNDEAD
+	return int(Descent.finish(s, sim)["bone"])
+
+
+## Buys `n` copies of `kind` in `s` (merging); returns the unit holding them (highest stars).
+static func _buy(s: RunState, kind: String, n: int) -> Dictionary:
+	for i in n:
+		s.offers[0] = kind
+		Shop.buy(s, 0)
+	var best: Dictionary = {}
+	for u: Dictionary in s.units:
+		if String(u["kind"]) == kind and (best.is_empty() or int(u["stars"]) > int(best["stars"])):
+			best = u
+	return best
+
+
+## Records `what` as failed unless `cond`.
+static func _ok(cond: bool, what: String) -> void:
+	if not cond:
+		_fails.append(what)

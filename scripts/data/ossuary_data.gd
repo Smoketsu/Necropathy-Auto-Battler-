@@ -37,7 +37,7 @@ const ROWS: Dictionary = {
 	"quickened_rites": {"tree": "shadowcraft", "name": "Quickened Rites", "desc": "+%d%% Rite charge",
 		"stat": "rite_gain", "per_level": 0.08, "max_level": 5, "cost": 8, "cost_growth": 1.6, "built": true},  # TUNING (not in GDD)
 	"dark_tithe": {"tree": "shadowcraft", "name": "Dark Tithe", "desc": "+%d%% Soul meter",
-		"stat": "soul_meter", "per_level": 0.1, "max_level": 3, "cost": 10, "cost_growth": 2.0, "built": false},  # GDD §9.2; not built (no Soul meter yet)
+		"stat": "soul_meter", "per_level": 0.1, "max_level": 3, "cost": 10, "cost_growth": 2.0, "built": true},  # GDD §9.2; cost TUNING; read by MetaModifiers.soul_gain()
 	"grim_haste": {"tree": "shadowcraft", "name": "Grim Haste", "desc": "8x watch speed",
 		"stat": "watch_8x", "per_level": 1.0, "max_level": 1, "cost": 15, "cost_growth": 1.0, "built": true},  # GDD §5.4 "8x after a Soul Ash upgrade"; cost TUNING
 	# Survival
@@ -60,7 +60,9 @@ const ROWS: Dictionary = {
 	"chosen_vanguard": {"tree": "dominion", "name": "Chosen Vanguard", "desc": "Start with a 2-star tier-1 unit",
 		"stat": "vanguard", "per_level": 1.0, "max_level": 1, "cost": 10, "cost_growth": 1.0, "built": true},  # GDD §9.2; cost TUNING
 	"reliquary": {"tree": "dominion", "name": "Reliquary", "desc": "Pin 1 sigil through Reckoning",
-		"stat": "reliquary", "per_level": 1.0, "max_level": 1, "cost": 40, "cost_growth": 1.0, "built": false},  # GDD §9.2; not built (no sigils yet)
+		"stat": "reliquary", "per_level": 1.0, "max_level": 1, "cost": 40, "cost_growth": 1.0, "built": true},  # GDD §9.2; cost TUNING; MetaState.pinned_sigil (Sigils.pin())
+	"relic_altar": {"tree": "dominion", "name": "Relic Altar", "desc": "+%d relic slots",
+		"stat": "relic_slots", "per_level": 1.0, "max_level": 2, "cost": 40, "cost_growth": 2.5, "built": true},  # GDD §8.3 "1 slot, up to 3 with upgrades"; cost TUNING
 	# Oath
 	"profane_oath": {"tree": "oath", "name": "Profane Oath", "desc": "Opens Oath tier %d: tougher waves, more Soul Ash",
 		"stat": "oath_max", "per_level": 1.0, "max_level": 5, "cost": 10, "cost_growth": 1.5, "built": true},  # GDD §9.2; cost TUNING; tier effects in MetaData.OATH_*
