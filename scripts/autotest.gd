@@ -6,7 +6,9 @@
 ##   --waves=N      waves to play (default 10).
 ##   --wave-from=N  first wave (default 1): --wave-from=10 --waves=1 plays Sir Alaric.
 ##   --board=ID     BoardData.TEST_BOARDS id (default "default").
-##   --act=ID       CampaignData.ACTS id ("" = the campaign's own order, default).
+##   --act=ID       act id (CampaignData.ACTS or an ACT_FILES act, e.g. city /
+##                  shogunate; "" = the campaign's own order, default). With
+##                  --wave-from=91 an act stands at its real waves (91-120 = Act IV).
 ##   --board-mult=X multiply every board entry's mult by X (default 1; stands in
 ##                  for the levels a run would have, to test the late bosses).
 ##   --repeat=R     play the whole set R times in this process and fail (exit 1)
@@ -14,7 +16,8 @@
 ## Each wave is played on its own (a loss does not stop the set), so a run
 ## always plays N waves. Summary lines: wins / losses, the checksum, the board's
 ## kinships and bonds, Rites by class, and one line per miniboss / boss fought
-## (phases reached, specials cast, result). Exit code 0 = ok.
+## (phases reached, specials cast, result), and an "act rule" line with the
+## later acts' rule counters (ActRule.report(); only when one was met). Exit code 0 = ok.
 ## Run layer: `--bot[=N]` plays a descent with RunBot instead, `--run-check`
 ## runs the money-rule self-check (RunCheck), `--bot --descents=N` the
 ## multi-descent bot (MetaBot), `--meta-check` the meta layer's self-check
@@ -59,6 +62,7 @@ static func run() -> int:
 	var ok := true  # Every repeat matched.
 	var rites := {}  # Class -> Rites cast (first repeat).
 	var bosses := PackedStringArray()  # One line per miniboss / boss fight (first repeat).
+	var rule_stats := {}  # Act rule counter -> total over the set (first repeat; ActRule.report()).
 	for rep in maxi(1, int(opt["repeat"])):
 		var sums := PackedStringArray()  # Per-wave checksums.
 		var wins := 0
@@ -79,6 +83,10 @@ static func run() -> int:
 				print("wave %d (%s): %s ticks=%d survivors=%d/%d enemies=%d dealt=%.1f/%.1f rites=%d" % [w,
 						Campaign.label(w, act), result, sim.tick, sim.survivors(BattleUnit.UNDEAD), board.size(), enemies.size(),
 						sim.dealt_by(BattleUnit.UNDEAD), sim.dealt_by(BattleUnit.ENEMY), _rites(sim)])
+				if sim.rule != null:
+					var rep_d := sim.rule.report()  # This fight's counters.
+					for k: String in rep_d:
+						rule_stats[k] = int(rule_stats.get(k, 0)) + int(rep_d[k])
 				for u: BattleUnit in sim.units:
 					if u.side == BattleUnit.UNDEAD and u.rites_cast > 0:
 						rites[u.kind] = int(rites.get(u.kind, 0)) + u.rites_cast
@@ -106,6 +114,13 @@ static func run() -> int:
 	print("rites by class: %s" % (" ".join(rparts) if not rparts.is_empty() else "none"))
 	for line: String in bosses:
 		print("boss: %s" % line)
+	if not rule_stats.is_empty():
+		var keys := rule_stats.keys()
+		keys.sort()
+		var parts := PackedStringArray()  # "counter=n" of the act rules met.
+		for k: String in keys:
+			parts.append("%s=%d" % [k, int(rule_stats[k])])
+		print("act rule: %s" % " ".join(parts))
 	print("repeats=%d identical=%s" % [maxi(1, int(opt["repeat"])), "yes" if ok else "NO"])
 	print("AUTOTEST DONE ms=%d" % (Time.get_ticks_msec() - started))
 	return 0 if ok else 1

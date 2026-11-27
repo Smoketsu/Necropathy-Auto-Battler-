@@ -65,3 +65,8 @@ func step(_sim: BattleSim) -> void:
 ## The damage of a hit of `amount` by `src` (not null) on `dst` under this rule.
 func hit(_sim: BattleSim, _src: BattleUnit, _dst: BattleUnit, amount: float) -> float:
 	return amount
+
+
+## Counters for the autotest's "act rule" line ({name: int}); {} = nothing to report.
+func report() -> Dictionary:
+	return {}
