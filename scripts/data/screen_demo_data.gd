@@ -96,6 +96,17 @@ const SCRIPTS: Dictionary = {
 		["shot", "act4_fight"],
 		["quit"],
 	],
+	# Acts VII and IX on the main screen (DECISIONS J5): Rebirth's Whelp and the Inferno's Morning Star
+	# with the Acts VI-IX classes and evolved units (floors, labels, bosses, act-rule banners).
+	"acts_late": [
+		["march", false], ["wait", 1.0],
+		["jump", 205, "acts67", 80], ["wait", 0.8], ["shot", "act7_preview"],
+		["click", "fight"], ["fighting"], ["wait", 3.0], ["shot", "act7_fight"],
+		["idle"], ["wait", 0.5],
+		["jump", 270, "acts89", 80], ["wait", 0.8], ["shot", "act9_preview"],
+		["click", "fight"], ["fighting"], ["wait", 3.0], ["shot", "act9_fight"],
+		["quit"],
+	],
 	# Part I panels (DECISIONS W1-W8): the Commander box with a manual Cast, the sigil tab, equip by
 	# tap-then-tap, evolve by sigil (the gold flourish), unequip, drag a sigil, the Act IV shop sigil,
 	# the act-rule banners, the Loadout and the Codex.
