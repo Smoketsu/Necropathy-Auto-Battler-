@@ -361,6 +361,8 @@ func _play_events() -> void:
 				if _status != null:
 					_status.text = String(ev["text"])
 					_status.add_theme_color_override("font_color", BattleVfxData.RULE_TEXT)
+			"shaft":
+				_vfx.shaft(ev)
 			"lob":
 				_vfx.lob(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]))
 			"dash":

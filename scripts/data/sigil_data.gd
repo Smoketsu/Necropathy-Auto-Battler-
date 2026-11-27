@@ -48,12 +48,15 @@ const SIGILS: Dictionary = {
 		"stats": {"damage": 0.15}},  # TUNING (not in GDD) Necropathy: more damage to structures and elites
 	"dark_benediction": {"name": "Dark Benediction", "icon": "dark_benediction", "desc": "+20% HP", "global": false,
 		"stats": {"hp": 0.2}},  # TUNING (not in GDD)
+	# Act X: Necropathy's Turning Bones (the Throne of Bones' paired passive: "the wheel turns faster").
+	"turning_bones": {"name": "Turning Bones", "icon": "turning_bones", "desc": "+20% Rite charge, +7% attack speed", "global": false,
+		"stats": {"rite": 0.2, "rate": 0.93}},  # TUNING (not in GDD) Necropathy turn_damage / turn_haste: rolls come sooner
 }
 
 ## Sigil ids in a fixed order (deterministic picks, the UI's inventory order).
 const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command", "soul_recycling", "unholy_resilience",
 	"bound_souls", "unholy_precision", "forbidden_knowledge", "bone_plating", "blood_scent", "mournsong", "siegecraft",
-	"dark_benediction"]  # TUNING (not in GDD)
+	"dark_benediction", "turning_bones"]  # TUNING (not in GDD)
 
 ## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
 const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2

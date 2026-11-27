@@ -244,3 +244,13 @@ const COMMANDER_ALPHA: float = 1.0  # TUNING (not in GDD)
 const COMMANDER_DISC: Color = Color(0.3, 0.85, 0.75, 0.25)  # TUNING (not in GDD)
 ## Fx ids that announce the act rule on the main screen (BattleView.announce: a Boarding landing, src -1 = the act rule, not a boss crew).
 const RULE_FX: Array[String] = ["tide_splash"]  # TUNING (not in GDD) DECISIONS W5
+## Act X Hallowed Light ("shaft" event; DECISIONS A10-1): additive white-cerulean light of a burning shaft.
+const SHAFT_TINT: Color = Color(0.85, 0.92, 1.0, 0.5)  # TUNING (not in GDD) Gravewatch host shaft_tint
+## The thin pulsing line where a shaft will enter, during its warning.
+const SHAFT_WARN_TINT: Color = Color(0.75, 0.88, 1.0, 0.8)  # TUNING (not in GDD) Gravewatch host warn_tint
+## Width (px) of that warning line.
+const SHAFT_WARN_W: float = 4.0  # TUNING (not in GDD)
+## Pulses per second of the warning line.
+const SHAFT_WARN_HZ: float = 4.0  # TUNING (not in GDD)
+## Seconds a still shaft (a boss's Gate / Gaze, event ticks 0) shows after it burns.
+const SHAFT_FLASH_S: float = 0.6  # TUNING (not in GDD)

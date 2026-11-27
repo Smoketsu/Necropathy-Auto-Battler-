@@ -95,6 +95,7 @@ const ACT_FILES: Array = [
 	preload("res://scripts/data/acts/court_act_data.gd"),  # GDD §7.3 Act III, the Sanguine Court (waves 61-90)
 	preload("res://scripts/data/acts/city_act_data.gd"),  # GDD §7.3 Act IV, the Last Line (waves 91-120)
 	preload("res://scripts/data/acts/shogunate_act_data.gd"),  # GDD §7.3 Act V, the Shogunate (waves 121-150)
+	preload("res://scripts/data/acts/host_act_data.gd"),  # GDD §7.3 Act X, the Celestial Host (waves 271-300 once Acts VI-IX sit before it)
 ]
 
 ## Every act in campaign order: Act I's row, then each ACT_FILES script's ACT.

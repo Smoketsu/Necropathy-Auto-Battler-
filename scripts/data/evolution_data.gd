@@ -62,6 +62,11 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.5, "damage": 1.3, "heal": 1.4},  # TUNING (not in GDD)
 		"set": {"ward": 20.0},  # TUNING (not in GDD) heals AND wards (the Warder's 14 x 1.4)
 		"rite_args": {"heal": 18.0, "radius_tiles": 5.0}},  # TUNING (not in GDD)
+	# Act X: Necropathy's Throne of Bones (Bound Ophan + Turning Bones): rolls harder and wider, and back again.
+	"throne_of_bones": {"from": "bound_ophan", "name": "Throne of Bones", "sprite": "summons/throne_of_bones", "sigil": "turning_bones",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy throne_of_bones mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 15.0},  # Necropathy radius 15
+		"rite_args": {"damage_mult": 2.8, "roll_w_px": 12.0, "roll_back": 1}},  # Necropathy roll_damage x1.4, roll_rim x1.5, roll_back 1
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").

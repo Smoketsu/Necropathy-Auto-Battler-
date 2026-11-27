@@ -317,4 +317,18 @@ const UNITS: Dictionary = {
 		"rite_args": {"radius_tiles": 1.4, "telegraph_s": 0.5, "damage_mult": 2.0, "stun_s": 1.2},  # TUNING (not in GDD) Necropathy smash_radius / smash_stun_duration
 		"sound": "enemy_hit",
 	},
+	# Necropathy Bound Ophan (Act X finale class): a wheel of bone and eyes that circles the ring, then rolls through the densest pack.
+	"bound_ophan": {
+		"name": "Bound Ophan", "sprite": "summons/bound_ophan", "role": "skirmisher", "kinship": "spirit", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "host_voice"},  # GDD §3.1 "Each by the same boss as in Necropathy" (the Voice)
+		"hp": 230.0,  # TUNING (not in GDD) tier 5 (Fallen Seraph 220): a bone wheel that rolls into the pack
+		"damage": 24.0,  # TUNING (not in GDD) a rim blow (Necropathy 10 vs a Warrior's 8, x tier budget)
+		"interval": 1.1,  # TUNING (not in GDD) Necropathy 1.1 s
+		"range": 1.0, "speed": 100.0, "radius": 12.0, "mass": 4.0, "armour": 0.2,  # TUNING (not in GDD) Necropathy: a wheel rolls fast
+		"attack": "melee",
+		"rite": "orbit_roll",
+		"rite_args": {"range_tiles": 8.0, "pack_r_tiles": 1.6, "orbit_s": 0.6, "roll_s": 0.5, "roll_past_px": 48.0,
+			"roll_w_px": 8.0, "damage_mult": 2.0, "stun_s": 0.3, "roll_back": 0},  # TUNING (not in GDD) Necropathy roll_orbit 0.8 s, roll_damage 22 (x2.2 a rim blow)
+		"sound": "enemy_hit",
+	},
 }

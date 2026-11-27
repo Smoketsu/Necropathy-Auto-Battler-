@@ -27,4 +27,7 @@ const POSES: Dictionary = {
 	"bosses/kage": {3: "strike"},  # TUNING (not in GDD) Gravewatch: mid-slash lunge (also her shadow strike)
 	"bosses/shogun": {3: "duel"},  # TUNING (not in GDD) Gravewatch: the low iai stance, blade drawn (every cut)
 	"bosses/amaterasu": {1: "mirror", 3: "mirror"},  # TUNING (not in GDD) Gravewatch: the mirror raised (her beams and blows; DECISIONS Z9 there)
+	"host/seraiel": {1: "raised", 3: "raised"},  # TUNING (not in GDD) Gravewatch: the sword raised overhead (the Sword, the Gate and every blow)
+	"host/throne": {1: "open", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the wheels parted, the Core open / the wheels thrust forward
+	"host/voice": {1: "unveiled", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the face wings lowered (Be Not Afraid) / wings flung forward
 }
