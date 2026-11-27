@@ -4,6 +4,7 @@
 #   import       - imports the project with Godot 4.3 headless; fails on any script error.
 #   autotest     - the headless battle check on two seeds and the weak board; fails on any
 #                  SCRIPT ERROR / ERROR: / WARNING: line or a non-zero exit.
+#   acts         - waves 31-150 (Acts II-V) once on the bonds board: every act rule, miniboss and boss kit.
 #   determinism  - tools/determinism_check.sh: the same board and seed 100 times
 #                  (4 processes x 25 repeats); fails on any checksum difference.
 # A second job, export: the no-threads Web build (index.html + .js + .wasm + .pck),
@@ -68,6 +69,18 @@ jobs:
           grep -qF "AUTOTEST DONE" weak.log
           if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" seed1.log seed2.log weak.log; then
             echo "::error::Errors in the autotest"; exit 1
+          fi
+
+      - name: Acts II-V (every stage, miniboss and boss once, campaign order)
+        run: |
+          set -euo pipefail
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=bonds --wave-from=31 --waves=30 --board-mult=8 2>&1 | tee act2.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=bonds --wave-from=61 --waves=30 --board-mult=60 2>&1 | tee act3.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=bonds --wave-from=91 --waves=30 --board-mult=300 2>&1 | tee act4.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=bonds --wave-from=121 --waves=30 --board-mult=3000 2>&1 | tee act5.log
+          for f in act2.log act3.log act4.log act5.log; do grep -qF "AUTOTEST DONE" "$f"; done
+          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" act2.log act3.log act4.log act5.log; then
+            echo "::error::Errors in the act autotests"; exit 1
           fi
 
       - name: Run layer (money self-check, bot descent twice in one process)

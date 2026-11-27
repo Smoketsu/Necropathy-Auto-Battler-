@@ -1,8 +1,9 @@
 # Necropathy: Ossuary Tactics
 
 An incremental auto battler set in Necropathy's universe: place the undead
-horde on a 7 x 4 grid, watch it fight the holy Crimson Covenant (and, later,
-all fifteen acts' factions) on its own, and push a wave counter that never
+horde on a 7 x 4 grid, watch it fight the factions of Part I (the Crimson
+Covenant, the Black Tide, the Sanguine Court, the Last Line, the Shogunate;
+the other ten acts later) on its own, and push a wave counter that never
 stops climbing. Godot 4.3, GDScript, GL Compatibility. Design: `docs/GDD.md`;
 decisions it does not cover: `docs/DECISIONS.md`; agent guide: `CLAUDE.md`.
 
@@ -35,28 +36,28 @@ Open the project and press Play: a fresh descent starts on the main screen.
   arrows + Enter and a gamepad (D-pad + A, X reroll, Y lock, hold B sell, Start
   pause, RB speed, LB fight).
 
-There are no saves yet: each launch is a new descent. The M1 battle view
-prototype is still there: `-- --view-board=bonds --view-wave=10 --view-seed=1 --view-speed=1`.
-Open the project and press Play: a fixed test board (three Skeleton Warriors,
-a Crypt Warder, an Undead Mage, two Skeletal Archers, a Grave Mender) fights
-Covenant formations wave after wave. A win advances the wave, a loss drops
-back one; the next wave starts by itself after 2 s. The button in the top bar
-cycles the watch speed 1x / 2x / 4x. Act I content (milestone 2): the twelve
-base classes with their Rites, the seven Kinships and fourteen Bonds
-(`scripts/combat/synergies.gd`), Act I's three stages (waves 1-30, then they
-wrap) with their own enemy tables, three minibosses and Sir Alaric, Marshal
-Vael and Grand Inquisitor Seraphine with telegraphed attacks and phases.
-Acts II and III (waves 31-90, then the campaign wraps): the Black Tide (the
-Smuggler's Cutter, the Treasure Galleon, the Maelstrom; its rule Boarding
-lands part of each wave on your flank after 5 s) and the Sanguine Court
-(Ravensmoor, the Witchwood, Castle Sanguis; Bloodfeast heals enemies on hit),
-each stage with its own floor, enemy table, miniboss and boss (Captain Crow,
-Admiral Marrec, Captain Vandermere, Vargr, Isolde Vane, Queen Carmilla and
-the Elder), plus four act-unlocked classes (Powder Wraith, Blood Spawn, Bone
-Golem, Fallen Seraph). View flags: `-- --view-board=bonds --view-wave=10
---view-seed=1 --view-speed=1 [--view-mult=X]` (`--view-mult` scales the board
-to watch late bosses, e.g. `--view-wave=90 --view-seed=2 --view-mult=150`
-reaches the Elder).
+The campaign (Part I, waves 1-150, then it wraps to Act I with the growth
+curve still climbing): Act I the Crimson Covenant (waves 1-30: the Desecrated
+Graveyard, the Crimson March, the Sanctum; Sir Alaric, Marshal Vael,
+Seraphine), Act II the Black Tide (31-60; **Boarding**: part of each wave lands
+on your flank after 5 s; Captain Crow, Admiral Marrec, Captain Vandermere),
+Act III the Sanguine Court (61-90; **Bloodfeast**: enemies heal on hit; Vargr,
+Isolde Vane, Queen Carmilla and the Elder), Act IV the Last Line (91-120; **the
+escalation clock**: the city calls reinforcements by tier; Don Marrow, General
+Harrow, Paragon), Act V the Shogunate (121-150; **The Draw**: the first enemy
+hit of a fight is an iai cut x3; Kage, Shogun Kurogane, Amaterasu). Each stage
+has its own floor, enemy table and miniboss. Act-unlocked classes: Powder
+Wraith (Vandermere), Blood Spawn (Carmilla), Fallen Seraph (Seraphine),
+Fallen Hero (Paragon), Bound Oni (Amaterasu), Bone Golem (Warriors' 10,000
+kills). Part I systems: a 3-star unit holding its paired sigil evolves (gold
+ring, costs 2 Army Cap); bosses drop sigils; Commanders, ultimates and relics
+are chosen between descents (logic; their panels come next).
+
+The M1 battle view prototype is still there: `-- --view-board=bonds
+--view-wave=10 --view-seed=1 --view-speed=1 [--view-act=ID] [--view-mult=X]`
+(`--view-mult` scales the board to watch late bosses, e.g. `--view-wave=90
+--view-seed=2 --view-mult=150` reaches the Elder; `--view-evolve`,
+`--view-commander=ID`, `--view-ultimate=ID` preview the Part I systems).
 
 Under the hood every fight is a `BattleSim`: both armies are one unit type,
 stepped at a fixed 20 ticks/s, seeded `run_seed ^ wave`, with no nodes, so it
@@ -67,7 +68,7 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds] [--board-mult=1] [--act=covenant] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -75,11 +76,14 @@ The autotest prints one line per wave (result, ticks, survivors, enemy count,
 damage dealt by each side, Rites cast), a summary, a checksum of every
 wave's final state, the board's kinships and bonds, Rites by class and one
 line per miniboss / boss (phases reached, specials cast, result) and the act
-rules' counters (`act rules: boarders=N blood_healed=X`). It never touches
-`user://`. Late bosses: `--wave-from=40 --waves=1 --board=bonds
+rules' counters (`act rules: boarders=N blood_healed=X escalation_calls=N
+reinforcements=N draw_cuts=N`, "none" in Act I). It never touches `user://`.
+Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --board-mult=4` (Crow), `--wave-from=90 --waves=1 --seed=2 --board=bonds
---board-mult=150` (Carmilla and the Elder); the `unlocks` board fields the four
-act-unlocked classes.
+--board-mult=150` (Carmilla and the Elder), `--wave-from=110 --waves=1
+--board=bonds --board-mult=1500` (Harrow), `--wave-from=150 --waves=1
+--board=bonds --board-mult=15000` (Amaterasu); the `unlocks` and `acts45`
+boards field the act-unlocked classes.
 
 ### Baseline (seed 1, default board, 10 waves)
 
@@ -175,24 +179,6 @@ checksum=314508010; 3 descents seed 3: 59 / 69 / 88 checksum=4074614526.
 (Before Acts II-III, 3 descents on Act I laps: seed 1 59 / 89 / 99
 checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.)
 
-### Acts IV-V (the Last Line, the Shogunate)
-
-```bash
-godot --headless -- --autotest --act=city --wave-from=91 --waves=30 --board=acts45 --board-mult=300
-godot --headless -- --autotest --act=shogunate --wave-from=121 --waves=30 --board=acts45 --board-mult=3000
-godot -- --view-board=acts45 --view-act=shogunate --view-wave=20   # look at Shogun Kurogane
-```
-Each act is one data file (`scripts/data/acts/`), its own rule (`scripts/enemies/rules/`:
-the escalation clock's reinforcement calls; The Draw's iai cuts), three stages
-with their own floors and enemy tables, three minibosses, three bosses with
-phases and strike poses, and one unlockable class (Fallen Hero by Paragon,
-Bound Oni by Amaterasu). The autotest adds an `act rule:` line. Stage gates:
-`docs/BALANCE.md` "Acts IV-V".
-`docs/BALANCE.md`. Baselines, 3 descents (with the Part I systems): seed 1
-best waves 87 / 89 / 99 checksum=904887949; seed 2 59 / 87 / 99
-checksum=913950174 (before them: 59 / 89 / 99 checksum=1935292208 and
-69 / 99 / 99 checksum=2970969170).
-
 ### Part I systems (logic only, milestone 4)
 
 Evolutions, sigils, Commanders, the Soul meter and ultimates, relics (API in
@@ -207,12 +193,14 @@ autotest checksum is unchanged (no Commander, ultimate or sigil by default).
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,
   CombatResolver, Rites + `rites/`, SpatialHash).
 - `scripts/enemies/`: formations (FormationBuilder), the campaign map
-  (Campaign), enemy traits (EnemyTrait + `traits/`) and boss kits (BossKit +
-  `bosses/`).
-- `scripts/run/`: the descent (RunState, Shop, Merge, Descent, Economy) and
-  its bot / self-check (RunBot, RunCheck).
+  (Campaign), enemy traits (EnemyTrait + `traits/`), boss kits (BossKit +
+  `bosses/`) and the act rules (ActRule + `rules/`).
+- `scripts/data/acts/`: one data file per later act (its act row, stages, kinds).
+- `scripts/run/`: the descent (RunState, Shop, Merge, Descent, Economy,
+  Evolutions, Sigils) and its bot / self-checks (RunBot, RunCheck, Part1Check).
 - `scripts/meta/`, `scripts/save/`: the meta layer (MetaState, MetaModifiers,
-  Ossuary, Prestige, Offline, Unlocks, MetaBot, MetaCheck) and the save file.
+  Ossuary, Prestige, Offline, Unlocks, Loadout, LoadoutModifiers, MetaBot,
+  MetaCheck) and the save file.
 - `scripts/screen/`: the main screen (MainScreen and its panels, the scripted
   demo, the phone TouchRail) and the Shell with its menus (TitleMenu,
   OssuaryScreen, SettingsScreen, OfflineCard).
@@ -221,17 +209,17 @@ autotest checksum is unchanged (no Commander, ultimate or sigil by default).
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from
   Gravewatch (SpriteBank and the sharp-pixel shader, the UI kit and type
   tiers, a lean sampled-sound player).
-- `assets/`: only the art and sounds in use (Act I units, Covenant enemies,
-  their projectiles and effects, the Graveyard floor, the UI kit, fonts).
+- `assets/`: only the art and sounds in use (the undead and their evolutions,
+  Commanders, the five acts' enemies and bosses, projectiles and effects, a
+  floor per stage, icons, the UI kit, fonts).
 
 ## Known limits
 
-- Only Act I's three stages exist. The portrait (phone) layout is not built.
-- The shop, bench, stars, levels and Bone exist as logic only (no screen yet);
-  saves, offline, Reckoning and the Ossuary exist as logic only too (no menus
-  yet). Acts I-III exist (waves 1-90; past 90 the campaign wraps to Act I).
-  yet). Acts I, IV and V exist; IV and V join the campaign order once
-  Acts II-III do (until then `--act=city|shogunate` plays them).
+- Part I (Acts I-V, waves 1-150) exists; past 150 the campaign wraps to Act I.
+  The portrait (phone) layout is not built.
+- Sigils, Commanders, ultimates and relics have no screen panels yet (logic,
+  bots and checks only); the main screen shows evolved units, sigil drops and
+  the cost-based Army Cap.
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web build was checked in headless Chromium (desktop and an 844 x 390
