@@ -75,6 +75,22 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
 		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
 	],  # TUNING (not in GDD)
+	# The bonds board with the Acts IV-V classes swapped in (a Bound Oni for the
+	# Warrior, a Fallen Hero for the Gargoyle): their Rites in a real fight.
+	"acts45": [
+		{"kind": "bone_hound", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "bound_oni", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "abomination", "cell": Vector2i(3, 0), "stars": 2, "mult": 1.8},
+		{"kind": "fallen_hero", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "rogue", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "mage", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "banshee", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "frost_wraith", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "archer", "cell": Vector2i(1, 3), "stars": 2, "mult": 1.8},
+		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
+	],  # TUNING (not in GDD)
 	# Five base classes, eight units: a three-Warrior front, casters behind.
 	"default": [
 		{"kind": "warrior", "cell": Vector2i(2, 0)},
