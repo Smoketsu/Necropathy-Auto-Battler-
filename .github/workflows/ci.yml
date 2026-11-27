@@ -90,8 +90,9 @@ jobs:
       - name: Main screen (headless screen check; the bot through the screen equals --bot)
         run: |
           set -euo pipefail
-          timeout 300 "$GODOT" --headless -- --autotest --screen-check --seed=1 2>&1 | tee screen.log
+          timeout 300 "$GODOT" --headless -- --autotest --screen-check --meta-save --seed=1 2>&1 | tee screen.log
           grep -qF "matches_bot=yes" screen.log
+          grep -qF "meta actions ok" screen.log
           if grep -qE "SCRIPT ERROR|ERROR:|WARNING:|screen: FAIL" screen.log; then
             echo "::error::Errors in the screen check"; exit 1
           fi

@@ -33,4 +33,6 @@ const SOUNDS: Dictionary = {
 	"boss_arrive": {"volume_db": -9.0, "max_voices": 1, "min_interval": 1000, "pitch_var": 0.0},  # TUNING (not in GDD) a boss wave starts
 	"chest_open": {"volume_db": -9.0, "max_voices": 1, "min_interval": 300, "pitch_var": 0.0},  # TUNING (not in GDD) boss cleared, class unlocked
 	"player_death": {"volume_db": -7.0, "max_voices": 1, "min_interval": 1000, "pitch_var": 0.0},  # TUNING (not in GDD) a lost wave
+	"panel_open": {"volume_db": -23.0, "max_voices": 1, "min_interval": 80, "pitch_var": 0.04},  # TUNING (not in GDD) a menu opens (UiMotion)
+	"panel_close": {"volume_db": -25.0, "max_voices": 1, "min_interval": 80, "pitch_var": 0.04},  # TUNING (not in GDD) a menu closes (UiMotion)
 }

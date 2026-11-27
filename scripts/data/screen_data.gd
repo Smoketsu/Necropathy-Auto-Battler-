@@ -62,6 +62,9 @@ const CLASS_ICON_PX: float = 32.0  # TUNING (not in GDD)
 const TIER_COLOURS: Array[Color] = [Color.WHITE, Color(0.78, 0.74, 0.66), Color(0.45, 0.78, 0.42),
 		Color(0.42, 0.62, 0.95), Color(0.74, 0.45, 0.95), Color(0.98, 0.62, 0.22)]  # TUNING (not in GDD)
 
+## The watch speed Grim Haste adds (GDD §5.4 "8x after a Soul Ash upgrade"; MetaModifiers.watch_8x()).
+const WATCH_8X: float = 8.0  # GDD §5.4
+
 ## Bone value label width (layout px; holds "999.9K").
 const BONE_LABEL_W: float = 64.0  # TUNING (not in GDD)
 ## Space added to a chip button's text + chip width (its frame margins and a gap; layout px).
@@ -80,6 +83,8 @@ const DETAIL_PAD: float = 24.0  # TUNING (not in GDD)
 const DETAIL_GAP: float = 8.0  # TUNING (not in GDD)
 ## Tracker row height (left rail, layout px).
 const RAIL_ROW_H: float = 28.0  # TUNING (not in GDD)
+## Bond row height in the left rail (two lines: long Bond names wrap, never cut; layout px).
+const RAIL_BOND_ROW_H: float = 44.0  # TUNING (not in GDD) DECISIONS V6
 ## Class-panel row height (layout px).
 const CLASS_ROW_H: float = 40.0  # TUNING (not in GDD)
 ## Boss portrait box (right rail, layout px).
@@ -160,6 +165,7 @@ const ACTIONS: Dictionary = {
 	"ot_pause": [[KEY_SPACE], [JOY_BUTTON_START]],  # GDD §10.2
 	"ot_speed": [[KEY_TAB], [JOY_BUTTON_RIGHT_SHOULDER]],  # GDD §10.2
 	"ot_fight": [[KEY_F], [JOY_BUTTON_LEFT_SHOULDER]],  # TUNING (not in GDD) start the next wave now
+	"ot_menu": [[KEY_ESCAPE], [JOY_BUTTON_BACK]],  # TUNING (not in GDD) the title / pause menu (Esc first clears a selection)
 }
 
 ## --- Words (one-word buttons, few words) -----------------------------------------

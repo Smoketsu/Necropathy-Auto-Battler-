@@ -43,12 +43,13 @@ func build(scr: MainScreen) -> void:
 	scroll.add_child(_bonds)
 
 
-## One tracker row in `parent`: [button, icon, name, count].
-func _row(parent: Control, icon: String) -> Array:
+## One tracker row in `parent`: [button, icon, name, count]. A `tall` row
+## (Bonds: long names) wraps its name onto two lines instead of cutting it.
+func _row(parent: Control, icon: String, tall: bool = false) -> Array:
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = Control.FOCUS_ALL
-	b.custom_minimum_size.y = ScreenData.RAIL_ROW_H
+	b.custom_minimum_size.y = ScreenData.RAIL_BOND_ROW_H if tall else ScreenData.RAIL_ROW_H
 	b.mouse_exited.connect(screen.hide_detail)
 	b.focus_exited.connect(screen.hide_detail)
 	parent.add_child(b)
@@ -62,7 +63,10 @@ func _row(parent: Control, icon: String) -> Array:
 	var nm := UiTheme.tier_label("", UiTheme.Tier.BODY)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	nm.clip_text = true
+	if tall:
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		nm.clip_text = true
 	h.add_child(nm)
 	var count := UiTheme.tier_label("", UiTheme.Tier.BODY)
 	count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -100,7 +104,7 @@ func refresh() -> void:
 		if not present:
 			continue
 		var on := active.has(id)
-		var row := _row(_bonds, String(ScreenData.BOND_ICONS.get(id, "")))
+		var row := _row(_bonds, String(ScreenData.BOND_ICONS.get(id, "")), true)
 		(row[1] as IconArt).set_icon((row[1] as IconArt).icon, 1.0 if on else ScreenData.INACTIVE_ALPHA)
 		(row[2] as Label).text = String(bond["name"])
 		(row[2] as Label).add_theme_color_override("font_color", ScreenData.GOLD if on else ScreenData.DIM)

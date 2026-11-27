@@ -1,8 +1,9 @@
 ## Main: the entry scene. Under `-- --autotest` it runs the headless checks
 ## (Autotest) and quits with their exit code, except `--screen-check`, which
-## runs the real main screen headless (MainScreen's own check). Otherwise it
-## opens the main screen on a fresh descent; `--view-board=ID` (or any
-## --view-* flag) opens the M1 battle view prototype instead.
+## runs the real main screen headless (the Shell's meta checks, then
+## MainScreen's own). Otherwise it opens the Shell (the save, the menus, the
+## main screen); `--view-board=ID` (or any --view-* flag) opens the M1 battle
+## view prototype instead.
 extends Node
 
 
@@ -14,11 +15,7 @@ func _ready() -> void:
 	if _has_prefix(args, "--view-"):
 		add_child(BattleView.new())
 		return
-	var screen := MainScreen.new()
-	add_child(screen)
-	# LOAD HOOK: the save system hands a loaded RunState here instead of a fresh run,
-	# and connects screen.fight_applied (emitted after every fight) to write it.
-	screen.start(RunState.new_run(MainScreen.launch_seed()))
+	add_child(Shell.new())
 
 
 ## True when one of `args` starts with `prefix`.

@@ -3,8 +3,8 @@
 ## (results, unlocks, refusals: a queue of short lines shown one after
 ## another, inside the bar so nothing covers the board; a banner takes the
 ## wave label's room while it shows), Bone with a count-up, and the flow
-## buttons: Fight, watch speed, March On, Pause, and while farming a crimson
-## Push button. Each button carries its input-hint chip. Buttons call the
+## buttons: Fight, watch speed, March On, Pause, Menu (the title / pause
+## menu), and while farming a crimson Push button. Each button carries its input-hint chip. Buttons call the
 ## screen's actions.
 class_name TopBar
 extends PanelContainer
@@ -27,6 +27,8 @@ var _march: Button = null
 var _pause: Button = null
 ## See _fight.
 var _push: Button = null
+## See _fight.
+var _menu: Button = null
 ## Queued banners: [text, colour, seconds].
 var _queue: Array = []
 ## Seconds the current banner has left (<= 0 = none showing).
@@ -67,12 +69,13 @@ func build(scr: MainScreen) -> void:
 	_march = _button(row, String(ScreenData.WORDS["march"]), "", scr.act_march)
 	_pause = _button(row, String(ScreenData.WORDS["pause"]), "ot_pause", scr.act_pause)
 	fit_chip_button(_pause, [String(ScreenData.WORDS["pause"]), String(ScreenData.WORDS["resume"])], "ot_pause")
+	_menu = _button(row, MenuData.MENU, "ot_menu", scr.act_menu)
 	_shown_bone = float(scr.s.bone) if scr.s != null else 0.0
 
 
 ## A button with `text` (and the chip of `action` inside its right edge) calling `fn`.
 func _button(row: HBoxContainer, text: String, action: String, fn: Callable) -> Button:
-	var b := Button.new()
+	var b := TouchButton.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(fn)
@@ -102,7 +105,8 @@ func refresh() -> void:
 	_wave.add_theme_color_override("font_color", ScreenData.CRIMSON if s.farm else ScreenData.GOLD)
 	_push.visible = s.farm
 	_push.text = String(ScreenData.WORDS["wait"]) if screen.push_queued else String(ScreenData.WORDS["push"])
-	_speed.text = "%dx" % int(BattleVfxData.WATCH_SPEEDS[screen.speed_index])
+	var sp := screen.speeds()  # Offered watch speeds.
+	_speed.text = "%dx" % int(sp[mini(screen.speed_index, sp.size() - 1)])
 	UiTheme.style_button(_march, "button", "soul" if s.march_on else "")
 	_pause.text = String(ScreenData.WORDS["resume"]) if screen.paused else String(ScreenData.WORDS["pause"])
 	UiTheme.style_button(_pause, "button", "gold" if screen.paused else "")
@@ -119,6 +123,14 @@ func banner(text: String, colour: Color, seconds: float = ScreenData.BANNER_S) -
 	_queue.append([text, colour, seconds])
 	if _left <= 0.0:
 		_next()
+
+
+## Drops every queued and showing banner (a new fight starts: the last one's
+## results must not stay up; the wave label comes back).
+func clear_banners() -> void:
+	_queue.clear()
+	_left = 0.0
+	_idle_text()
 
 
 ## Shows a refusal at once (it jumps the queue), in crimson.

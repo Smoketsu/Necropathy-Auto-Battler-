@@ -24,8 +24,15 @@ class_name MainScreen
 extends Control
 
 ## Emitted after every applied fight with the state to save (the save hook:
-## the save system connects here; nothing is written by the screen itself).
+## the Shell connects here and writes the save; nothing is written by the screen itself).
 signal fight_applied(state: RunState)
+## Emitted by act_menu() / act_ossuary() / act_reckon(): the Shell opens the
+## title / pause menu, the Ossuary, or the Reckon confirm dialog.
+signal menu_requested
+## See menu_requested.
+signal ossuary_requested
+## See menu_requested.
+signal reckon_requested
 
 ## The descent on screen (null until start()).
 var s: RunState = null
@@ -35,7 +42,7 @@ var selected: int = -1
 var dragging: int = -1
 ## True while paused (fight and pause timer frozen; shop works).
 var paused: bool = false
-## Index into BattleVfxData.WATCH_SPEEDS.
+## Index into speeds() (BattleVfxData.WATCH_SPEEDS, plus 8x once Grim Haste is bought).
 var speed_index: int = 0
 ## True when Push was pressed during a fight (applied after it).
 var push_queued: bool = false
@@ -89,6 +96,14 @@ var _fails: PackedStringArray = PackedStringArray()
 var _sell_hold: float = -1.0
 ## Run seed from --seed (check / bot runs).
 var _flag_seed: int = 1
+## True while a menu covers the screen (Shell.set_menu): hotkeys off, the fight paused.
+var menu_open: bool = false
+## Whether the fight was paused before the menu opened (restored on close).
+var _paused_before_menu: bool = false
+## HOOK (sigils, Commanders): callables `func(uid: int) -> Array` whose lines are
+## appended to an owned unit's detail card (a sigil equipped on it, a Commander
+## aura). Empty until those systems register here; nothing else reads it.
+var unit_card_hooks: Array[Callable] = []
 
 
 ## The seed of a launched run: --seed=N when given (bot / check runs), else the clock (a played run).
@@ -167,7 +182,8 @@ func start(state: RunState) -> void:
 
 ## Global rect of a named control, for scripted input (ScreenDemo): "offer:N",
 ## "slot:N" (bench), "cell:C,R" (board), "class:N" (Nth class Level button),
-## "reroll", "lock", "level", "fight", "speed", "march", "pause", "push".
+## "reroll", "lock", "level", "fight", "speed", "march", "pause", "push",
+## "menu", "reckon", "ossuary".
 ## Rect2() when unknown.
 func target_rect(t: String) -> Rect2:
 	var k := t.get_slice(":", 0)
@@ -184,8 +200,10 @@ func target_rect(t: String) -> Rect2:
 			c = classes.level_button(int(arg))
 		"reroll", "lock", "level":
 			c = shop.get(k)
-		"fight", "speed", "march", "pause", "push":
+		"fight", "speed", "march", "pause", "push", "menu":
 			c = top.get("_" + k)
+		"reckon", "ossuary":
+			c = boss.get(k + "_button")
 	return c.get_global_rect() if c != null else Rect2()
 
 
@@ -228,12 +246,13 @@ func _process(delta: float) -> void:
 		return
 	_tick_sell_hold(delta)
 	var v := board.view
-	v.speed = BattleVfxData.WATCH_SPEEDS[speed_index]
+	speed_index = mini(speed_index, speeds().size() - 1)  # 8x can be switched off in Settings.
+	v.speed = speeds()[speed_index]
 	v.turbo = ScreenData.CHECK_TICKS_PER_FRAME if check or fast else 0
 	v.running = fighting() and not paused
 	if paused or fighting():
 		return
-	var dt := 1.0e6 if check or fast else delta * BattleVfxData.WATCH_SPEEDS[speed_index]  # Pause time passed (view s).
+	var dt := 1.0e6 if check or fast else delta * speeds()[speed_index]  # Pause time passed (view s).
 	if _hold > 0.0:
 		_hold -= dt
 		if _hold <= 0.0:
@@ -272,6 +291,7 @@ func act_fight() -> String:
 		return _refuse(String(ScreenData.WORDS["empty_board"]))
 	_countdown = -1.0
 	_hold = 0.0
+	top.clear_banners()  # Last wave's result lines must not stay up during this one.
 	if _preview != null:
 		_preview.release()
 		_preview = null
@@ -411,9 +431,18 @@ func act_push() -> String:
 	return ""
 
 
-## Next watch speed (1x -> 2x -> 4x).
+## The watch speeds offered: 1x / 2x / 4x, and 8x when the meta allows it
+## (MetaModifiers.watch_8x(), Grim Haste) and the Settings switch is on.
+func speeds() -> Array[float]:
+	var out: Array[float] = BattleVfxData.WATCH_SPEEDS.duplicate()
+	if s != null and s.meta != null and s.meta.watch_8x() and Settings.watch_8x:
+		out.append(ScreenData.WATCH_8X)
+	return out
+
+
+## Next watch speed (1x -> 2x -> 4x (-> 8x)).
 func act_speed() -> String:
-	speed_index = (speed_index + 1) % BattleVfxData.WATCH_SPEEDS.size()
+	speed_index = (speed_index + 1) % speeds().size()
 	Sfx.play("ui_tick")
 	_changed(false)
 	return ""
@@ -437,6 +466,46 @@ func act_pause() -> String:
 	Sfx.play("ui_tick")
 	_changed(false)
 	return ""
+
+
+## Opens the title / pause menu (the Shell answers menu_requested).
+func act_menu() -> String:
+	menu_requested.emit()
+	return ""
+
+
+## Opens the Ossuary (the Shell answers ossuary_requested).
+func act_ossuary() -> String:
+	ossuary_requested.emit()
+	return ""
+
+
+## Asks to Reckon (the Shell shows the confirm dialog); refused while the Reckoning is closed.
+func act_reckon() -> String:
+	var pv := Prestige.preview(s)
+	if not bool(pv["open"]):
+		return _refuse(MenuData.RECKON_LOCKED % [int(pv["open_at"]), s.best_wave])
+	reckon_requested.emit()
+	return ""
+
+
+## Refreshes every panel and the next-fight preview (the meta changed under the run: an Ossuary buy, a picker).
+func refresh_all() -> void:
+	_changed()
+
+
+## A menu covers the screen (`on`) or left it: hotkeys stop, the fight and March On pause, and resume as they were.
+func set_menu_open(on: bool) -> void:
+	if on == menu_open:
+		return
+	menu_open = on
+	if on:
+		_paused_before_menu = paused
+		paused = true
+		hide_detail()
+	else:
+		paused = _paused_before_menu
+	_changed(false)
 
 
 # =====================================================================================
@@ -486,6 +555,8 @@ func show_unit_detail(uid: int, rect: Rect2) -> void:
 		return
 	var lines := unit_lines(String(u["kind"]), int(u["stars"]), Descent.unit_mult(s, u))
 	lines.append("Sell +%s" % NumFmt.short(Shop.sell_value(s, uid)))
+	for h: Callable in unit_card_hooks:
+		lines.append_array(h.call(uid))
 	detail.show_lines(String(UnitData.UNITS[u["kind"]]["name"]), ScreenData.GOLD, lines, rect)
 
 
@@ -637,7 +708,7 @@ func _add_actions() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if s == null or check or not (event is InputEventKey or event is InputEventJoypadButton):
+	if s == null or check or menu_open or not (event is InputEventKey or event is InputEventJoypadButton):
 		return
 	var done := true  # The event was a hotkey (consumed).
 	if event.is_action_released("ot_sell") and event is InputEventJoypadButton:
@@ -667,6 +738,8 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") and selected >= 0:
 		selected = -1
 		_changed(false)
+	elif event.is_action_pressed("ot_menu"):
+		act_menu()
 	else:
 		done = false
 		for i in ShopData.OFFERS:

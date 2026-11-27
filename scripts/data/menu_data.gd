@@ -1,0 +1,170 @@
+## MenuData: layout, words and timings of the menus around the main screen
+## (MenuScreen and its screens in scripts/screen/: the title / pause menu,
+## the Ossuary, Settings, the offline results card, the Reckon dialog).
+## Copied in part from Gravewatch's MenuData (the shared frame, DECISIONS M4
+## there). Data only, no logic.
+class_name MenuData
+extends RefCounted
+
+# --- Shared frame (MenuScreen) ------------------------------------------------------------
+
+## Margin (layout px) between the screen edge and the header / content / hints.
+const SCREEN_MARGIN: float = 12.0  # TUNING (not in GDD)
+## Size (layout px) of the header's Back button (and of the matching right column).
+const BACK_BUTTON := Vector2(150.0, 48.0)  # TUNING (not in GDD)
+## Minimum width (layout px) of the header's title band.
+const TITLE_BAND_W: float = 420.0  # TUNING (not in GDD)
+## Size (layout px) of the Soul Ash icon in the header pill.
+const ASH_ICON: float = 28.0  # TUNING (not in GDD)
+## Icon stem of Soul Ash (assets/sprites/icons/<stem>.png).
+const ASH_ICON_STEM: String = "soul_ash_small"  # GDD §11.1
+## Minimum width (layout px) of the Soul Ash pill.
+const ASH_PILL_W: float = 120.0  # TUNING (not in GDD)
+## Room (layout px) kept above the content panel for its keystone.
+const KEYSTONE_ROOM: float = 12.0  # TUNING (not in GDD)
+## Default bottom hint strip of a screen: [[action(s), word], ...].
+const DEFAULT_HINTS: Array = [["ui_accept", "Select"], ["ui_cancel", "Back"]]  # TUNING (not in GDD)
+## Size (layout px) of a tab button.
+const TAB_BUTTON := Vector2(150.0, 44.0)  # TUNING (not in GDD)
+## Gap (layout px) between tab buttons.
+const TAB_GAP: int = 6  # TUNING (not in GDD)
+## Gap (layout px) between rows of a screen.
+const ROW_GAP: int = 10  # TUNING (not in GDD)
+## Size (layout px) of a nav / menu button (Refund, Descend, Collect...).
+const NAV_BUTTON := Vector2(170.0, 48.0)  # TUNING (not in GDD)
+## Backdrop opacity (0..1) of a menu over the main screen.
+const BACKDROP: float = 0.72  # TUNING (not in GDD)
+## Backdrop opacity (0..1) of an `overlay` menu (the darker one).
+const BACKDROP_OVERLAY: float = 0.86  # TUNING (not in GDD)
+
+# --- Title / pause menu ------------------------------------------------------------------
+
+## Title menu buttons in order: [id, word]. "quit" is hidden on the Web build.
+const TITLE_ITEMS: Array = [["continue", "Continue"], ["ossuary", "Ossuary"], ["settings", "Settings"], ["quit", "Quit"]]  # TUNING (not in GDD)
+## Width / height (layout px) of a title menu button.
+const TITLE_BUTTON := Vector2(260.0, 52.0)  # TUNING (not in GDD)
+## The title screen's name (TITLE tier).
+const GAME_TITLE: String = "Ossuary Tactics"  # GDD §1
+## The line under it (BODY tier).
+const GAME_SUBTITLE: String = "Necropathy"  # GDD §1
+## The pause menu's title.
+const PAUSE_TITLE: String = "Paused"  # TUNING (not in GDD)
+## Lifetime line under the title: best wave, Reckonings, Soul Ash ever.
+const TITLE_STATS: String = "Best wave %d  ·  Reckonings %d  ·  Soul Ash earned %s"  # TUNING (not in GDD)
+## Confirm before quitting (title, body, confirm word).
+const QUIT := ["Quit?", "Progress is saved. The dead will wait.", "Quit"]  # TUNING (not in GDD)
+
+# --- Offline results card (GDD §2.3, §10.3) ----------------------------------------------
+
+## Card title.
+const OFFLINE_TITLE: String = "While You Slept"  # GDD §2.3
+## Card lines: away time, waves farmed, Bone earned, win rate.
+const OFFLINE_AWAY: String = "Away %s"  # GDD §2.3
+## See OFFLINE_AWAY. %s = the cap ("12 h").
+const OFFLINE_CAPPED: String = "Capped at %s: Long Vigil raises it"  # GDD §5.4
+## See OFFLINE_AWAY.
+const OFFLINE_WAVES: String = "%s waves farmed"  # GDD §2.3
+## See OFFLINE_AWAY.
+const OFFLINE_BONE: String = "+%s Bone"  # GDD §2.3
+## See OFFLINE_AWAY. %d = win rate in percent.
+const OFFLINE_RATE: String = "Won %d%% of the farm"  # GDD §2.3
+## The card's one button.
+const OFFLINE_COLLECT: String = "Collect"  # GDD §10.3
+## Line shown when the main save failed to parse and the backup was loaded.
+const OFFLINE_BACKUP: String = "The save was damaged: the backup was loaded."  # TUNING (not in GDD) DECISIONS M1
+
+# --- Reckon (GDD §9.1) -------------------------------------------------------------------
+
+## The right rail's Reckon button word.
+const RECKON: String = "Reckon"  # GDD §9.1
+## Rail line while the Reckoning is closed: %d = the opening wave, %d = this descent's best.
+const RECKON_LOCKED: String = "Opens at wave %d (best %d)"  # GDD §9.1
+## Rail line while open: %s = Soul Ash now.
+const RECKON_NOW: String = "+%s Soul Ash now"  # GDD §9.1
+## Rail line while open: %d = next stage wave, %s = Soul Ash it adds.
+const RECKON_NEXT: String = "Wave %d adds +%s"  # GDD §9.1 "what the next stage would add"
+## Confirm dialog title / confirm word.
+const RECKON_ASK := ["Reckon?", "Reckon"]  # GDD §9.1
+## Confirm dialog body: %s Soul Ash, then what resets and what stays.
+const RECKON_BODY: String = "+%s Soul Ash.\nResets: wave, Bone, board, bench, stars, class and Necromancer levels.\nKeeps: Soul Ash, the Ossuary, unlocks, records."  # GDD §9.1
+## Banner after a Reckoning: %s = Soul Ash paid.
+const RECKONED: String = "Reckoned: +%s Soul Ash"  # GDD §9.1
+## The right rail's Ossuary button word.
+const OSSUARY: String = "Ossuary"  # GDD §9.2
+
+# --- Ossuary (GDD §9.2) ------------------------------------------------------------------
+
+## Screen title.
+const OSSUARY_TITLE: String = "The Ossuary"  # GDD §9.2
+## Width (layout px) of the Ossuary's content column.
+const OSSUARY_W: float = 900.0  # TUNING (not in GDD)
+## Width (layout px) of a row's name column / level column / buy button.
+const OSSUARY_NAME_W: float = 230.0  # TUNING (not in GDD)
+## See OSSUARY_NAME_W.
+const OSSUARY_LEVEL_W: float = 70.0  # TUNING (not in GDD)
+## See OSSUARY_NAME_W.
+const OSSUARY_BUY := Vector2(110.0, 44.0)  # TUNING (not in GDD)
+## Tab button size (six trees fit the column).
+const OSSUARY_TAB := Vector2(140.0, 44.0)  # TUNING (not in GDD)
+## Picker button size (difficulty, Oath tier).
+const PICKER_BUTTON := Vector2(130.0, 44.0)  # TUNING (not in GDD)
+## Oath tier button size.
+const OATH_BUTTON := Vector2(56.0, 44.0)  # TUNING (not in GDD)
+## Stats whose rows only act when a descent begins (RunState.new_run reads them):
+## they say "Next descent" unless the Ossuary is open between descents.
+const NEXT_DESCENT_STATS: Array[String] = ["free_rolls", "vanguard", "head_start"]  # DECISIONS M6
+## Scale of a row's per_level x level before its desc's %d ("%%" rows default to 100).
+const OSSUARY_SCALE: Dictionary = {"offline_cap_s": 1.0 / 3600.0}  # TUNING (not in GDD) seconds -> hours
+## Row texts.
+const MAXED: String = "Max"  # TUNING (not in GDD)
+## See MAXED.
+const NEXT_DESCENT: String = "Next descent"  # TUNING (not in GDD)
+## Section labels / picker texts.
+const DIFFICULTY: String = "Difficulty"  # GDD §9.4
+## See DIFFICULTY.
+const OATH: String = "Profane Oath"  # GDD §9.2
+## Picker multipliers line: enemy x, Soul Ash x.
+const PICK_MULTS: String = "Enemies x%.2f  ·  Soul Ash x%.2f"  # GDD §9.4
+## Picker line between descents.
+const PICK_NOW: String = "Applies to this descent."  # DECISIONS V2
+## Picker line in a descent.
+const PICK_LATER: String = "Change it when a descent begins (after a Reckoning)."  # DECISIONS V2
+## Picker line without a Profane Oath level.
+const OATH_NONE: String = "Buy Profane Oath (Oath tree) to swear a tier."  # GDD §9.2
+## Nav buttons.
+const REFUND: String = "Refund"  # GDD §9.2
+## See REFUND.
+const DESCEND: String = "Descend"  # TUNING (not in GDD)
+## Confirm before Refund all: title, body (%s = Soul Ash back), confirm word.
+const REFUND_ASK := ["Refund All?", "Every upgrade returns to level 0 and %s Soul Ash comes back. The Oath tier drops to 0.", "Refund"]  # GDD §9.2
+## Refusal shown when a row costs more than the Soul Ash held.
+const NO_ASH: String = "Not enough Soul Ash"  # TUNING (not in GDD)
+
+# --- Settings ----------------------------------------------------------------------------
+
+## Settings file (device options; not part of a save code).
+const SETTINGS_PATH: String = "user://settings.cfg"  # TUNING (not in GDD)
+## Default master volume, linear 0..1.
+const DEFAULT_VOLUME: float = 0.8  # TUNING (not in GDD)
+## Screen title.
+const SETTINGS_TITLE: String = "Settings"  # TUNING (not in GDD)
+## Width (layout px) of a row's label column / of the volume slider.
+const SETTINGS_LABEL_W: float = 260.0  # TUNING (not in GDD)
+## See SETTINGS_LABEL_W.
+const SLIDER_W: float = 320.0  # TUNING (not in GDD)
+## Row labels.
+const SETTINGS_ROWS: Dictionary = {
+	"volume": "Volume", "reduce_motion": "Reduce motion", "scientific": "Scientific numbers",
+	"watch_8x": "8x watch speed", "save": "Save code", "new_game": "New game",
+}  # GDD §10.3 (scientific notation), §5.4 (8x)
+## New game button word / confirm dialog (title, body, confirm word).
+const NEW_GAME: String = "Wipe"  # TUNING (not in GDD)
+## See NEW_GAME.
+const NEW_GAME_ASK := ["New Game?", "Every Soul Ash, upgrade, unlock and record is erased. This cannot be undone.", "Wipe"]  # TUNING (not in GDD)
+
+# --- Main screen hooks -------------------------------------------------------------------
+
+## Top bar's menu button word.
+const MENU: String = "Menu"  # TUNING (not in GDD)
+## Rail button height (Reckon, Ossuary; layout px).
+const RAIL_BUTTON_H: float = 44.0  # TUNING (not in GDD)

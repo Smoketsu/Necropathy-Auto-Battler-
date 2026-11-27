@@ -24,6 +24,7 @@ general/default_playback_type.web=0
 [autoload]
 
 Sfx="*res://scripts/audio/sfx.gd"
+Settings="*res://scripts/core/settings.gd"
 
 [display]
 
