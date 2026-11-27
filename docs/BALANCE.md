@@ -164,3 +164,7 @@ automation prices against a human's choices.
 Oath trials at their data (fixed): Hardened Faith 8/10 waves, Purge the
 Unholy 8/10 (both lost: hard), Vengeful Dead, Blunted Bones, Tide and Blade
 5/5 (won).
+
+Seed 2 (`--descents=16 --seed=2 --lichdom --repeat=2`, identical on repeat,
+checksum 2949398029): first Lichdom after 16 descents, 22.3 sim hours, best
+wave 179, +3 Phylacteries. Seed 1, 40 descents: checksum 3271053968.
