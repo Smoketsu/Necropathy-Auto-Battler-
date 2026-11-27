@@ -21,6 +21,8 @@ var run_seed: int = 1
 var wave: int = 1
 ## The fight on screen.
 var sim: BattleSim = null
+## Board HP / damage multiplier (--view-mult; 1 = the test board as it is).
+var board_mult: float = 1.0
 ## Index into BattleVfxData.WATCH_SPEEDS.
 var speed_index: int = 0
 ## Unspent sim time (s) toward the next tick.
@@ -52,7 +54,8 @@ var _speed_btn: Button = null
 
 
 func _ready() -> void:
-	# Prototype flags (after `--`): --view-board=ID (BoardData.TEST_BOARDS), --view-wave=N, --view-seed=N, --view-speed=0..2.
+	# Prototype flags (after `--`): --view-board=ID (BoardData.TEST_BOARDS), --view-wave=N, --view-seed=N, --view-speed=0..2,
+	# --view-mult=X (board HP / damage x X, like the autotest's --board-mult: to watch late bosses).
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--view-board=") and BoardData.TEST_BOARDS.has(a.get_slice("=", 1)):
 			board_id = a.get_slice("=", 1)
@@ -60,6 +63,8 @@ func _ready() -> void:
 			wave = maxi(1, int(a.get_slice("=", 1)))
 		elif a.begins_with("--view-seed="):
 			run_seed = int(a.get_slice("=", 1))
+		elif a.begins_with("--view-mult="):
+			board_mult = maxf(0.01, float(a.get_slice("=", 1)))
 		elif a.begins_with("--view-speed="):
 			speed_index = clampi(int(a.get_slice("=", 1)), 0, BattleVfxData.WATCH_SPEEDS.size() - 1)
 	var z := BattleVfxData.WORLD_ZOOM  # Screen px per arena px.
@@ -133,7 +138,12 @@ func _start_wave() -> void:
 		s.queue_free()
 	_sprites.clear()
 	_vfx.clear()
-	sim = BattleSim.new(BoardData.TEST_BOARDS[board_id], FormationBuilder.build(act, wave, run_seed), run_seed, wave, act)
+	var board: Array = []  # The test board x board_mult.
+	for e: Dictionary in BoardData.TEST_BOARDS[board_id]:
+		var c := e.duplicate()
+		c["mult"] = float(e.get("mult", 1.0)) * board_mult
+		board.append(c)
+	sim = BattleSim.new(board, FormationBuilder.build(act, wave, run_seed), run_seed, wave, act)
 	sim.record_events = true
 	var fk := String(Campaign.stage(wave, act).get("floor", BattleVfxData.FLOOR))  # The stage's tile.
 	if fk != _floor_key:
