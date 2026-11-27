@@ -318,6 +318,7 @@ const HEIGHTS: Dictionary = {
 	"concord/prism": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
 	"concord/vault_beast": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
 	"concord/vrask_hunter": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/saucer": 36.0,  # TUNING (not in GDD) Act XIII Abduction: the saucer that hangs over a lifted unit (a view effect, not a unit)
 	"concord/warbeast": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
 	"primeval/bog_croc": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
 	"primeval/clubtail": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
@@ -391,7 +392,6 @@ const FLAT_SIZES: Dictionary = {
 	"corsair/grapple_hook": 16.0,  # TUNING (not in GDD) a GRAPPLING HOOK, an object
 	"corsair/cursed_coin": 12.0,  # TUNING (not in GDD) Marrec's cursed coin, 12 x 12 (Pillow, the act's brass ramp)
 	"projectiles/iron_shell": 20.0,  # TUNING (not in GDD) Acts IV-V bullets, teppo balls and tank shells (Gravewatch art)
-	"concord/saucer": 60.0,  # TUNING (not in GDD) Act XIII Abduction: the saucer that swoops in over a lifted unit, at art size (Gravewatch concord/saucer)
 }
 ## Longest side (px) for a flat sprite key missing from FLAT_SIZES.
 const DEFAULT_FLAT_SIZE: float = 20.0  # TUNING (not in GDD)

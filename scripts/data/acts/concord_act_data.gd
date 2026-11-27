@@ -246,7 +246,7 @@ const KINDS: Dictionary = {
 	# The Harvester (Necropathy BossHarvester): the Council, the Reaping, the Gardener.
 	"concord_harvester": {
 		"name": "The Harvester", "sprite": "bosses/harvester", "role": "caster", "rank": "boss",
-		"hp": 1050.0, "damage": 16.0, "interval": 1.3,  # TUNING (not in GDD) the act's last boss (its Reaping shields it)
+		"hp": 950.0, "damage": 16.0, "interval": 1.3,  # TUNING (not in GDD) the act's last boss (its Reaping shields it); DECISIONS A13-4 (was 1050)
 		"range": 3.0, "speed": 26.0, "radius": 22.0, "mass": 12.0, "armour": 0.35,  # TUNING (not in GDD) Gravewatch armour 6
 		"attack": "blast", "shot": "projectiles/radiant_bolt", "shot_speed": 320.0, "splash": 1.0,  # TUNING (not in GDD)
 		"sound": "mage_burst",
@@ -259,7 +259,7 @@ const KINDS: Dictionary = {
 			"swarm": 4, "swarm_kind": "concord_broodling", "swarm_tele_s": 1.0, "swarm_gap_px": 24.0,  # TUNING (not in GDD) Gravewatch swarm 6
 			"beams": 3, "beam_len_tiles": 10.0, "beam_w_px": 24.0, "beam_tele_s": 1.2, "beam_mult": 1.6, "beam_weaken_s": 2.0,  # TUNING (not in GDD) Gravewatch beams 3
 			"emitters": 2, "emitter_kind": "concord_reap_emitter", "emitter_gap_px": 90.0, "emitter_ahead_px": 60.0, "emitter_tele_s": 1.0,  # TUNING (not in GDD) Gravewatch emitters 3
-			"reaping_mult": 0.25,  # TUNING (not in GDD) Gravewatch: immune while its emitters stand (here a quarter gets through)
+			"reaping_mult": 0.4,  # TUNING (not in GDD) Gravewatch: immune while its emitters stand (here 40% gets through; DECISIONS A13-4, was 0.25)
 			"form_kind": "harvester_true", "form_mult": 1.3,  # TUNING (not in GDD) Gravewatch true_sprite
 		},
 	},

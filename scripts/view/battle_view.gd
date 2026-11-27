@@ -386,8 +386,8 @@ func _play_events() -> void:
 				dst.modulate.a = 1.0
 				dst.visible = true
 				_vfx.fx("beam_hit", dst.position + Vector2(0, -10), BattleVfxData.LIFT_FX_D, 0.0)
-			"herd":  # Act XIV's Stampedes: the herd running its lane.
-				_vfx.run(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]))
+			"run":  # Act XIV's Stampedes (the herd running its lane), Abduction's saucer ("one").
+				_vfx.run(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]), bool(ev.get("one", false)))
 			"reassemble":
 				dst.died_at = -INF  # Revived after a death (Rebirth, Anubis, Dread Rally): shown again.
 				dst.modulate.a = 1.0

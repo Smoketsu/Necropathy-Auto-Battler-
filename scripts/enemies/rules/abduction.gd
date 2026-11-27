@@ -9,9 +9,8 @@
 ## side's last unit on the ground, never a charmed one). Risen that crumble
 ## (expires) are not taken. A "rule" event names it.
 ## rule_args: first_s, every_s, tele_s, lift_s (s); lifts, lifts_full (count);
-## saucer (the flat sprite flown), hover_px (px the saucer hovers above the unit),
-## swoop_px (px it flies in from, up and behind the undead lines: a flat sprite
-## turns with its flight, so it comes in left to right, upright).
+## saucer (the saucer's sprite), hover_px (px the saucer hovers above the unit),
+## swoop_px (px it flies in from, up and behind the undead lines).
 extends ActRule
 
 ## Tick of the next abduction.
@@ -65,8 +64,9 @@ static func beam(sim: BattleSim, v: BattleUnit, tele: float, a: Dictionary) -> v
 		return
 	var hover := v.pos + Vector2(0.0, -float(a.get("hover_px", 70.0)))  # Where the saucer hangs.
 	var swoop := float(a.get("swoop_px", 150.0))  # Fly-in distance (px).
-	sim.emit({"type": "lob", "src": -1, "from": hover + Vector2(-swoop, -swoop * 0.6), "to": hover, "ticks": BossKit.ticks(tele * 0.5),
-			"sprite": String(a.get("saucer", "concord/saucer"))})
+	var key := String(a.get("saucer", "concord/saucer"))  # The saucer's sprite.
+	sim.emit({"type": "run", "src": -1, "from": hover + Vector2(-swoop, -swoop * 0.6), "to": hover, "ticks": BossKit.ticks(tele * 0.5), "sprite": key, "one": true})
+	sim.emit({"type": "run", "src": -1, "from": hover, "to": hover, "ticks": BossKit.ticks(tele), "sprite": key, "one": true})  # It hangs while the beam shows.
 	sim.emit({"type": "telegraph", "src": -1, "shape": "line", "pos": hover, "to": v.pos, "r": v.radius + 4.0, "ticks": BossKit.ticks(tele)})
 
 

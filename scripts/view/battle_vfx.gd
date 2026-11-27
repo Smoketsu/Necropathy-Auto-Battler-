@@ -185,10 +185,13 @@ func dash(from: Vector2, to: Vector2, side: int) -> void:
 
 
 ## A stampede (Act XIV's herd) running from `from` to `to` over `dur` s: a few
-## beasts of unit sprite `sprite` side by side across the lane, facing the run.
-func run(from: Vector2, to: Vector2, dur: float, sprite: String) -> void:
-	for i in BattleVfxData.HERD_OFFSETS.size():
-		var o: Vector2 = BattleVfxData.HERD_OFFSETS[i]  # This beast's place in the herd (px).
+## beasts of unit sprite `sprite` side by side across the lane, facing the run
+## (`one`: a single sprite, e.g. Abduction's saucer; upright, never rotated).
+func run(from: Vector2, to: Vector2, dur: float, sprite: String, one: bool = false) -> void:
+	var offs: Array[Vector2] = BattleVfxData.HERD_OFFSETS  # Places in the group (px).
+	if one:
+		offs = [Vector2.ZERO]
+	for o: Vector2 in offs:
 		var f := add(Kind.RUN, from + o, BattleVfxData.HERD_SCALE, dur, Color.WHITE)
 		f.to = to + o
 		f.shape = sprite

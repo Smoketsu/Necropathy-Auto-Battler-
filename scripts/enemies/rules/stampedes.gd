@@ -19,7 +19,7 @@
 ## (s); herd_hp (E_0 HP of the herd's pool); blow_mult (x an undead's damage).
 extends ActRule
 
-## Ticks between two "herd" view events (one segment of the run each).
+## Ticks between two "run" view events (one segment of the run each).
 const SEGMENT_TICKS: int = 4  # TUNING (not in GDD) 0.2 s at 20 ticks/s
 
 ## Tick of the next stampede.
@@ -138,7 +138,7 @@ class Run:
 		var v := float(a.get("speed_px", 260.0)) * CombatData.DT  # px per tick.
 		var nx := x + dir * v  # Front after this tick.
 		if sim.record_events and n % SEGMENT_TICKS == 0:
-			sim.emit({"type": "herd", "src": -1, "from": Vector2(x, y), "to": Vector2(x + dir * v * float(SEGMENT_TICKS), y),
+			sim.emit({"type": "run", "src": -1, "from": Vector2(x, y), "to": Vector2(x + dir * v * float(SEGMENT_TICKS), y),
 					"ticks": SEGMENT_TICKS, "sprite": sprite})
 		n += 1
 		for u: BattleUnit in sim.units:
