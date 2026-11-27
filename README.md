@@ -122,7 +122,7 @@ The screen check runs the real screen headless: scripted actions (buy, drag,
 tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
 a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
-Baseline seed 1, 45 fights: `best_wave=TBD bosses=TBD checksum=TBD`
+Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=336415610`
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
 `acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
@@ -166,8 +166,8 @@ the best wave every 50 fights, the Part I line (evolutions, sigils) and a
 checksum. Baselines, 300 fights (campaign order, Part I systems on):
 
 ```
-seed 1: TBD
-seed 2: TBD
+seed 1: best_wave=69 boss_first_clears=10@40 20@59 30@110 40@140 50@223 60@277 wall=wave 50 checksum=936750402
+seed 2: best_wave=69 boss_first_clears=10@38 20@61 30@81 40@132 50@201 60@278 wall=wave 40 checksum=2733045692
 ```
 (Re-recorded with Acts VI-IX, DECISIONS A6-A9 / J5: new sigils shift every
 seeded sigil pick; before: 3794910779 / 1624666051 at Acts VI-VII's merge.)
