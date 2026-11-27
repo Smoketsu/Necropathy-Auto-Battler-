@@ -73,9 +73,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45 / acts67 / acts89), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
-court / city / shogunate / norse / dynasty / pantheon / inferno; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / norse / dynasty / pantheon / inferno / host; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -250,7 +250,7 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## The campaign: Acts I-IX (waves 1-270; DECISIONS C1-C15, A2-A9, J1-J5)
+## The campaign: Acts I-X (waves 1-300; DECISIONS C1-C15, A2-A9, J1-J5)
 
 | Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
 |---|---|---|---|---|
@@ -263,6 +263,7 @@ the seed-1 checksum must not move.
 | VII the Necropolis Dynasty (`dynasty`, 181-210) | `acts/dynasty_act_data.gd`; `rules/rebirth.gd` **Rebirth**: a `rebirth` row (every fodder / elite in waves 6-9) killed by a non-area blow rises once at 50% after 2.5 s | necropolis, lioness_temple, two_truths | the Sand Colossus, the Lion Warden, the Devourer's Whelp / Anubis, Sekhmet, Osiris and Ammit | Ushabti Sentinel (Osiris; `stone_reform`) |
 | VIII the Olympian Republic (`pantheon`, 211-240) | `acts/pantheon_act_data.gd`; `rules/wrath.gd` **Wrath of the Gods**: every 9 s (6 s in waves 6-9) two telegraphed circles (the densest knot of the field, the densest undead knot) deal 15% max HP to BOTH armies + the stage's status (stage key `wrath`) | ilion, olympus, underworld | Polyphemus (Shuten-doji's kit), Ares (the General's kit), Cerberus / Achilles (shield and heel, rage), Zeus (colossus), Hades (Reclaiming) | Myrmidon Shade (Hades; `phalanx_thrust`) |
 | IX the Inferno (`inferno`, 241-270) | `acts/inferno_act_data.gd`; `rules/temptation.gd` **Temptation**: every 10 s the strongest undead (two in waves 6-9) are kissed and charmed 4 s through `CombatResolver.charm()` | burning_gate, silk_palace, pandemonium | the Gatekeeper, Naamah (and Agrat), the Fallen Seraph General / Moloch, Lilith (demon form), the Morning Star (the Beast) | Succubus (Lilith; `allure`), Archfiend (the Morning Star; `hellfire_cleave`) |
+| X the Celestial Host (`host`, 271-300) | `acts/host_act_data.gd`; `rules/hallowed_light.gd` **Hallowed Light**: every 7 s (5 s in waves 6-9) a shaft 80 px wide warns 1.2 s, then sweeps the arena at 50 px/s; an undead inside deals x0.6; waves 6-9 add bands along the front (columns) to the bands across the depth (rows) | silver_stair, wheel_of_thrones, empyrean | the Cherub of the Gate, the Dominion of the Spheres, the Herald of the Seventh Trumpet / Seraiel, the Throne, the Voice | Bound Ophan (the Voice; `orbit_roll`) -> Throne of Bones (Turning Bones) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
@@ -271,15 +272,16 @@ ultimates through `Loadout`). Traits by act: `corsair/` (powder_keg, lunge,
 hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
 `shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire), `norse/` (einherjar;
 Act VII reuses shared traits), `pantheon/`
-(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah).
+(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah), `host/` (lunge, cherub, herald;
+`HostMoves.lane()` / `band()`, a still shaft drawn through the `shaft` event).
 **Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
 seconds) -> bool` is the one path (the unit's `side` flips and flips back via
 `sim.later()`; never a boss / miniboss or a side's last unit; status
 `charmed`). Kit helpers: Hades' static `row_of_circles()` (also Moloch's fire
 waves). Evolutions Black Paragon / Oni Lord / Legion of Tartarus / Lilim
-Matriarch / Prince of Hell (`hero_slam` `chain`, `kanabo` `quake_*`). Statuses
+Matriarch / Prince of Hell / Throne of Bones (`hero_slam` `chain`, `kanabo` `quake_*`). Statuses
 `cover`, `power_armour`, `berserk`, `holmgang`, `charmed`; view events `draw` {src, from, to}, `rule` {src,
-text}. Each stage has its own floor (`STAGES.floor`), drawn by the battle view
+text}, `shaft` {axis, from, to, w, warn, ticks} (Hallowed Light, Seraiel's Gate, the Throne's Gaze). Each stage has its own floor (`STAGES.floor`), drawn by the battle view
 through its one `_set_floor(sim)` (the main screen's board too).
 
 ## Run layer API (milestone 2, logic only; DECISIONS R1-R11, I1-I4)
@@ -490,7 +492,7 @@ run layer, an `Auras` hook for the sim). **Add an ultimate:** an
 an effect strip `effects/<id>.png`. **Add a relic:** a `RelicData.RELICS` row
 with existing effect keys (a new key: one reader, listed in relic_data.gd).
 
-## Status (Acts I-IX integrated, Nov 2026)
+## Status (Acts I-X integrated, Part II complete, Nov 2026)
 
 Built:
 - M1: the battle sim (20 ticks/s, 45 s Dawn, targeting with preferences /
@@ -503,8 +505,8 @@ Built:
   and 15 bosses on BossKit (telegraphs, phases, strike poses), the four act
   rules on one `ActRule` mechanism, the 12 base classes and 6 act-unlocked
   classes with their Rites, 7 kinships and 14 Bonds (Synergies).
-- Part II's first four acts (A6-A9): Acts VI-IX, waves 151-270 (then the
-  campaign wraps), with Berserkergang, Rebirth, Wrath of the Gods and
+- Part II (A6-A10): Acts VI-X, waves 151-300 (then the
+  campaign wraps; Act X, the Celestial Host, adds Hallowed Light, the Bound Ophan and Throne of Bones), with Berserkergang, Rebirth, Wrath of the Gods and
   Temptation (`CombatResolver.charm()`), twelve minibosses and twelve bosses,
   the Draugr Thane, Ushabti Sentinel, Myrmidon Shade, Succubus and Archfiend,
   and an evolution for every act class (Acts II-IX).

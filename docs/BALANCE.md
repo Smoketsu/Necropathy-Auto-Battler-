@@ -123,6 +123,25 @@ palace, the Morning Star) hardest, as Paragon is Act IV's. Temptation is the
 sharpest rule so far: with it off the Palace's regulars at k 0.7 go 6 -> 8 of 8
 (seeds 2-3). Before the fixes (A9-4) Lilith still stood at k 1 on two seeds and
 waves were lost the instant the last two undead were kissed.
+## Act X: stage gates (DECISIONS A10-1, A10-2)
+
+Same probe at the act's real waves (`--act=host --wave-from=271 / 281 / 291
+--waves=10 --board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3), after the
+Hallowed Light timing pass (shafts 80 px at 50 px/s, every 7 s / 5 s):
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Silver Stair (271) | reg 8, mb W, Seraiel L 20-51% | reg 8, Seraiel W / L 0% / L 0% | all W |
+| Wheel of Thrones (281) | reg 6-7, mb W, Throne L 48-59% | reg 7-8, Throne Dawn 1% / L 10% / W | all W |
+| Empyrean (291) | reg 4-5, mb W, Voice L 73-94% | reg 7, Voice W / L 82% / L 69% | reg 8, Voice W / L 3% / W |
+
+Reading: the shape of Acts IV-V (every miniboss falls where its regulars fall;
+each boss is a gate a little above them and falls by k 1; the Voice, the act
+and Part II finale, is the hardest, two seeds of three at k 1, as Paragon).
+The rule dims about 8-9% of undead hits (`act rules: light_hits / undead_hits`
+61 / 697, 53 / 801, 97 / 1070 at k 0.7 seed 1). No balance row was changed.
+The `act10` board (a Throne of Bones and a Bound Ophan in the bonds board)
+clears the Empyrean at k 0.7 on seeds 1-2 (Bound Ophan ~2 rolls a fight).
 
 ## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
 

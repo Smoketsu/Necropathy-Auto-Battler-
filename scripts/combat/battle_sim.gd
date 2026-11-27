@@ -43,7 +43,9 @@ var record_events: bool = false
 ## | "lob" {src, from, to, ticks, sprite} | "dash" {src, from, to} | "fx" {src,
 ## id (effect strip), pos, size px} | "phase" {src, phase} | "spawn" {dst} |
 ## "reassemble" {dst} | "draw" {src, from, to} (an iai cut: The Draw, the Shogun) |
-## "rule" {src, text} (an act rule announces itself: the escalation clock). Unit fields are BattleUnit ids.
+## "rule" {src, text} (an act rule announces itself: the escalation clock) |
+## "shaft" {src, axis 0 | 1, from, to (px on its axis), w (px), warn (ticks), ticks (sweep; 0 = a still
+## flash)} (Act X's Hallowed Light, a boss's Gate / Gaze). Unit fields are BattleUnit ids.
 var events: Array[Dictionary] = []
 ## Spatial index of the living units, rebuilt every tick.
 var grid: SpatialHash = SpatialHash.new(CombatData.HASH_CELL_PX)

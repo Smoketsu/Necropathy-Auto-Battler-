@@ -297,6 +297,29 @@ const HEIGHTS: Dictionary = {
 	"summons/prince_of_hell": 72.0,  # TUNING (not in GDD) a summon
 	"summons/black_paragon": 54.0,  # TUNING (not in GDD) a summon
 	"summons/oni_lord": 70.0,  # TUNING (not in GDD) a summon
+	# Act X, the Celestial Host (assets/sprites/host/, copied from Gravewatch; heights as there).
+	"host/lesser_light": 24.0,  # TUNING (not in GDD) Host fodder, an orb of light; 2 empty rows on top for the hover bob
+	"host/virtue": 48.0,  # TUNING (not in GDD) Host soldier: silver spearman, mirror mask, four wings
+	"host/power": 48.0,  # TUNING (not in GDD) Host soldier: silver armour, a blade of white flame (bust rig, idle strip)
+	"host/choir_angel": 48.0,  # TUNING (not in GDD) Host support: pale-blue robes, singing (glide and idle strips)
+	"host/herald": 48.0,  # TUNING (not in GDD) Host support: a long silver trumpet
+	"host/dominion": 54.0,  # TUNING (not in GDD) Host elite: sceptre and a crown of light rings
+	"host/judge": 56.0,  # TUNING (not in GDD) Judgment's elite: sword and scales held high
+	"host/cherub": 58.0,  # TUNING (not in GDD) Host guardian: four faces, four wings full of eyes, a flaming sword
+	"host/ophan": 52.0,  # TUNING (not in GDD) Host guardian: a burning wheel within a wheel (roll strip)
+	"host/cherub_of_the_gate": 78.0,  # TUNING (not in GDD) Silver Stair miniboss: a larger Cherub
+	"host/dominion_of_the_spheres": 70.0,  # TUNING (not in GDD) Wheel of Thrones miniboss: a larger Dominion among crystal rings
+	"host/herald_of_the_seventh_trumpet": 70.0,  # TUNING (not in GDD) Empyrean miniboss: a larger Herald with a great trumpet
+	"host/seraiel": 96.0,  # TUNING (not in GDD) Silver Stair boss: a towering four-winged archangel, a flaming white sword
+	"host/seraiel_raised": 96.0,  # TUNING (not in GDD) attack pose (BossPoseData 1 / 3): the sword raised overhead
+	"host/throne": 96.0,  # TUNING (not in GDD) Wheel of Thrones boss: a colossal wheel within a wheel (roll strip)
+	"host/throne_open": 96.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): the wheels parted, the Core open
+	"host/throne_strike": 93.0,  # TUNING (not in GDD) strike pose (BossPoseData 3): wheels spun hard, thrusting forward
+	"host/voice": 106.0,  # TUNING (not in GDD) Empyrean boss: six wings of light in a white rose (glide strip)
+	"host/voice_unveiled": 104.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): face wings lowered (Be Not Afraid)
+	"host/voice_strike": 94.0,  # TUNING (not in GDD) strike pose (BossPoseData 3): wings flung forward in a blasting burst
+	"summons/bound_ophan": 30.0,  # TUNING (not in GDD) Act X class: a wheel of bone with soul-teal eyes (roll strip)
+	"summons/throne_of_bones": 44.0,  # TUNING (not in GDD) its evolution: a double wheel of bone in soul-teal fire (roll strip)
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.

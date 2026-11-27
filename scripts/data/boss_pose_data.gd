@@ -41,4 +41,7 @@ const POSES: Dictionary = {
 	"bosses/moloch": {3: "strike"},  # TUNING (not in GDD) Gravewatch: a massive fist slammed down
 	"bosses/lilith": {3: "strike"},  # TUNING (not in GDD) Gravewatch: one clawed hand lashed forward (her demon form is its own still, bosses/lilith_demon)
 	"bosses/morning_star": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the burning blade swept forward (the Beast is its own still, bosses/morning_star_beast)
+	"host/seraiel": {1: "raised", 3: "raised"},  # TUNING (not in GDD) Gravewatch: the sword raised overhead (the Sword, the Gate and every blow)
+	"host/throne": {1: "open", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the wheels parted, the Core open / the wheels thrust forward
+	"host/voice": {1: "unveiled", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the face wings lowered (Be Not Afraid) / wings flung forward
 }

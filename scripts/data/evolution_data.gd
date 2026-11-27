@@ -109,6 +109,11 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy prince_of_hell mult (max_hp 1.4, damage 1.3)
 		"set": {"radius": 17.0, "mass": 9.0},  # Necropathy radius 17; mass TUNING (block_mass 10)
 		"rite_args": {"arc_deg": 180.0, "weaken_s": 3.0}},  # Necropathy cleave_arc 180 (a full circle), dread_duration 3
+	# Act X: Necropathy's Throne of Bones (Bound Ophan + Turning Bones): rolls harder and wider, and back again.
+	"throne_of_bones": {"from": "bound_ophan", "name": "Throne of Bones", "sprite": "summons/throne_of_bones", "sigil": "turning_bones",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy throne_of_bones mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 15.0},  # Necropathy radius 15
+		"rite_args": {"damage_mult": 2.8, "roll_w_px": 12.0, "roll_back": 1}},  # Necropathy roll_damage x1.4, roll_rim x1.5, roll_back 1
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").

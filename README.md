@@ -79,6 +79,7 @@ battle view only reads it.
 ```bash
 godot --headless --import
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -89,6 +90,7 @@ line per miniboss / boss (phases reached, specials cast, result) and the act
 rules' counters (`act rules: boarders=N blood_healed=X escalation_calls=N
 reinforcements=N draw_cuts=N berserk=N reborn=N names_burned=N wrath_strikes=N wrath_hit_undead=N wrath_hit_enemy=N
 tempted=N`, "none" in Act I). It never touches `user://`.
+reinforcements=N draw_cuts=N shafts=N undead_hits=N light_hits=N`, "none" in Act I). It never touches `user://`.
 Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --board-mult=4` (Crow), `--wave-from=90 --waves=1 --seed=2 --board=bonds
 --board-mult=150` (Carmilla and the Elder), `--wave-from=110 --waves=1
@@ -99,6 +101,12 @@ Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --waves=10 --board=bonds --board-mult=1100000` (the Shores of Ilion and Achilles;
 docs/BALANCE.md "Acts VIII-IX" for every stage); the `unlocks`, `acts45`, `acts67`
 and `acts89` boards field the act-unlocked classes (`acts89` with their evolutions).
+--board=bonds --board-mult=15000` (Amaterasu); the `unlocks` and `acts45`
+boards field the act-unlocked classes. Act X (the Celestial Host, DECISIONS
+A10): `--act=host --wave-from=291 --waves=10 --board=act10 --board-mult=5e8`
+(the Empyrean and the Voice; the `act10` board fields a Bound Ophan and a
+Throne of Bones); watch it with `--view-act=host --view-wave=300
+--view-board=act10 --view-mult=5e8`.
 
 ### Baseline (seed 1, default board, 10 waves)
 
@@ -122,7 +130,7 @@ The screen check runs the real screen headless: scripted actions (buy, drag,
 tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
 a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
-Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=336415610`
+Baseline seed 1, 45 fights: `best_wave=9 bosses=[] checksum=2063600073` (re-recorded with Act X; before `best_wave=15 bosses=[10] checksum=336415610`)
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
 `acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
@@ -166,10 +174,10 @@ the best wave every 50 fights, the Part I line (evolutions, sigils) and a
 checksum. Baselines, 300 fights (campaign order, Part I systems on):
 
 ```
-seed 1: best_wave=69 boss_first_clears=10@40 20@59 30@110 40@140 50@223 60@277 wall=wave 50 checksum=936750402
-seed 2: best_wave=69 boss_first_clears=10@38 20@61 30@81 40@132 50@201 60@278 wall=wave 40 checksum=2733045692
+seed 1: best_wave=59 boss_first_clears=10@56 20@66 30@124 40@152 50@243 wall=wave 50 checksum=1202049607
+seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@93 40@122 50@189 60@256 wall=wave 60 checksum=1272041802
 ```
-(Re-recorded with Acts VI-IX, DECISIONS A6-A9 / J5: new sigils shift every
+(Re-recorded with Act X (Turning Bones shifts the seeded sigil picks), DECISIONS A10; before: 936750402 / 2733045692 with Acts VI-IX, A6-A9 / J5: new sigils shift every
 seeded sigil pick; before: 3794910779 / 1624666051 at Acts VI-VII's merge.)
 
 ### Meta layer (logic only, milestone 3)
