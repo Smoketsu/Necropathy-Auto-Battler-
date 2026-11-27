@@ -39,6 +39,10 @@ var _shots: UnitLayer = null
 var _vfx: BattleVfx = null
 ## Parent of everything drawn in arena px (zoomed by WORLD_ZOOM about ARENA_CENTRE).
 var _world: Node2D = null
+## The floor layer (redrawn when the stage's floor tile changes).
+var _floor: UnitLayer = null
+## Floor tile key drawn now (the stage row's "floor"; BattleVfxData.FLOOR as fallback).
+var _floor_key: String = BattleVfxData.FLOOR
 ## HUD: wave label, status label, speed button.
 var _wave_label: Label = null
 ## See _wave_label.
@@ -63,10 +67,10 @@ func _ready() -> void:
 	_world.scale = Vector2(z, z)
 	_world.position = BoardData.ARENA_CENTRE * (1.0 - z)  # Zoom about the arena centre.
 	add_child(_world)
-	var floor_layer := UnitLayer.new()  # Static: drawn once.
-	floor_layer.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	floor_layer.draw_fn = _draw_floor
-	_world.add_child(floor_layer)
+	_floor = UnitLayer.new()  # Static: redrawn only when the stage changes.
+	_floor.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_floor.draw_fn = _draw_floor
+	_world.add_child(_floor)
 	_units = Node2D.new()
 	_units.y_sort_enabled = true
 	_world.add_child(_units)
@@ -129,8 +133,12 @@ func _start_wave() -> void:
 		s.queue_free()
 	_sprites.clear()
 	_vfx.clear()
-	sim = BattleSim.new(BoardData.TEST_BOARDS[board_id], FormationBuilder.build(act, wave, run_seed), run_seed, wave)
+	sim = BattleSim.new(BoardData.TEST_BOARDS[board_id], FormationBuilder.build(act, wave, run_seed), run_seed, wave, act)
 	sim.record_events = true
+	var fk := String(Campaign.stage(wave, act).get("floor", BattleVfxData.FLOOR))  # The stage's tile.
+	if fk != _floor_key:
+		_floor_key = fk
+		_floor.queue_redraw()
 	_add_sprites()
 	_acc = 0.0
 	_pause_left = -1.0
@@ -197,13 +205,13 @@ func _play_events() -> void:
 				if not bool(ev["area"]):
 					_vfx.hit(dst, bool(ev["crit"]))
 			"impact":
-				_vfx.impact(ev["pos"], float(ev["splash"]), src.unit.side, bool(ev.get("rite", false)))
+				_vfx.impact(ev["pos"], float(ev["splash"]), src.unit.side if src != null else BattleUnit.ENEMY, bool(ev.get("rite", false)))
 			"telegraph":
-				_vfx.telegraph(ev, src.unit.side == BattleUnit.UNDEAD)
+				_vfx.telegraph(ev, src != null and src.unit.side == BattleUnit.UNDEAD)
 			"lob":
 				_vfx.lob(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]))
 			"dash":
-				_vfx.dash(ev["from"], ev["to"], src.unit.side)
+				_vfx.dash(ev["from"], ev["to"], src.unit.side if src != null else BattleUnit.ENEMY)
 			"fx":
 				_vfx.fx(String(ev["id"]), ev["pos"], float(ev["size"]), float(ev.get("angle", 0.0)))
 			"phase":
@@ -240,7 +248,7 @@ func _play_events() -> void:
 func _draw_floor(ci: CanvasItem) -> void:
 	var half_view := get_viewport_rect().size * 0.5 / BattleVfxData.WORLD_ZOOM  # Half the visible arena (px).
 	var view := Rect2(BoardData.ARENA_CENTRE - half_view, half_view * 2.0).grow(64.0)  # Visible arena (px).
-	var tex := SpriteBank.texture(BattleVfxData.FLOOR)
+	var tex := SpriteBank.texture(_floor_key)
 	if tex != null:
 		ci.draw_texture_rect(tex, view, true)
 	var a := BoardData.ARENA_RECT  # Playable area.

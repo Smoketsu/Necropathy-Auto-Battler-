@@ -42,12 +42,15 @@ var _tint: Color = Color.WHITE
 var _icon: int = -1
 ## True for a boss / miniboss (wider bars, poses).
 var _big: bool = false
+## Row tint (row "tint", e.g. the drowned crew's spectral green; white = none), times the status tint.
+var _row_tint: Color = Color.WHITE
 
 
 ## Binds the sprite to unit `u`.
 func setup(u: BattleUnit) -> void:
 	unit = u
 	_key = String(u.row.get("sprite", ""))
+	_row_tint = u.row.get("tint", Color.WHITE)
 	_big = String(u.row.get("rank", "")) in ["boss", "miniboss"]
 	body = UnitLayer.new()
 	body.draw_fn = _draw_body
@@ -117,6 +120,13 @@ func sync(alpha: float, t: float, tick: int) -> void:
 			tint = BattleVfxData.STATUS_TINT[id]
 			icon = int(BattleVfxData.STATUS_ICON.get(id, -1))
 			break
+	var key := String(unit.row.get("sprite", ""))  # A unit may change form (werewolf, the Elder).
+	if key != _key:
+		_key = key
+		_row_tint = unit.row.get("tint", Color.WHITE)
+		_bars = Vector3(-1, -1, -1)
+		body.queue_redraw()
+	tint *= _row_tint
 	if frame != body.walk_frame or fl != _flashing or pz != _pose or tint != _tint:
 		body.walk_frame = frame
 		_flashing = fl

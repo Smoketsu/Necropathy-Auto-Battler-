@@ -14,7 +14,8 @@
 ## Each wave is played on its own (a loss does not stop the set), so a run
 ## always plays N waves. Summary lines: wins / losses, the checksum, the board's
 ## kinships and bonds, Rites by class, and one line per miniboss / boss fought
-## (phases reached, specials cast, result). Exit code 0 = ok.
+## (phases reached, specials cast, result), and the act rules' counters
+## ("act rules: boarders=N blood_healed=X"). Exit code 0 = ok.
 ## Run layer: `--bot[=N]` plays a descent with RunBot instead, `--run-check`
 ## runs the money-rule self-check (RunCheck), `--bot --descents=N` the
 ## multi-descent bot (MetaBot), `--meta-check` the meta layer's self-check
@@ -59,6 +60,7 @@ static func run() -> int:
 	var ok := true  # Every repeat matched.
 	var rites := {}  # Class -> Rites cast (first repeat).
 	var bosses := PackedStringArray()  # One line per miniboss / boss fight (first repeat).
+	var rule_stats := {}  # Act rule counter -> total over the set (first repeat; BattleSim.rule_stats).
 	for rep in maxi(1, int(opt["repeat"])):
 		var sums := PackedStringArray()  # Per-wave checksums.
 		var wins := 0
@@ -66,7 +68,7 @@ static func run() -> int:
 		var ticks := 0
 		for w in range(first_wave, first_wave + waves):
 			var enemies := FormationBuilder.build(act, w, run_seed)  # This wave's enemy board.
-			var sim := BattleSim.new(board, enemies, run_seed, w)
+			var sim := BattleSim.new(board, enemies, run_seed, w, act)
 			sim.run()
 			sums.append(str(sim.checksum()))
 			ticks += sim.tick
@@ -79,6 +81,8 @@ static func run() -> int:
 				print("wave %d (%s): %s ticks=%d survivors=%d/%d enemies=%d dealt=%.1f/%.1f rites=%d" % [w,
 						Campaign.label(w, act), result, sim.tick, sim.survivors(BattleUnit.UNDEAD), board.size(), enemies.size(),
 						sim.dealt_by(BattleUnit.UNDEAD), sim.dealt_by(BattleUnit.ENEMY), _rites(sim)])
+				for k: String in sim.rule_stats:
+					rule_stats[k] = float(rule_stats.get(k, 0.0)) + float(sim.rule_stats[k])
 				for u: BattleUnit in sim.units:
 					if u.side == BattleUnit.UNDEAD and u.rites_cast > 0:
 						rites[u.kind] = int(rites.get(u.kind, 0)) + u.rites_cast
@@ -104,6 +108,12 @@ static func run() -> int:
 	for k: String in rkeys:
 		rparts.append("%s=%d" % [k, int(rites[k])])
 	print("rites by class: %s" % (" ".join(rparts) if not rparts.is_empty() else "none"))
+	var aparts := PackedStringArray()  # "counter=n" of the act rules (Boarding, Bloodfeast).
+	var akeys := rule_stats.keys()
+	akeys.sort()
+	for k: String in akeys:
+		aparts.append("%s=%.0f" % [k, float(rule_stats[k])])
+	print("act rules: %s" % (" ".join(aparts) if not aparts.is_empty() else "none"))
 	for line: String in bosses:
 		print("boss: %s" % line)
 	print("repeats=%d identical=%s" % [maxi(1, int(opt["repeat"])), "yes" if ok else "NO"])

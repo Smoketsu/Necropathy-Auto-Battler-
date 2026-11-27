@@ -77,6 +77,52 @@ const HEIGHTS: Dictionary = {
 	"bosses/alaric": 120.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"bosses/vael": 120.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"bosses/seraphine": 130.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	# --- Acts II-III (Gravewatch art pass sizes) and their unit unlocks ---
+	"corsair/deckhand": 40.0,  # TUNING (not in GDD) a DECKHAND, male; walk strip
+	"corsair/musketeer": 42.0,  # TUNING (not in GDD) a MUSKETEER, male; walk strip
+	"corsair/powder_runner": 40.0,  # TUNING (not in GDD) a POWDER RUNNER, male; walk strip
+	"corsair/swashbuckler": 44.0,  # TUNING (not in GDD) a SWASHBUCKLER, female; walk strip; bust rig + idle strip
+	"corsair/grappler": 42.0,  # TUNING (not in GDD) a GRAPPLER, male; walk strip
+	"corsair/gunnery_mate": 42.0,  # TUNING (not in GDD) a GUNNERY MATE, female; walk strip; bust rig + idle strip
+	"corsair/boatswain": 42.0,  # TUNING (not in GDD) a BOATSWAIN, male; walk strip
+	"corsair/voodoo_navigator": 44.0,  # TUNING (not in GDD) a VOODOO NAVIGATOR, female; walk strip; bust rig + idle strip
+	"corsair/boarding_bruiser": 56.0,  # TUNING (not in GDD) a BOARDING BRUISER, male; walk strip
+	"corsair/hull_crab": 44.0,  # TUNING (not in GDD) a GIANT HULL CRAB, creature (a hover still: 2 empty rows above and below the art for the bob; hover strip)
+	"corsair/sea_serpent": 56.0,  # TUNING (not in GDD) a SEA SERPENT, creature (a hover still: 2 empty rows above and below the art for the bob; hover strip)
+	"corsair/bosun_gorran": 64.0,  # TUNING (not in GDD) BOSUN GORRAN, male; walk strip
+	"corsair/old_hollow_eye": 76.0,  # TUNING (not in GDD) OLD HOLLOW-EYE, creature (a hover still: 2 empty rows above and below the art for the bob; hover strip)
+	"corsair/ghost_bosun": 48.0,  # TUNING (not in GDD) THE GHOST BOSUN, male; walk strip
+	"corsair/crow": 88.0,  # TUNING (not in GDD) CAPTAIN EZEKIEL CROW, male; walk strip
+	"corsair/crow_strike": 86.0,  # TUNING (not in GDD) boss attack pose (strike: swinging his cutlass in a wide slash across his body; BossPoseData 3): body as tall as the still; the pose sets the height
+	"corsair/marrec": 92.0,  # TUNING (not in GDD) ADMIRAL ISABEAU MARREC, female; walk strip; bust rig + idle strip
+	"corsair/marrec_strike": 94.0,  # TUNING (not in GDD) boss attack pose (strike: bringing his sabre down in a hard overhead chop; BossPoseData 3): body as tall as the still; the pose sets the height
+	"corsair/vandermere": 100.0,  # TUNING (not in GDD) CAPTAIN CORNELIUS VANDERMERE, male (a hover still: 2 empty rows above and below the art for the bob; hover strip)
+	"corsair/vandermere_strike": 87.0,  # TUNING (not in GDD) boss attack pose (strike: a ghostly arm and spectral cutlass lunging forward out of the helm in a stab; BossPoseData 3): body as tall as the still; the pose sets the height
+	"court/blood_thrall": 30.0,  # TUNING (not in GDD) fodder: a hunched, bitten servant in torn peasant clothes, body ~30
+	"court/vampire_bat": 22.0,  # TUNING (not in GDD) fodder flier: body ~20 + two empty rows on top for the hover bob, the wings spread wide
+	"court/blood_knight": 54.0,  # TUNING (not in GDD) soldier tier: body ~50, the crest above, the halberd held upright
+	"court/werewolf": 52.0,  # TUNING (not in GDD) heavy tier, human hunter form: body ~48, the crossbow held forward
+	"court/werewolf_beast": 84.0,  # TUNING (not in GDD) heavy tier, the transformed beast (Demon Brute 84): hunched, the ears and claws
+	"court/vampire_noble": 56.0,  # TUNING (not in GDD) elite tier, female (figure redesign at the approved level; 56 as the succubus): body ~52, the high collar above; she glides, the bust and hip box sway in the glide strip
+	"court/ghoul": 38.0,  # TUNING (not in GDD) pack fodder: a gaunt grey corpse-eater, hunched and walking, big head carried forward (raised 30 -> 38 so its face reads)
+	"court/old_greymane": 96.0,  # TUNING (not in GDD) miniboss tier: a huge grey-maned wolf-man (the werewolf beast 84), the scarred mane above
+	"court/crimson_witch": 52.0,  # TUNING (not in GDD) support tier, female (figure redesign): body ~44, the pointed hat above; bust rig, idle strip
+	"court/bloated_thrall": 60.0,  # TUNING (not in GDD) heavy tier: a vast pale belly on short legs
+	"court/bog_mother": 110.0,  # TUNING (not in GDD) miniboss tier (the Gatekeeper 108), female: a vast drowned witch, the root crown above; she glides (wades)
+	"court/chiropteran": 50.0,  # TUNING (not in GDD) elite tier, male bat-man: body ~44, the wings spread wide and the ears above (it glides)
+	"court/chiropteran_king": 96.0,  # TUNING (not in GDD) miniboss tier (the Fallen Seraph General 92): a giant bat-man, the bone crown and the wings above
+	"bosses/vargr": 120.0,  # TUNING (not in GDD) boss tier: the black wolf king, red cloak and iron crown (Moloch 124)
+	"bosses/vargr_strike": 100.0,  # TUNING (not in GDD) boss attack pose (strike: mid-lunge; BossPoseData 3): body as tall as the still; the pose sets the height
+	"bosses/isolde": 104.0,  # TUNING (not in GDD) boss tier, female (figure redesign): body ~86, the tall hat with its crescent above (Lilith 112); her sisters wear it tinted
+	"bosses/isolde_strike": 94.0,  # TUNING (not in GDD) boss attack pose (strike: thrusting one hand forward and casting a hex; BossPoseData 3): body as tall as the still; the pose sets the height
+	"bosses/carmilla": 64.0,  # TUNING (not in GDD) boss tier, female (the figure style at its limit, the Countess's 56 and up): body ~58, the crown above; she glides, the bust and hip box sway in the glide strip
+	"bosses/carmilla_strike": 57.0,  # TUNING (not in GDD) boss attack pose (strike: one clawed hand raked forward in a vicious swipe; BossPoseData 3): body as tall as the still; the pose sets the height
+	"bosses/elder": 120.0,  # TUNING (not in GDD) boss tier, bigger: the first vampire, hunched, the great bat wings above
+	"bosses/elder_vampire": 120.0,  # TUNING (not in GDD) boss tier, the Elder's first form: a tall regal vampire lord in a long black coat, no wings (the bat-winged "bosses/elder" is his second form)
+	"summons/powder_wraith": 44.0,  # TUNING (not in GDD) a POWDER WRAITH, undead skeleton; walk strip
+	"summons/blood_spawn": 40.0,  # TUNING (not in GDD) a light summon (Rogue 38): a gaunt crouching brawler
+	"summons/fallen_seraph": 52.0,  # TUNING (not in GDD) ART_BIBLE manifest size (body ~46, the halo above)
+	"summons/bone_golem": 80.0,  # TUNING (not in GDD) lead brief 72-80; one huge skull for a torso on stumpy legs (84 wide, wave 2 art review), drawn up to x1.25 by Ossuary Hunger
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.
@@ -110,6 +156,10 @@ const FLAT_SIZES: Dictionary = {
 	"projectiles/frost_bolt": 22.0,  # TUNING (not in GDD)
 	"projectiles/radiant_bolt": 20.0,  # TUNING (not in GDD)
 	"projectiles/corpse_boulder": 16.0,  # TUNING (not in GDD) catapult skull boulder
+	"projectiles/seraph_feather": 14.0,  # TUNING (not in GDD) one black feather blade of the Fallen Seraph's feather ring (SeraphGlyphs.draw_ring())
+	"projectiles/mortar_shell": 12.0,  # TUNING (not in GDD) the Mortar Walker's lobbed shell, 12 x 12 (mortar "art")
+	"corsair/grapple_hook": 16.0,  # TUNING (not in GDD) a GRAPPLING HOOK, an object
+	"corsair/cursed_coin": 12.0,  # TUNING (not in GDD) Marrec's cursed coin, 12 x 12 (Pillow, the act's brass ramp)
 }
 ## Longest side (px) for a flat sprite key missing from FLAT_SIZES.
 const DEFAULT_FLAT_SIZE: float = 20.0  # TUNING (not in GDD)
