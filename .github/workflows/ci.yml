@@ -6,6 +6,9 @@
 #                  SCRIPT ERROR / ERROR: / WARNING: line or a non-zero exit.
 #   determinism  - tools/determinism_check.sh: the same board and seed 100 times
 #                  (4 processes x 25 repeats); fails on any checksum difference.
+# A second job, export: the no-threads Web build (index.html + .js + .wasm + .pck),
+# patched with tools/patch_web_audio.py, uploaded as the artifact OssuaryTactics-web
+# (kept 7 days). Nothing is published anywhere.
 
 name: CI
 
@@ -21,6 +24,8 @@ env:
   GODOT: /home/runner/godot/Godot_v4.3-stable_linux.x86_64
   # GODOT_URL: official Linux editor build used for import and tests.
   GODOT_URL: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+  # TEMPLATES_URL: official 4.3 export templates (only the web_nothreads ones are unpacked).
+  TEMPLATES_URL: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
 
 jobs:
   test:
@@ -99,3 +104,58 @@ jobs:
 
       - name: Determinism check (100 runs)
         run: tools/determinism_check.sh
+
+  export:
+    name: export (Web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/godot
+            ~/.local/share/godot/export_templates/4.3.stable
+          key: godot-${{ env.GODOT_VERSION }}-linux-templates-web
+
+      - name: Download Godot and templates
+        run: |
+          if [ ! -x "$GODOT" ]; then
+            mkdir -p "$(dirname "$GODOT")"
+            curl -sSL -o /tmp/godot.zip "$GODOT_URL"
+            unzip -q /tmp/godot.zip -d "$(dirname "$GODOT")"
+          fi
+          # TEMPLATE_DIR: where Godot looks for 4.3 export templates on Linux.
+          TEMPLATE_DIR=~/.local/share/godot/export_templates/4.3.stable
+          if [ ! -f "$TEMPLATE_DIR/web_nothreads_release.zip" ]; then
+            mkdir -p "$TEMPLATE_DIR"
+            curl -sSL -o /tmp/templates.tpz "$TEMPLATES_URL"
+            unzip -q -o -j /tmp/templates.tpz templates/web_nothreads_release.zip templates/web_nothreads_debug.zip \
+              templates/version.txt -d "$TEMPLATE_DIR"
+            rm /tmp/templates.tpz
+          fi
+
+      - name: Export Web build
+        run: |
+          set -euo pipefail
+          mkdir -p build/web
+          # build/.gdignore keeps Godot from importing the export's PNGs as project resources.
+          touch build/.gdignore
+          "$GODOT" --headless --import > /dev/null 2>&1
+          "$GODOT" --headless --export-release "Web" build/web/index.html 2>&1 | tee export_web.log
+          test -s build/web/index.html && test -s build/web/index.wasm && test -s build/web/index.pck
+          if grep -qE "SCRIPT ERROR|ERROR:" export_web.log; then
+            echo "::error::Errors during the Web export"; exit 1
+          fi
+          # Always: shares sample buffers (phone tabs ran out of memory without it)
+          # and runs tools/patch_web_gl.py (WebGL id reuse).
+          python3 tools/patch_web_audio.py build/web/index.js
+
+      - name: Upload Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OssuaryTactics-web
+          path: build/web
+          retention-days: 7
