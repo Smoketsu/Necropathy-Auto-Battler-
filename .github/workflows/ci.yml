@@ -65,5 +65,16 @@ jobs:
             echo "::error::Errors in the autotest"; exit 1
           fi
 
+      - name: Run layer (money self-check, bot descent twice in one process)
+        run: |
+          set -euo pipefail
+          timeout 120 "$GODOT" --headless -- --autotest --run-check 2>&1 | tee runcheck.log
+          timeout 300 "$GODOT" --headless -- --autotest --bot --seed=1 --repeat=2 2>&1 | tee bot.log
+          grep -qF "RUN CHECK OK" runcheck.log
+          grep -qF "identical=yes" bot.log
+          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" runcheck.log bot.log; then
+            echo "::error::Errors in the run layer checks"; exit 1
+          fi
+
       - name: Determinism check (100 runs)
         run: tools/determinism_check.sh

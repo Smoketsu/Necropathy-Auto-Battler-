@@ -39,12 +39,25 @@ checksum=3628673546
 ```
 A change that must not affect combat keeps this checksum.
 
+### Run layer (logic only, milestone 2)
+
+```bash
+godot --headless -- --autotest --run-check                 # money rules: RUN CHECK OK
+godot --headless -- --autotest --bot[=300] --seed=1 [--repeat=R]   # the bot plays one descent
+```
+The bot summary (`bot:` lines) gives the best wave, fights, Bone earned /
+spent, the board's stars, the class levels, the wave it walled at, the best
+wave every 50 fights and a checksum. Seed 1, 300 fights (Act I enemies
+repeat past wave 30, prices x1.35 per act): best wave 75, wall at wave 69,
+checksum=1140317397.
+
 ## Tree
 
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,
   CombatResolver, Rites + `rites/`, SpatialHash).
 - `scripts/enemies/formation_builder.gd`: enemy formations from templates.
-- `scripts/run/economy.gd`: growth curves.
+- `scripts/run/`: the descent (RunState, Shop, Merge, Descent, Economy) and
+  its bot / self-check (RunBot, RunCheck).
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from
@@ -55,8 +68,8 @@ A change that must not affect combat keeps this checksum.
 
 ## Known limits
 
-- No shop, bench, stars, levels, Bone, bosses, kinships, Bonds, menus or
-  saves yet (milestones 2-3).
+- The shop, bench, stars, levels and Bone exist as logic only (no screen yet);
+  no bosses, kinships, Bonds, menus or saves yet (milestones 2-3).
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web export preset and shell are copied from Gravewatch but the Web build

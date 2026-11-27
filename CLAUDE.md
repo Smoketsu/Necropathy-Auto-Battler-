@@ -71,7 +71,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 ```
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--board=ID`
 (`BoardData.TEST_BOARDS`: default / weak / full), `--act=ID` (`EnemyData.ACTS`),
-`--repeat=R` (play the set R times, exit 1 unless identical). Run at most 4
+`--repeat=R` (play the set R times, exit 1 unless identical); run layer
+`--bot[=N]` (a bot descent of N fights, with `--seed` / `--repeat`) and
+`--run-check` (money-rule self-check). Run at most 4
 Godot processes at once (4-core machine).
 
 **Done means:** `--import` clean; the autotest on two seeds shows zero
@@ -87,9 +89,10 @@ scripts/combat/   battle_sim.gd (BattleSim: one wave), battle_unit.gd (BattleUni
                   battle_shot.gd, unit_ai.gd, combat_resolver.gd, rites.gd + rite.gd + rites/<id>.gd,
                   spatial_hash.gd
 scripts/enemies/  formation_builder.gd
-scripts/run/      economy.gd (growth curves)
+scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
+                  run_bot.gd (--bot), run_check.gd (--run-check)
 scripts/view/     battle_view.gd (the M1 screen), unit_sprite.gd, battle_vfx.gd (attack layer)
-scripts/data/     unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
+scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd   scripts/audio/ sfx.gd (autoload)
@@ -155,6 +158,39 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 `BattleSim.events`); `BattleView._play_events()` turns it into a `BattleVfx`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
+
+## Run layer API (milestone 2, logic only; DECISIONS R1-R11)
+
+One descent is a `RunState` (plain data, no nodes); the modules are static
+functions on it. All numbers in `ShopData` / `EconomyData`. Units are
+Dictionaries `{uid, kind, stars, paid, cell: [col, row] | [], slot: bench 0..8 | -1}`.
+
+```
+RunState.new_run(seed: int) -> RunState          # fresh descent, first free roll
+s.to_dict() -> Dictionary / RunState.from_dict(d) -> RunState / s.checksum() -> int   # JSON-safe
+s.bone, s.wave (next fight), s.best_wave, s.necro_level, s.army_cap(), s.act(), s.farm, s.march_on,
+s.offers (Array of class ids, "" = bought), s.locked, s.free_rolls, s.units
+s.board_units() / s.bench_units() -> Array; s.unit(uid) / s.unit_at(cell) / s.unit_in_slot(slot) -> Dictionary
+s.place(uid, cell: Vector2i) -> bool             # to the board; swaps; refused past Army Cap
+s.to_bench(uid, slot := -1) -> bool              # to the bench; swaps; -1 = first free slot
+s.class_level(kind) -> int; s.class_level_cost(kind) -> int; s.level_class(kind) -> bool
+s.necro_level_cost() -> int (-1 at the top); s.level_necro() -> bool
+s.class_preview(kind, stars := 1) -> {level, cost, hp: [now, next], damage: [..], heal: [..], ward: [..]}
+Shop.buy(s, offer_index) -> bool                 # to the bench, then merges; full bench / no Bone = false
+Shop.sell(s, uid) -> int (Bone refunded); Shop.sell_value(s, uid) -> int
+Shop.reroll(s) -> bool; Shop.reroll_cost(s) -> int; Shop.toggle_lock(s)
+Shop.price(s, kind) -> int; Shop.odds(s) -> [t1..t5 %]; Shop.pool_left(s, kind) -> int; Shop.unlocked(s, kind) -> bool
+Merge.resolve(s) -> Array (uids that gained a star; Shop.buy calls it)
+Descent.begin(s) -> BattleSim                    # stepped: the view sets record_events and steps it
+Descent.finish(s, sim) -> {wave, won, bone, first_boss, farm}   # apply the result, roll the shop
+Descent.play(s) -> Dictionary                    # headless: begin + run + finish
+Descent.push(s)                                  # leave Farm mode: next fight = best wave + 1
+Descent.unit_mult(s, u) -> float                 # THE one composition of a unit's mult (stars x level)
+Economy.bone_for_win(w), bone_reward(w, first_boss), loss_reward(w, best), class_level_cost(tier, l),
+class_level_mult(l), necro_level_cost(level, act), act_of_wave(w), is_boss_wave(w), act_price(base, act)
+```
+Evolution hooks into `Merge._on_star_up()`. Autotest: `--bot[=fights]` (RunBot),
+`--run-check` (RunCheck, the money rules; in CI).
 
 ## Status (M1 "Combat prototype", Nov 2026)
 
