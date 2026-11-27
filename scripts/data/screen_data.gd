@@ -177,7 +177,7 @@ const WORDS: Dictionary = {
 	"victory": "Victory", "defeat": "Defeat", "dawn": "Dawn breaks",
 	"no_bone": "Not enough Bone", "bench_full": "Bench full", "cap": "Army Cap full: raise the Level",
 	"locked_board": "Board locked until the wave ends", "empty_board": "Place a unit first", "top": "Top level",
-	"sold_out": "None left", "place_hint": "Buy, place, then Fight", "pushing": "Pushing next wave",
+	"sold_out": "None left", "place_hint": "Place, then Fight", "pushing": "Pushing next wave",
 	"wait": "After this wave",
 }
 

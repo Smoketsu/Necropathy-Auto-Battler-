@@ -84,10 +84,7 @@ func build(scr: MainScreen) -> void:
 	var t := UiTheme.tier_label("Commander", UiTheme.Tier.LABEL, ScreenData.DIM)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	inner.add_child(t)
-	var p := UiTheme.para("Soul meter and ultimate arrive with the Commanders", 0.0, ScreenData.DIM)
-	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	inner.add_child(p)
-	_placeholder = [t, p]
+	_placeholder = [t]
 	commander_box = VBoxContainer.new()
 	inner.add_child(commander_box)
 

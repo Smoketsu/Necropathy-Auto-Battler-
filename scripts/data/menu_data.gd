@@ -78,7 +78,7 @@ const OFFLINE_BACKUP: String = "The save was damaged: the backup was loaded."  #
 ## The right rail's Reckon button word.
 const RECKON: String = "Reckon"  # GDD §9.1
 ## Rail line while the Reckoning is closed: %d = the opening wave, %d = this descent's best.
-const RECKON_LOCKED: String = "Opens at wave %d (best %d)"  # GDD §9.1
+const RECKON_LOCKED: String = "At wave %d · best %d"  # GDD §9.1
 ## Rail line while open: %s = Soul Ash now.
 const RECKON_NOW: String = "+%s Soul Ash now"  # GDD §9.1
 ## Rail line while open: %d = next stage wave, %s = Soul Ash it adds.

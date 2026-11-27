@@ -18,6 +18,7 @@ static func make(p_shell: Shell, launch: bool) -> TitleMenu:
 	m.at_launch = launch
 	m.title_text = MenuData.GAME_TITLE if launch else MenuData.PAUSE_TITLE
 	m.has_back = not launch
+	m.hints = [["ui_accept", "Select"]] if launch else MenuData.DEFAULT_HINTS
 	m.show_ash = true
 	m.ash_value = p_shell.meta.soul_ash
 	m.back.connect(p_shell.close_menu)

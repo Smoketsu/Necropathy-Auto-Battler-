@@ -68,4 +68,13 @@ const SCRIPTS: Dictionary = {
 		["shot", "7_paused"],
 		["quit"],
 	],
+	# The bot to wave 26, then the rail's Reckon button and its confirm dialog (Cancel focused).
+	"reckon": [
+		["march", true], ["bot", true], ["fast", true], ["until_wave", 26], ["fast", false], ["idle"],
+		["click", "pause"], ["wait", 0.5],
+		["shot", "reckon_rail"],
+		["click", "reckon"], ["wait", 1.0],
+		["shot", "reckon_dialog"],
+		["quit"],
+	],
 }
