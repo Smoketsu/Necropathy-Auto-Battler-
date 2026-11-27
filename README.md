@@ -206,7 +206,10 @@ godot --headless -- --autotest --bot --descents=40 --seed=1 --lichdom   # Lichdo
 Lichdom (Phylacteries), automation, masteries, skip-farm (`FarmSkip`), the
 Last Claim, Oath trials and achievements; checked by `--meta-check`
 (EndgameCheck). API in CLAUDE.md "Prestige II and endgame API"; the bot's
-cycle table in `docs/BALANCE.md` ("Prestige II").
+cycle table in `docs/BALANCE.md` ("Prestige II"). Baseline with Acts I-X (re-recorded at the
+merge, identical on `--repeat=2`): 40 descents seed 1 checksum=1754208707,
+four Lichdoms (best waves 159 / 209 / 239 / 297, +3 / +4 / +4 / +5 Phylacteries;
+before 3271053968 on the Acts I-V branch).
 
 ### Part I systems (logic only, milestone 4)
 

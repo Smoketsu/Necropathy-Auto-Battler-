@@ -237,3 +237,9 @@ Unholy 8/10 (both lost: hard), Vengeful Dead, Blunted Bones, Tide and Blade
 Seed 2 (`--descents=16 --seed=2 --lichdom --repeat=2`, identical on repeat,
 checksum 2949398029): first Lichdom after 16 descents, 22.3 sim hours, best
 wave 179, +3 Phylacteries. Seed 1, 40 descents: checksum 3271053968.
+
+Re-run after the merge onto Acts I-X (waves 1-300, `--repeat=2` identical,
+checksum 1754208707): cycle 1 12 descents / 17.3 h / best 159 / +3; cycle 2
+8 / 12.2 h / 209 / +4 (auto-shop, Auto-Reckon); cycle 3 10 / 5.0 h / 239 / +4;
+cycle 4 10 / 5.1 h / 297 / +5; 69 mastery levels; the Last Claim (wave 300)
+not reached in 40 descents.
