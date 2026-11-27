@@ -9,7 +9,7 @@
 ##
 ## Tick order: think (targets) -> steer (movement) -> separation passes
 ## (body-blocking) -> act (Rites, heals, wards, attacks) -> enemy traits and
-## boss kits (EnemyTrait.step) -> delayed effects due (later()) -> bleeds ->
+## boss kits (EnemyTrait.step) -> the act rule (ActRule.step) -> delayed effects due (later()) -> bleeds ->
 ## synergy regen -> shots fly and land -> spawned units join -> win / loss
 ## check (a side wiped out; Dawn at DAWN_TICKS = loss).
 class_name BattleSim
@@ -42,7 +42,8 @@ var record_events: bool = false
 ## "line" | "cone", pos, to?, r (radius / half width px), half? (cone rad), ticks}
 ## | "lob" {src, from, to, ticks, sprite} | "dash" {src, from, to} | "fx" {src,
 ## id (effect strip), pos, size px} | "phase" {src, phase} | "spawn" {dst} |
-## "reassemble" {dst}. Unit fields are BattleUnit ids.
+## "reassemble" {dst} | "draw" {src, from, to} (an iai cut: The Draw, the Shogun) |
+## "rule" {src, text} (an act rule announces itself: the escalation clock). Unit fields are BattleUnit ids.
 var events: Array[Dictionary] = []
 ## Spatial index of the living units, rebuilt every tick.
 var grid: SpatialHash = SpatialHash.new(CombatData.HASH_CELL_PX)
@@ -57,14 +58,10 @@ var syn_hits: Array = []
 var last_rites: bool = false
 ## Act id of this fight (CampaignData.ACTS; from the wave in campaign order unless given).
 var act: String = ""
-## The act's shared rule (ActRule, scripts/combat/act_rules/<act>.gd; null = none, Act I).
+## The act's shared rule for this fight (ActRule.for_fight(): a fresh instance of
+## scripts/enemies/rules/<rule_id>.gd: Boarding, Bloodfeast, the escalation clock,
+## The Draw); null for acts without one (Act I). GDD §5.2.
 var rule: ActRule = null
-## The act's rule_args (CampaignData.ACTS row; {} without a rule).
-var rule_args: Dictionary = {}
-## True when this wave has the act's rule at full strength (waves 6-9 of a stage).
-var rule_full: bool = false
-## The act rule's counters this fight (e.g. "boarders", "blood_healed"; read by the autotest).
-var rule_stats: Dictionary = {}
 ## Enemies still to arrive (held boarders, called crews): the fight cannot be won while > 0.
 var pending: int = 0
 ## Delayed effects (telegraphed blows, landing boulders): Array of [due tick, Callable],
@@ -89,16 +86,16 @@ func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int, p_act: 
 	wave = p_wave
 	rng.seed = run_seed ^ p_wave
 	act = p_act if p_act != "" else String(Campaign.locate(p_wave)["act"])
-	rule = ActRule.for_act(act)
+	rule = ActRule.for_fight(self, act)
 	for e: Dictionary in board:
 		_add_unit(BattleUnit.UNDEAD, e, UnitData.UNITS[e["kind"]])
 	if rule != null:
-		rule_args = Campaign.act_row(act).get("rule_args", {})
-		rule_full = ActRule.full_at(p_wave, act)
 		enemy_board = rule.board(self, enemy_board)
 	for e: Dictionary in enemy_board:
 		_add_unit(BattleUnit.ENEMY, e, EnemyData.KINDS[e["kind"]])
 	Synergies.setup(self, board)
+	if rule != null:
+		rule.setup(self)
 
 
 ## Arena position (px) of cell `cell` (Vector2i(col, row), row 0 = front) on side `side`'s grid.
@@ -222,6 +219,8 @@ func step() -> void:
 	for u: BattleUnit in units:
 		if u.alive and u.kit != null:
 			u.kit.step(self, u)
+	if rule != null:
+		rule.step(self)
 	_run_later()
 	CombatResolver.step_dots(self)
 	Synergies.step(self)

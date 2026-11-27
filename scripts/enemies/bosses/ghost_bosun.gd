@@ -1,12 +1,12 @@
 ## The Ghost Bosun (the Maelstrom's miniboss; Necropathy GhostBosunKit): his
 ## Whistle calls a spectral longboat whose drowned crew boards on the undead
-## flank (Boarding's landing, scripts/combat/act_rules/corsair.gd land()).
+## flank (Boarding's landing, scripts/enemies/rules/boarding.gd land()).
 ## kit_args: whistle_s (s he whistles = the landing marks' time), crew
 ## ([[kind, count], ...]); BossKit's own.
 extends BossKit
 
 ## Boarding's landing helper.
-const Boarding: GDScript = preload("res://scripts/combat/act_rules/corsair.gd")
+const Boarding: GDScript = preload("res://scripts/enemies/rules/boarding.gd")
 
 
 func start(sim: BattleSim, u: BattleUnit, id: String) -> bool:

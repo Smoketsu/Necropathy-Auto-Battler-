@@ -205,6 +205,26 @@ helpers: `BossStrikes` (picks, telegraphed circles, squads, rally), Boarding's
 `transform()` (a unit changes row mid-fight; the view follows its sprite).
 Enemy traits also have `on_death(sim, u)`; the generic `mark_strike` trait is
 a caster's telegraphed circle.
+**Act (campaign rows)** — a `CampaignData.ACTS` row (id, name, numeral, its
+three stage ids, rule text, `rule_kinds` weighted x RULE_WEIGHT_MULT in waves
+6-9) and three `CampaignData.STAGES` rows (name, floor, miniboss, boss,
+table); its kinds in a new data file merged into `EnemyData.KINDS`. Campaign
+(`locate(wave, act)`, `stage()`, `wave_kind()`, `label()`) and FormationBuilder
+pick it up by order. Act rules (GDD §5.2): one factor / one call in the
+resolver or the sim, switched on by the act id.
+**Later acts** (DECISIONS A4-0, A4-2) live in ONE file each,
+`scripts/data/acts/<id>_act_data.gd` (consts ACT = the act row + `position`
+1..15, `rule_id`, `rule_args`; STAGES; KINDS), plus one line in
+`CampaignData.ACT_FILES`. Read them only through `Campaign` (`acts()` = the
+campaign order, positions 1.. without a gap; `act_row(id)`, `stage_row(id)`,
+`kind(id)`, `act_of_kind(id)`). The act's rule is `scripts/enemies/rules/<rule_id>.gd`
+`extends ActRule` (a fresh instance per fight, `sim.rule`; hooks `setup(sim)`,
+`step(sim)`, `hit(sim, src, dst, amount) -> float`, `report() -> Dictionary`,
+`full_strength()` = waves 6-9). Act traits in `scripts/enemies/traits/<id>/`,
+kits in `scripts/enemies/bosses/<id>.gd`; shared kit moves in `KitMoves`
+(`call_in(sim, u, squad, tele, gap)`, `slam(...)`, `barrage(...)`, `picks(...)`).
+Test an act before its position is reachable: `--act=<id> --wave-from=<real
+first wave>`; look at it with `--view-act=<id>`.
 
 **Kinship / Bond** — a `SynergyData.KINSHIPS` row (classes, thresholds, one
 effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |
@@ -383,6 +403,17 @@ autoload (`set_option(key, value)`). Hooks for later screens: `BossRail.commande
 `MainScreen.unit_card_hooks`, `OssuaryScreen.before_descent_box`. Web build:
 README "Web build"; Playwright drives it (taps map layout px through the
 centred layout; the phone TouchRail adds 140 px).
+## Acts IV-V (built; DECISIONS A4-0 .. A5-4, docs/BALANCE.md "Acts IV-V")
+
+| Act (position, waves) | Data / rule | Stages | Minibosses / bosses | Unlock |
+|---|---|---|---|---|
+| IV the Last Line (`city`, 4, 91-120) | `acts/city_act_data.gd`; `rules/escalation.gd` (reinforcement calls by tier, stage key `calls`; 2 calls in waves 6-9) | skid_row, fort_kessler, liberty_heights | Big Sal, the Mammoth, Atlas / Don Marrow, General Harrow, Paragon | Fallen Hero (Paragon; Rite `hero_slam`) |
+| V the Shogunate (`shogunate`, 5, 121-150) | `acts/shogunate_act_data.gd`; `rules/draw.gd` (The Draw: first enemy hit x3, three in waves 6-9) | province, kurogane, sun_road | Shuten-doji, the General of the Left, the Kirin / Kage, Shogun Kurogane, Amaterasu | Bound Oni (Amaterasu; Rite `kanabo`) |
+
+Traits: `city/vehicle`, `city/super` (dash | smoke), `shogunate/ambush`, `grapple`,
+`smash`, `cavalry`, `kitsune`, `fox_fire`. New statuses `cover`, `power_armour`;
+view events `draw` {src, from, to}, `rule` {src, text}; test board `acts45`.
+They join the campaign order once Acts II-III (positions 2-3) exist.
 
 ## Status (milestone 2 logic, Nov 2026)
 

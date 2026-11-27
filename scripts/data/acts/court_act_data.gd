@@ -2,7 +2,7 @@
 ## bats, werewolves and witches of Necropathy's Sanguine Court (CourtEnemyData,
 ## Gravewatch's court_act_data.gd). CampaignData merges ACT (its ACTS row) and
 ## STAGES (Ravensmoor, the Witchwood, Castle Sanguis); EnemyData merges KINDS.
-## Its rule, Bloodfeast, is the ActRule scripts/combat/act_rules/court.gd
+## Its rule, Bloodfeast, is the ActRule scripts/enemies/rules/bloodfeast.gd
 ## (numbers in ACT "rule_args"). Rows use EnemyData's keys (UnitData's + rank,
 ## plus the view-only "tint" documented in corsair_act_data.gd); HP and damage
 ## are E_0 values relative to Act I's rows. Data only.
@@ -17,7 +17,7 @@ const ACT: Dictionary = {
 	"stages": ["ravensmoor", "witchwood", "castle_sanguis"],  # Necropathy's Sanguine Court stages
 	"rule": "Bloodfeast: enemies heal on hit",  # GDD §5.2
 	"rule_kinds": ["ghoul", "vampire_noble", "vampire_bat"],  # TUNING (not in GDD) the hungriest of the Court
-	# Bloodfeast (scripts/combat/act_rules/court.gd):
+	"rule_id": "bloodfeast",  # GDD §5.2 the act rule, scripts/enemies/rules/bloodfeast.gd
 	"rule_args": {
 		"share": 0.15,  # TUNING (not in GDD) share of the damage an enemy deals that heals it, waves 1-5 and 10 (0..1)
 		"share_full": 0.3,  # TUNING (not in GDD) the same at full strength, waves 6-9 (GDD §7.1)

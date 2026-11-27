@@ -21,4 +21,10 @@ const POSES: Dictionary = {
 	"bosses/vargr": {3: "strike"},  # TUNING (not in GDD) strike pose, Vargr: mid-lunge (Gravewatch boss-poses)
 	"bosses/isolde": {3: "strike"},  # TUNING (not in GDD) strike pose, Isolde Vane: thrusting one hand forward and casting a hex (Gravewatch boss-poses)
 	"bosses/carmilla": {3: "strike"},  # TUNING (not in GDD) strike pose, Queen Carmilla: one clawed hand raked forward in a vicious swipe (Gravewatch boss-poses)
+	"bosses/don_marrow": {3: "strike"},  # TUNING (not in GDD) Gravewatch: firing his rotary gun in a burst (also his sweep wind-up)
+	"bosses/harrow": {2: "command", 3: "strike"},  # TUNING (not in GDD) Gravewatch: his command car (calls, the carpet line) / the hammer brought down
+	"bosses/paragon": {3: "strike"},  # TUNING (not in GDD) Gravewatch: a punch thrown forward
+	"bosses/kage": {3: "strike"},  # TUNING (not in GDD) Gravewatch: mid-slash lunge (also her shadow strike)
+	"bosses/shogun": {3: "duel"},  # TUNING (not in GDD) Gravewatch: the low iai stance, blade drawn (every cut)
+	"bosses/amaterasu": {1: "mirror", 3: "mirror"},  # TUNING (not in GDD) Gravewatch: the mirror raised (her beams and blows; DECISIONS Z9 there)
 }

@@ -3,7 +3,7 @@
 ## boarding the necromancer's ship. CampaignData merges ACT (its ACTS row) and
 ## STAGES (the Smuggler's Cutter, the Treasure Galleon, the Maelstrom);
 ## EnemyData merges KINDS. Its rule, Boarding, is the ActRule
-## scripts/combat/act_rules/corsair.gd (numbers in ACT "rule_args"). Rows use
+## scripts/enemies/rules/boarding.gd (numbers in ACT "rule_args"). Rows use
 ## EnemyData's keys (UnitData's + rank); HP and damage are E_0 values set
 ## relative to Act I's rows (the growth curve E(w) scales them). Data only.
 ##
@@ -21,7 +21,7 @@ const ACT: Dictionary = {
 	"stages": ["cutter", "galleon", "maelstrom"],  # Necropathy's Black Tide stages
 	"rule": "Boarding: half the enemy wave arrives on your flank after 5 s",  # GDD §5.2
 	"rule_kinds": ["tide_swashbuckler", "tide_grappler", "tide_boarding_bruiser"],  # TUNING (not in GDD) the boarding crews
-	# Boarding (scripts/combat/act_rules/corsair.gd):
+	"rule_id": "boarding",  # GDD §5.2 the act rule, scripts/enemies/rules/boarding.gd
 	"rule_args": {
 		"delay_s": 5.0,  # GDD §5.2 "after 5 s": s from the start until the boarders land
 		"tele_s": 1.2,  # TUNING (not in GDD) s the landing marks show before they land

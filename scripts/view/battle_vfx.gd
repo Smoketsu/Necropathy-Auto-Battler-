@@ -184,6 +184,18 @@ func dash(from: Vector2, to: Vector2, side: int) -> void:
 	f.glow = true
 
 
+## An iai cut (Act V's Draw, the Shogun's iai) from `from` to `to`: a thin white
+## line running on past both ends and a white slash on the far end.
+func draw_cut(from: Vector2, to: Vector2) -> void:
+	var dir := (to - from).normalized() if to != from else Vector2.RIGHT  # Cut direction.
+	var f := add(Kind.STREAK, from - dir * BattleVfxData.DRAW_OVER + Vector2(0, -10), BattleVfxData.DRAW_W, BattleVfxData.DRAW_TIME, BattleVfxData.DRAW_TINT)
+	f.to = to + dir * BattleVfxData.DRAW_OVER + Vector2(0, -10)
+	f.glow = true
+	var s := add(Kind.SLASH, to + Vector2(0, -10), BattleVfxData.DRAW_SLASH_D, BattleVfxData.SLASH_TIME, BattleVfxData.DRAW_TINT)
+	s.ang = dir.angle()
+	s.edge = BattleVfxData.DRAW_TINT
+
+
 ## Named effect strip `id` (effects/<id>) at `pos`, `size` px across, rotated `angle` rad.
 func fx(id: String, pos: Vector2, size: float, angle: float) -> void:
 	var f := add(Kind.ANIM, pos, size, BattleVfxData.FX_TIME, Color.WHITE, id)

@@ -77,6 +77,7 @@ var _speed_btn: Button = null
 func _ready() -> void:
 	# Prototype flags (after `--`): --view-board=ID (BoardData.TEST_BOARDS), --view-wave=N, --view-seed=N, --view-speed=0..2,
 	# --view-mult=X (board HP / damage x X, like the autotest's --board-mult: to watch late bosses).
+	# --view-act=ID (an act id: keeps the waves inside that act, e.g. city / shogunate).
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--view-board=") and BoardData.TEST_BOARDS.has(a.get_slice("=", 1)):
 			board_id = a.get_slice("=", 1)
@@ -86,6 +87,8 @@ func _ready() -> void:
 			run_seed = int(a.get_slice("=", 1))
 		elif a.begins_with("--view-mult="):
 			board_mult = maxf(0.01, float(a.get_slice("=", 1)))
+		elif a.begins_with("--view-act=") and not Campaign.act_row(a.get_slice("=", 1)).is_empty():
+			act = a.get_slice("=", 1)
 		elif a.begins_with("--view-speed="):
 			speed_index = clampi(int(a.get_slice("=", 1)), 0, BattleVfxData.WATCH_SPEEDS.size() - 1)
 	_world = Node2D.new()
@@ -202,6 +205,7 @@ func _start_wave() -> void:
 	_pause_left = -1.0
 	_wave_label.text = "Wave %d" % wave
 	_status.text = Campaign.label(wave, act)
+	_status.remove_theme_color_override("font_color")
 	for u: BattleUnit in sim.units:
 		if u.kit is BossKit:
 			_status.text += "  ·  " + String(u.row["name"])
@@ -298,6 +302,13 @@ func _play_events() -> void:
 				_vfx.impact(ev["pos"], float(ev["splash"]), src.unit.side if src != null else BattleUnit.ENEMY, bool(ev.get("rite", false)))
 			"telegraph":
 				_vfx.telegraph(ev, src != null and src.unit.side == BattleUnit.UNDEAD)
+			"draw":
+				_vfx.draw_cut(ev["from"], ev["to"])
+				Sfx.play("spear_cast")
+			"rule":
+				if _status != null:
+					_status.text = String(ev["text"])
+					_status.add_theme_color_override("font_color", BattleVfxData.RULE_TEXT)
 			"lob":
 				_vfx.lob(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]))
 			"dash":
@@ -336,7 +347,7 @@ func _play_events() -> void:
 				Sfx.play("summon_death" if dst.unit.side == BattleUnit.UNDEAD else "enemy_death")
 
 
-## The floor: the act's tile over the screen, a dark band outside the arena,
+## The floor: the stage's tile (its STAGES "floor") over the screen, a dark band outside the arena,
 ## and both grids' cells (drawn once; the layer never redraws).
 func _draw_floor(ci: CanvasItem) -> void:
 	var vp := get_viewport_rect().size / zoom  # Viewport size in arena px.

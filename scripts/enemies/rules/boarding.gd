@@ -9,13 +9,12 @@
 ## landed the fight cannot be won (sim.pending).
 ## rule_args (CampaignData.ACTS "corsair"): delay_s, tele_s, share, share_full
 ## (0..1), mark_r_px, inset_px (px), rows (undead grid rows, 0 = front).
-## Counter: rule_stats "boarders" (units that landed).
+## Counter: "boarders" (units that landed; also the boss crews landed by land()).
 extends ActRule
 
 
 func board(sim: BattleSim, enemy_board: Array) -> Array:
-	var a := args(sim)  # Its numbers.
-	var share := float(a.get("share_full" if full(sim) else "share", 0.0))  # Share that boards.
+	var share := float(args.get("share_full" if full_strength() else "share", 0.0))  # Share that boards.
 	var keep: Array = []  # Placed at the start.
 	var held: Array = []  # [kind, mult] of the boarders.
 	var acc := 0.0  # Running share (every 1/share-th eligible entry boards).
@@ -30,8 +29,8 @@ func board(sim: BattleSim, enemy_board: Array) -> Array:
 		keep.append(e)
 	if not held.is_empty():
 		sim.pending += held.size()
-		var tele := float(a.get("tele_s", 1.0))  # Mark time (s).
-		sim.later(maxf(float(a.get("delay_s", 5.0)) - tele, CombatData.DT), func() -> void:
+		var tele := float(args.get("tele_s", 1.0))  # Mark time (s).
+		sim.later(maxf(float(args.get("delay_s", 5.0)) - tele, CombatData.DT), func() -> void:
 			land(sim, held, tele, -1, true))
 	return keep
 
@@ -62,4 +61,5 @@ static func land(sim: BattleSim, crew: Array, tele_s: float, src: int, counted: 
 				sim.emit({"type": "fx", "src": src, "id": "tide_splash", "pos": spots[i], "size": r * 4.0})
 			sim.spawn(BattleUnit.ENEMY, String(crew[i][0]), spots[i], float(crew[i][1]))
 		sim.pending -= crew.size()
-		count(sim, "boarders", crew.size()))
+		if sim.rule != null:  # Counted by the fight's rule (a boss crew outside Act II is not).
+			sim.rule.count("boarders", crew.size()))

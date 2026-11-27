@@ -11,6 +11,7 @@
 ##   x row "undead_mult" (undead targets)
 ##   x the Bond mark bonus (Synergies.hit_mult(): one per hit, the highest, half on bosses)
 ##   x crit (sim.rng; CombatData.BASE_CRIT + row "crit"; not on DoTs)
+##   x the act rule (ActRule.hit(): The Draw's iai cut; attacker present, not on DoTs)
 ##   x target's "dmg_in" statuses x target's synergy guard (Synergies.guard_mult())
 ##   x target's trait / kit (EnemyTrait.incoming(): a frontal shield)
 ##   x (1 - armour)
@@ -39,6 +40,8 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		crit = sim.rng.randf() < CombatData.BASE_CRIT + float(src.row.get("crit", 0.0))
 		if crit:
 			dmg *= CombatData.CRIT_MULT
+		if sim.rule != null:
+			dmg = sim.rule.hit(sim, src, dst, dmg)
 	dmg *= status_mult(sim, dst, "dmg_in") * Synergies.guard_mult(sim, dst)
 	if dst.kit != null:
 		dmg = dst.kit.incoming(sim, dst, src, dmg)

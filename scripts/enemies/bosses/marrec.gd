@@ -6,7 +6,7 @@
 ##   Gold Fever   — (phase 3) she scatters cursed coins around her; for gold_s
 ##                  she takes gold_taken of every hit.
 ## Entering phase 2: the Boarding, her marines land on the undead flank
-## (Boarding's landing, scripts/combat/act_rules/corsair.gd land()).
+## (Boarding's landing, scripts/enemies/rules/boarding.gd land()).
 ## kit_args: the charge_* keys; fleet_count, fleet_r_tiles, fleet_tele_s,
 ## fleet_mult; gold_s, gold_taken (0..1), gold_coins, gold_spread_px; marines
 ## ([[kind, count], ...]), marine_tele_s; BossKit's own.
@@ -14,7 +14,7 @@
 extends BossKit
 
 ## Boarding's landing helper.
-const Boarding: GDScript = preload("res://scripts/combat/act_rules/corsair.gd")
+const Boarding: GDScript = preload("res://scripts/enemies/rules/boarding.gd")
 ## The crew-list helper (the Ghost Bosun's).
 const Bosun: GDScript = preload("res://scripts/enemies/bosses/ghost_bosun.gd")
 

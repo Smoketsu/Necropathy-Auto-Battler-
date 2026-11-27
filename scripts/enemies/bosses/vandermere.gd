@@ -13,7 +13,7 @@
 extends BossKit
 
 ## Boarding's landing helper.
-const Boarding: GDScript = preload("res://scripts/combat/act_rules/corsair.gd")
+const Boarding: GDScript = preload("res://scripts/enemies/rules/boarding.gd")
 ## The crew-list helper (the Ghost Bosun's).
 const Bosun: GDScript = preload("res://scripts/enemies/bosses/ghost_bosun.gd")
 

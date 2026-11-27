@@ -289,4 +289,32 @@ const UNITS: Dictionary = {
 		"rite_args": {"range_tiles": 8.0, "r_tiles": 2.0, "damage_mult": 2.5, "bleed_mult": 0.5, "bleed_s": 4.0},  # TUNING (not in GDD)
 		"sound": "spear_cast",
 	},
+	# ------------------------------------------------ Act-unlocked classes (GDD §3.1 tier 4 ~ x1.6 tier 3)
+	# Necropathy Fallen Hero (Act VIII finale class): a raised Super who slams into packs.
+	"fallen_hero": {
+		"name": "Fallen Hero", "sprite": "summons/fallen_hero", "role": "skirmisher", "kinship": "champions", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "paragon"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Paragon)
+		"hp": 210.0,  # TUNING (not in GDD) tier 4 (Gargoyle 130 x1.6)
+		"damage": 26.0,  # TUNING (not in GDD) (Gargoyle 17 x1.5)
+		"interval": 1.1,  # TUNING (not in GDD)
+		"range": 1.0, "speed": 100.0, "radius": 12.0, "mass": 3.0, "armour": 0.2,  # TUNING (not in GDD)
+		"attack": "melee",
+		"prefers": {"caster": 0.3, "support": 0.3, "ranged": 0.3},  # TUNING (not in GDD) flies at the back line
+		"rite": "hero_slam",
+		"rite_args": {"range_tiles": 8.0, "radius_tiles": 1.8, "damage_mult": 2.2, "stun_s": 0.4},  # TUNING (not in GDD) Necropathy slam_radius / slam_damage
+		"sound": "enemy_hit",
+	},
+	# Necropathy Bound Oni (Act V finale class): a chained oni brute; the kanabo stuns.
+	"bound_oni": {
+		"name": "Bound Oni", "sprite": "summons/bound_oni", "role": "frontline", "kinship": "bound", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "amaterasu"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Amaterasu)
+		"hp": 320.0,  # TUNING (not in GDD) tier 4 tank (Abomination 190 x1.7)
+		"damage": 24.0,  # TUNING (not in GDD) (Abomination 16 x1.5)
+		"interval": 1.6,  # TUNING (not in GDD)
+		"range": 1.0, "speed": 58.0, "radius": 15.0, "mass": 6.0, "armour": 0.25,  # TUNING (not in GDD)
+		"attack": "melee",
+		"rite": "kanabo",
+		"rite_args": {"radius_tiles": 1.4, "telegraph_s": 0.5, "damage_mult": 2.0, "stun_s": 1.2},  # TUNING (not in GDD) Necropathy smash_radius / smash_stun_duration
+		"sound": "enemy_hit",
+	},
 }

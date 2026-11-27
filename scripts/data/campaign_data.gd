@@ -18,8 +18,9 @@ extends RefCounted
 ##   rule       — the act's shared rule in words (GDD §5.2).
 ##   rule_kinds — enemy kinds that carry the rule: their weight is x RULE_WEIGHT_MULT
 ##                in waves RULE_FULL_FROM..RULE_FULL_TO ("the act's rule at full strength").
-##   rule_args  — optional: the act rule's numbers (ActRule script
-##                scripts/combat/act_rules/<id>.gd, switched on by the act id; keys there).
+##   rule_id    — optional: the act's shared rule (GDD §5.2), an ActRule script
+##                scripts/enemies/rules/<rule_id>.gd (absent = no rule, as Act I).
+##   rule_args  — optional: that rule's numbers (keys documented in the rule file).
 const COVENANT_ACTS: Array[Dictionary] = [
 	{
 		"id": "covenant", "name": "the Crimson Covenant", "numeral": "I",  # GDD §7.3
@@ -85,11 +86,15 @@ const RULE_FULL_FROM: int = 6  # GDD §7.1
 ## See RULE_FULL_FROM.
 const RULE_FULL_TO: int = 9  # GDD §7.1
 
-## Later acts' data files in campaign order, ONE line per act (each script has
-## const ACT (an ACTS row), STAGES (its three stage rows) and KINDS (its enemy rows)).
+## Later acts' data files IN CAMPAIGN ORDER, ONE line per act (each script has
+## const ACT (an ACTS row), STAGES (its three stage rows, keys above plus the
+## act's own) and KINDS (its enemy rows, EnemyData keys)). The list order is the
+## campaign order: Act I's 30 waves, then 30 per line here.
 const ACT_FILES: Array = [
-	preload("res://scripts/data/acts/corsair_act_data.gd"),  # Act II, the Black Tide
-	preload("res://scripts/data/acts/court_act_data.gd"),  # Act III, the Sanguine Court
+	preload("res://scripts/data/acts/corsair_act_data.gd"),  # GDD §7.3 Act II, the Black Tide (waves 31-60)
+	preload("res://scripts/data/acts/court_act_data.gd"),  # GDD §7.3 Act III, the Sanguine Court (waves 61-90)
+	preload("res://scripts/data/acts/city_act_data.gd"),  # GDD §7.3 Act IV, the Last Line (waves 91-120)
+	preload("res://scripts/data/acts/shogunate_act_data.gd"),  # GDD §7.3 Act V, the Shogunate (waves 121-150)
 ]
 
 ## Every act in campaign order: Act I's row, then each ACT_FILES script's ACT.

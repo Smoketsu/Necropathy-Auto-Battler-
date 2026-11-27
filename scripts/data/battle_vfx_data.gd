@@ -210,3 +210,17 @@ const PIP_PX: float = 7.0  # TUNING (not in GDD)
 const PIP_GAP: float = 1.0  # TUNING (not in GDD)
 ## Top of the pip row below the unit's position (arena px, + = down). Range 0-16.
 const PIP_Y: float = 6.0  # TUNING (not in GDD)
+# --- Acts IV-V (DECISIONS A4 / A5) ---------------------------------------------------------
+## The Draw's iai cut (Act V): a thin white line through the cut (Gravewatch's
+## shogunate LOOK "cut_tint" / "cut_w"), lasting DRAW_TIME, and a white slash on its far end.
+const DRAW_TINT: Color = Color(1.0, 1.0, 1.0, 0.95)  # TUNING (not in GDD) Necropathy's white Draw line
+## Width (px) of the iai cut line.
+const DRAW_W: float = 8.0  # TUNING (not in GDD)
+## Seconds the iai cut line shows.
+const DRAW_TIME: float = 0.6  # TUNING (not in GDD)
+## Px the cut line runs on past both ends.
+const DRAW_OVER: float = 40.0  # TUNING (not in GDD)
+## Diameter (px) of the white slash at the cut's far end.
+const DRAW_SLASH_D: float = 64.0  # TUNING (not in GDD)
+## Colour of an act rule's banner text in the status line (the escalation clock's tier).
+const RULE_TEXT: Color = Color(1.0, 0.62, 0.3)  # TUNING (not in GDD) crimson-gold = danger

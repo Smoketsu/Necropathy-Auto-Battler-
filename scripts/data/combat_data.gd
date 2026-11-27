@@ -118,6 +118,8 @@ const STATUSES: Dictionary = {
 	"rally": {"attack": 0.85, "move": 1.3, "buff": true},  # TUNING (not in GDD) Banner Bearer aura (Necropathy speed_mult 1.3)
 	"sun_ward": {"dmg_in": 0.8, "buff": true},  # TUNING (not in GDD) Sun Paladin aura: 20% less damage taken (Necropathy ward 0.8)
 	"shieldwall": {"dmg_in": 0.5, "move": 0.5, "buff": true},  # TUNING (not in GDD) Marshal Vael's Shieldwall (Necropathy 0.5 gets through)
+	"cover": {"dmg_in": 0.6, "buff": true},  # TUNING (not in GDD) Don Marrow's Last Stand behind his limo (Gravewatch cover_mult 0.6)
+	"power_armour": {"dmg_in": 0.75, "buff": true},  # TUNING (not in GDD) General Harrow's Hammer (Gravewatch +4 flat armour)
 	"windup": {"stops": true, "buff": true},  # TUNING (not in GDD) a boss / miniboss winding up or dashing (BossKit): no walking, no blows
 }
 
