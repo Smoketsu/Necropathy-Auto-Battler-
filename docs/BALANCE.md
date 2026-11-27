@@ -70,8 +70,8 @@ wall at waves 90-100 (lap-3 / lap-4 bosses, all still Act I's stages): a
 fourth descent's Reckoning can come early (seed 1 d4 stopped at 89 after a
 60-fight stall), so the stall rule is a bot policy, not a player model.
 
-Open: only Act I exists, so every wall past wave 30 is a re-lapped Act I
-boss; Head Start, Legion of Bone and the Oath are barely bought by the bot's
+Open (at the time): only Act I existed, so every wall past wave 30 was a re-lapped Act I
+boss (superseded by "Part I integrated" below); Head Start, Legion of Bone and the Oath are barely bought by the bot's
 cheapest-first policy at these Soul Ash amounts and are untested for balance.
 
 ## Acts IV-V: stage gates (DECISIONS A4-4, A5-2)
@@ -99,3 +99,34 @@ I's do); every boss is a gate a little above its regulars and falls by k 1
 (Paragon, the act finale, on two seeds of three: the hardest, like Seraphine is
 Act I's). Before the fixes Liberty Heights' waves 6-9 fielded 5-6 tanks (the
 tank was a rule kind) and walled at k 0.7 with Paragon at 1000 HP.
+
+## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
+
+All three branches merged (Acts II-III, Acts IV-V, the Part I systems): the
+campaign order is waves 1-150 (I-V), then Act I again with the curve still
+climbing. `--autotest --bot --descents=20 --seed=S` (MetaBot: Reckons after 60
+fights without a new best or at 800 fights, buys Ossuary rows cheapest-first;
+no Commander, ultimate or relic; sigils and evolutions on). Best wave of each
+descent (the wall, the wave with the most lost pushes, in brackets):
+
+| seed | d1 | d2 | d3 | d4 | d5 | d6 | d7 | d8 | d9 | d10 | d11 | d12 | d13 | d14 | d15 | d16 | d17 | d18 | d19 | d20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 49 (50) | 89 (78) | 109 (80) | 99 (100) | 117 (116) | 129 (130) | 137 (138) | 129 (130) | 129 (130) | 119 (120) | 149 (118) | 149 (150) | 159 (160) | 149 (150) | 159 (120) | 159 (160) | 159 (160) | 159 (160) | 159 (160) | 159 (160) |
+| 2 | 59 (40) | 79 (70) | 88 (89) | 109 (100) | 109 (80) | 117 (105) | 119 (120) | 109 (110) | 136 (118) | 139 (140) | 139 (140) | 146 (147) | 147 (120) | 149 (120) | 137 (119) | 159 (160) | 149 (140) | 169 (160) | 138 (120) | 169 (170) |
+| 3 | 59 (39) | 79 (80) | 88 (89) | 117 (108) | 109 (110) | 137 (110) | 119 (120) | 118 (110) | 145 (120) | 149 (120) | 149 (137) | 159 (160) | 149 (150) | 118 (119) | 159 (160) | 147 (148) | 169 (170) | 176 (177) | 174 (175) | 159 (160) |
+
+Wave 150 (Amaterasu, the first Lichdom gate) first falls in descent 13 / 16 /
+12 (17-21 sim hours of play in all); checksums 194584430 / 3951360043 /
+1575725106 (seeds 1-3, 20 descents), 7-8 min wall each. Every one of the 15
+bosses is beaten by every seed (Shogun Kurogane and Amaterasu from descent
+11-16). Per-descent Soul Ash climbs 16-24 -> ~200-300.
+
+Reading against GDD §12.2: each boss is a real gate that falls (the walls
+march boss by boss: Crow / Marrec 40-50, Vargr / Isolde 70-80, Don Marrow /
+Harrow / Paragon 100-120, Kage / the Shogun 130-140, then the wrapped Act I
+lap's Sir Alaric at 160); no rule ends every run (Boarding, Bloodfeast, the
+escalation clock and The Draw are all passed). Two soft spots, left for the
+final balance pass rather than tuned here: the FIRST descent stalls at 49-59
+(GDD: 60-80; Crow and Marrec wall it, as before the merge), and descents 7-11
+plateau at Paragon / Kage (120-130) for several Reckonings. No balance row
+was changed in the integration (no J balance rows).

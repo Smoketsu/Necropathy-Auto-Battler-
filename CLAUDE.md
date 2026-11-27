@@ -465,7 +465,7 @@ run layer, an `Auras` hook for the sim). **Add an ultimate:** an
 an effect strip `effects/<id>.png`. **Add a relic:** a `RelicData.RELICS` row
 with existing effect keys (a new key: one reader, listed in relic_data.gd).
 
-## Status (milestone 2 logic, Nov 2026)
+## Status (Part I integrated, Nov 2026)
 
 Built:
 - M1: the battle sim (20 ticks/s, 45 s Dawn, targeting with preferences /
@@ -473,19 +473,24 @@ Built:
   one resolver, statuses as data, Rites by name), formation templates, the
   enemy growth curve, the rendered battle view (walk strips, lunges, slashes,
   projectiles, hit flashes, deaths, 1x / 2x / 4x), autotest, determinism check, CI.
-- Act I content (DECISIONS C1-C15): the 12 base classes with their Rites and
-  `unlock` waves, the 7 kinships and 14 Bonds (Synergies), Act I's three
-  stages (waves 1-30, wrapping after), three minibosses and three bosses on
-  BossKit (telegraphs, phases, strike poses), enemy traits, mid-fight spawns, bleeds.
-- Acts II-III (DECISIONS A2-A3): the Black Tide and the Sanguine Court, waves
-  31-90, with Boarding and Bloodfeast, six minibosses, six bosses and four
-  act-unlocked classes (see "Acts II-III").
-- The run layer (DECISIONS R1-R11, integrated I1-I4): RunState, Shop, Merge,
-  Descent, Bone, class and Necromancer levels, Farm mode / push, the bot and
-  the money self-check.
-- The main screen (GDD §10, DECISIONS U1-U12): see "Main screen". Milestone 2 is
-  playable.
-- Menus and saves (DECISIONS V1-V11): see "Menus (milestone 3)". The Web build
-  exports and plays in Chromium (CI artifact `OssuaryTactics-web`).
+- The Part I campaign (see "Part I campaign"): Acts I-V, waves 1-150 (then
+  the campaign wraps), 15 stages with their floors and tables, 15 minibosses
+  and 15 bosses on BossKit (telegraphs, phases, strike poses), the four act
+  rules on one `ActRule` mechanism, the 12 base classes and 6 act-unlocked
+  classes with their Rites, 7 kinships and 14 Bonds (Synergies).
+- The run layer (DECISIONS R1-R11, I1-I4): RunState, Shop, Merge, Descent,
+  Bone, class and Necromancer levels, Farm mode / push, the bot and the money
+  self-check.
+- The meta layer (M1-M7): saves, offline progress, Reckoning and Soul Ash, the
+  Ossuary, difficulty, the Profane Oath, the multi-descent bot.
+- Part I systems (S1-S14, logic): evolutions, sigils, Commanders, the Soul
+  meter and ultimates, relics (see "Part I systems API").
+- The main screen (U1-U12, J4) and menus and saves (V1-V11): playable; it
+  shows the later acts' floors, labels, units and bosses, evolved units (gold
+  ring), sigil drops and the cost-based Army Cap. The Web build exports and
+  plays in Chromium (CI artifact `OssuaryTactics-web`).
 
-Next: Commanders / sigils / relics UI on the hooks (DECISIONS V9), later acts.
+Next: the sigil / Commander / relic / ultimate panels on the hooks (DECISIONS
+V9); Part II's acts (one data file + rule each); balance (docs/BALANCE.md
+"Part I integrated": the bot's first descent stalls at 49-59, below the GDD's
+60-80; wave 150 first falls in descent 12-16).

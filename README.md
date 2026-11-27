@@ -107,10 +107,11 @@ The screen check runs the real screen headless: scripted actions (buy, drag,
 tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
 a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
-Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=2815907607`.
+Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=164606550`.
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
-events and saves screenshots (`tour`; `reckon` plays the bot to wave 26 and
-opens the Reckon dialog). With `--meta-save` the check also runs the Shell's
+events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
+`acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
+unit, a demo-only shortcut). With `--meta-save` the check also runs the Shell's
 meta actions (Reckon, an Ossuary buy and refund, the pickers, save then load,
 the save code; `screen: meta actions ok`).
 
@@ -146,22 +147,15 @@ godot --headless -- --autotest --bot[=300] --seed=1 [--repeat=R]   # the bot pla
 The bot summary (`bot:` lines) gives the best wave, fights, Bone earned /
 spent, the board's stars, the class levels, the first fight's result, the
 fight of each stage boss's first clear (`wave@fight`), the wave it walled at,
-the best wave every 50 fights and a checksum. Baselines, 300 fights (Act I
-repeats past wave 30, prices x1.35 per lap):
+the best wave every 50 fights, the Part I line (evolutions, sigils) and a
+checksum. Baselines, 300 fights (campaign order, Part I systems on):
 
 ```
-seed 1: best_wave=59 boss_first_clears=10@40 20@59 30@130 40@143 50@243 wall=wave 50 checksum=1372482404
-seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@147 50@234 wall=wave 50 checksum=924087088
+seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@119 40@144 50@228 60@277 wall=wave 50 checksum=590774958
+seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@84 40@130 50@212 60@252 wall=wave 40 checksum=3145873921
 ```
-(Acts II-III changed them: waves 31+ are the Black Tide, so the waves past 30
-are Crow at 40 and Marrec at 50 instead of Act I's second lap. Before:
-seed 1 checksum=4273193034, seed 2 checksum=1131747795.)
-seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@119 40@144 50@175 60@271 wall=wave 30 checksum=3900164943
-seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@84 40@134 50@169 60@262 wall=wave 40 checksum=1763683398
-```
-(Re-recorded with the Part I systems: the bot now equips the sigils bosses and
-minibosses drop and evolves its 3-star units; before them both seeds stopped
-at wave 59, checksums 4273193034 / 1131747795.)
+(Re-recorded at the integration of Acts II-V and the Part I systems, DECISIONS
+J1-J4; before it: 3900164943 / 1763683398 on the systems branch.)
 
 ### Meta layer (logic only, milestone 3)
 
@@ -172,12 +166,10 @@ godot --headless -- --autotest --bot --descents=4 --seed=1       # Reckons and b
 Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
 last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
 Profane Oath. The multi-descent bot's table and the tuning are in
-`docs/BALANCE.md`. Baselines with Acts II-III, 4 descents: seed 1 best waves
-59 / 77 / 79 / 99 (walls: Vandermere 60, Vargr's stage 78, Isolde 80, Isolde
-80 beaten in descent 4) checksum=975628690; seed 2 59 / 79 / 79 / 99
-checksum=314508010; 3 descents seed 3: 59 / 69 / 88 checksum=4074614526.
-(Before Acts II-III, 3 descents on Act I laps: seed 1 59 / 89 / 99
-checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.)
+`docs/BALANCE.md` ("Part I integrated"). Baselines (integration, DECISIONS
+J1-J4): 2 descents seed 1 49 / 89 checksum=1289905111 (the CI run); 20
+descents seed 1 checksum=194584430, seed 2 3951360043, seed 3 1575725106
+(wave 150 first cleared in descent 13 / 16 / 12).
 
 ### Part I systems (logic only, milestone 4)
 
