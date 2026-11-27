@@ -23,4 +23,6 @@ const SOUNDS: Dictionary = {
 	"spear_cast": {"volume_db": -22.0, "max_voices": 3, "min_interval": 60, "pitch_var": 0.12},  # TUNING (not in GDD)
 	"mage_burst": {"volume_db": -18.0, "max_voices": 3, "min_interval": 70, "pitch_var": 0.1},  # TUNING (not in GDD)
 	"priest_ward": {"volume_db": -17.0, "max_voices": 1, "min_interval": 150, "pitch_var": 0.0},  # TUNING (not in GDD)
+	"corpse_burst": {"volume_db": -16.0, "max_voices": 2, "min_interval": 90, "pitch_var": 0.1},  # TUNING (not in GDD) kegs, broadsides, blood pools
+	"rogue_dash": {"volume_db": -20.0, "max_voices": 2, "min_interval": 80, "pitch_var": 0.1},  # TUNING (not in GDD) dashes, leaps, lunges, hooks
 }

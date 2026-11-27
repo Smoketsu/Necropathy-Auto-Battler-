@@ -212,8 +212,10 @@ func _play_events() -> void:
 				_vfx.lob(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]))
 			"dash":
 				_vfx.dash(ev["from"], ev["to"], src.unit.side if src != null else BattleUnit.ENEMY)
+				Sfx.play("rogue_dash")
 			"fx":
 				_vfx.fx(String(ev["id"]), ev["pos"], float(ev["size"]), float(ev.get("angle", 0.0)))
+				Sfx.play(String(BattleVfxData.FX_SOUNDS.get(String(ev["id"]), "")))
 			"phase":
 				_vfx.rite(src)
 				_status.text = "%s  ·  phase %d" % [String(src.unit.row["name"]), int(ev["phase"])]

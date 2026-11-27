@@ -14,8 +14,11 @@ const MAX_STEPS_PER_FRAME: int = 12  # TUNING (not in GDD)
 ## the 44 px pixel-art units read better a little larger (the sharp-pixel
 ## shader keeps fractional scales crisp). Range 1-2.
 const WORLD_ZOOM: float = 1.5  # TUNING (not in GDD)
-## Floor tile (SpriteData-style key under assets/sprites/), repeated over the arena.
+## Floor tile (SpriteData-style key under assets/sprites/), repeated over the arena when
+## the stage row has no "floor" (each stage's own tile otherwise).
 const FLOOR: String = "tiles/graveyard"  # GDD §11.1 "One arena per act, built from that act's tileset"
+## Effect strip id ("fx" event) -> Sfx id played with it ("" / missing = silent).
+const FX_SOUNDS: Dictionary = {"corpse_explosion": "corpse_burst"}  # TUNING (not in GDD) kegs, broadsides, blood pools
 ## Floor tint outside the arena rect (darkened edge bands, no full-screen overlay).
 const OUTSIDE_TINT: Color = Color(0.0, 0.0, 0.0, 0.45)  # TUNING (not in GDD)
 ## Grid cell outline colours: undead side, enemy side.

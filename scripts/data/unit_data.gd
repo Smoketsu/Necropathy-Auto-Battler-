@@ -38,7 +38,10 @@
 ##              damaging basic hit (not DoTs) through CombatResolver (Frost Wraith chill).
 ##   unlock   — optional (undead rows): absent = open from the start; {"wave": N}
 ##              = opens when the run's best wave reaches N (GDD §3.1; read by the
-##              run layer's shop, never by the sim).
+##              run layer's shop, never by the sim); {"boss": id} = opens once that
+##              boss kind was ever beaten; {"kills": {"class": id, "n": N}} = opens once
+##              that class has killed N foes in total (MetaState.kills; Unlocks.open()).
+##   tint     — optional (enemy rows): Color multiplied into the sprite (view only).
 ##   trait    — optional (enemy rows): EnemyTrait id = scripts/enemies/traits/<id>.gd
 ##              (a passive: auras, frontal shields, a lash). Its numbers in "trait_args".
 ##   trait_args — optional: that trait's numbers (keys documented in the trait file).
@@ -230,5 +233,60 @@ const UNITS: Dictionary = {
 		"rite": "bone_barrage",
 		"rite_args": {"radius_tiles": 1.6, "damage_mult": 2.2, "flight_s": 1.1},  # TUNING (not in GDD)
 		"sound": "mage_burst",
+	},
+	# ------------------------------------------------ Act-unlocked classes (GDD §3.1, §7.3; Acts II-III and Act I's bosses)
+	# Necropathy Powder Wraith: skeletons with lit kegs that march into a pack, burst and reform.
+	"powder_wraith": {
+		"name": "Powder Wraith", "sprite": "summons/powder_wraith", "role": "siege", "kinship": "bone", "tier": 1,  # GDD §3.1 / §3.2 / §4.1
+		"unlock": {"boss": "vandermere"},  # GDD §3.1 "Powder Wraith by beating Vandermere"
+		"hp": 50.0,  # TUNING (not in GDD) tier 1, a skeleton (Necropathy 60 vs the Warrior's 90)
+		"damage": 7.0,  # TUNING (not in GDD) a short blade between kegs
+		"interval": 1.1,  # TUNING (not in GDD) Necropathy attack_interval
+		"range": 1.0, "speed": 96.0, "radius": 10.0, "mass": 1.0, "armour": 0.05,  # TUNING (not in GDD) Necropathy move_speed / radius
+		"attack": "melee",
+		"rite": "keg_burst",
+		"rite_args": {"range_tiles": 6.0, "r_tiles": 1.6, "damage_mult": 3.5},  # TUNING (not in GDD)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Blood Spawn: fast vampire brawlers that heal themselves with every blow.
+	"blood_spawn": {
+		"name": "Blood Spawn", "sprite": "summons/blood_spawn", "role": "skirmisher", "kinship": "flesh", "tier": 2,  # GDD §3.1 / §3.2 / §4.1
+		"unlock": {"boss": "carmilla"},  # GDD §3.1 "Blood Spawn by beating Carmilla"
+		"hp": 85.0,  # TUNING (not in GDD) tier 2 (x1.6 a Warrior's budget), a brawler living on its bites
+		"damage": 10.0,  # TUNING (not in GDD) a claw rake
+		"interval": 0.75,  # TUNING (not in GDD) Necropathy 0.75 s, fast
+		"range": 1.0, "speed": 104.0, "radius": 10.0, "mass": 1.0, "armour": 0.05,  # TUNING (not in GDD) Necropathy move_speed 104
+		"attack": "melee",
+		"rite": "bloodthirst",
+		"rite_args": {"damage_mult": 2.5, "drink": 0.6},  # TUNING (not in GDD)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Bone Golem: a slow fortress of bone that holds its ground and slams.
+	"bone_golem": {
+		"name": "Bone Golem", "sprite": "summons/bone_golem", "role": "frontline", "kinship": "bone", "tier": 4,  # GDD §3.1 / §3.2 / §4.1
+		"unlock": {"kills": {"class": "warrior", "n": 10000}},  # GDD §3.1 "Bone Golem by Warriors killing 10,000 foes in total"
+		"hp": 420.0,  # TUNING (not in GDD) tier 4 (~x4 a Warrior's budget); Necropathy 420, the biggest body
+		"damage": 34.0,  # TUNING (not in GDD) Necropathy 32, a slow two-handed slam
+		"interval": 2.2,  # TUNING (not in GDD) Necropathy 2.2 s
+		"range": 1.4, "speed": 50.0, "radius": 18.0, "mass": 8.0, "armour": 0.25,  # TUNING (not in GDD) Necropathy long arms, very slow, radius 18
+		"attack": "melee",
+		"rite": "bone_bulwark",
+		"rite_args": {"r_tiles": 2.2, "damage_mult": 1.5, "stun_s": 0.8, "barrier_frac": 0.25},  # TUNING (not in GDD)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Fallen Seraph: dives onto packed foes and leaves a ring of cutting feathers.
+	"fallen_seraph": {
+		"name": "Fallen Seraph", "sprite": "summons/fallen_seraph", "role": "caster", "kinship": "clergy", "tier": 5,  # GDD §3.1 / §3.2 / §4.1
+		"unlock": {"boss": "seraphine"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Necropathy UnlockData: Seraphine)
+		"hp": 220.0,  # TUNING (not in GDD) tier 5 (~x6.5 a tier-1 budget, split toward damage: she dives in)
+		"damage": 30.0,  # TUNING (not in GDD) a feather blade
+		"interval": 1.6,  # TUNING (not in GDD) Necropathy 1.6 s
+		"range": 4.5, "speed": 90.0, "radius": 11.0, "mass": 1.2, "armour": 0.1,  # TUNING (not in GDD) Necropathy 140 px reach, 90 px/s
+		"attack": "shot", "shot": "projectiles/seraph_feather",
+		"shot_speed": 380.0,  # TUNING (not in GDD) Necropathy projectile_speed
+		"prefers": {"caster": 0.3, "support": 0.3},  # TUNING (not in GDD)
+		"rite": "seraph_dive",
+		"rite_args": {"range_tiles": 8.0, "r_tiles": 2.0, "damage_mult": 2.5, "bleed_mult": 0.5, "bleed_s": 4.0},  # TUNING (not in GDD)
+		"sound": "spear_cast",
 	},
 }
