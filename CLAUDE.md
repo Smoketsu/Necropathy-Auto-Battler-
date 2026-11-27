@@ -73,9 +73,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10 / act15), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
-court / city / shogunate / norse / dynasty / pantheon / inferno / host; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / norse / dynasty / pantheon / inferno / host / wild; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -250,7 +250,7 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## The campaign: Acts I-X (waves 1-300; DECISIONS C1-C15, A2-A9, J1-J5)
+## The campaign: Acts I-X and XV (waves 1-300, 421-450; DECISIONS C1-C15, A2-A9, J1-J5)
 
 | Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
 |---|---|---|---|---|
@@ -264,6 +264,7 @@ the seed-1 checksum must not move.
 | VIII the Olympian Republic (`pantheon`, 211-240) | `acts/pantheon_act_data.gd`; `rules/wrath.gd` **Wrath of the Gods**: every 9 s (6 s in waves 6-9) two telegraphed circles (the densest knot of the field, the densest undead knot) deal 15% max HP to BOTH armies + the stage's status (stage key `wrath`) | ilion, olympus, underworld | Polyphemus (Shuten-doji's kit), Ares (the General's kit), Cerberus / Achilles (shield and heel, rage), Zeus (colossus), Hades (Reclaiming) | Myrmidon Shade (Hades; `phalanx_thrust`) |
 | IX the Inferno (`inferno`, 241-270) | `acts/inferno_act_data.gd`; `rules/temptation.gd` **Temptation**: every 10 s the strongest undead (two in waves 6-9) are kissed and charmed 4 s through `CombatResolver.charm()` | burning_gate, silk_palace, pandemonium | the Gatekeeper, Naamah (and Agrat), the Fallen Seraph General / Moloch, Lilith (demon form), the Morning Star (the Beast) | Succubus (Lilith; `allure`), Archfiend (the Morning Star; `hellfire_cleave`) |
 | X the Celestial Host (`host`, 271-300) | `acts/host_act_data.gd`; `rules/hallowed_light.gd` **Hallowed Light**: every 7 s (5 s in waves 6-9) a shaft 80 px wide warns 1.2 s, then sweeps the arena at 50 px/s; an undead inside deals x0.6; waves 6-9 add bands along the front (columns) to the bands across the depth (rows) | silver_stair, wheel_of_thrones, empyrean | the Cherub of the Gate, the Dominion of the Spheres, the Herald of the Seventh Trumpet / Seraiel, the Throne, the Voice | Bound Ophan (the Voice; `orbit_roll`) -> Throne of Bones (Turning Bones) |
+| XV the Turning Year (`wild`, 421-450) | `acts/wild_act_data.gd`; `rules/turning_year.gd` **the Turning Year**: the season turns every 10 s (7 s in waves 6-9; stage key `season`: the Fae Court holds Summer, the World-Tree turns twice as fast): Spring thickets root an undead (`rooted`) until allies cut it free, Summer hastes the enemy (`rally`), Autumn raises every 3rd fallen foe as a Sprout, Winter chills the undead; `force_season()` / `claim()` for the kits | greenwood, fae_court, world_tree | the Huntsman, the Winter Prince, the Gardener of Roots / the Stag King, the Summer Queen, the Green Mother (the Turning, the Burial `buried`, the Last Claim: real act rules borrowed 7 s each) | Ossuary Oak (the Green Mother; `root_lash`) -> World-Root Warden (Heartwood) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
@@ -273,7 +274,7 @@ hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
 `shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire), `norse/` (einherjar;
 Act VII reuses shared traits), `pantheon/`
 (glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah), `host/` (lunge, cherub, herald;
-`HostMoves.lane()` / `band()`, a still shaft drawn through the `shaft` event).
+`HostMoves.lane()` / `band()`, a still shaft drawn through the `shaft` event); Act XV reuses shared traits (statuses `rooted`, `buried`).
 **Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
 seconds) -> bool` is the one path (the unit's `side` flips and flips back via
 `sim.later()`; never a boss / miniboss or a side's last unit; status

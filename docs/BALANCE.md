@@ -143,6 +143,28 @@ The rule dims about 8-9% of undead hits (`act rules: light_hits / undead_hits`
 The `act10` board (a Throne of Bones and a Bound Ophan in the bonds board)
 clears the Empyrean at k 0.7 on seeds 1-2 (Bound Ophan ~2 rolls a fight).
 
+## Act XV: stage gates (DECISIONS A15-1 .. A15-4)
+
+Same probe at the act's real waves (`--act=wild --wave-from=421 / 431 / 441
+--waves=10 --board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3; mb / boss =
+result and the boss's HP left):
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Greenwood (421) | reg 7-8, mb W, Stag King L 86-94% | reg 8, Stag King L 0% / 33% / 22% | all W |
+| Fae Court (431) | reg 8, mb W, Summer Queen L 51-63% | reg 8, Queen W / L 13% / W | all W |
+| World-Tree (441) | reg 4-6, mb W, Green Mother L 78-94% | reg 7-8, Green Mother L 34-85% | reg 8, Green Mother W / W / L 17% (1150 HP; at 1250 HP W on one seed) |
+
+At k 1.2 the Green Mother falls on all three seeds. Reading: the Act X shape
+(minibosses fall where their regulars fall; each boss is a gate a little above
+them; the Green Mother, the campaign's last boss, is the hardest, two seeds of
+three at k 1, as the Voice). The Fae Court's endless Summer (one turn a fight,
+two with the Winter Prince) is gentler than the turning stages. Rule counters
+at the World-Tree k 1 seed 1: turns 40, thickets 17 (12 cut free), sprouts 15,
+claims 2. The `act15` board (a World-Root Warden and an Ossuary Oak in the
+bonds board) reaches the Green Mother at k 0.7 and times out at 37% / 6%
+(seeds 1-2; Ossuary Oak 8-13 lashes over the stage).
+
 ## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
 
 All three branches merged (Acts II-III, Acts IV-V, the Part I systems): the

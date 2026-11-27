@@ -79,7 +79,7 @@ battle view only reads it.
 ```bash
 godot --headless --import
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno] [--repeat=R]
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10|act15] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host|wild] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -106,7 +106,11 @@ boards field the act-unlocked classes. Act X (the Celestial Host, DECISIONS
 A10): `--act=host --wave-from=291 --waves=10 --board=act10 --board-mult=5e8`
 (the Empyrean and the Voice; the `act10` board fields a Bound Ophan and a
 Throne of Bones); watch it with `--view-act=host --view-wave=300
---view-board=act10 --view-mult=5e8`.
+--view-board=act10 --view-mult=5e8`. Act XV (the Turning Year, the campaign's
+finale, DECISIONS A15): `--act=wild --wave-from=441 --waves=10 --board=act15
+--board-mult=5.6e12` (the World-Tree and the Green Mother's Last Claim; the
+`act15` board fields an Ossuary Oak and a World-Root Warden); watch it with
+`--view-act=wild --view-wave=450 --view-board=act15 --view-mult=8e12`.
 
 ### Baseline (seed 1, default board, 10 waves)
 
