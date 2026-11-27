@@ -130,3 +130,37 @@ final balance pass rather than tuned here: the FIRST descent stalls at 49-59
 (GDD: 60-80; Crow and Marrec wall it, as before the merge), and descents 7-11
 plateau at Paragon / Kage (120-130) for several Reckonings. No balance row
 was changed in the integration (no J balance rows).
+
+## Prestige II: Lichdom cycles (DECISIONS L1-L9)
+
+`--autotest --bot --descents=40 --seed=1 --lichdom` (this branch has Acts I-V
+only: waves 1-150, then the campaign wraps to Act I with the curve still
+climbing; Acts VI+ were not in the worktree). The bot Reckons as before (60
+fights without a new best, or Auto-Reckon once bought), takes the Lichdom
+after 2 descents without a new cycle best, buys automation cheapest-affordable
+in `BOT_AUTOMATION` order. Masteries count from descent 1 (+5% per level).
+
+| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
+|---|---|---|---|---|---|---|
+| 1 | 13 | 19.7 | 169 | 3 | 3 | auto-level, auto-equip, formation memory |
+| 2 | 6 | 7.1 | 179 | 3 | 6 | auto-shop |
+| 3 | 6 | 7.5 | 229 | 4 | 10 | Auto-Reckon |
+| 4 | 10 | 5.1 | 287 | 5 | 15 | - |
+| 5 | 5 | 2.9 | 349 | 6 | 21 | - |
+
+Reading against GDD §9.1 / §13.1: the first Lichdom takes ~20 sim hours of
+continuous 1x play (13 descents; wave 150 first falls in descent 10), i.e.
+2-5 days at 4-10 h of play a day; offline time pays Bone only, so idle days
+stretch it. The second cycle is clearly faster (7 h, 6 descents) and goes
+further; later cycles keep shortening without running away (with a cubic
+Phylactery formula, tried first, cycle 5 paid 324 Phylacteries and every
+descent hit the 800-fight cap: rejected, L1). Auto-Reckon "at the peak" makes
+descents ~0.5 h from cycle 3 on (its minimum time; Soul Ash per hour still
+climbs). Masteries lift the first descent from 49 to 69 (GDD target 60-80).
+Untested: the Lichdom pace with Acts VI-XV in the campaign (waves past 150
+are wrapped Act I laps here), Last Claim depth (the bot never enters it), the
+automation prices against a human's choices.
+
+Oath trials at their data (fixed): Hardened Faith 8/10 waves, Purge the
+Unholy 8/10 (both lost: hard), Vengeful Dead, Blunted Bones, Tide and Blade
+5/5 (won).

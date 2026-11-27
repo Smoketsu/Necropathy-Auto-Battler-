@@ -9,6 +9,9 @@
 ##   RunState.new_run()    start_wave(), vanguard(), free_rolls()
 ##   Prestige              ash_mult()     Offline   offline_cap_s()   the view   watch_8x()
 ##   Descent.begin()       soul_gain() (Dark Tithe)   Sigils.pin()  reliquary()   Loadout  relic_slots()
+##   Prestige II           phylactery_mult() (inside unit_hp_mult / unit_dmg_mult / bone_mult),
+##                         mastery_mult(kind) (Descent.sim_board()), the Last Claim record (ash_mult());
+##                         on_fight() also records masteries, the Lichdom cycle best and the Last Claim depth.
 ## The Commander / relic / ultimate picks have their own reader next to it,
 ## `loadout` (LoadoutModifiers, the Part I systems), built from the same state.
 ## Live: it reads its MetaState on every call, so an Ossuary purchase counts at

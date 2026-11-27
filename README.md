@@ -169,7 +169,20 @@ Profane Oath. The multi-descent bot's table and the tuning are in
 `docs/BALANCE.md` ("Part I integrated"). Baselines (integration, DECISIONS
 J1-J4): 2 descents seed 1 49 / 89 checksum=1289905111 (the CI run); 20
 descents seed 1 checksum=194584430, seed 2 3951360043, seed 3 1575725106
-(wave 150 first cleared in descent 13 / 16 / 12).
+(wave 150 first cleared in descent 13 / 16 / 12). Since masteries (DECISIONS
+L8) the multi-descent bot earns a mastery once a class reaches level 25:
+2 descents seed 1 now 69 / 89 checksum=2776258960 (the 20-descent checksums
+above are superseded; single-descent and fixed-board baselines unchanged).
+
+### Prestige II and endgame (logic only, milestone 5 systems)
+
+```bash
+godot --headless -- --autotest --bot --descents=40 --seed=1 --lichdom   # Lichdom cycles with automation
+```
+Lichdom (Phylacteries), automation, masteries, skip-farm (`FarmSkip`), the
+Last Claim, Oath trials and achievements; checked by `--meta-check`
+(EndgameCheck). API in CLAUDE.md "Prestige II and endgame API"; the bot's
+cycle table in `docs/BALANCE.md` ("Prestige II").
 
 ### Part I systems (logic only, milestone 4)
 
