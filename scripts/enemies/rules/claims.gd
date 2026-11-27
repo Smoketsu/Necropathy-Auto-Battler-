@@ -51,8 +51,7 @@ func on_kill(sim: BattleSim, src: BattleUnit, dst: BattleUnit, _area: bool) -> v
 		sim.pending -= 1
 		if sim.done:
 			return
-		var idx := sim.units.size() + sim._spawns.size()  # The thrall's id once it joins (spawns join in order).
-		sim.spawn(BattleUnit.ENEMY, String(args.get("thrall_kind", "eye_thrall")), at, mult, float(args.get("life_s", 15.0)))
+		var idx := sim.spawn(BattleUnit.ENEMY, String(args.get("thrall_kind", "eye_thrall")), at, mult, float(args.get("life_s", 15.0)))  # The thrall's id once it joins.
 		count("claimed", 1.0)
 		if sim.record_events:
 			sim.emit({"type": "fx", "src": -1, "id": "tide_splash", "pos": at, "size": 48.0})

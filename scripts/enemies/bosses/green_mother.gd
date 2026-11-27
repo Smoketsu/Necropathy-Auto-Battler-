@@ -17,8 +17,8 @@
 ##                    Wrath, Temptation — is shifted to start now). While it holds
 ##                    this kit steps it every tick, and the Turning Year forwards
 ##                    its hit / on_dealt / on_kill hooks to it (claim()); she takes
-##                    x claim_mult damage (incoming()). Without the Turning Year as
-##                    the fight's rule only its step runs (DECISIONS A15-2).
+##                    x claim_mult damage (incoming()). The Turning Year is found as
+##                    the fight's rule or its part in a Last Claim pair (_year()).
 ## kit_args: turn_r_tiles, turn_tele_s, turn_mult, turn_status_s, turn_statuses
 ## (4 status ids), turn_hold_s; burials ([per phase]), burial_r_tiles,
 ## burial_tele_s, burial_mult, burial_s; call ([[kind, count], ...]), call_tele_s,
@@ -45,7 +45,7 @@ func start(sim: BattleSim, u: BattleUnit, id: String) -> bool:
 			var r := float(a.get("turn_r_tiles", 3.2)) * BoardData.TILE_PX  # Radius (px).
 			if in_circle(sim, u, u.pos, r).is_empty():
 				return false
-			var yr := sim.rule if sim.rule != null and sim.rule.has_method("force_season") else null  # The Turning Year.
+			var yr := _year(sim)  # The Turning Year.
 			var s := (int(yr.get("season")) + 1) % 4 if yr != null else (int(u.vars["season"]) + 1) % 4  # The season she turns to.
 			u.vars["season"] = s
 			var tele := float(a.get("turn_tele_s", 1.2))  # Wind-up (s).
@@ -113,8 +113,8 @@ func step(sim: BattleSim, u: BattleUnit) -> void:
 		r.set("_next", sim.tick + int(r.get("_next")))
 	u.vars["claim"] = r
 	u.vars["claim_end"] = sim.tick + ticks(float(u.kit_args.get("claim_s", 7.0)))
-	if sim.rule != null and sim.rule.has_method("claim"):
-		sim.rule.call("claim", r)
+	if _year(sim) != null:
+		_year(sim).call("claim", r)
 	pose(sim, u, 1, 0.8)
 	if sim.record_events:
 		var rule_name := String(Campaign.act_row(act_id).get("rule", "")).get_slice(":", 0)  # The borrowed rule's name.
@@ -122,12 +122,17 @@ func step(sim: BattleSim, u: BattleUnit) -> void:
 		sim.emit({"type": "fx", "src": u.id, "id": "abyssal_burst", "pos": u.pos, "size": 180.0})
 
 
+## The fight's Turning Year rule (alone or in a Last Claim pair), or null.
+static func _year(sim: BattleSim) -> ActRule:
+	return ActRule.find(sim, "force_season")
+
+
 ## The claim that held ends: the rule is given back.
 func _end_claim(sim: BattleSim, u: BattleUnit) -> void:
 	u.vars["claim"] = null
 	u.vars["claim_next"] = sim.tick + ticks(float(u.kit_args.get("claim_gap_s", 1.5)))
-	if sim.rule != null and sim.rule.has_method("claim"):
-		sim.rule.call("claim", null)
+	if _year(sim) != null:
+		_year(sim).call("claim", null)
 
 
 func incoming(_sim: BattleSim, u: BattleUnit, _src: BattleUnit, amount: float) -> float:

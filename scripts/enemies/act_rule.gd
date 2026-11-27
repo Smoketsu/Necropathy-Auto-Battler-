@@ -53,6 +53,19 @@ static func for_fight(sim: BattleSim, p_act: String) -> ActRule:
 	return r
 
 
+## The fight's rule that has method `method` (sim.rule itself, or its part in a
+## Last Claim pair, rules/claim_pair.gd "parts"); null when none has it. The one
+## way a kit reaches its own act's rule (the Turning Year's force_season / claim).
+static func find(sim: BattleSim, method: String) -> ActRule:
+	if sim.rule == null:
+		return null
+	var rules: Array = sim.rule.get("parts") if "parts" in sim.rule else [sim.rule]
+	for r: Variant in rules:
+		if (r as ActRule).has_method(method):
+			return r
+	return null
+
+
 ## True in the waves of "the act's rule at full strength" (GDD §7.1: 6-9).
 func full_strength() -> bool:
 	return wave_in_stage >= CampaignData.RULE_FULL_FROM and wave_in_stage <= CampaignData.RULE_FULL_TO

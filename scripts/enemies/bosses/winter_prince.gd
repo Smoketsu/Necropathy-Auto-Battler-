@@ -14,11 +14,11 @@ func start(sim: BattleSim, u: BattleUnit, id: String) -> bool:
 	var a := u.kit_args  # His numbers.
 	match id:
 		"winter":
-			if sim.rule == null or not sim.rule.has_method("force_season") or int(u.vars.get("wintered", 0)) > 0:
+			if ActRule.find(sim, "force_season") == null or int(u.vars.get("wintered", 0)) > 0:
 				return false
 			u.vars["wintered"] = 1
 			pose(sim, u, 1, 0.8)
-			sim.rule.call("force_season", sim, 3, float(a.get("winter_s", 20.0)))
+			ActRule.find(sim, "force_season").call("force_season", sim, 3, float(a.get("winter_s", 20.0)))
 			if sim.record_events:
 				sim.emit({"type": "fx", "src": u.id, "id": "frost_nova", "pos": u.pos, "size": 160.0})
 			return true
