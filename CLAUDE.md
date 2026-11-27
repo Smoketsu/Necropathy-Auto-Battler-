@@ -71,11 +71,11 @@ tools/determinism_check.sh                               # 100 identical runs (R
 xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/f.png --quit-after 300
 ```
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
-`--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu),
+`--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
-court / city / shogunate; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / norse / dynasty; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -209,7 +209,8 @@ FRESH instance per fight (`sim.rule`, made by `ActRule.for_fight()` from
 (before the enemies are built: hold some back, count them in `sim.pending`,
 bring them in with `sim.later()` / `spawn()`), `setup(sim)`, `step(sim)` (after
 the kits), `hit(sim, src, dst, amount) -> float` (ONE resolver factor after the
-crit), `on_dealt(sim, src, dst, amount, dot)` (after a hit lands),
+crit), `on_dealt(sim, src, dst, amount, dot)` (after a hit lands), `on_kill(sim,
+src, dst, area)` (after that hit killed; Rebirth),
 `full_strength()` (waves 6-9), `count(key, n)` / `report()` (the autotest's
 `act rules:` line). `BattleSim.new(..., wave, act := "")` ("" = the wave's act
 in campaign order). Act traits in `scripts/enemies/traits/<act>/`, kits in
@@ -249,7 +250,7 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## Part I campaign: Acts I-V (waves 1-150; DECISIONS C1-C15, A2-A5, J1-J4)
+## The campaign so far: Acts I-VII (waves 1-210; DECISIONS C1-C15, A2-A7, J1-J4)
 
 | Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
 |---|---|---|---|---|
@@ -258,14 +259,16 @@ the seed-1 checksum must not move.
 | III the Sanguine Court (`court`, 61-90) | `acts/court_act_data.gd`; `rules/bloodfeast.gd` **Bloodfeast**: an enemy's damaging blow heals it 15% of what landed (30% in waves 6-9) | ravensmoor, witchwood, castle_sanguis | Old Greymane, the Bog Mother, the Chiropteran King / Vargr, Isolde Vane, Queen Carmilla and the Elder | Blood Spawn (Carmilla; `bloodthirst`) |
 | IV the Last Line (`city`, 91-120) | `acts/city_act_data.gd`; `rules/escalation.gd` **the escalation clock**: the stage's next tiers called as reinforcements (stage key `calls`; 1 call, 2 in waves 6-9) | skid_row, fort_kessler, liberty_heights | Big Sal, the Mammoth, Atlas / Don Marrow, General Harrow, Paragon | Fallen Hero (Paragon; `hero_slam`) |
 | V the Shogunate (`shogunate`, 121-150) | `acts/shogunate_act_data.gd`; `rules/draw.gd` **The Draw**: the first enemy hit of a fight is an iai cut x3 (three in waves 6-9) | province, kurogane, sun_road | Shuten-doji, the General of the Left, the Kirin / Kage, Shogun Kurogane, Amaterasu | Bound Oni (Amaterasu; `kanabo`) |
+| VI the Hall of the Slain (`norse`, 151-180) | `acts/norse_act_data.gd`; `rules/berserkergang.gd` **Berserkergang**: an enemy at or below 50% HP (75% in waves 6-9; rows `berserk_always` from the start) rages, status `berserk` | barrow_fields, valgard, vigrid | the Barrow-Wight, the Einherjar Champion, the Fire-Giant of the South / Hrimgar, Sigrun, Odin with Fenrir | Draugr Thane (Odin; `frost_cleave`) |
+| VII the Necropolis Dynasty (`dynasty`, 181-210) | `acts/dynasty_act_data.gd`; `rules/rebirth.gd` **Rebirth**: a `rebirth` row (every fodder / elite in waves 6-9) killed by a non-area blow rises once at 50% after 2.5 s | necropolis, lioness_temple, two_truths | the Sand Colossus, the Lion Warden, the Devourer's Whelp / Anubis, Sekhmet, Osiris and Ammit | Ushabti Sentinel (Osiris; `stone_reform`) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
 is read by `Unlocks.met()` (units through `Unlocks.open()`, Commanders and
 ultimates through `Loadout`). Traits by act: `corsair/` (powder_keg, lunge,
 hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
-`shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire). Statuses
-`cover`, `power_armour`; view events `draw` {src, from, to}, `rule` {src,
+`shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire), `norse/` (einherjar;
+Act VII reuses shared traits). Statuses `cover`, `power_armour`, `berserk`, `holmgang`; view events `draw` {src, from, to}, `rule` {src,
 text}. Each stage has its own floor (`STAGES.floor`), drawn by the battle view
 through its one `_set_floor(sim)` (the main screen's board too).
 
@@ -490,6 +493,10 @@ Built:
   and 15 bosses on BossKit (telegraphs, phases, strike poses), the four act
   rules on one `ActRule` mechanism, the 12 base classes and 6 act-unlocked
   classes with their Rites, 7 kinships and 14 Bonds (Synergies).
+- Part II's first acts (A6-A7): Acts VI-VII, waves 151-210 (then the campaign
+  wraps), with Berserkergang and Rebirth, six minibosses and six bosses, the
+  Draugr Thane and Ushabti Sentinel and the evolutions of all eight act classes
+  so far but the Fallen Hero and Bound Oni.
 - The run layer (DECISIONS R1-R11, I1-I4): RunState, Shop, Merge, Descent,
   Bone, class and Necromancer levels, Farm mode / push, the bot and the money
   self-check.

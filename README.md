@@ -36,8 +36,8 @@ Open the project and press Play: a fresh descent starts on the main screen.
   arrows + Enter and a gamepad (D-pad + A, X reroll, Y lock, hold B sell, Start
   pause, RB speed, LB fight).
 
-The campaign (Part I, waves 1-150, then it wraps to Act I with the growth
-curve still climbing): Act I the Crimson Covenant (waves 1-30: the Desecrated
+The campaign (Part I, waves 1-150, and Part II's first two acts, waves 151-210;
+then it wraps to Act I with the growth curve still climbing): Act I the Crimson Covenant (waves 1-30: the Desecrated
 Graveyard, the Crimson March, the Sanctum; Sir Alaric, Marshal Vael,
 Seraphine), Act II the Black Tide (31-60; **Boarding**: part of each wave lands
 on your flank after 5 s; Captain Crow, Admiral Marrec, Captain Vandermere),
@@ -45,11 +45,17 @@ Act III the Sanguine Court (61-90; **Bloodfeast**: enemies heal on hit; Vargr,
 Isolde Vane, Queen Carmilla and the Elder), Act IV the Last Line (91-120; **the
 escalation clock**: the city calls reinforcements by tier; Don Marrow, General
 Harrow, Paragon), Act V the Shogunate (121-150; **The Draw**: the first enemy
-hit of a fight is an iai cut x3; Kage, Shogun Kurogane, Amaterasu). Each stage
+hit of a fight is an iai cut x3; Kage, Shogun Kurogane, Amaterasu), Act VI the
+Hall of the Slain (151-180; **Berserkergang**: wounded enemies rage and hit
+harder; Hrimgar, Sigrun, Odin with Fenrir, who swallows the wounded), Act VII
+the Necropolis Dynasty (181-210; **Rebirth**: the fallen rise once unless an
+area blow burns their Name; Anubis, Sekhmet, Osiris and Ammit). Each stage
 has its own floor, enemy table and miniboss. Act-unlocked classes: Powder
 Wraith (Vandermere), Blood Spawn (Carmilla), Fallen Seraph (Seraphine),
-Fallen Hero (Paragon), Bound Oni (Amaterasu), Bone Golem (Warriors' 10,000
-kills). Part I systems: a 3-star unit holding its paired sigil evolves (gold
+Fallen Hero (Paragon), Bound Oni (Amaterasu), Draugr Thane (Odin), Ushabti
+Sentinel (Osiris), Bone Golem (Warriors' 10,000 kills); all but the Fallen Hero
+and Bound Oni evolve (Magazine Lord, Nosferatu, Ossuary Titan, Seraph of Ruin,
+Barrow King, Eternal Guard). Part I systems: a 3-star unit holding its paired sigil evolves (gold
 ring, costs 2 Army Cap); bosses drop sigils; Commanders, ultimates and relics
 are chosen between descents (logic; their panels come next).
 
@@ -68,7 +74,7 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -77,13 +83,15 @@ damage dealt by each side, Rites cast), a summary, a checksum of every
 wave's final state, the board's kinships and bonds, Rites by class and one
 line per miniboss / boss (phases reached, specials cast, result) and the act
 rules' counters (`act rules: boarders=N blood_healed=X escalation_calls=N
-reinforcements=N draw_cuts=N`, "none" in Act I). It never touches `user://`.
+reinforcements=N draw_cuts=N berserk=N reborn=N names_burned=N`, "none" in Act I). It never touches `user://`.
 Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --board-mult=4` (Crow), `--wave-from=90 --waves=1 --seed=2 --board=bonds
 --board-mult=150` (Carmilla and the Elder), `--wave-from=110 --waves=1
 --board=bonds --board-mult=1500` (Harrow), `--wave-from=150 --waves=1
---board=bonds --board-mult=15000` (Amaterasu); the `unlocks` and `acts45`
-boards field the act-unlocked classes.
+--board=bonds --board-mult=15000` (Amaterasu), `--wave-from=180 --waves=1
+--board=bonds --board-mult=120000` (Odin and Fenrir), `--wave-from=210 --waves=1
+--board=bonds --board-mult=700000` (Osiris and Ammit); the `unlocks`, `acts45`
+and `acts67` boards field the act-unlocked classes.
 
 ### Baseline (seed 1, default board, 10 waves)
 
@@ -107,7 +115,8 @@ The screen check runs the real screen headless: scripted actions (buy, drag,
 tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
 a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
-Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=164606550`.
+Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=3371753483` (164606550 before
+Acts VI-VII's six sigils shifted the seeded sigil picks, DECISIONS A7-5).
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
 `acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
@@ -151,11 +160,12 @@ the best wave every 50 fights, the Part I line (evolutions, sigils) and a
 checksum. Baselines, 300 fights (campaign order, Part I systems on):
 
 ```
-seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@119 40@144 50@228 60@277 wall=wave 50 checksum=590774958
-seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@84 40@130 50@212 60@252 wall=wave 40 checksum=3145873921
+seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@107 40@126 50@224 60@285 wall=wave 50 checksum=3794910779
+seed 2: best_wave=69 boss_first_clears=10@38 20@61 30@81 40@132 50@225 60@261 wall=wave 40 checksum=1624666051
 ```
-(Re-recorded at the integration of Acts II-V and the Part I systems, DECISIONS
-J1-J4; before it: 3900164943 / 1763683398 on the systems branch.)
+(Re-recorded with Acts VI-VII, DECISIONS A7-5: six new sigils shift every
+seeded sigil pick; before: 590774958 / 3145873921 at the Part I integration,
+3900164943 / 1763683398 on the systems branch.)
 
 ### Meta layer (logic only, milestone 3)
 
@@ -233,7 +243,7 @@ autotest checksum is unchanged (no Commander, ultimate or sigil by default).
 
 ## Known limits
 
-- Part I (Acts I-V, waves 1-150) exists; past 150 the campaign wraps to Act I.
+- Acts I-VII (waves 1-210) exist; past 210 the campaign wraps to Act I.
   The portrait (phone) layout is not built.
 - Sigils, Commanders, ultimates and relics have no screen panels yet (logic,
   bots and checks only); the main screen shows evolved units, sigil drops and

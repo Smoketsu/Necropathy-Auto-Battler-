@@ -65,6 +65,8 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		sim.rule.on_dealt(sim, src, dst, absorbed + lost, dot)
 	if dst.hp <= 0.0:
 		kill(sim, dst, src)
+		if sim.rule != null and not dst.alive:  # The act's rule (Rebirth lays a Name).
+			sim.rule.on_kill(sim, src, dst, area)
 	if src != null and not dot and dst.alive:
 		var hs: Array = src.row.get("hit_status", [])  # [status, seconds, power].
 		if not hs.is_empty():

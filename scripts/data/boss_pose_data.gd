@@ -27,4 +27,12 @@ const POSES: Dictionary = {
 	"bosses/kage": {3: "strike"},  # TUNING (not in GDD) Gravewatch: mid-slash lunge (also her shadow strike)
 	"bosses/shogun": {3: "duel"},  # TUNING (not in GDD) Gravewatch: the low iai stance, blade drawn (every cut)
 	"bosses/amaterasu": {1: "mirror", 3: "mirror"},  # TUNING (not in GDD) Gravewatch: the mirror raised (her beams and blows; DECISIONS Z9 there)
+	"norse/hrimgar": {3: "strike"},  # TUNING (not in GDD) Gravewatch: swinging his greatsword in a heavy diagonal chop
+	"norse/sigrun": {3: "strike"},  # TUNING (not in GDD) Gravewatch: thrusting her spear forward in a lunge
+	"norse/odin": {3: "strike"},  # TUNING (not in GDD) Gravewatch: thrusting Gungnir forward in a lunge
+	"norse/fenrir": {3: "strike"},  # TUNING (not in GDD) Gravewatch: lunging with jaws wide open, one paw raked forward
+	"dynasty/anubis": {3: "strike"},  # TUNING (not in GDD) Gravewatch: swinging his weapon in a hard downward strike
+	"dynasty/sekhmet": {3: "strike"},  # TUNING (not in GDD) Gravewatch: slashing forward with a clawed hand
+	"dynasty/osiris": {3: "strike"},  # TUNING (not in GDD) Gravewatch: seated on his throne, leaning forward
+	"dynasty/ammit": {3: "strike"},  # TUNING (not in GDD) Gravewatch: lunging with jaws wide open in a snapping bite
 }

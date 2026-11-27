@@ -130,3 +130,29 @@ final balance pass rather than tuned here: the FIRST descent stalls at 49-59
 (GDD: 60-80; Crow and Marrec wall it, as before the merge), and descents 7-11
 plateau at Paragon / Kage (120-130) for several Reckonings. No balance row
 was changed in the integration (no J balance rows).
+
+## Acts VI-VII: stage gates (DECISIONS A6-4, A7-4)
+
+Same probe as Acts IV-V (`--wave-from=W --waves=10 --board=bonds
+--board-mult=1.07^(W-1) x k`, seeds 1-3; "reg" = regular waves won of 8, then
+the miniboss / boss result, boss HP left when lost). Odin's line counts Fenrir
+with him (both must fall).
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Barrow Fields (151) | reg 7-8, mb W, Hrimgar L 23-67% | reg 8, Hrimgar W / L 5% / W | all W |
+| Valgard (161) | reg 8, mb W, Sigrun L 60-89% | reg 8, Sigrun L 19% / W / L 35% | all W |
+| Vigrid (171) | reg 7-8, mb W, Odin L 73-85% | reg 8, Odin W / L 69% / L 71% | reg 8, Odin W / W / L 33% |
+| Necropolis of Sand (181) | reg 8, mb W, Anubis T 43% / W / T 0% | all W | all W |
+| Temple of the Lioness (191) | reg 6-8, mb W, Sekhmet L 26-47% | all W | all W |
+| Hall of Two Truths (201) | reg 7-8, mb W, Osiris L 64-94% | reg 8, Osiris L 4-19% | all W |
+
+Reading: as in Acts IV-V every miniboss falls wherever its stage's regulars
+fall, and every boss is a gate a little above its regulars that falls by k 1;
+Odin with Fenrir, the Act VI finale, falls on two seeds of three at k 1 (as
+Paragon does), Osiris, the Act VII finale, on all three. Fixes from the first
+probe: Odin 1000 -> 880 HP and Fenrir 520 / 13 -> 300 / 11 with a gentler
+swallow (he walled k 1 on two seeds), Anubis 960 -> 1040 HP (he fell at k 0.5).
+The regular waves of both acts are a little easier than Act V's at k 0.5;
+left for the final balance pass. The multi-descent bot was not re-run past
+wave 150 for these acts (its descents first reach 150 after 12-16 Reckonings).

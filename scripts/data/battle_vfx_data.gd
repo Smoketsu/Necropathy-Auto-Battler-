@@ -154,7 +154,7 @@ const DEATH_TIME: float = 0.5  # TUNING (not in GDD)
 # --- Act I content: statuses, bosses, telegraphs (DECISIONS C11) ---------------------------
 
 ## Status marks in priority order: the first active one tints the body and shows its icon.
-const STATUS_ORDER: Array[String] = ["freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally"]  # TUNING (not in GDD)
+const STATUS_ORDER: Array[String] = ["freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally", "berserk", "holmgang"]  # TUNING (not in GDD)
 ## Status -> body tint (components above 1 brighten; Gravewatch TdVfxData.STATUS_TINT).
 const STATUS_TINT: Dictionary = {
 	"freeze": Color(0.55, 0.85, 1.6),  # TUNING (not in GDD) clearly iced
@@ -169,6 +169,8 @@ const STATUS_TINT: Dictionary = {
 	"sun_ward": Color(1.2, 1.15, 0.9),  # TUNING (not in GDD)
 	"frenzy": Color(1.3, 0.95, 0.85),  # TUNING (not in GDD)
 	"rally": Color(1.15, 1.0, 0.9),  # TUNING (not in GDD)
+	"berserk": Color(1.45, 0.7, 0.6),  # TUNING (not in GDD) Act VI Berserkergang: blood-red rage
+	"holmgang": Color(1.3, 1.15, 0.75),  # TUNING (not in GDD) Sigrun in the duel: gold
 }
 ## Status -> icon index in td/vfx_status.png (Gravewatch's 7 icons: burning, rot,
 ## cursed, slowed, frozen, weakened, charmed). A status missing here shows no icon.

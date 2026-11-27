@@ -102,6 +102,21 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
 		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
 	],  # TUNING (not in GDD)
+	# Acts VI-VII's classes (Draugr Thane, Ushabti Sentinel) on the front with the Part I act classes.
+	"acts67": [
+		{"kind": "draugr_thane", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "ushabti_sentinel", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "bone_golem", "cell": Vector2i(3, 0), "stars": 2, "mult": 1.8},
+		{"kind": "ushabti_sentinel", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "draugr_thane", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "blood_spawn", "cell": Vector2i(2, 1), "stars": 2, "mult": 1.8},
+		{"kind": "powder_wraith", "cell": Vector2i(4, 1), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "fallen_seraph", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "mage", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "archer", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "mender", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+	],  # TUNING (not in GDD)
 	# Five base classes, eight units: a three-Warrior front, casters behind.
 	"default": [
 		{"kind": "warrior", "cell": Vector2i(2, 0)},

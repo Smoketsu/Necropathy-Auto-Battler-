@@ -189,6 +189,61 @@ const HEIGHTS: Dictionary = {
 	"player/carrion_lord": 52.0,  # TUNING (not in GDD) Necropathy art pass size
 	"player/plague_scholar": 48.0,  # TUNING (not in GDD) Necropathy art pass size
 	"player/barrow_warden": 59.0,  # TUNING (not in GDD) Necropathy art pass size
+	# Acts VI-VII (the Hall of the Slain, the Necropolis Dynasty) and the Part I evolutions: heights copied from Gravewatch.
+	"norse/barrow_wight": 56.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/berserker": 50.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/draugr": 42.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/draugr_female": 42.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/einherjar": 46.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/einherjar_champion": 60.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/fenrir": 80.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/fenrir_strike": 85.0,  # TUNING (not in GDD) boss attack pose (strike: lunging forward with jaws wide open to bite and one front paw raked forward; BossPoseData 3): body as tall as the still; the pose sets the height
+	"norse/fire_giant": 80.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/frost_giant": 72.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/hrimgar": 88.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/hrimgar_strike": 79.0,  # TUNING (not in GDD) boss attack pose (strike: swinging his greatsword in a heavy diagonal chop; BossPoseData 3): body as tall as the still; the pose sets the height
+	"norse/odin": 72.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/odin_strike": 56.0,  # TUNING (not in GDD) boss attack pose (strike: thrusting his spear Gungnir forward in a lunge; BossPoseData 3): body as tall as the still; the pose sets the height
+	"norse/raider": 40.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/raven": 18.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/seer": 46.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/shield_maiden": 44.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/sigrun": 80.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/sigrun_strike": 57.0,  # TUNING (not in GDD) boss attack pose (strike: thrusting her spear forward in a lunge; BossPoseData 3): body as tall as the still; the pose sets the height
+	"norse/skald": 44.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/valkyrie": 52.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"norse/wolf_of_the_wastes": 26.0,  # TUNING (not in GDD) Hall of the Slain art, on-screen height in px
+	"dynasty/ammit": 44.0,  # TUNING (not in GDD) boss, a monster: crocodile jaws, lion front, hippo rump (about 76 wide)
+	"dynasty/ammit_strike": 52.0,  # TUNING (not in GDD) boss attack pose (strike: lunging forward with jaws wide open in a snapping bite; BossPoseData 3): body as tall as the still; the pose sets the height
+	"dynasty/anubis": 90.0,  # TUNING (not in GDD) boss, male god: jackal head, crook staff (about 56 wide)
+	"dynasty/anubis_strike": 89.0,  # TUNING (not in GDD) boss attack pose (strike: swinging his weapon in a hard downward strike; BossPoseData 3): body as tall as the still; the pose sets the height
+	"dynasty/bastet_hunter": 44.0,  # TUNING (not in GDD) Dynasty elite, female (figure redesign): black cat mask, twin daggers; bust rig, idle strip (about 28 wide)
+	"dynasty/canopic_jar": 30.0,  # TUNING (not in GDD) Dynasty structure: a sandstone jar with a jackal-head lid (no walk strip) (about 18 wide)
+	"dynasty/crocodile_warden": 50.0,  # TUNING (not in GDD) Dynasty heavy, male: crocodile head, rising from sand (about 36 wide)
+	"dynasty/devourers_whelp": 36.0,  # TUNING (not in GDD) Hall of Two Truths miniboss, a creature: crocodile head, lion body, hippo rump (about 60 wide)
+	"dynasty/embalmer": 44.0,  # TUNING (not in GDD) Dynasty support, female (figure redesign): white wrap, a jar; bust rig, idle strip (about 22 wide)
+	"dynasty/heka_priest": 46.0,  # TUNING (not in GDD) Dynasty support, male: leopard-skin sash, a glowing gold glyph staff (about 36 wide)
+	"dynasty/jackal_warrior": 48.0,  # TUNING (not in GDD) Dynasty elite, male: jackal head, spear (about 30 wide)
+	"dynasty/khopesh_guard": 46.0,  # TUNING (not in GDD) Dynasty soldier, male: striped headcloth and a khopesh (about 28 wide)
+	"dynasty/lion_warden": 80.0,  # TUNING (not in GDD) Necropolis / Temple miniboss, male: a stone lion-headed warrior with a slab shield (about 60 wide)
+	"dynasty/mummy": 40.0,  # TUNING (not in GDD) Dynasty fodder, male: a wrapped shambler (about 30 wide)
+	"dynasty/mummy_female": 40.0,  # TUNING (not in GDD) Dynasty fodder, female (figure redesign, wrappings cover chest and hips): a faster walker; bust rig, idle strip (about 24 wide)
+	"dynasty/nile_archer": 44.0,  # TUNING (not in GDD) Dynasty ranged, female (figure redesign): linen dress, bow; bust rig, idle strip (about 32 wide)
+	"dynasty/osiris": 96.0,  # TUNING (not in GDD) boss, male god seated on his throne (still only, no strip) (about 46 wide)
+	"dynasty/osiris_strike": 84.0,  # TUNING (not in GDD) boss attack pose (strike: staying seated on his throne but leaning forward; BossPoseData 3): body as tall as the still; the pose sets the height
+	"dynasty/sand_colossus": 84.0,  # TUNING (not in GDD) Dynasty miniboss kind: a huge sandstone statue king (about 44 wide)
+	"dynasty/scarab_swarm": 38.0,  # TUNING (not in GDD) Dynasty fodder swarm, creatures: a lapis-blue scarab cluster (about 34 wide)
+	"dynasty/sekhmet": 92.0,  # TUNING (not in GDD) boss, female goddess (figure redesign): lioness head and sun disc, red gown; bust rig, idle strip (about 52 wide)
+	"dynasty/sekhmet_strike": 73.0,  # TUNING (not in GDD) boss attack pose (strike: slashing forward with a clawed hand or blade; BossPoseData 3): body as tall as the still; the pose sets the height
+	"dynasty/ushabti_statue": 46.0,  # TUNING (not in GDD) Dynasty heavy, a stone servant statue (no sex) (about 20 wide)
+	"summons/draugr_thane": 54.0,  # TUNING (not in GDD) Hall of the Slain art (the finale summon class; moved from norse/ by the Vigrid stage agent: summons draw from summons/), on-screen height in px
+	"summons/barrow_king": 62.0,  # TUNING (not in GDD) Hall of the Slain art (its evolution; moved from norse/), on-screen height in px
+	"summons/ushabti_sentinel": 46.0,  # TUNING (not in GDD) summon class, the necromancer's stone servant (no sex) (about 20 wide)
+	"summons/eternal_guard": 58.0,  # TUNING (not in GDD) its evolution: a taller gold-trimmed stone guardian (about 32 wide)
+	"summons/magazine_lord": 52.0,  # TUNING (not in GDD) a MAGAZINE LORD, undead skeleton; walk strip
+	"summons/nosferatu": 52.0,  # TUNING (not in GDD) its evolution, taller
+	"summons/ossuary_titan": 104.0,  # TUNING (not in GDD) its evolution, the tallest summon (Bone Colossus 100); the crowned huge-skull torso (108 wide)
+	"summons/ruin_seraph": 60.0,  # TUNING (not in GDD) ART_BIBLE manifest size (body ~52, the thorn halo above)
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.
