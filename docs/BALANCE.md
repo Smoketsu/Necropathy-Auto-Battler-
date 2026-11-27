@@ -73,3 +73,29 @@ fourth descent's Reckoning can come early (seed 1 d4 stopped at 89 after a
 Open: only Act I exists, so every wall past wave 30 is a re-lapped Act I
 boss; Head Start, Legion of Bone and the Oath are barely bought by the bot's
 cheapest-first policy at these Soul Ash amounts and are untested for balance.
+
+## Acts IV-V: stage gates (DECISIONS A4-4, A5-2)
+
+A bot descent does not reach waves 91-150 yet (Acts II-III are not merged, and
+the bot walls at 60-100), so each stage is probed alone at its real waves with
+the `bonds` board (12 classes at 2 stars) scaled to the stage's growth:
+`--act=ID --wave-from=W --waves=10 --board=bonds --board-mult=1.07^(W-1) x k`,
+seeds 1-3. "reg" = regular waves won (of 8), then the miniboss / boss result
+(boss HP left when lost). Act I in the same frame for reference.
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Graveyard (1) | reg 8, mb W, Alaric L 29% / W | all W | all W |
+| Sanctum (21) | reg 8, mb W, Seraphine L 60-87% | reg 8, Seraphine L 59% / W / L 14% | all W |
+| Skid Row (91) | reg 8, mb W, Don Marrow L 15-29% | all W | all W |
+| Fort Kessler (101) | reg 6-8, mb W, Harrow L 63-82% | reg 7-8, Harrow L 6-19% | all W |
+| Liberty Heights (111) | reg 4-6, mb W, Paragon L 59-96% | reg 7-8, Paragon L 37-91% | reg 8, Paragon L 58% / W / L 7% |
+| Burning Province (121) | reg 8, mb W, Kage L 47-82% | all W | all W |
+| Castle Kurogane (131) | reg 7-8, mb W, Shogun L 56-98% | reg 8, Shogun W / L 34% / L 26% | all W |
+| Road to the Sun (141) | reg 6-7, mb W, Amaterasu L 7-56% | reg 7-8, Amaterasu W | all W |
+
+Reading: every miniboss falls wherever its stage's regular waves fall (as Act
+I's do); every boss is a gate a little above its regulars and falls by k 1
+(Paragon, the act finale, on two seeds of three: the hardest, like Seraphine is
+Act I's). Before the fixes Liberty Heights' waves 6-9 fielded 5-6 tanks (the
+tank was a rule kind) and walled at k 0.7 with Paragon at 1000 HP.

@@ -78,6 +78,20 @@ Profane Oath. The multi-descent bot's table and the tuning are in
 `docs/BALANCE.md`. Baselines, 3 descents: seed 1 best waves 59 / 89 / 99
 checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
 
+### Acts IV-V (the Last Line, the Shogunate)
+
+```bash
+godot --headless -- --autotest --act=city --wave-from=91 --waves=30 --board=acts45 --board-mult=300
+godot --headless -- --autotest --act=shogunate --wave-from=121 --waves=30 --board=acts45 --board-mult=3000
+godot -- --view-board=acts45 --view-act=shogunate --view-wave=20   # look at Shogun Kurogane
+```
+Each act is one data file (`scripts/data/acts/`), its own rule (`scripts/enemies/rules/`:
+the escalation clock's reinforcement calls; The Draw's iai cuts), three stages
+with their own floors and enemy tables, three minibosses, three bosses with
+phases and strike poses, and one unlockable class (Fallen Hero by Paragon,
+Bound Oni by Amaterasu). The autotest adds an `act rule:` line. Stage gates:
+`docs/BALANCE.md` "Acts IV-V".
+
 ## Tree
 
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,
@@ -101,7 +115,8 @@ checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
 
 - The shop, bench, stars, levels and Bone exist as logic only (no screen yet);
   saves, offline, Reckoning and the Ossuary exist as logic only too (no menus
-  yet). Only Act I's three stages exist.
+  yet). Acts I, IV and V exist; IV and V join the campaign order once
+  Acts II-III do (until then `--act=city|shogunate` plays them).
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web export preset and shell are copied from Gravewatch but the Web build
