@@ -33,6 +33,9 @@ signal menu_requested
 signal ossuary_requested
 ## See menu_requested.
 signal reckon_requested
+## Emitted after a change worth saving at once outside a fight result: a sigil equipped / taken off /
+## bought / pinned (an evolution is permanent and discovers its recipe; DECISIONS W4). The Shell saves.
+signal save_requested
 
 ## The descent on screen (null until start()).
 var s: RunState = null
@@ -80,6 +83,9 @@ var sigils: SigilPanel = null
 var sel_sigil: String = ""
 ## Act-rule banner texts already shown this fight (each once per fight).
 var _rule_seen: Dictionary = {}
+## --autoplay=N (or the Web page's ?ot_flags=--autoplay=N): RunBot plays the REAL save fast until the next fight
+## is wave N, then hands the screen back (a browser test of a long descent; saves stay on). 0 = off.
+var autoplay_to: int = 0
 ## Announcements received from the battle view (the screen check counts them).
 var _announced: int = 0
 ## The phone's thumb column (null off a phone; hidden when the spare width is too small).
@@ -118,6 +124,17 @@ var _paused_before_menu: bool = false
 var unit_card_hooks: Array[Callable] = []
 
 
+## The launch flags: the command line, plus on the Web build the page's ?ot_flags=a,b (only --autoplay is read from it).
+static func launch_flags() -> PackedStringArray:
+	var out := OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		var q := String(JavaScriptBridge.eval("new URLSearchParams(location.search).get('ot_flags') || ''", true))
+		for f: String in q.split(",", false):
+			if f.begins_with("--autoplay="):
+				out.append(f)
+	return out
+
+
 ## The seed of a launched run: --seed=N when given (bot / check runs), else the clock (a played run).
 static func launch_seed() -> int:
 	for a: String in OS.get_cmdline_user_args():
@@ -131,8 +148,12 @@ func _ready() -> void:
 	size = ScreenData.LAYOUT
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add_actions()
-	for a: String in OS.get_cmdline_user_args():
-		if a == "--screen-check" or a.begins_with("--screen-check="):
+	for a: String in launch_flags():
+		if a.begins_with("--autoplay="):
+			autoplay_to = int(a.get_slice("=", 1))
+			bot = true
+			fast = true
+		elif a == "--screen-check" or a.begins_with("--screen-check="):
 			check = true
 			if a.contains("="):
 				_check_target = maxi(1, int(a.get_slice("=", 1)))
@@ -304,6 +325,13 @@ func _process(delta: float) -> void:
 	v.speed = speeds()[speed_index]
 	v.turbo = ScreenData.CHECK_TICKS_PER_FRAME if check or fast else 0
 	v.running = fighting() and not paused
+	if autoplay_to > 0 and s.wave >= autoplay_to and not fighting():
+		autoplay_to = 0  # Hand the screen back: the player plays on from here.
+		bot = false
+		fast = false
+		s.march_on = false
+		_countdown = -1.0
+		_changed(false)
 	if paused or fighting():
 		return
 	var dt := 1.0e6 if check or fast else delta * speeds()[speed_index]  # Pause time passed (view s).
@@ -673,6 +701,7 @@ func act_equip(uid: int, id: String) -> String:
 				Sfx.play("purchase")
 			_changed()
 			_announce_evos(evos)
+			save_requested.emit()
 			return ""
 	_changed(false)
 	return _refuse(r)
@@ -688,6 +717,7 @@ func act_unequip(uid: int, id: String) -> String:
 	top.banner(String(ScreenData.PART1_WORDS["unequipped"]) % String(SigilData.SIGILS[id]["name"]), ScreenData.SOUL)
 	Sfx.play("ui_tick")
 	_changed()
+	save_requested.emit()
 	return ""
 
 
@@ -709,6 +739,7 @@ func act_buy_sigil() -> String:
 		return _refuse(r)
 	Sfx.play("purchase")
 	_changed(false)
+	save_requested.emit()
 	return ""
 
 
@@ -721,7 +752,7 @@ func act_pin(id: String) -> String:
 	if m != null and m.pinned_sigil != "":
 		top.banner(String(ScreenData.PART1_WORDS["pinned"]), ScreenData.GOLD)
 	Sfx.play("ui_tick")
-	fight_applied.emit(s)  # The pin lives on the MetaState: save it now.
+	save_requested.emit()  # The pin lives on the MetaState: save it now.
 	_changed(false)
 	return ""
 
@@ -729,6 +760,8 @@ func act_pin(id: String) -> String:
 ## Detail card of sigil `id` (held by `uid`, -1 = inventory / offer): its effect, global, pinned, and its
 ## evolution recipes once discovered (Evolutions.known(); never before).
 func show_sigil_detail(id: String, rect: Rect2, _uid: int) -> void:
+	if menu_open:  # A menu covers the screen: focus moving under it shows nothing.
+		return
 	if dragging >= 0 or not SigilData.SIGILS.has(id):
 		return
 	var row: Dictionary = SigilData.SIGILS[id]
@@ -789,6 +822,8 @@ func hide_detail() -> void:
 
 ## Detail card of owned unit `uid` beside `rect` (hidden for -1).
 func show_unit_detail(uid: int, rect: Rect2) -> void:
+	if menu_open:  # A menu covers the screen: focus moving under it shows nothing.
+		return
 	var u := s.unit(uid) if s != null else {}
 	if u.is_empty() or dragging >= 0:
 		hide_detail()
@@ -814,6 +849,8 @@ func show_unit_detail(uid: int, rect: Rect2) -> void:
 
 ## Detail card of shop offer `i`.
 func show_offer_detail(i: int, rect: Rect2) -> void:
+	if menu_open:  # A menu covers the screen: focus moving under it shows nothing.
+		return
 	var kind := String(s.offers[i]) if s != null and i < s.offers.size() else ""
 	if kind == "" or dragging >= 0:
 		hide_detail()
@@ -825,6 +862,8 @@ func show_offer_detail(i: int, rect: Rect2) -> void:
 
 ## Detail card of the Necromancer Level button: Army Cap and shop odds now and after.
 func show_level_detail(rect: Rect2) -> void:
+	if menu_open:  # A menu covers the screen: focus moving under it shows nothing.
+		return
 	var lines: Array = ["Army Cap %d" % s.army_cap(), "Odds %s" % _odds_text(s.necro_level)]
 	if s.necro_level_cost() >= 0:
 		lines.append("Next: Cap %d, odds %s" % [s.army_cap() + 1, _odds_text(s.necro_level + 1)])
@@ -833,6 +872,8 @@ func show_level_detail(rect: Rect2) -> void:
 
 ## Detail card with free text (tracker hints): gold title when `on`.
 func show_text_detail(title: String, on: bool, lines: Array, rect: Rect2) -> void:
+	if menu_open:  # A menu covers the screen: focus moving under it shows nothing.
+		return
 	if dragging >= 0:
 		return
 	detail.show_lines(title, ScreenData.GOLD if on else UiTheme.TEXT, lines, rect)
@@ -966,6 +1007,8 @@ func _add_actions() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.is_pressed() and detail != null and detail.visible:
+		_hide_after_tap.call_deferred()  # Touch has no hover-out: a tap that shows no new card clears it.
 	if s == null or check or menu_open or not (event is InputEventKey or event is InputEventJoypadButton):
 		return
 	var done := true  # The event was a hotkey (consumed).
@@ -1009,6 +1052,12 @@ func _input(event: InputEvent) -> void:
 				done = true
 	if done:
 		get_viewport().set_input_as_handled()
+
+
+## After a tap (end of its frame): hides the detail card unless this frame showed it (the tap's own card).
+func _hide_after_tap() -> void:
+	if detail.shown_frame != Engine.get_process_frames():
+		hide_detail()
 
 
 ## The unit S / held B sells: the selection, else the unit in the focused slot.

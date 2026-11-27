@@ -134,6 +134,11 @@ const SCRIPTS: Dictionary = {
 		["shot", "p1_loadout"],
 		["click", "button:Relics"], ["wait", 0.5],
 		["shot", "p1_relics"],
+		["press", KEY_ESCAPE], ["wait", 0.8], ["press", KEY_ESCAPE], ["wait", 0.8],
+		["click", "menu"], ["wait", 0.8], ["click", "button:Codex"], ["wait", 0.8],
+		["shot", "p1_codex"],
+		["click", "button:Evolutions"], ["wait", 0.5],
+		["shot", "p1_codex_evolutions"],
 		["quit"],
 	],
 	# The rail's Reckon button and its confirm dialog (Cancel focused)

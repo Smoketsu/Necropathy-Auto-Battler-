@@ -112,7 +112,8 @@ scripts/run/      evolutions.gd, sigils.gd, part1_check.gd (Part I checks, in --
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
                   class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo),
-                  touch_rail; shell.gd (Shell: save, menus), title_menu, ossuary_screen, settings_screen, offline_card
+                  touch_rail, commander_panel, sigil_panel, sprite_portrait; shell.gd (Shell: save, menus),
+                  title_menu, ossuary_screen, loadout_screen, codex_screen, settings_screen, offline_card
 scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), unit_sprite.gd, battle_vfx.gd
 scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS), campaign_data,
                   shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
@@ -372,6 +373,15 @@ replaced); `act_fight()` begins the real sim with `record_events` and the view
 steps it, emitting `fight_done`. Numbers on screen go through `NumFmt.short()`.
 Hotkeys are `ScreenData.ACTIONS` (added to the InputMap at startup, handled in
 `MainScreen._input`); chips via `InputHints.attach(button, action)`.
+Part I panels (DECISIONS W1-W8): `CommanderPanel` in `BossRail.commander_box`
+(Soul meter from `current_sim()`, `act_ult()` -> `sim.cast_ultimate()`,
+`act_auto_ult()`; `auto_ult()` / `forced_auto()`), `SigilPanel` as the
+`ClassPanel`'s "sigils" tab (`act_equip / act_unequip / drop_sigil /
+act_buy_sigil / act_pin / pick_sigil`, all through `Sigils`; `_announce_evos()`
+plays the evolution moment), act-rule banners from `BattleView.announce`,
+`save_requested` (the Shell saves after sigil changes), `SpritePortrait` (a
+still or a silhouette). Layout numbers / words in `ScreenData` ("Part I
+panels", `PART1_WORDS`) and `MenuData` (Loadout, Codex).
 
 **Add a panel:** a new script in `scripts/screen/` with `build(screen)` and
 `refresh()` (read `screen.s`, call `screen.act_*()`), its rect in `ScreenData`,
@@ -399,10 +409,12 @@ quit / focus loss / Web page hide. It answers MainScreen's `menu_requested`,
 with Back + chip, ornate panel that shrinks to fit, hint strip, `tab_row()`,
 `button()`); destructive actions go through `ConfirmDialog.ask()` (Cancel
 focused); motion through `UiMotion` (instant under --autotest / Reduce motion).
-`shell.between` = between descents (pickers live; Descend rebuilds the untouched
-descent). Words and sizes in `MenuData`. Device options: the `Settings`
-autoload (`set_option(key, value)`). Hooks for later screens: `BossRail.commander_box`,
-`MainScreen.unit_card_hooks`, `OssuaryScreen.before_descent_box`. Web build:
+`shell.between` = between descents (pickers live; Descend, the Loadout's Back or
+the first applied fight end it). Words and sizes in `MenuData`. Device options: the `Settings`
+autoload (`set_option(key, value)`; `auto_ult`). Screens: TitleMenu, OssuaryScreen
+(Loadout button; `before_descent_box` shows the picks), LoadoutScreen (Commander /
+ultimate / relics through `Loadout`), CodexScreen (read from the data tables),
+SettingsScreen, OfflineCard. Hook still free: `MainScreen.unit_card_hooks`. Web build:
 README "Web build"; Playwright drives it (taps map layout px through the
 centred layout; the phone TouchRail adds 140 px).
 ## Part I systems API (milestone 4, logic only; DECISIONS S1-S14)
@@ -490,7 +502,9 @@ Built:
   ring), sigil drops and the cost-based Army Cap. The Web build exports and
   plays in Chromium (CI artifact `OssuaryTactics-web`).
 
-Next: the sigil / Commander / relic / ultimate panels on the hooks (DECISIONS
-V9); Part II's acts (one data file + rule each); balance (docs/BALANCE.md
+- Part I on the main screen (W1-W8): the Commander box, sigils, Loadout,
+  Codex, act-rule banners; checked in Chromium at 1280 x 720 and 844 x 390.
+
+Next: Part II's acts (one data file + rule each); balance (docs/BALANCE.md
 "Part I integrated": the bot's first descent stalls at 49-59, below the GDD's
 60-80; wave 150 first falls in descent 12-16).

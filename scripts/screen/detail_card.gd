@@ -9,6 +9,8 @@ extends PanelContainer
 var _title: Label = null
 ## Body lines.
 var _body: VBoxContainer = null
+## Engine process frame of the last show_lines() (a tap on touch keeps a card shown in its own frame; MainScreen._hide_after_tap()).
+var shown_frame: int = -1
 
 
 func _init() -> void:
@@ -30,6 +32,7 @@ func _init() -> void:
 
 ## Shows `title` (in `colour`) and `lines` beside `anchor` (global rect).
 func show_lines(title: String, colour: Color, lines: Array, anchor: Rect2) -> void:
+	shown_frame = Engine.get_process_frames()
 	_title.text = title
 	_title.add_theme_color_override("font_color", colour)
 	for c in _body.get_children():

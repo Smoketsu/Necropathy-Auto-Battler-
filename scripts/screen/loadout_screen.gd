@@ -65,7 +65,7 @@ func _refresh() -> void:
 	mark_tabs(_tabs, tab)
 	set_ash(shell.meta.soul_ash)
 	for c in _grid.get_children():
-		_grid.remove_child(c)
+		(c as Control).visible = false  # Freed at the frame's end: the pressed button may sit in it (DECISIONS W8).
 		c.queue_free()
 	var m := shell.meta
 	match tab:

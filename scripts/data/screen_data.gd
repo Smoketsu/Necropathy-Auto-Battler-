@@ -276,7 +276,7 @@ const RULE_COLOUR: Color = Color(0.78, 0.66, 1.0)  # TUNING (not in GDD)
 const PART1_WORDS: Dictionary = {
 	"levels": "Levels", "sigils": "Sigils", "buy": "Buy", "pin": "Pin", "unpin": "Unpin", "cast": "Cast", "auto": "Auto",
 	"no_commander": "No Commander", "pick_hint": "Pick one in the Ossuary", "no_ultimate": "No ultimate",
-	"pick_unit": "Select a unit for its slots", "no_sigils": "No sigils yet: bosses drop them",
+	"pick_unit": "Select a unit for its slots", "no_sigils": "Inventory empty: bosses drop sigils",
 	"offer": "Shop sigil", "evolved": "Evolved: %s", "equipped": "%s on %s", "unequipped": "%s back",
 	"not_full": "Soul meter not full", "between": "Only in a fight", "pinned": "Pinned through the Reckoning",
 	"global": "Global sigil", "evolves": "With %s: %s at 3 stars", "slots": "Sigils %d/%d", "ready": "%s ready",

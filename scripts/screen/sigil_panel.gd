@@ -185,12 +185,17 @@ func chip(k: String, n: int) -> Control:
 	return chips[n] if n >= 0 and n < chips.size() else null
 
 
+## Frees chip `c` at the frame's end, hidden now (never removed mid-event: the tapped chip may be it).
+static func _free(c: Node) -> void:
+	(c as Control).visible = false
+	c.queue_free()
+
+
 ## Re-reads the selected unit, the offer and the inventory.
 func refresh() -> void:
 	var s := screen.s
 	for c in _held.get_children():
-		_held.remove_child(c)
-		c.queue_free()
+		_free(c)
 	var u := s.unit(screen.selected) if screen.selected >= 0 else {}
 	if u.is_empty():
 		_unit_label.text = String(ScreenData.PART1_WORDS["pick_unit"])
@@ -211,8 +216,7 @@ func refresh() -> void:
 		ShopPanel._afford(buy_button, p <= s.bone)
 	for c in _inv.get_children():
 		if c is SigilChip:
-			_inv.remove_child(c)
-			c.queue_free()
+			_free(c)
 	var ids: Array = s.sigils.duplicate()
 	ids.sort_custom(func(a: String, b: String) -> bool: return SigilData.ORDER.find(a) < SigilData.ORDER.find(b))
 	for id: String in ids:

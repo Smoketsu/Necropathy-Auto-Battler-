@@ -61,6 +61,7 @@ func _ready() -> void:
 		if screen.s.fights > 0:
 			between = false  # The descent has begun: the pickers lock (DECISIONS V2, W2).
 		save())
+	screen.save_requested.connect(save)
 	screen.menu_requested.connect(open_title.bind(false))
 	screen.ossuary_requested.connect(open_ossuary)
 	screen.reckon_requested.connect(ask_reckon)

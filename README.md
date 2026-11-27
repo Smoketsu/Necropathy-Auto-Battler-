@@ -180,6 +180,32 @@ line; `--run-check` / `--meta-check` cover them; the battle view previews them
 with `--view-evolve --view-commander=ID --view-ultimate=ID`. The fixed-board
 autotest checksum is unchanged (no Commander, ultimate or sigil by default).
 
+### Part I on the main screen (DECISIONS W1-W8)
+
+- Right rail: the next boss (long names wrap or drop a tier, full name as a
+  tooltip; hover / tap the portrait for the act's rule), Reckon + Ossuary, and
+  the Commander box: portrait and name (hover: perk, aura, ultimate), the
+  ultimate's state, the Soul meter, Cast (U / pad left stick) and Auto (also
+  in Settings; farm, the bot and the checks always auto-cast).
+- Class panel tabs Levels / Sigils: the selected unit's slots, the Act IV+
+  shop sigil (Buy), the inventory. Equip by drag, tap a sigil then a unit, or
+  keys / pad; tap a held sigil to take it off; Pin with the Reliquary. An
+  evolution by sigil shows its name in gold with a short flourish. Recipes
+  appear only once discovered.
+- Act rules banner in the top bar (escalation calls, Boarding, The Draw,
+  ultimates); hover / tap the wave label for the act's rule.
+- Loadout (Ossuary → Loadout, and Continue on a fresh descent with no
+  Commander): Commander, ultimate, relics (buy with Soul Ash, slot them);
+  picks only between descents. Codex (title / pause menu): units, evolutions,
+  Commanders, records.
+- `--screen-check` also equips / unequips / evolves by sigil, buys the shop
+  sigil, fits every boss name in the rail, casts manually through the screen
+  and matches a headless cast at the same tick (`screen: part1 cast_tick=...`),
+  and with the Shell picks a Commander and an ultimate and buys and slots a
+  relic. Demo: `--screen-demo=part1`. Web test hook:
+  `index.html?ot_flags=--autoplay=11` (the bot plays the real save fast to wave
+  11, then hands it back).
+
 ## Tree
 
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,
