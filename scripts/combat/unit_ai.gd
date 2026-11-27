@@ -28,12 +28,19 @@ static func in_reach(a: BattleUnit, b: BattleUnit) -> bool:
 ## Targeting score of foe `e` for unit `u` (higher = better; Necropathy GDD §27):
 ## closeness + class preference + missing HP - overkill (damage in flight
 ## already covers its HP).
-static func score(_sim: BattleSim, u: BattleUnit, e: BattleUnit) -> float:
+static func score(sim: BattleSim, u: BattleUnit, e: BattleUnit) -> float:
 	var close := 1.0 - clampf(u.pos.distance_to(e.pos) / CombatData.TARGET_NORM_PX, 0.0, 1.0)  # 0..1.
 	var pref := float((u.row.get("prefers", {}) as Dictionary).get(e.role, 0.0))  # 0..1.
 	var finish := 1.0 - e.hp / e.max_hp  # 0..1.
 	var doomed := 1.0 if e.hp + e.barrier - e.incoming <= 0.0 else 0.0  # Overkill reservation.
-	return close * CombatData.W_DIST + pref * CombatData.W_ROLE + finish * CombatData.W_FINISH - doomed * CombatData.W_OVERKILL
+	return close * CombatData.W_DIST + pref * CombatData.W_ROLE + finish * CombatData.W_FINISH - doomed * CombatData.W_OVERKILL \
+			+ Synergies.aim_bonus(sim, u, e)
+
+
+## Points `u` at `t` now and commits it (Pack Hunt's prey, a dash's victim).
+static func force_target(u: BattleUnit, t: BattleUnit) -> void:
+	u.target = t
+	u.target_hold = 0
 
 
 ## Picks or keeps `u`'s target. A committed unit (held < COMMIT_TICKS) keeps a
@@ -107,7 +114,7 @@ static func act(sim: BattleSim, u: BattleUnit) -> void:
 		_attack(sim, u, u.target)
 		acted = true
 	if acted:
-		var iv := maxf(u.interval * CombatResolver.status_mult(sim, u, "attack"), CombatData.MIN_INTERVAL_S)  # Interval now (s).
+		var iv := maxf(u.interval * CombatResolver.status_mult(sim, u, "attack") * u.syn_rate, CombatData.MIN_INTERVAL_S)  # Interval now (s).
 		u.cooldown = maxi(1, roundi(iv * float(CombatData.TICK_RATE)))
 		u.act_tick = sim.tick
 		Rites.charge(u, CombatData.RITE_ON_ATTACK)
@@ -125,6 +132,8 @@ static func _attack(sim: BattleSim, u: BattleUnit, t: BattleUnit) -> void:
 			if sim.record_events:
 				sim.emit({"type": "melee", "src": u.id, "dst": t.id})
 			CombatResolver.damage(sim, u, t, u.damage)
+	if u.kit != null:
+		u.kit.on_attack(sim, u, t)
 
 
 ## Turns `u` toward `t` (view facing only).

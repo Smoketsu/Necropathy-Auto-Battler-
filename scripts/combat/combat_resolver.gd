@@ -7,32 +7,40 @@
 ## battle replays exactly.
 ##
 ## Damage order (damage()): base amount
-##   x attacker's "dmg_out" statuses x row "undead_mult" (undead targets)
-##   x crit (sim.rng; CombatData.BASE_CRIT + row "crit")
-##   x target's "dmg_in" statuses
+##   x attacker's "dmg_out" statuses x attacker's synergy damage (syn_dmg)
+##   x row "undead_mult" (undead targets)
+##   x the Bond mark bonus (Synergies.hit_mult(): one per hit, the highest, half on bosses)
+##   x crit (sim.rng; CombatData.BASE_CRIT + row "crit"; not on DoTs)
+##   x target's "dmg_in" statuses x target's synergy guard (Synergies.guard_mult())
+##   x target's trait / kit (EnemyTrait.incoming(): a frontal shield)
 ##   x (1 - armour)
-##   -> barrier absorbs first -> HP -> Rite charge -> kill at 0.
+##   -> barrier absorbs first -> HP -> Rite charge -> on-hit rules (row
+##   "hit_status", Synergies.on_hit()) -> kill at 0.
 ## A later rule (kinship, Bond, act rule) adds ONE factor here, in this order.
 class_name CombatResolver
 extends RefCounted
 
 
 ## Deals `amount` of damage from `src` (may be null: no attacker, no crit) to
-## `dst`. `area` marks splash / Rite area hits (for later armour-vs-area rules
-## and the view). Returns the damage that reached barrier + HP.
-static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float, area: bool = false) -> float:
+## `dst`. `area` marks splash / Rite area hits (for the view and the on-hit
+## rules); `dot` marks a bleed pulse (no crit, no on-hit rules). Returns the
+## damage that reached barrier + HP.
+static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float, area: bool = false, dot: bool = false) -> float:
 	if dst == null or not dst.alive or amount <= 0.0:
 		return 0.0
 	var dmg := amount  # Running damage (HP).
 	var crit := false  # Rolled a crit.
-	if src != null:
-		dmg *= status_mult(sim, src, "dmg_out")
+	if src != null and not dot:
+		dmg *= status_mult(sim, src, "dmg_out") * src.syn_dmg
 		if dst.undead:
 			dmg *= float(src.row.get("undead_mult", 1.0))
+		dmg *= Synergies.hit_mult(sim, src, dst)
 		crit = sim.rng.randf() < CombatData.BASE_CRIT + float(src.row.get("crit", 0.0))
 		if crit:
 			dmg *= CombatData.CRIT_MULT
-	dmg *= status_mult(sim, dst, "dmg_in")
+	dmg *= status_mult(sim, dst, "dmg_in") * Synergies.guard_mult(sim, dst)
+	if dst.kit != null:
+		dmg = dst.kit.incoming(sim, dst, src, dmg)
 	dmg *= 1.0 - clampf(dst.armour, 0.0, CombatData.ARMOUR_CAP)
 	var absorbed := minf(dst.barrier, dmg)  # Taken by the barrier.
 	dst.barrier -= absorbed
@@ -44,17 +52,47 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 	if src != null:
 		src.dealt += absorbed + lost
 	if sim.record_events:
-		sim.emit({"type": "hit", "src": src.id if src != null else -1, "dst": dst.id, "amount": absorbed + lost, "crit": crit, "area": area})
+		sim.emit({"type": "hit", "src": src.id if src != null else -1, "dst": dst.id, "amount": absorbed + lost, "crit": crit, "area": area, "dot": dot})
 	if dst.hp <= 0.0:
 		kill(sim, dst, src)
+	if src != null and not dot and dst.alive:
+		var hs: Array = src.row.get("hit_status", [])  # [status, seconds, power].
+		if not hs.is_empty():
+			apply_status(sim, src, dst, String(hs[0]), float(hs[1]), float(hs[2]))
+		Synergies.on_hit(sim, src, dst, area)
 	return absorbed + lost
 
 
-## Heals `dst` by up to `amount` (capped at max HP). Returns HP restored.
+## Starts a bleed on `dst`: `dps` damage per second for `seconds`, credited to
+## `src`, pulsed every CombatData.DOT_PULSE_TICKS (several bleeds run side by side).
+static func bleed(sim: BattleSim, src: BattleUnit, dst: BattleUnit, dps: float, seconds: float) -> void:
+	if dst == null or not dst.alive or dps <= 0.0:
+		return
+	dst.dots.append([sim.tick + maxi(1, roundi(seconds * float(CombatData.TICK_RATE))), dps, src])
+	apply_status(sim, src, dst, "bleed", seconds)
+
+
+## Pulses every bleed due this tick and drops finished ones (BattleSim.step()).
+static func step_dots(sim: BattleSim) -> void:
+	if sim.tick % CombatData.DOT_PULSE_TICKS != 0:
+		return
+	var pulse := float(CombatData.DOT_PULSE_TICKS) / float(CombatData.TICK_RATE)  # Seconds per pulse.
+	for u: BattleUnit in sim.units:
+		if not u.alive or u.dots.is_empty():
+			continue
+		for i in range(u.dots.size() - 1, -1, -1):
+			if int(u.dots[i][0]) <= sim.tick:
+				u.dots.remove_at(i)
+		for d: Array in u.dots.duplicate():
+			damage(sim, d[2] as BattleUnit, u, float(d[1]) * pulse, false, true)
+
+
+## Heals `dst` by up to `amount` x the healer's heal_mult (Clergy), capped at
+## max HP. Returns HP restored.
 static func heal(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float) -> float:
 	if dst == null or not dst.alive or amount <= 0.0:
 		return 0.0
-	var got := minf(amount, dst.max_hp - dst.hp)  # HP restored.
+	var got := minf(amount * (src.heal_mult if src != null else 1.0), dst.max_hp - dst.hp)  # HP restored.
 	dst.hp += got
 	if src != null:
 		src.healed += got
@@ -64,8 +102,10 @@ static func heal(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float
 
 
 ## Raises `dst`'s barrier to `amount` (the stronger barrier wins, no stacking).
-## Returns the barrier HP actually added.
+## Returns the barrier HP actually added. `amount` is first scaled by
+## Synergies.ward_mult() (Shieldwall of the Damned).
 static func ward(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float) -> float:
+	amount *= Synergies.ward_mult(sim, src, dst)
 	if dst == null or not dst.alive or amount <= dst.barrier:
 		return 0.0
 	var gained := amount - dst.barrier  # Barrier HP added.
@@ -78,8 +118,11 @@ static func ward(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float
 ## Starts or refreshes status `id` (CombatData.STATUSES) on `dst` for
 ## `seconds`, at `power` 0..1. A longer remaining time or a stronger power is
 ## kept (no stacking). Bosses take half the duration of "boss_half" statuses.
+## A harmful status may be ignored by a Constructs guard (Synergies.status_guard()).
 static func apply_status(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: String, seconds: float, power: float = 1.0) -> void:
 	if dst == null or not dst.alive or not CombatData.STATUSES.has(id):
+		return
+	if not bool(CombatData.STATUSES[id].get("buff", false)) and Synergies.status_guard(dst):
 		return
 	var s := seconds  # Duration after the boss rule (s).
 	if bool(CombatData.STATUSES[id].get("boss_half", false)) and String(dst.row.get("rank", "")) == "boss":
@@ -118,15 +161,27 @@ static func has_status(sim: BattleSim, u: BattleUnit, id: String) -> bool:
 	return u.statuses.has(id) and int(u.statuses[id][0]) > sim.tick
 
 
-## Kills `dst` (credited to `src`, which may be null): the one kill path.
+## Extends status `id` on `dst` by `seconds` when it is active (Requiem stretches the Dirge).
+static func extend_status(sim: BattleSim, dst: BattleUnit, id: String, seconds: float) -> void:
+	if has_status(sim, dst, id):
+		dst.statuses[id][0] = int(dst.statuses[id][0]) + maxi(1, roundi(seconds * float(CombatData.TICK_RATE)))
+
+
+## Kills `dst` (credited to `src`, which may be null): the one kill path. A
+## Bone reassembly may stop it (Synergies.prevent_death()); a real death then
+## feeds the kill and death rules (Synergies.on_death()).
 static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 	if not dst.alive:
+		return
+	if Synergies.prevent_death(sim, dst):
 		return
 	dst.alive = false
 	dst.hp = 0.0
 	dst.barrier = 0.0
 	dst.target = null
+	dst.dots.clear()
 	if src != null:
 		src.kills += 1
 	if sim.record_events:
 		sim.emit({"type": "death", "src": src.id if src != null else -1, "dst": dst.id})
+	Synergies.on_death(sim, dst, src)

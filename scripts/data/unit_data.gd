@@ -9,7 +9,7 @@
 ##   sprite   — SpriteData key of the still (its "_walk" strip is found by SpriteBank).
 ##   role     — "frontline" | "skirmisher" | "ranged" | "caster" | "support" | "siege"
 ##              (GDD §3.2); read by class preferences ("prefers") and formations.
-##   kinship  — GDD §4.1 kinship id ("bone", "spirit", "clergy", ...); unused until M2.
+##   kinship  — GDD §4.1 kinship id (SynergyData.KINSHIPS key: "bone", "spirit", "clergy", ...).
 ##   tier     — shop tier 1..5 (GDD §3.1); unused until M2.
 ##   hp       — max HP at level 1, 1 star (HP).
 ##   damage   — damage per hit (HP); a blast deals it to everyone in "splash".
@@ -34,6 +34,17 @@
 ##   rite     — optional: Rite id = file scripts/combat/rites/<id>.gd ("" = none).
 ##   rite_args — optional: that Rite's own numbers (Dictionary; keys documented in the rite file).
 ##   sound    — optional: Sfx id played when the basic attack fires (SoundData.SOUNDS).
+##   hit_status — optional: [status id, seconds, power 0..1] applied by every
+##              damaging basic hit (not DoTs) through CombatResolver (Frost Wraith chill).
+##   unlock   — optional (undead rows): absent = open from the start; {"wave": N}
+##              = opens when the run's best wave reaches N (GDD §3.1; read by the
+##              run layer's shop, never by the sim).
+##   trait    — optional (enemy rows): EnemyTrait id = scripts/enemies/traits/<id>.gd
+##              (a passive: auras, frontal shields, a lash). Its numbers in "trait_args".
+##   trait_args — optional: that trait's numbers (keys documented in the trait file).
+##   kit      — optional (miniboss / boss rows): BossKit id = scripts/enemies/bosses/<id>.gd.
+##   kit_args — optional: that kit's numbers (keys documented in the kit file;
+##              "phases": HP fractions where its phases start, e.g. [0.66, 0.33]).
 class_name UnitData
 extends RefCounted
 
@@ -122,5 +133,102 @@ const UNITS: Dictionary = {
 		"rite": "bulwark",
 		"rite_args": {"barrier": 18.0, "radius_tiles": 3.0},  # TUNING (not in GDD)
 		"sound": "priest_ward",
+	},
+	# ------------------------------------------------ The seven newer base classes (Act I content)
+	# Tier 1 budget ~ Warrior / Archer; tier 2 ~ x1.6; tier 3 ~ x2.5 (GDD §3.4).
+	# Necropathy Bone Hounds: cheap, fast pack beasts; Pack Hunt (a shared prey).
+	"bone_hound": {
+		"name": "Bone Hound", "sprite": "summons/bone_hound", "role": "skirmisher", "kinship": "bone", "tier": 1,
+		"unlock": {"wave": 15},  # GDD §3.1 "Hound at wave 15"
+		"hp": 40.0,  # TUNING (not in GDD) tier 1, lighter than a Warrior
+		"damage": 6.0,  # TUNING (not in GDD)
+		"interval": 0.75,  # TUNING (not in GDD) fast bites (~8 dps like the Warrior)
+		"range": 1.0, "speed": 130.0, "radius": 8.0, "mass": 0.7, "armour": 0.0,  # TUNING (not in GDD) Necropathy hound speed
+		"attack": "melee",
+		"prefers": {"ranged": 0.4, "caster": 0.4, "support": 0.3},  # TUNING (not in GDD) it runs down the back line
+		"rite": "pack_hunt",
+		"rite_args": {"radius_tiles": 6.0, "frenzy_s": 4.0, "bite_mult": 1.5},  # TUNING (not in GDD)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Grave Rogue: dash strike, bleed; prefers the back line.
+	"rogue": {
+		"name": "Grave Rogue", "sprite": "summons/rogue", "role": "skirmisher", "kinship": "champions", "tier": 2,
+		"unlock": {"wave": 20},  # GDD §3.1 "Rogue at wave 20"
+		"hp": 60.0,  # TUNING (not in GDD)
+		"damage": 13.0,  # TUNING (not in GDD)
+		"interval": 1.0,  # TUNING (not in GDD)
+		"range": 1.0, "speed": 120.0, "radius": 9.0, "mass": 0.9, "armour": 0.05,  # TUNING (not in GDD)
+		"attack": "melee", "crit": 0.12,  # TUNING (not in GDD)
+		"prefers": {"caster": 0.7, "support": 0.7, "ranged": 0.5},  # GDD §5.1 "Rogues prefer the back line"
+		"rite": "dash_strike",
+		"rite_args": {"range_tiles": 7.0, "damage_mult": 2.0, "bleed_dps": 5.0, "bleed_s": 4.0},  # TUNING (not in GDD)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Corpse Abomination: a heavy blocker; stomp staggers.
+	"abomination": {
+		"name": "Corpse Abomination", "sprite": "summons/abomination", "role": "frontline", "kinship": "flesh", "tier": 3,
+		"unlock": {"wave": 5},  # TUNING (not in GDD) DECISIONS C3: after the first miniboss
+		"hp": 190.0,  # TUNING (not in GDD) tier 3 tank
+		"damage": 16.0,  # TUNING (not in GDD)
+		"interval": 1.5,  # TUNING (not in GDD)
+		"range": 1.0, "speed": 60.0, "radius": 15.0, "mass": 5.0, "armour": 0.15,  # TUNING (not in GDD)
+		"attack": "melee",
+		"rite": "stomp",
+		"rite_args": {"radius_tiles": 2.0, "damage_mult": 1.5, "stagger_s": 2.5},  # TUNING (not in GDD)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Crypt Gargoyle: airborne swoop onto the back line.
+	"gargoyle": {
+		"name": "Crypt Gargoyle", "sprite": "summons/gargoyle", "role": "skirmisher", "kinship": "constructs", "tier": 3,
+		"unlock": {"wave": 10},  # TUNING (not in GDD) DECISIONS C3: after Sir Alaric
+		"hp": 130.0,  # TUNING (not in GDD)
+		"damage": 17.0,  # TUNING (not in GDD)
+		"interval": 1.2,  # TUNING (not in GDD)
+		"range": 1.0, "speed": 100.0, "radius": 12.0, "mass": 2.0, "armour": 0.25,  # TUNING (not in GDD) stone hide
+		"attack": "melee",
+		"prefers": {"caster": 0.5, "support": 0.5, "ranged": 0.4},  # TUNING (not in GDD)
+		"rite": "swoop",
+		"rite_args": {"radius_tiles": 1.5, "damage_mult": 2.0, "stun_s": 0.6, "swooped_s": 4.0},  # TUNING (not in GDD)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Frost Wraith: chill on every bolt, Deep Freeze.
+	"frost_wraith": {
+		"name": "Frost Wraith", "sprite": "summons/frost_wraith", "role": "caster", "kinship": "spirit", "tier": 3,
+		"unlock": {"wave": 17},  # TUNING (not in GDD) DECISIONS C3
+		"hp": 80.0,  # TUNING (not in GDD)
+		"damage": 14.0,  # TUNING (not in GDD)
+		"interval": 1.5,  # TUNING (not in GDD)
+		"range": 3.5, "speed": 80.0, "radius": 10.0, "mass": 0.8, "armour": 0.0,  # TUNING (not in GDD)
+		"attack": "shot", "shot": "projectiles/frost_bolt", "shot_speed": 320.0,  # TUNING (not in GDD)
+		"hit_status": ["chill", 2.0, 1.0],  # TUNING (not in GDD) Necropathy chill on hit
+		"rite": "deep_freeze",
+		"rite_args": {"radius_tiles": 2.0, "damage_mult": 1.5, "chill_s": 3.0, "freeze_s": 2.0},  # TUNING (not in GDD)
+		"sound": "mage_burst",
+	},
+	# Necropathy Banshee: a floating support caster; Dirge weakens.
+	"banshee": {
+		"name": "Banshee", "sprite": "summons/banshee", "role": "caster", "kinship": "spirit", "tier": 3,
+		"unlock": {"wave": 23},  # TUNING (not in GDD) DECISIONS C3
+		"hp": 85.0,  # TUNING (not in GDD)
+		"damage": 11.0,  # TUNING (not in GDD)
+		"interval": 1.4,  # TUNING (not in GDD)
+		"range": 3.0, "speed": 85.0, "radius": 10.0, "mass": 0.8, "armour": 0.0,  # TUNING (not in GDD)
+		"attack": "shot", "shot": "projectiles/shadow_bolt", "shot_speed": 320.0,  # TUNING (not in GDD)
+		"rite": "dirge",
+		"rite_args": {"radius_tiles": 3.0, "telegraph_s": 0.5, "damage_mult": 1.0, "weaken_s": 5.0, "weaken_power": 1.0},  # TUNING (not in GDD)
+		"sound": "spear_cast",
+	},
+	# Necropathy Corpse Catapult: holds its ground; Bone Barrage (a led, arcing boulder).
+	"corpse_catapult": {
+		"name": "Corpse Catapult", "sprite": "summons/corpse_catapult", "role": "siege", "kinship": "flesh", "tier": 3,
+		"unlock": {"wave": 27},  # TUNING (not in GDD) DECISIONS C3
+		"hp": 100.0,  # TUNING (not in GDD)
+		"damage": 22.0,  # TUNING (not in GDD) a slow, heavy area hit
+		"interval": 3.0,  # TUNING (not in GDD)
+		"range": 6.0, "speed": 45.0, "radius": 13.0, "mass": 3.0, "armour": 0.1,  # TUNING (not in GDD)
+		"attack": "blast", "shot": "projectiles/corpse_boulder", "shot_speed": 220.0, "splash": 1.0,  # TUNING (not in GDD)
+		"rite": "bone_barrage",
+		"rite_args": {"radius_tiles": 1.6, "damage_mult": 2.2, "flight_s": 1.1},  # TUNING (not in GDD)
+		"sound": "mage_burst",
 	},
 }

@@ -12,7 +12,12 @@ Open the project and press Play: a fixed test board (three Skeleton Warriors,
 a Crypt Warder, an Undead Mage, two Skeletal Archers, a Grave Mender) fights
 Covenant formations wave after wave. A win advances the wave, a loss drops
 back one; the next wave starts by itself after 2 s. The button in the top bar
-cycles the watch speed 1x / 2x / 4x.
+cycles the watch speed 1x / 2x / 4x. Act I content (milestone 2): the twelve
+base classes with their Rites, the seven Kinships and fourteen Bonds
+(`scripts/combat/synergies.gd`), Act I's three stages (waves 1-30, then they
+wrap) with their own enemy tables, three minibosses and Sir Alaric, Marshal
+Vael and Grand Inquisitor Seraphine with telegraphed attacks and phases. View
+flags: `-- --view-board=bonds --view-wave=10 --view-seed=1 --view-speed=1`.
 
 Under the hood every fight is a `BattleSim`: both armies are one unit type,
 stepped at a fixed 20 ticks/s, seeded `run_seed ^ wave`, with no nodes, so it
@@ -23,27 +28,34 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--board=default|weak|full] [--act=covenant] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds] [--board-mult=1] [--act=covenant] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
 The autotest prints one line per wave (result, ticks, survivors, enemy count,
-damage dealt by each side, Rites cast), a summary and a checksum of every
-wave's final state. It never touches `user://`.
+damage dealt by each side, Rites cast), a summary, a checksum of every
+wave's final state, the board's kinships and bonds, Rites by class and one
+line per miniboss / boss (phases reached, specials cast, result). It never
+touches `user://`.
 
 ### Baseline (seed 1, default board, 10 waves)
 
 ```
-summary: wins=5 losses=5 timeouts=0 ticks=2370
-checksum=3628673546
+summary: wins=5 losses=5 timeouts=0 ticks=2481
+checksum=1259972472
 ```
+(Act I content changed it from M1's 3628673546: the default board now has the
+Bone and Clergy kinships, and waves follow the stage tables with the opening,
+the miniboss and Alaric.)
 A change that must not affect combat keeps this checksum.
 
 ## Tree
 
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,
   CombatResolver, Rites + `rites/`, SpatialHash).
-- `scripts/enemies/formation_builder.gd`: enemy formations from templates.
+- `scripts/enemies/`: formations (FormationBuilder), the campaign map
+  (Campaign), enemy traits (EnemyTrait + `traits/`) and boss kits (BossKit +
+  `bosses/`).
 - `scripts/run/economy.gd`: growth curves.
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
@@ -55,8 +67,8 @@ A change that must not affect combat keeps this checksum.
 
 ## Known limits
 
-- No shop, bench, stars, levels, Bone, bosses, kinships, Bonds, menus or
-  saves yet (milestones 2-3).
+- No shop, bench, stars, levels, Bone, menus or saves on this branch (the run
+  layer is built in parallel). Only Act I's three stages exist.
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web export preset and shell are copied from Gravewatch but the Web build

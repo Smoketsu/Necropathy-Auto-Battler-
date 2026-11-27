@@ -1,7 +1,7 @@
 ## FormationData: the hand-authored enemy formation templates and how many
 ## enemies each wave of a stage fields (GDD §7.1). A template names ROLES, not
 ## kinds, so one template works for all 15 factions: FormationBuilder fills
-## each slot with a kind of that role from the act's table (EnemyData.ACTS).
+## each slot with a kind of that role from the stage's table (CampaignData.STAGES).
 ## Data only, no logic.
 class_name FormationData
 extends RefCounted
@@ -53,13 +53,12 @@ const TEMPLATES: Dictionary = {
 const ORDER: Array[String] = ["vanguard", "phalanx", "pincer", "artillery", "swarm"]
 
 ## Enemy count range per wave of a stage: wave-in-stage (1..10) -> [min, max].
-## Waves 5 and 10 hold the miniboss / boss in the full game (M2); until then
-## they field the larger count of their neighbours.
+## Waves 5 and 10: escorts / honour guard besides the miniboss / boss.
 const COUNTS: Dictionary = {
 	1: [4, 5], 2: [4, 6], 3: [5, 7], 4: [6, 9],  # GDD §7.1 "Regular formations ... 4–9 units"
-	5: [7, 9],  # GDD §7.1 "Miniboss plus escorts" (M1: no miniboss yet)
+	5: [3, 5],  # GDD §7.1 "Miniboss plus escorts" (escorts: TUNING, DECISIONS C6)
 	6: [7, 9], 7: [8, 11], 8: [9, 12], 9: [10, 14],  # GDD §7.1 "Larger formations, 7–14 units"
-	10: [10, 14],  # GDD §7.1 "Stage boss plus an honour guard" (M1: no boss yet)
+	10: [4, 6],  # GDD §7.1 "Stage boss plus an honour guard" (guard: TUNING, DECISIONS C6)
 }
 ## Largest count any wave asks for (every template must have this many slots).
 const COUNT_MAX: int = 14  # GDD §7.1

@@ -85,6 +85,34 @@ var engaged: bool = false
 var facing: int = 1
 ## Tick of its last basic action or Rite (-1 = none; the view starts lunges from it).
 var act_tick: int = -1
+## Bleeds on it: Array of [until tick (exclusive), damage per second, source BattleUnit or null] (CombatResolver owns it).
+var dots: Array = []
+## Boss pose shown until `pose_until` (BossPoseData: 0 walk, 1 windup / cast, 2 special, 3 strike). Visual only: the sim never reads it.
+var pose: int = 0
+## Tick the current pose ends (exclusive).
+var pose_until: int = 0
+## Its enemy trait or boss kit (EnemyTrait; null = none). Shared instance, from the row's "trait" / "kit".
+var kit: EnemyTrait = null
+## The row's "trait_args" / "kit_args" for `kit`.
+var kit_args: Dictionary = {}
+## Per-unit state of its Rite, trait, kit and synergies (keys documented where they are written:
+## Synergies, BossKit, the Rite and trait files). Fresh every wave.
+var vars: Dictionary = {}
+## Board stars (1..3; GDD §3.3). Bonds need BOND_STARS on both classes. Enemies 1.
+var stars: int = 1
+
+# --- Synergy factors (Synergies.setup(); 1.0 = none) -------------------------------------
+
+## Damage dealt multiplier (kinship damage, Champions' kills, Flesh growth, the Menagerie).
+var syn_dmg: float = 1.0
+## Basic action interval multiplier (< 1 = faster; March of the Deathless, the Unholy Host).
+var syn_rate: float = 1.0
+## Damage taken multiplier (the Unholy Host).
+var syn_guard: float = 1.0
+## Healing done multiplier (Clergy).
+var heal_mult: float = 1.0
+## Rite charge multiplier (Spirit).
+var rite_gain: float = 1.0
 
 # --- Stats for the summary -----------------------------------------------------------------
 

@@ -16,11 +16,12 @@ const DIR: String = "res://scripts/combat/rites/"
 static var _cache: Dictionary = {}
 
 
-## Adds `amount` to `u`'s Rite meter (capped at RITE_MAX). Units without a Rite stay at 0.
+## Adds `amount` x u.rite_gain (Spirit) to `u`'s Rite meter (capped at
+## RITE_MAX). Units without a Rite stay at 0.
 static func charge(u: BattleUnit, amount: float) -> void:
 	if amount <= 0.0 or String(u.row.get("rite", "")) == "":
 		return
-	u.rite = minf(u.rite + amount, CombatData.RITE_MAX)
+	u.rite = minf(u.rite + amount * u.rite_gain, CombatData.RITE_MAX)
 
 
 ## The shared behaviour of Rite `id`, or null when no such file exists.

@@ -39,7 +39,8 @@ never run Godot or git in them):
 4. One path per concern: damage / healing / barriers / statuses / kills ->
    `CombatResolver`; the Rite meter -> `Rites`; targeting / movement / basic
    actions -> `UnitAI`; projectiles -> `BattleSim.fire()`; enemy growth ->
-   `Economy.enemy_scale()`; formations -> `FormationBuilder`.
+   `Economy.enemy_scale()`; formations -> `FormationBuilder`; kinships and
+   Bonds -> `Synergies` (one hook per effect); wave -> stage -> `Campaign`.
 5. Deterministic per seed: the battle's only randomness is `sim.rng` (seeded
    `run_seed ^ wave`), its only clock `sim.tick`; formations use their own
    RNG seeded from `(run_seed, wave)`. No wall clock, instance ids or unseeded
@@ -69,9 +70,13 @@ tools/determinism_check.sh                               # 100 identical runs (R
 # Look at it: Godot renders under xvfb (llvmpipe) and Movie Maker writes PNG frames:
 xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/f.png --quit-after 300
 ```
-Autotest flags: `--seed=N` (1), `--waves=N` (10), `--board=ID`
-(`BoardData.TEST_BOARDS`: default / weak / full), `--act=ID` (`EnemyData.ACTS`),
-`--repeat=R` (play the set R times, exit 1 unless identical). Run at most 4
+Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
+`--wave-from=10 --waves=1` plays Sir Alaric), `--board=ID`
+(`BoardData.TEST_BOARDS`: default / weak / full / starter / menagerie / bonds),
+`--board-mult=X` (1; board HP / damage x X, for late bosses), `--act=ID`
+(`CampaignData.ACTS`; "" = campaign order), `--repeat=R` (play the set R times,
+exit 1 unless identical). The battle view takes `--view-board=ID --view-wave=N
+--view-seed=N --view-speed=0..2`. Run at most 4
 Godot processes at once (4-core machine).
 
 **Done means:** `--import` clean; the autotest on two seeds shows zero
@@ -86,7 +91,9 @@ a Web export in Playwright); everything committed and pushed.
 scripts/combat/   battle_sim.gd (BattleSim: one wave), battle_unit.gd (BattleUnit, both sides),
                   battle_shot.gd, unit_ai.gd, combat_resolver.gd, rites.gd + rite.gd + rites/<id>.gd,
                   spatial_hash.gd
-scripts/enemies/  formation_builder.gd
+scripts/enemies/  formation_builder.gd, campaign.gd (Campaign), enemy_trait.gd + traits/<id>.gd,
+                  boss_kit.gd (BossKit) + bosses/<id>.gd
+scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
 scripts/run/      economy.gd (growth curves)
 scripts/view/     battle_view.gd (the M1 screen), unit_sprite.gd, battle_vfx.gd (attack layer)
 scripts/data/     unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
@@ -119,7 +126,8 @@ its numbers in `rite_args`. Tools: `u.target`, `UnitAI.in_reach(a, b)`,
 a view event with `if sim.record_events: sim.emit({...})`.
 
 **CombatResolver** (static, the one path):
-`damage(sim, src, dst, amount: float, area := false) -> float`,
+`damage(sim, src, dst, amount: float, area := false, dot := false) -> float`,
+`bleed(sim, src, dst, dps, seconds)`, `extend_status(sim, dst, id, seconds)`,
 `heal(sim, src, dst, amount) -> float`, `ward(sim, src, dst, amount) -> float`,
 `apply_status(sim, src, dst, id: String, seconds: float, power := 1.0)`,
 `status_mult(sim, u, key: String) -> float`, `stopped(sim, u) -> bool`,
@@ -134,11 +142,50 @@ new kind of effect adds its key there. Give it a look in `BattleView._play_event
 ("status" event) / `BattleVfx`.
 
 **Enemy kind** — a row in `EnemyData.KINDS` (UnitData's keys + `rank`
-fodder|elite|miniboss|boss) and its art; list it in its act's table in
-`EnemyData.ACTS` (`role: [[kind, weight, first_wave], ...]`). A later act is a
-new `ACTS` key (put a big act's kinds in a new data file and merge them in
-`EnemyData` with one line). Act rules (GDD §5.2) are M2+: hook them as one
-factor / one call in the resolver or the sim, switched on by the act id.
+fodder|elite|miniboss|boss) and its art; list it in a stage's table in
+`CampaignData.STAGES` (`role: [[kind, weight, first wave in the stage], ...]`).
+A passive is a `trait` (+ `trait_args`): `scripts/enemies/traits/<id>.gd`
+`extends EnemyTrait` (shared instance, state in `u.vars`), hooks
+`setup(sim, u)`, `step(sim, u)` (every tick after the units act),
+`incoming(sim, u, src, amount) -> float` (one damage factor),
+`on_attack(sim, u, t)` (after each basic attack). Reuse `aura` (any buff
+status around it), `shield_front`, `lash`. A row key `hit_status`
+[status, s, power] makes every basic hit apply a status (units too).
+
+**Boss / miniboss** — a row of rank "boss" / "miniboss" with `kit` +
+`kit_args`, and `scripts/enemies/bosses/<id>.gd` `extends BossKit`,
+overriding `start(sim, u, id: String) -> bool` (begin special `id`; false =
+not now) and optionally `on_phase(sim, u, phase: int)`. kit_args: `phases`
+(HP fractions, e.g. [0.66, 0.33]), `first_s`, `cooldown_s`, `phase_cooldown`
+[per phase], `attacks` [[id, first phase], ...] (taken in turn), plus the
+kit's own numbers. Helpers (static on BossKit): `windup(sim, u, s, pose)`,
+`pose(sim, u, p, s)`, `circle(sim, u, pos, r, s, fn)`, `line(sim, u, a, b,
+width, s, fn)`, `cone(sim, u, dir, r, half, s, fn)` (each emits the telegraph
+and calls `fn` after `s` if the boss lives), `in_circle / in_line / in_cone`,
+`densest(sim, u, r)`, `deepest(sim, u)`, `dash(sim, u, to, s, half_w, dmg,
+stun_s)`, `charge(sim, u, t)` (charge_* kit_args), `ticks(s)`. Strike pose 3
+on every basic blow is automatic; pose art in `BossPoseData` + `SpriteData.HEIGHTS`.
+Put it in a stage row's `miniboss` / `boss`. Mid-fight units:
+`sim.spawn(side, kind, pos, mult)`; delayed effects: `sim.later(s, fn)`.
+
+**Act (campaign rows)** — a `CampaignData.ACTS` row (id, name, numeral, its
+three stage ids, rule text, `rule_kinds` weighted x RULE_WEIGHT_MULT in waves
+6-9) and three `CampaignData.STAGES` rows (name, floor, miniboss, boss,
+table); its kinds in a new data file merged into `EnemyData.KINDS`. Campaign
+(`locate(wave, act)`, `stage()`, `wave_kind()`, `label()`) and FormationBuilder
+pick it up by order. Act rules (GDD §5.2): one factor / one call in the
+resolver or the sim, switched on by the act id.
+
+**Kinship / Bond** — a `SynergyData.KINSHIPS` row (classes, thresholds, one
+effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |
+"distinct" | "any_of", classes, effect keys; ids in `KINSHIP_ORDER` /
+`BOND_ORDER`). Every effect key is documented in synergy_data.gd and applied
+by ONE Synergies hook (`setup`, `hit_mult`, `guard_mult`, `ward_mult`,
+`aim_bonus`, `on_hit`, `prevent_death`, `on_death`, `status_guard`, `step`);
+a new kind of effect is a new key read in one of them. A Rite reads a Bond
+flag with `Synergies.on(sim, id)`. `Synergies.evaluate(board) -> {classes,
+kinships {id: {count, tier, next, thresholds}}, bonds}` is the UI tracker's
+source. Board entries may carry `stars` (default 1; Bonds need 2).
 
 **Formation template** — a row in `FormationData.TEMPLATES`
 (`[[col, row, role], ...]` in fill order, at least `COUNT_MAX` slots, no repeated
@@ -167,7 +214,11 @@ curve, the rendered battle view (walk strips, lunges, slashes, projectiles,
 hit flashes, deaths, auto-continue, 1x / 2x / 4x), the autotest and the
 determinism check, CI.
 
-Next (GDD §13.1 milestone 2, Act I slice): shop, bench, merge (stars), Bone,
-class levels, waves 1-30 with the three Act I bosses (`enemies/boss_kit.gd`,
-strike poses through `SpriteBank.draw_pose()` + `BossPoseData`), 12 base units,
-kinships and the 14 Bonds, the real main screen (GDD §10.1).
+Act I content (milestone 2, DECISIONS C1-C15): the 12 base classes with
+their Rites and `unlock` waves, the 7 kinships and 14 Bonds (Synergies), Act
+I's three stages with their own tables (waves 1-30, wrapping after), three
+minibosses and three bosses on BossKit with telegraphs, phases and strike
+poses, enemy traits, mid-fight spawns, bleeds.
+
+Next (GDD §13.1 milestone 2): shop, bench, merge (stars), Bone, class levels
+(the run layer, built in parallel), the real main screen (GDD §10.1).

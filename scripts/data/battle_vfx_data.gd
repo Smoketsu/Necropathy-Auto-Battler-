@@ -147,3 +147,52 @@ const RITE_TIME: float = 0.5  # TUNING (not in GDD)
 const DEATH_D: float = 64.0  # TUNING (not in GDD)
 ## See DEATH_D.
 const DEATH_TIME: float = 0.5  # TUNING (not in GDD)
+
+# --- Act I content: statuses, bosses, telegraphs (DECISIONS C11) ---------------------------
+
+## Status marks in priority order: the first active one tints the body and shows its icon.
+const STATUS_ORDER: Array[String] = ["freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally"]  # TUNING (not in GDD)
+## Status -> body tint (components above 1 brighten; Gravewatch TdVfxData.STATUS_TINT).
+const STATUS_TINT: Dictionary = {
+	"freeze": Color(0.55, 0.85, 1.6),  # TUNING (not in GDD) clearly iced
+	"stun": Color(1.25, 1.2, 0.8),  # TUNING (not in GDD) dazed gold
+	"chill": Color(0.75, 0.92, 1.2),  # TUNING (not in GDD) chilled blue
+	"stagger": Color(1.15, 1.0, 0.75),  # TUNING (not in GDD) dusty
+	"weaken": Color(1.0, 0.82, 1.15),  # TUNING (not in GDD) Dirge violet
+	"bleed": Color(1.3, 0.75, 0.75),  # TUNING (not in GDD)
+	"swooped": Color(1.1, 1.0, 1.2),  # TUNING (not in GDD)
+	"mark": Color(1.05, 0.75, 1.25),  # TUNING (not in GDD) marked for the archers
+	"shieldwall": Color(1.3, 1.2, 0.8),  # TUNING (not in GDD) gold rim of the raised shield
+	"sun_ward": Color(1.2, 1.15, 0.9),  # TUNING (not in GDD)
+	"frenzy": Color(1.3, 0.95, 0.85),  # TUNING (not in GDD)
+	"rally": Color(1.15, 1.0, 0.9),  # TUNING (not in GDD)
+}
+## Status -> icon index in td/vfx_status.png (Gravewatch's 7 icons: burning, rot,
+## cursed, slowed, frozen, weakened, charmed). A status missing here shows no icon.
+const STATUS_ICON: Dictionary = {"bleed": 0, "mark": 2, "chill": 3, "freeze": 4, "weaken": 5}  # TUNING (not in GDD)
+## Status icon art size (texels) and drawn scale.
+const STATUS_ICON_PX: int = 9  # TUNING (not in GDD) art size
+## See STATUS_ICON_PX.
+const STATUS_ICON_SCALE: float = 1.5  # TUNING (not in GDD)
+## HP bar width multiplier of a boss / miniboss.
+const BOSS_BAR_MULT: float = 2.5  # TUNING (not in GDD)
+## Diameter (px) of the frost_shatter burst on a freeze.
+const FREEZE_FX_D: float = 44.0  # TUNING (not in GDD)
+## Diameter (px) of the boss_death burst.
+const BOSS_DEATH_D: float = 150.0  # TUNING (not in GDD)
+## Length (s) of a named effect strip played by an "fx" event.
+const FX_TIME: float = 0.5  # TUNING (not in GDD)
+## Telegraph colours: enemy warnings gold-orange, undead ones (Dirge, Bone Barrage) violet.
+const TELE_ENEMY: Color = Color(1.0, 0.55, 0.2, 0.9)  # TUNING (not in GDD) Necropathy's gold warning
+## See TELE_ENEMY.
+const TELE_FRIEND: Color = Color(0.75, 0.5, 1.0, 0.8)  # TUNING (not in GDD)
+## Alpha of a telegraph's fill (it grows to this by the end of the wind-up). Range 0-1.
+const TELE_FILL_A: float = 0.35  # TUNING (not in GDD)
+## Rays drawn across a cone telegraph (streak quads). Range 3-15.
+const TELE_CONE_RAYS: int = 7  # TUNING (not in GDD)
+## Height (px) of a lobbed boulder's arc at its middle.
+const LOB_ARC: float = 70.0  # TUNING (not in GDD)
+## Dash streak: width (px) and time (s).
+const DASH_W: float = 14.0  # TUNING (not in GDD)
+## See DASH_W.
+const DASH_TIME: float = 0.3  # TUNING (not in GDD)

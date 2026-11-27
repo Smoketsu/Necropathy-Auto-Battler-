@@ -100,11 +100,28 @@ const MIN_INTERVAL_S: float = 0.25  # TUNING (not in GDD)
 ##   dmg_out  — float: damage dealt multiplier.
 ##   dmg_in   — float: damage taken multiplier.
 ##   boss_half — bool: half duration on a "boss" rank unit (GDD §4.1 "half on bosses").
+##   buff     — bool: helpful; the Constructs' status guard ignores only the others.
+## A row with no effect key is a pure MARK, read by Bonds through
+## CombatResolver.has_status() / Synergies.hit_mult().
 ## A status carries a `power` 0..1 when applied: the multiplier used is
 ## lerp(1, value, power), so one row serves weak and strong versions.
 const STATUSES: Dictionary = {
 	"stun": {"stops": true, "boss_half": true},  # TUNING (not in GDD)
-	"chill": {"move": 0.6, "attack": 1.35},  # TUNING (not in GDD) Frost Wraith chill (M2)
-	"weaken": {"dmg_out": 0.75},  # TUNING (not in GDD) Banshee Dirge (M2)
-	"mark": {"dmg_in": 1.2},  # TUNING (not in GDD) Volley of the Fallen mark (M2)
+	"chill": {"move": 0.6, "attack": 1.35},  # TUNING (not in GDD) Frost Wraith chill
+	"freeze": {"stops": true, "boss_half": true},  # TUNING (not in GDD) Deep Freeze: a chilled foe frozen solid
+	"weaken": {"dmg_out": 0.75},  # TUNING (not in GDD) Banshee Dirge
+	"stagger": {"move": 0.5, "attack": 1.25, "boss_half": true},  # TUNING (not in GDD) Abomination stomp (Flesh Rampart / Killing Field mark)
+	"mark": {},  # TUNING (not in GDD) Volley of the Fallen: mage blasts mark, archers punish (Synergies.hit_mult)
+	"swooped": {},  # TUNING (not in GDD) Gargoyle dive mark (Death from Above / The Wild Hunt)
+	"bleed": {},  # TUNING (not in GDD) the look of a bleed DoT (CombatResolver.bleed() owns the damage)
+	"frenzy": {"attack": 0.7, "move": 1.25, "buff": true},  # TUNING (not in GDD) Pack Hunt / Baying of the Damned
+	"rally": {"attack": 0.85, "move": 1.3, "buff": true},  # TUNING (not in GDD) Banner Bearer aura (Necropathy speed_mult 1.3)
+	"sun_ward": {"dmg_in": 0.8, "buff": true},  # TUNING (not in GDD) Sun Paladin aura: 20% less damage taken (Necropathy ward 0.8)
+	"shieldwall": {"dmg_in": 0.5, "move": 0.5, "buff": true},  # TUNING (not in GDD) Marshal Vael's Shieldwall (Necropathy 0.5 gets through)
+	"windup": {"stops": true, "buff": true},  # TUNING (not in GDD) a boss / miniboss winding up or dashing (BossKit): no walking, no blows
 }
+
+# --- DoTs (bleed) ------------------------------------------------------------------------------
+
+## Ticks between two bleed damage pulses (CombatResolver.step_dots()). 0.5 s.
+const DOT_PULSE_TICKS: int = 10  # TUNING (not in GDD)
