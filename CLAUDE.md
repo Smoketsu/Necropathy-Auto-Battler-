@@ -73,9 +73,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45 / acts67 / acts89), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / acts1314), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
-court / city / shogunate / norse / dynasty / pantheon / inferno; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / norse / dynasty / pantheon / inferno / concord / primeval; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -263,6 +263,8 @@ the seed-1 checksum must not move.
 | VII the Necropolis Dynasty (`dynasty`, 181-210) | `acts/dynasty_act_data.gd`; `rules/rebirth.gd` **Rebirth**: a `rebirth` row (every fodder / elite in waves 6-9) killed by a non-area blow rises once at 50% after 2.5 s | necropolis, lioness_temple, two_truths | the Sand Colossus, the Lion Warden, the Devourer's Whelp / Anubis, Sekhmet, Osiris and Ammit | Ushabti Sentinel (Osiris; `stone_reform`) |
 | VIII the Olympian Republic (`pantheon`, 211-240) | `acts/pantheon_act_data.gd`; `rules/wrath.gd` **Wrath of the Gods**: every 9 s (6 s in waves 6-9) two telegraphed circles (the densest knot of the field, the densest undead knot) deal 15% max HP to BOTH armies + the stage's status (stage key `wrath`) | ilion, olympus, underworld | Polyphemus (Shuten-doji's kit), Ares (the General's kit), Cerberus / Achilles (shield and heel, rage), Zeus (colossus), Hades (Reclaiming) | Myrmidon Shade (Hades; `phalanx_thrust`) |
 | IX the Inferno (`inferno`, 241-270) | `acts/inferno_act_data.gd`; `rules/temptation.gd` **Temptation**: every 10 s the strongest undead (two in waves 6-9) are kissed and charmed 4 s through `CombatResolver.charm()` | burning_gate, silk_palace, pandemonium | the Gatekeeper, Naamah (and Agrat), the Fallen Seraph General / Moloch, Lilith (demon form), the Morning Star (the Beast) | Succubus (Lilith; `allure`), Archfiend (the Morning Star; `hellfire_cleave`) |
+| XIII the Concord of Stars (`concord`, 361-390 once Acts X-XII sit before it; 271-300 on this branch) | `acts/concord_act_data.gd`; `rules/abduction.gd` **Abduction**: every 11 s a saucer hangs over the undead deepest in their lines (two in waves 6-9), its beam shows 1.5 s, then the unit is lifted out of the fight for 6 s and comes back where it stood (`CombatResolver.lift()`) | crash_site, proving_moon, ark | the Brood Matriarch, the Warbeast, the Luminous Archon / the Hive Mother (flight form), Vrask'Tal (cloak, skulls, the Last Trophy), the Harvester (Reaping emitters, true form) | Ghost Saucer (the Harvester; `saucer_lift`) -> Black Mothership (Crop Circles) |
+| XIV the Age of Titans (`primeval`, 391-420 once Acts X-XII sit before it; 301-330 on this branch) | `acts/primeval_act_data.gd`; `rules/stampedes.gd` **Stampedes**: every 12 s (9 s in waves 6-9, two herds) a lane along one grid column warns 1.6 s, then a herd runs in from the enemy edge trampling both armies (12% max HP, a stun); every undead it tramples hurts it and a hurt herd turns back over the enemy line (stage key `herd`) | fern_basin, great_plain, last_day | Ironjaw (and her nest), Mother Clubtail, Thunderwing / Scarmaw, Old Ironbrow (his herd, the Break), Old Gravejaw (the swallowing Bite) | Bonehorn (Old Gravejaw; `trample_charge`) -> Fossil Tyrant (Petrified Horns) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
@@ -271,7 +273,14 @@ ultimates through `Loadout`). Traits by act: `corsair/` (powder_keg, lunge,
 hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
 `shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire), `norse/` (einherjar;
 Act VII reuses shared traits), `pantheon/`
-(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah).
+(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah), `concord/`
+(cloak, emitter), `primeval/` (pack, nest). **Lift** (Acts XIII-XIV, DECISIONS
+A13-1): `CombatResolver.lift(sim, src, dst, seconds) -> bool` is the one path (the
+unit leaves every loop with `alive = false` and no death, a lifted enemy counts in
+`sim.pending`, it comes back where it stood; never a boss / miniboss, a charmed unit
+or a side's last unit; `revive()` skips it; events `lift` / `drop`); Abduction's
+`back_row()` / `beam()`, Stampedes' `herd()` (also Old Ironbrow's), Vrask'Tal's
+static `leap()` (also Scarmaw's); view event `run` {from, to, ticks, sprite, one}.
 **Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
 seconds) -> bool` is the one path (the unit's `side` flips and flips back via
 `sim.later()`; never a boss / miniboss or a side's last unit; status

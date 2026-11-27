@@ -52,14 +52,19 @@ the Necropolis Dynasty (181-210; **Rebirth**: the fallen rise once unless an
 area blow burns their Name; Anubis, Sekhmet, Osiris and Ammit), Act VIII the Olympian Republic (211-240; **Wrath of the Gods**:
 telegraphed strikes hit both armies; Achilles, Zeus, Hades) and Act IX the
 Inferno (241-270; **Temptation**: hell's kiss charms your strongest undead to
-fight for it for a few seconds; Moloch, Lilith, the Morning Star). Each stage
+fight for it for a few seconds; Moloch, Lilith, the Morning Star), then (built
+on this branch, waves 361-420 once Acts X-XII sit before them; here they follow
+Act IX) Act XIII the Concord of Stars (**Abduction**: saucers lift your back-row
+undead out of the fight for 6 s; the Hive Mother, Vrask'Tal, the Harvester) and
+Act XIV the Age of Titans (**Stampedes**: telegraphed herds trample a lane of both
+armies and turn back when hurt; Scarmaw, Old Ironbrow, Old Gravejaw). Each stage
 has its own floor, enemy table and miniboss. Act-unlocked classes: Powder
 Wraith (Vandermere), Blood Spawn (Carmilla), Fallen Seraph (Seraphine),
 Fallen Hero (Paragon), Bound Oni (Amaterasu), Draugr Thane (Odin), Ushabti
 Sentinel (Osiris), Myrmidon Shade (Hades), Succubus (Lilith), Archfiend (the
-Morning Star), Bone Golem (Warriors' 10,000 kills); every act class evolves
+Morning Star), Ghost Saucer (the Harvester), Bonehorn (Old Gravejaw), Bone Golem (Warriors' 10,000 kills); every act class evolves
 (Magazine Lord, Nosferatu, Ossuary Titan, Seraph of Ruin, Black Paragon, Oni
-Lord, Barrow King, Eternal Guard, Legion of Tartarus, Lilim Matriarch, Prince of Hell). Part I systems: a 3-star unit holding its paired sigil evolves (gold
+Lord, Barrow King, Eternal Guard, Legion of Tartarus, Lilim Matriarch, Prince of Hell, Black Mothership, Fossil Tyrant). Part I systems: a 3-star unit holding its paired sigil evolves (gold
 ring, costs 2 Army Cap); bosses drop sigils; Commanders, ultimates and relics
 are chosen between descents (logic; their panels come next).
 
@@ -78,7 +83,7 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|acts1314] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|concord|primeval] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -98,7 +103,10 @@ Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --board=bonds --board-mult=700000` (Osiris and Ammit), `--act=pantheon --wave-from=211
 --waves=10 --board=bonds --board-mult=1100000` (the Shores of Ilion and Achilles;
 docs/BALANCE.md "Acts VIII-IX" for every stage); the `unlocks`, `acts45`, `acts67`
-and `acts89` boards field the act-unlocked classes (`acts89` with their evolutions).
+`acts89` and `acts1314` boards field the act-unlocked classes (`acts89` / `acts1314` with
+their evolutions); Acts XIII-XIV at their real waves: `--act=concord|primeval
+--wave-from=361|371|381|391|401|411 --waves=10 --board=bonds --board-mult=1.07^(W-1) x k`
+(docs/BALANCE.md "Acts XIII-XIV").
 
 ### Baseline (seed 1, default board, 10 waves)
 
