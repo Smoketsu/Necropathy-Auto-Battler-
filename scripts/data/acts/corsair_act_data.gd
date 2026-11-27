@@ -243,7 +243,7 @@ const KINDS: Dictionary = {
 	# Admiral Isabeau Marrec, the Sea Wolf (Necropathy BossMarrec): the Fleet, the lunge, Gold Fever; the Boarding at phase 2.
 	"marrec": {
 		"name": "Admiral Marrec, the Sea Wolf", "sprite": "corsair/marrec", "role": "skirmisher", "rank": "boss",
-		"hp": 1000.0, "damage": 12.0, "interval": 1.1,  # TUNING (not in GDD)
+		"hp": 920.0, "damage": 12.0, "interval": 1.1,  # TUNING (not in GDD) bot pass: 1000 walled first descents (DECISIONS A2)
 		"range": 1.2, "speed": 46.0, "radius": 20.0, "mass": 9.0, "armour": 0.3,  # TUNING (not in GDD)
 		"attack": "melee", "sound": "enemy_hit",
 		"kit": "marrec",
@@ -253,7 +253,7 @@ const KINDS: Dictionary = {
 			"attacks": [["lunge", 1], ["fleet", 1], ["gold_fever", 3]],  # Necropathy BossMarrec
 			"charge_tele_s": 0.8, "charge_s": 0.35, "charge_len_tiles": 6.0, "charge_w_px": 8.0, "charge_mult": 2.0, "charge_stun_s": 0.3,  # Necropathy lunge every 5.5 s; TUNING
 			"fleet_count": 2, "fleet_r_tiles": 1.5, "fleet_tele_s": 1.5, "fleet_mult": 2.0,  # TUNING (not in GDD) her flagship's broadside
-			"gold_s": 5.0, "gold_taken": 0.5, "gold_coins": 4, "gold_spread_px": 40.0,  # Necropathy Gold Fever: coins cut her damage taken up to 50%
+			"gold_s": 5.0, "gold_taken": 0.65, "gold_coins": 4, "gold_spread_px": 40.0,  # Necropathy Gold Fever: coins cut her damage taken up to 50%
 			"marines": [["tide_deckhand", 3], ["tide_swashbuckler", 1]], "marine_tele_s": 1.2,  # TUNING (not in GDD) the Boarding (Necropathy 6 marines), s of landing marks
 		},
 	},

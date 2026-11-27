@@ -148,7 +148,7 @@ const KINDS: Dictionary = {
 	# Isolde's three sisters (her phase 2): blood-red witches who hex and blast.
 	"isolde_sister": {
 		"name": "Sister of the Red Moon", "sprite": "court/crimson_witch", "tint": SISTER_TINT, "role": "caster", "rank": "elite",
-		"hp": 160.0, "damage": 9.0, "interval": 2.0,  # TUNING (not in GDD)
+		"hp": 120.0, "damage": 9.0, "interval": 2.0,  # TUNING (not in GDD) bot pass: 160 made Isolde a wall (DECISIONS A3)
 		"range": 3.0, "speed": 30.0, "radius": 12.0, "mass": 2.0, "armour": 0.15,  # TUNING (not in GDD)
 		"attack": "blast", "shot": "projectiles/shadow_bolt", "shot_speed": 300.0, "splash": 1.0,  # TUNING (not in GDD)
 		"sound": "mage_burst",
@@ -225,8 +225,8 @@ const KINDS: Dictionary = {
 			"phases": [0.66, 0.33],  # GDD §7.2 (Gravewatch 0.6 / 0.3)
 			"first_s": 2.0, "cooldown_s": 4.5, "phase_cooldown": [1.0, 0.85, 0.65],  # Gravewatch the Red Moon: x0.65
 			"attacks": [["hex", 1], ["bombs", 1]],  # Necropathy hex circles and cauldron bombs
-			"hex_count": [2, 2, 3], "hex_r_tiles": 1.8, "hex_tele_s": 1.2, "hex_mult": 0.8, "hex_weaken_s": 5.0,  # Gravewatch 2 circles, 5 s
-			"bomb_count": [2, 3, 3], "bomb_r_tiles": 1.5, "bomb_tele_s": 1.2, "bomb_mult": 2.0,  # Gravewatch 2 bombs, 1.2 s
+			"hex_count": [1, 2, 2], "hex_r_tiles": 1.8, "hex_tele_s": 1.2, "hex_mult": 0.8, "hex_weaken_s": 3.0,  # Gravewatch 2 circles, 5 s; bot pass: fewer, shorter (DECISIONS A3)
+			"bomb_count": [2, 2, 3], "bomb_r_tiles": 1.5, "bomb_tele_s": 1.2, "bomb_mult": 1.6,  # Gravewatch 2 bombs, 1.2 s
 			"sisters": 3, "sister_kind": "isolde_sister", "sister_gap_px": 40.0, "cast_pose_s": 0.6,  # Necropathy the Three Sisters
 		},
 	},
