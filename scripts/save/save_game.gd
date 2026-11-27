@@ -34,7 +34,8 @@ static func encode(meta: MetaState, run: RunState, saved_at: int) -> String:
 
 ## Brings a parsed save Dictionary up to MetaData.SAVE_VERSION (in place) and
 ## returns it. Version 1 -> 2: meta "ash" renamed "soul_ash"; the lifetime and
-## farm sections appear (MetaState defaults fill them).
+## farm sections appear (MetaState defaults fill them). Version 2 -> 3: the
+## prestige-II block "p2" starts empty (MetaState defaults).
 static func migrate(d: Dictionary) -> Dictionary:
 	var v := int(d.get("version", 1))
 	if v < 2:
@@ -44,6 +45,11 @@ static func migrate(d: Dictionary) -> Dictionary:
 			m.erase("ash")
 		d["meta"] = m
 		v = 2
+	if v < 3:  # Version 2 -> 3: the prestige-II block; a version-2 player keeps every Phylactery field at its default.
+		var m3: Dictionary = d.get("meta", {})
+		m3.erase("p2")
+		d["meta"] = m3
+		v = 3
 	d["version"] = v
 	return d
 

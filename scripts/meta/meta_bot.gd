@@ -23,6 +23,8 @@ static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> 
 	var s := RunState.new_run(run_seed, mm)
 	var sums := PackedStringArray()  # Per-fight sim checksums.
 	var prev_best := 0  # Best wave of the previous descent.
+	var lich := opt.has("lichdom") or OS.get_cmdline_user_args().has("--lichdom")  # Learn Lichdom and automation.
+	var cyc := {"descents": 0, "ticks": 0, "best": 0, "stall": 0, "n": 1}  # This Lichdom cycle (bot's own bookkeeping).
 	for d in n:
 		var upgrades := 0  # Upgrades since Farm mode began.
 		var lost_at: Dictionary = {}  # Wave -> pushes lost there.
@@ -49,6 +51,9 @@ static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> 
 			sim.run()
 			sums.append(str(sim.checksum()))
 			var res := Descent.finish(s, sim)
+			for a: String in res["auto"]:  # Automation's levels and buys count as the bot's upgrades (its push rule).
+				if a.begins_with("auto_level") or a.begins_with("auto_shop"):
+					upgrades += int(a.get_slice(":", 1))
 			ults += int(res["ults"])
 			fills += int(res["soul_fills"])
 			f += 1
@@ -68,7 +73,7 @@ static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> 
 					prev_at = ticks
 			else:
 				stall += 1
-			if Prestige.can_reckon(s) and stall >= MetaData.BOT_STALL_FIGHTS:
+			if Prestige.can_reckon(s) and (stall >= MetaData.BOT_STALL_FIGHTS or Automation.wants_reckon(s)):
 				break
 		var wall := 0  # Wave with the most lost pushes.
 		for w: int in lost_at:
@@ -84,6 +89,22 @@ static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> 
 			print("descent %d curve: %s" % [d + 1, " ".join(curve)])
 			print("descent %d %s" % [d + 1, RunBot.part1_line(s, ults, fills).trim_prefix("bot: ")])
 		prev_best = best
+		if lich:
+			cyc["descents"] = int(cyc["descents"]) + 1
+			cyc["ticks"] = int(cyc["ticks"]) + ticks
+			cyc["stall"] = 0 if best > int(cyc["best"]) else int(cyc["stall"]) + 1
+			cyc["best"] = maxi(int(cyc["best"]), best)
+			if Lichdom.can(m) and int(cyc["stall"]) >= LichdomData.BOT_LICH_STALL:
+				var p := int(Lichdom.preview(s)["phylacteries"])
+				Automation.save_formation(m, s, 0)  # No-op until formation memory is owned.
+				var ln := Lichdom.lichdom(s)
+				var got := _automate(m)
+				if verbose:
+					print("lichdom %d: descents=%d hours=%.2f best_wave=%d phylacteries=+%d total=%d automation=%s" % [int(cyc["n"]),
+							int(cyc["descents"]), _hf(int(cyc["ticks"])), int(cyc["best"]), p, m.phylacteries_total, ",".join(got) if not got.is_empty() else "-"])
+				cyc = {"descents": 0, "ticks": 0, "best": 0, "stall": 0, "n": int(cyc["n"]) + 1}
+				s = ln
+				continue
 		var next := Prestige.reckon(s)
 		if next == null:
 			break
@@ -93,6 +114,11 @@ static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> 
 					m.soul_ash, _levels(m)])
 		s = next
 	var sum := ("|".join(sums) + str(m.checksum())).hash()
+	if verbose and lich:
+		print("lichdom %d (open): descents=%d hours=%.2f best_wave=%d phylacteries_now=%d total=%d lichdoms=%d masteries=%d last_claim_best=%d" % [
+				int(cyc["n"]), int(cyc["descents"]), _hf(int(cyc["ticks"])), int(cyc["best"]),
+				int(Lichdom.preview(s)["phylacteries"]), m.phylacteries_total, m.lichdoms, Achievements.value(m, "masteries"), m.last_claim_best])
+		print("achievements=%d/%d %s" % [Achievements.earned(m).size(), AchievementData.ORDER.size(), ",".join(Achievements.earned(m))])
 	if verbose:
 		print("meta: reckonings=%d soul_ash_total=%d best_wave_ever=%d bosses=%s" % [m.reckonings, m.soul_ash_total,
 				m.best_wave_ever, str(m.bosses_cleared)])
@@ -112,6 +138,18 @@ static func _spend(m: MetaState) -> PackedStringArray:
 		if pick == "" or not Ossuary.buy(m, pick):
 			break
 		out.append(pick)
+	return out
+
+
+## Buys `m`'s automation in LichdomData.BOT_AUTOMATION order while affordable
+## (each switched on; formation slot 0 chosen once it holds a board). Returns ids bought.
+static func _automate(m: MetaState) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in LichdomData.BOT_AUTOMATION:
+		if Automation.buy(m, id) == "":
+			out.append(id)
+	if Automation.owned(m, "formation_memory") and m.formation_slot < 0:
+		Automation.pick_formation(m, 0)
 	return out
 
 

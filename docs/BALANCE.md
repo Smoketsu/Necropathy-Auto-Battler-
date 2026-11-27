@@ -199,3 +199,41 @@ swallow (he walled k 1 on two seeds), Anubis 960 -> 1040 HP (he fell at k 0.5).
 The regular waves of both acts are a little easier than Act V's at k 0.5;
 left for the final balance pass. The multi-descent bot was not re-run past
 wave 150 for these acts (its descents first reach 150 after 12-16 Reckonings).
+
+## Prestige II: Lichdom cycles (DECISIONS L1-L9)
+
+`--autotest --bot --descents=40 --seed=1 --lichdom` (this branch has Acts I-V
+only: waves 1-150, then the campaign wraps to Act I with the curve still
+climbing; Acts VI+ were not in the worktree). The bot Reckons as before (60
+fights without a new best, or Auto-Reckon once bought), takes the Lichdom
+after 2 descents without a new cycle best, buys automation cheapest-affordable
+in `BOT_AUTOMATION` order. Masteries count from descent 1 (+5% per level).
+
+| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
+|---|---|---|---|---|---|---|
+| 1 | 13 | 19.7 | 169 | 3 | 3 | auto-level, auto-equip, formation memory |
+| 2 | 6 | 7.1 | 179 | 3 | 6 | auto-shop |
+| 3 | 6 | 7.5 | 229 | 4 | 10 | Auto-Reckon |
+| 4 | 10 | 5.1 | 287 | 5 | 15 | - |
+| 5 | 5 | 2.9 | 349 | 6 | 21 | - |
+
+Reading against GDD §9.1 / §13.1: the first Lichdom takes ~20 sim hours of
+continuous 1x play (13 descents; wave 150 first falls in descent 10), i.e.
+2-5 days at 4-10 h of play a day; offline time pays Bone only, so idle days
+stretch it. The second cycle is clearly faster (7 h, 6 descents) and goes
+further; later cycles keep shortening without running away (with a cubic
+Phylactery formula, tried first, cycle 5 paid 324 Phylacteries and every
+descent hit the 800-fight cap: rejected, L1). Auto-Reckon "at the peak" makes
+descents ~0.5 h from cycle 3 on (its minimum time; Soul Ash per hour still
+climbs). Masteries lift the first descent from 49 to 69 (GDD target 60-80).
+Untested: the Lichdom pace with Acts VI-XV in the campaign (waves past 150
+are wrapped Act I laps here), Last Claim depth (the bot never enters it), the
+automation prices against a human's choices.
+
+Oath trials at their data (fixed): Hardened Faith 8/10 waves, Purge the
+Unholy 8/10 (both lost: hard), Vengeful Dead, Blunted Bones, Tide and Blade
+5/5 (won).
+
+Seed 2 (`--descents=16 --seed=2 --lichdom --repeat=2`, identical on repeat,
+checksum 2949398029): first Lichdom after 16 descents, 22.3 sim hours, best
+wave 179, +3 Phylacteries. Seed 1, 40 descents: checksum 3271053968.

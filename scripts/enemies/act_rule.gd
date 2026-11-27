@@ -40,6 +40,8 @@ var stats: Dictionary = {}
 ## A fresh rule of act `p_act` for `sim` (null when the act has no "rule_id").
 ## Called once by BattleSim._init() before the enemies are built.
 static func for_fight(sim: BattleSim, p_act: String) -> ActRule:
+	if p_act.contains("+"):  # Two acts' rules in one fight (the Last Claim, GDD §7.4): rules/claim_pair.gd.
+		return (load(RULE_DIR + "claim_pair.gd") as GDScript).call("make", sim, p_act) as ActRule
 	var row := Campaign.act_row(p_act)
 	var id := String(row.get("rule_id", ""))  # Its script name.
 	if id == "":

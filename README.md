@@ -190,10 +190,23 @@ Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
 last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
 Profane Oath. The multi-descent bot's table and the tuning are in
 `docs/BALANCE.md` ("Part I integrated"). Baselines (integration, DECISIONS
-J1-J4): 2 descents seed 1 checksum=470462448 (the CI run; Acts VIII-IX's
-sigils, DECISIONS A8-3; before 1289905111 at 49 / 89); 20
-descents (before Acts VIII-IX; not re-run since) seed 1 checksum=194584430, seed 2 3951360043, seed 3 1575725106
-(wave 150 first cleared in descent 13 / 16 / 12).
+J1-J4): 2 descents seed 1 49 / 77 checksum=3124640388 (the CI run, re-recorded at the
+Prestige II merge: masteries, DECISIONS L8, lift a class past level 25 into a +5%
+mastery; before 470462448 with Acts VIII-IX's sigils, A8-3); 20 descents (before
+Acts VIII-IX and masteries; not re-run since) seed 1 checksum=194584430, seed 2
+3951360043, seed 3 1575725106 (wave 150 first cleared in descent 13 / 16 / 12).
+Single-descent (`--bot=N`), screen-check and fixed-board baselines do not move
+with masteries (no MetaState there).
+
+### Prestige II and endgame (logic only, milestone 5 systems)
+
+```bash
+godot --headless -- --autotest --bot --descents=40 --seed=1 --lichdom   # Lichdom cycles with automation
+```
+Lichdom (Phylacteries), automation, masteries, skip-farm (`FarmSkip`), the
+Last Claim, Oath trials and achievements; checked by `--meta-check`
+(EndgameCheck). API in CLAUDE.md "Prestige II and endgame API"; the bot's
+cycle table in `docs/BALANCE.md` ("Prestige II").
 
 ### Part I systems (logic only, milestone 4)
 

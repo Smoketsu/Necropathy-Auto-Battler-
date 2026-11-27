@@ -107,7 +107,9 @@ scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, 
                   run_bot.gd (--bot), run_check.gd (--run-check)
 scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, prestige.gd, offline.gd,
                   unlocks.gd, meta_bot.gd (--bot --descents=N), meta_check.gd (--meta-check),
-                  loadout.gd + loadout_modifiers.gd (Commander / ultimate / relic picks and their one path)
+                  loadout.gd + loadout_modifiers.gd (Commander / ultimate / relic picks and their one path),
+                  lichdom, automation, masteries, last_claim, trials, achievements, endgame_check (Prestige II)
+scripts/run/      policy.gd (between-fight policies shared by RunBot and Automation), farm_skip.gd (skip animations)
 scripts/run/      evolutions.gd, sigils.gd, part1_check.gd (Part I checks, in --run-check / --meta-check)
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
@@ -492,6 +494,57 @@ run layer, an `Auras` hook for the sim). **Add an ultimate:** an
 an effect strip `effects/<id>.png`. **Add a relic:** a `RelicData.RELICS` row
 with existing effect keys (a new key: one reader, listed in relic_data.gd).
 
+## Prestige II and endgame API (milestone 5 systems, logic only; DECISIONS L1-L9)
+
+Lichdom and Phylacteries, automation, masteries, skip-farm, the Last Claim,
+Oath trials, achievements (GDD §5.4, §7.4, §9.1, §9.3-§9.5). Numbers in
+`LichdomData`, `TrialData`, `AchievementData`. State in MetaState's "p2" block
+(save version 3); effects through `MetaModifiers` (`phylactery_mult()` in
+unit HP / damage and `bone_mult()`, `mastery_mult(kind)` in `Descent.sim_board()`,
+the Last Claim record in `ash_mult()`). Automation acts at ONE hook,
+`Automation.after_fight()` (end of `Descent.finish()`), through `Policy` (shared
+with RunBot) and `RunState.place()`. A pre-Lichdom save is neutral.
+
+```
+# Lichdom button (between fights or descents; replace the run with the result, then save)
+Lichdom.preview(run) -> {open, phylacteries, best, next_wave, next_phylacteries, open_at, total, mult_now, mult_after,
+                         resets: Array[String], keeps: Array[String]}   # "Lichdom now = N Phylacteries"
+Lichdom.can(meta) -> bool; Lichdom.lichdom(run) -> RunState (null if not open); Lichdom.phylacteries_for(w) -> int
+meta.phylacteries (in hand), meta.phylacteries_total (power), meta.lichdoms, meta.cycle_best()
+# Automation shop and settings (Phylacteries; kept through Lichdom)
+Automation.shop_rows(meta) -> [{id, name, desc, cost, owned, on, affordable}]   # LichdomData.AUTOMATION_ORDER
+Automation.buy(meta, id) -> String ("" or reason); Automation.set_on(meta, id, bool) -> String
+Automation.set_reserve(meta, bone); meta.auto_reserve      # auto-level / auto-shop leave this Bone
+Automation.set_reckon_wave(meta, wave); meta.auto_reckon_wave   # 0 = at the Soul Ash per hour peak
+Automation.wants_reckon(run) -> bool   # after each fight: true -> the screen Reckons (Prestige.reckon)
+Automation.save_formation(meta, run, slot) -> String; Automation.pick_formation(meta, slot) -> String (-1 = none)
+meta.formations [slot] = [[kind, col, row], ...]; meta.formation_slot
+Descent.finish(s, sim)["auto"] -> ["auto_level:3", "auto_shop:1", "auto_equip:1", "formation_memory:2"]   # for banners
+# Masteries (class level 25 / 50 / 100 in one descent; kept through both prestiges)
+Masteries.row(meta, kind) -> {level 0..3, next (class level, -1 at 3), bonus}; Masteries.of(meta, kind)
+# Skip animations (Farm mode; the screen owns the time budget)
+var fs := FarmSkip.of(run); each frame: fs.advance(max_ticks) -> Array (finish() results of fights done)
+fs.stopped: "" | "pushed" | "reckon" (Auto-Reckon asks) | "stopped"; fs.stop() -> Array (plays the current fight out, applies it)
+# Last Claim (opens after the last BUILT wave: LastClaim.last_wave() = built stages x 10: 300 with Acts I-X, it moves by itself as acts are added)
+LastClaim.info(run) -> {open, last_wave, best, depth, ash_mult}; LastClaim.enter_reason(run) -> String
+LastClaim.enter(run) -> String ("" = in: next fight = best + 1, two acts per wave); LastClaim.acts(seed, wave) -> [a, b]
+run.claim_from (0 = not in it); meta.last_claim_best
+# Oath trials (fixed seed and board; never read the meta)
+Trials.rows(meta) -> [{id, name, desc, waves, reward, won}]; Trials.sim(id, i) -> BattleSim (wave i, to step / view)
+Trials.play(id) -> {id, won, waves_won, waves, checksum}; Trials.claim(meta, id, result) -> String (reward text, "" = none new)
+# Achievements (derived from lifetime counters, never stored)
+Achievements.rows(meta) -> [{id, name, desc, value, n, earned}]; Achievements.earned(meta) -> Array
+Achievements.newly(meta, before: Array) -> Array   # earned() diffed around a fight: the banners
+```
+Act rules for two acts: `BattleSim.new(..., act = "a+b")` -> `rules/claim_pair.gd`
+(each act's own rule; every ActRule hook chained, `on_kill` included: a new hook must be forwarded there too). Autotest: `--bot --descents=N --lichdom`
+(MetaBot takes a Lichdom after `LichdomData.BOT_LICH_STALL` descents without a
+new cycle best, buys automation in `BOT_AUTOMATION` order, uses Auto-Reckon;
+prints a `lichdom N:` line per cycle: descents, sim hours, best wave,
+Phylacteries, automation bought, then achievements); `--meta-check` runs
+`EndgameCheck` (scripts/meta/endgame_check.gd). A never-stepped or half-run
+BattleSim must be `release()`d (or run out) or it leaks.
+
 ## Status (Acts I-X integrated, Part II complete, Nov 2026)
 
 Built:
@@ -517,6 +570,9 @@ Built:
   Ossuary, difficulty, the Profane Oath, the multi-descent bot.
 - Part I systems (S1-S14, logic): evolutions, sigils, Commanders, the Soul
   meter and ultimates, relics (see "Part I systems API").
+- Prestige II and the endgame (L1-L9, logic only, no UI yet): Lichdom and
+  Phylacteries, automation, masteries, skip-farm, the Last Claim, Oath trials,
+  achievements (see "Prestige II and endgame API").
 - The main screen (U1-U12, J4) and menus and saves (V1-V11): playable; it
   shows the later acts' floors, labels, units and bosses, evolved units (gold
   ring), sigil drops and the cost-based Army Cap. The Web build exports and
