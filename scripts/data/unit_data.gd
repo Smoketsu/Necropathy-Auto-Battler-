@@ -436,6 +436,7 @@ const UNITS: Dictionary = {
 		"rite": "missile_salvo",
 		"rite_args": {"missiles": 2, "range_tiles": 6.0, "radius_tiles": 1.0, "damage_mult": 2.0, "flight_s": 0.9},  # TUNING (not in GDD) Necropathy salvo_radius 40 px
 		"sound": "mage_burst",
+	},
 	# ------------------------------------------------ Act-unlocked classes of Acts XIII-XIV (GDD §3.1, §7.3; DECISIONS A13-2, A14-2)
 	# Necropathy Ghost Saucer (Act XIII finale class, the Harvester): a raised saucer that hovers over the army, beams and lifts foes.
 	"ghost_saucer": {
@@ -462,6 +463,8 @@ const UNITS: Dictionary = {
 		"rite": "trample_charge",
 		"rite_args": {"range_tiles": 8.0, "pack_r_tiles": 1.5, "min_foes": 3, "past_tiles": 1.9, "telegraph_s": 0.45, "run_s": 0.6,
 			"w_px": 8.0, "damage_mult": 2.0, "stun_s": 0.4, "roar_r_tiles": 0.0, "roar_stun_s": 0.0},  # TUNING (not in GDD) Necropathy charge_range 260 px, charge_past 60 px, windup 0.45, rim 8, min_enemies 3
+		"sound": "enemy_hit",
+	},
 	# Necropathy Ossuary Oak (Act XV finale class, the campaign's): a slow tree of bone that roots in place and lashes every foe around it.
 	"ossuary_oak": {
 		"name": "Ossuary Oak", "sprite": "summons/ossuary_oak", "role": "frontline", "kinship": "bone", "tier": 5,  # GDD §3.1, §3.2, §4.1
