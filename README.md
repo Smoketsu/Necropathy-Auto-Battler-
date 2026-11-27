@@ -68,7 +68,7 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -77,13 +77,17 @@ damage dealt by each side, Rites cast), a summary, a checksum of every
 wave's final state, the board's kinships and bonds, Rites by class and one
 line per miniboss / boss (phases reached, specials cast, result) and the act
 rules' counters (`act rules: boarders=N blood_healed=X escalation_calls=N
-reinforcements=N draw_cuts=N`, "none" in Act I). It never touches `user://`.
+reinforcements=N draw_cuts=N shafts=N undead_hits=N light_hits=N`, "none" in Act I). It never touches `user://`.
 Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --board-mult=4` (Crow), `--wave-from=90 --waves=1 --seed=2 --board=bonds
 --board-mult=150` (Carmilla and the Elder), `--wave-from=110 --waves=1
 --board=bonds --board-mult=1500` (Harrow), `--wave-from=150 --waves=1
 --board=bonds --board-mult=15000` (Amaterasu); the `unlocks` and `acts45`
-boards field the act-unlocked classes.
+boards field the act-unlocked classes. Act X (the Celestial Host, DECISIONS
+A10): `--act=host --wave-from=291 --waves=10 --board=act10 --board-mult=5e8`
+(the Empyrean and the Voice; the `act10` board fields a Bound Ophan and a
+Throne of Bones); watch it with `--view-act=host --view-wave=300
+--view-board=act10 --view-mult=5e8`.
 
 ### Baseline (seed 1, default board, 10 waves)
 
