@@ -32,6 +32,8 @@ const TAB_GAP: int = 6  # TUNING (not in GDD)
 const ROW_GAP: int = 10  # TUNING (not in GDD)
 ## Size (layout px) of a nav / menu button (Refund, Descend, Collect...).
 const NAV_BUTTON := Vector2(170.0, 48.0)  # TUNING (not in GDD)
+## CanvasLayer index of the menus and dialogs (above the main screen's layer 0). Range 1-100.
+const MENU_LAYER: int = 10  # TUNING (not in GDD)
 ## Backdrop opacity (0..1) of a menu over the main screen.
 const BACKDROP: float = 0.72  # TUNING (not in GDD)
 ## Backdrop opacity (0..1) of an `overlay` menu (the darker one).

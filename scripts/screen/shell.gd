@@ -30,8 +30,11 @@ var between: bool = false
 var menu: Control = null
 ## The Web page's visibilitychange callback (kept alive: JavaScriptBridge holds only a weak link).
 var _js_hide: JavaScriptObject = null
-## True when the launch flags drive the screen (check, demo, bot): no title menu, no offline card.
+## True when the launch flags drive the screen (check, demo, bot): no title menu, no offline card, no save read or written.
 var _scripted: bool = false
+## Full-screen parent of every menu and dialog, on a CanvasLayer above the main
+## screen (the battle view draws its bars and effects with raised z_index).
+var host: Control = null
 
 
 func _ready() -> void:
@@ -46,13 +49,21 @@ func _ready() -> void:
 			_scripted = true
 	screen = MainScreen.new()
 	add_child(screen)
+	var layer := CanvasLayer.new()  # Menus above everything the screen draws.
+	layer.layer = MenuData.MENU_LAYER
+	add_child(layer)
+	host = Control.new()
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.theme = theme
+	layer.add_child(host)
 	screen.fight_applied.connect(func(_s: RunState) -> void: save())
 	screen.menu_requested.connect(open_title.bind(false))
 	screen.ossuary_requested.connect(open_ossuary)
 	screen.reckon_requested.connect(ask_reckon)
 	if screen.check:
 		check_meta()
-	var d := SaveGame.load_save()  # {} = no save (or the autotest).
+	var d := {} if _scripted else SaveGame.load_save()  # {} = no save (or the autotest, or a scripted demo / bot run).
 	meta = d.get("meta", MetaState.new()) as MetaState
 	var run: RunState = d.get("run") as RunState
 	if run == null:
@@ -73,7 +84,7 @@ func _ready() -> void:
 
 ## Writes the save now (a no-op under the autotest without --meta-save).
 func save() -> void:
-	if meta != null and screen != null and screen.s != null and not screen.check:  # The screen check plays throwaway runs.
+	if meta != null and screen != null and screen.s != null and not _scripted:  # Checks, demos and bot runs play throwaway runs.
 		SaveGame.save(meta, screen.s)
 
 
@@ -102,7 +113,7 @@ func _open(m: Control) -> void:
 	if menu != null and is_instance_valid(menu):
 		menu.queue_free()
 	menu = m
-	add_child(m)
+	host.add_child(m)
 	screen.set_menu_open(true)
 	m.tree_exited.connect(_on_menu_gone.bind(m))
 
@@ -161,7 +172,7 @@ func ask_reckon() -> void:
 	var pv := Prestige.preview(screen.s)
 	if not bool(pv["open"]) or menu != null:
 		return
-	var d := ConfirmDialog.ask(self, String(MenuData.RECKON_ASK[0]), MenuData.RECKON_BODY % NumFmt.short(int(pv["ash"])),
+	var d := ConfirmDialog.ask(host, String(MenuData.RECKON_ASK[0]), MenuData.RECKON_BODY % NumFmt.short(int(pv["ash"])),
 			String(MenuData.RECKON_ASK[1]), reckon)
 	screen.set_menu_open(true)
 	d.closed.connect(func(ok: bool) -> void:

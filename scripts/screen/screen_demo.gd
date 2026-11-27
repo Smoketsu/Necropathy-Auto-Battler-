@@ -99,8 +99,8 @@ func _step(st: Array, delta: float) -> bool:
 			_button(a, true)
 			for k in ScreenDemoData.DRAG_STEPS:
 				_drag.append(a.lerp(b, float(k + 1) / float(ScreenDemoData.DRAG_STEPS)))
-		"key":
-			var keys: Array = ScreenData.ACTIONS[String(st[1])][0]
+		"key", "press":
+			var keys: Array = ScreenData.ACTIONS[String(st[1])][0] if op == "key" else [int(st[1])]
 			for pressed: bool in [true, false]:
 				var ev := InputEventKey.new()
 				ev.physical_keycode = int(keys[0]) as Key
@@ -113,6 +113,9 @@ func _step(st: Array, delta: float) -> bool:
 			return screen.fighting()
 		"until_wave":
 			return screen.s.wave >= int(st[1]) and not screen.fighting()
+		"best_wave":
+			screen.s.best_wave = maxi(screen.s.best_wave, int(st[1]))  # Screenshot shortcut only (opens the Reckoning).
+			screen.refresh_all()
 		"bot":
 			screen.bot = bool(st[1])
 		"fast":

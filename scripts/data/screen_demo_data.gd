@@ -8,6 +8,8 @@
 ##   ["drag", from, to]     — press on `from`, move in DRAG_STEPS steps, release on `to`.
 ##   ["hover", target]      — move the mouse there (the detail card shows).
 ##   ["key", action]        — press and release the first key of a ScreenData.ACTIONS action.
+##   ["press", keycode]     — press and release a raw key (Key; menus: KEY_RIGHT, KEY_ENTER).
+##   ["best_wave", n]       — raise the descent's best wave to n (a screenshot shortcut to open the Reckoning; demos only).
 ##   ["idle"]               — wait until between fights with the next formation shown.
 ##   ["fighting"]           — wait until a fight is being stepped.
 ##   ["until_wave", n]      — wait until the next fight is wave n or later.
@@ -68,13 +70,15 @@ const SCRIPTS: Dictionary = {
 		["shot", "7_paused"],
 		["quit"],
 	],
-	# The bot to wave 26, then the rail's Reckon button and its confirm dialog (Cancel focused).
+	# The rail's Reckon button and its confirm dialog (Cancel focused)
+	# (best wave raised to 40 by the demo shortcut), confirm, and the Ossuary between descents.
 	"reckon": [
-		["march", true], ["bot", true], ["fast", true], ["until_wave", 26], ["fast", false], ["idle"],
-		["click", "pause"], ["wait", 0.5],
+		["march", false], ["wait", 1.0], ["best_wave", 40], ["wait", 0.5],
 		["shot", "reckon_rail"],
 		["click", "reckon"], ["wait", 1.0],
 		["shot", "reckon_dialog"],
+		["press", KEY_RIGHT], ["wait", 0.3], ["press", KEY_ENTER], ["wait", 1.5],
+		["shot", "reckon_ossuary"],
 		["quit"],
 	],
 }
