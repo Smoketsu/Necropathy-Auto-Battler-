@@ -42,7 +42,8 @@ var record_events: bool = false
 ## "line" | "cone", pos, to?, r (radius / half width px), half? (cone rad), ticks}
 ## | "lob" {src, from, to, ticks, sprite} | "dash" {src, from, to} | "fx" {src,
 ## id (effect strip), pos, size px} | "phase" {src, phase} | "spawn" {dst} |
-## "reassemble" {dst}. Unit fields are BattleUnit ids.
+## "reassemble" {dst} | "draw" {src, from, to} (an iai cut: The Draw, the Shogun) |
+## "rule" {src, text} (an act rule announces itself: the escalation clock). Unit fields are BattleUnit ids.
 var events: Array[Dictionary] = []
 ## Spatial index of the living units, rebuilt every tick.
 var grid: SpatialHash = SpatialHash.new(CombatData.HASH_CELL_PX)
