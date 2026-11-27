@@ -51,4 +51,10 @@ const POSES: Dictionary = {
 	"bosses/kestrel": {1: "aim", 3: "aim"},  # TUNING (not in GDD) Gravewatch: kneeling, rifle raised (also every blow; her blades are their own still)
 	"bosses/motherboard": {1: "windup", 3: "strike"},  # TUNING (not in GDD) Gravewatch: crane arms raised / claws slammed down
 	"bosses/deus_ex_machina": {1: "fire", 3: "fire"},  # TUNING (not in GDD) Gravewatch: the Walker firing (also every blow)
+	"bosses/hive_mother": {1: "cast", 3: "strike"},  # TUNING (not in GDD) Necropathy: claws raised over the egg sac / thrust down (her Flight form is its own still, bosses/hive_mother_flight)
+	"bosses/vrask_tal": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the wrist blades lunging forward
+	"bosses/harvester": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the reaping arm swung (its true form is its own still, bosses/harvester_true)
+	"primeval/scarmaw": {1: "leap", 3: "leap"},  # TUNING (not in GDD) Necropathy: crouched to spring / in the air (her leaps and her rakes)
+	"primeval/ironbrow": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the horns driven forward (the Break is its own still, primeval/ironbrow_broken)
+	"primeval/gravejaw": {1: "roar", 3: "roar"},  # TUNING (not in GDD) Necropathy: jaws wide, head up (the Roar, the Bite and his blows)
 }

@@ -143,6 +143,29 @@ The rule dims about 8-9% of undead hits (`act rules: light_hits / undead_hits`
 The `act10` board (a Throne of Bones and a Bound Ophan in the bonds board)
 clears the Empyrean at k 0.7 on seeds 1-2 (Bound Ophan ~2 rolls a fight).
 
+## Acts XIII-XIV: stage gates (DECISIONS A13-4, A14-3)
+
+Same probe as Acts VIII-IX, at the waves these acts take once Acts X-XII sit
+before them (361-420): `--act=concord|primeval --wave-from=W --waves=10
+--board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3. "reg" = regular waves won
+(of 8); then the miniboss and the boss (boss HP left when lost). The Ark row is
+after the Harvester fix (k 0.5 measured before it).
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Crash Site (361) | reg 7-8, mb W, Hive Mother L 68% / 80% / 22% | reg 8, mb W, Hive Mother W / L 33% / W | all W |
+| Proving Moon (371) | reg 8, mb W, Vrask'Tal L 8% / 78% / 44% | reg 8, mb W, Vrask'Tal W / L 3% / W | all W |
+| Ark of the Concord (381) | reg 8, mb W, Harvester L 71-85% | reg 8, mb W, Harvester L 38-57% | reg 8, mb W, Harvester W / L 1% / L 2% |
+| Fern Basin (391) | reg 6-8, mb W, Scarmaw L 66-92% | reg 7-8, mb W, Scarmaw L 0% / L 29% / W | all W |
+| Great Plain (401) | reg 8, mb W, Ironbrow L 63-75% | reg 8, mb W, Ironbrow W / W / L 20% | all W |
+| Last Day (411) | reg 6, Thunderwing L 2% / 15% / 83%, Gravejaw L 15-95% | reg 6-7, mb W, Gravejaw L 90% / 74% / W | reg 8, mb W, Gravejaw L 45% / W / W |
+
+Reading: every miniboss falls where its stage's regulars fall; every boss is a
+gate above its regulars, the act finales (the Harvester, Old Gravejaw) hardest.
+Abduction lifts 8-25 undead a stage set (more as the fights drag); Stampedes
+trample about twice as many undead as enemies (the herd enters from the enemy
+edge but the undead stand in its lane longer) and turn back 1-6 times a set.
+
 ## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
 
 All three branches merged (Acts II-III, Acts IV-V, the Part I systems): the

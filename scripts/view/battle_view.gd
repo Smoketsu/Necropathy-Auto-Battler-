@@ -386,6 +386,17 @@ func _play_events() -> void:
 					_status.text = "%s  ·  phase %d" % [String(src.unit.row["name"]), int(ev["phase"])]
 			"spawn":
 				_vfx.rite(dst)
+			"lift":  # Abduction / the Ghost Saucer: pulled up a tractor beam, out of the fight.
+				dst.die(_time)
+				_vfx.dash(dst.position, dst.position + Vector2(0, -BattleVfxData.LIFT_PX), BattleUnit.ENEMY if dst.unit.side == BattleUnit.UNDEAD else BattleUnit.UNDEAD)
+				_vfx.fx("beam_hit", dst.position + Vector2(0, -10), BattleVfxData.LIFT_FX_D, 0.0)
+			"drop":  # Back where it stood (CombatResolver.lift()).
+				dst.died_at = -INF
+				dst.modulate.a = 1.0
+				dst.visible = true
+				_vfx.fx("beam_hit", dst.position + Vector2(0, -10), BattleVfxData.LIFT_FX_D, 0.0)
+			"run":  # Act XIV's Stampedes (the herd running its lane), Abduction's saucer ("one").
+				_vfx.run(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]), bool(ev.get("one", false)))
 			"reassemble":
 				dst.died_at = -INF  # Revived after a death (Rebirth, Anubis, Dread Rally): shown again.
 				dst.modulate.a = 1.0

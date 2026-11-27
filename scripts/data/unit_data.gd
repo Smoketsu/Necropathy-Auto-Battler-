@@ -436,5 +436,32 @@ const UNITS: Dictionary = {
 		"rite": "missile_salvo",
 		"rite_args": {"missiles": 2, "range_tiles": 6.0, "radius_tiles": 1.0, "damage_mult": 2.0, "flight_s": 0.9},  # TUNING (not in GDD) Necropathy salvo_radius 40 px
 		"sound": "mage_burst",
+	# ------------------------------------------------ Act-unlocked classes of Acts XIII-XIV (GDD §3.1, §7.3; DECISIONS A13-2, A14-2)
+	# Necropathy Ghost Saucer (Act XIII finale class, the Harvester): a raised saucer that hovers over the army, beams and lifts foes.
+	"ghost_saucer": {
+		"name": "Ghost Saucer", "sprite": "summons/ghost_saucer", "role": "ranged", "kinship": "constructs", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "concord_harvester"},  # GDD §3.1 "Each by the same boss as in Necropathy" (the Harvester)
+		"hp": 200.0,  # TUNING (not in GDD) tier 5 ranged, a hull (Fallen Seraph t5 caster 220)
+		"damage": 26.0,  # TUNING (not in GDD) a beam (Fallen Seraph 30)
+		"interval": 1.3,  # TUNING (not in GDD) Necropathy attack_interval 1.3
+		"range": 4.5, "speed": 96.0, "radius": 10.0, "mass": 1.0, "armour": 0.1,  # TUNING (not in GDD) Necropathy attack_range 170 px, move 96, radius 10
+		"attack": "shot", "shot": "projectiles/frost_bolt", "shot_speed": 420.0,  # TUNING (not in GDD) a short cold beam (Necropathy "saucer_beam")
+		"rite": "saucer_lift",
+		"rite_args": {"range_tiles": 5.3, "telegraph_s": 0.5, "lift_s": 1.5, "lifts": 1, "drop_mult": 2.0, "drop_r_tiles": 1.1},  # TUNING (not in GDD) Necropathy lift_range 170 px, lift_duration 1.2 s, lift_radius 36 px
+		"sound": "spear_cast",
+	},
+	# Necropathy Bonehorn (Act XIV finale class, Old Gravejaw): a skeletal horned charger that tramples through packs.
+	"bonehorn": {
+		"name": "Bonehorn", "sprite": "summons/bonehorn", "role": "skirmisher", "kinship": "bone", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "prim_gravejaw"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Old Gravejaw)
+		"hp": 230.0,  # TUNING (not in GDD) tier 4 skirmisher (Fallen Hero 210): a bone charger
+		"damage": 22.0,  # TUNING (not in GDD) a horn blow (Fallen Hero 26)
+		"interval": 1.1,  # TUNING (not in GDD) Necropathy attack_interval 1.1
+		"range": 1.0, "speed": 96.0, "radius": 12.0, "mass": 4.0, "armour": 0.15,  # TUNING (not in GDD) Necropathy move 96, radius 12
+		"attack": "melee",
+		"rite": "trample_charge",
+		"rite_args": {"range_tiles": 8.0, "pack_r_tiles": 1.5, "min_foes": 3, "past_tiles": 1.9, "telegraph_s": 0.45, "run_s": 0.6,
+			"w_px": 8.0, "damage_mult": 2.0, "stun_s": 0.4, "roar_r_tiles": 0.0, "roar_stun_s": 0.0},  # TUNING (not in GDD) Necropathy charge_range 260 px, charge_past 60 px, windup 0.45, rim 8, min_enemies 3
+		"sound": "enemy_hit",
 	},
 }

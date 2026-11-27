@@ -257,3 +257,17 @@ const SHAFT_WARN_W: float = 4.0  # TUNING (not in GDD)
 const SHAFT_WARN_HZ: float = 4.0  # TUNING (not in GDD)
 ## Seconds a still shaft (a boss's Gate / Gaze, event ticks 0) shows after it burns.
 const SHAFT_FLASH_S: float = 0.6  # TUNING (not in GDD)
+
+# --- Acts XIII-XIV: Abduction's lift and the Stampedes' herd (DECISIONS A13-1, A14-1) --------
+## Height (px) of the streak a lifted unit leaves going up the tractor beam (CombatResolver.lift()).
+const LIFT_PX: float = 120.0  # TUNING (not in GDD)
+## Diameter (px) of the beam flash when a unit is lifted or dropped back.
+const LIFT_FX_D: float = 56.0  # TUNING (not in GDD)
+## Beasts drawn in one herd: offset (px) of each from the lane's centre point (x along the run, y across the lane).
+const HERD_OFFSETS: Array[Vector2] = [Vector2(0, -14), Vector2(26, 6), Vector2(-22, 12)]  # TUNING (not in GDD) three abreast, staggered
+## Scale of a herd beast's sprite (x its art size). Range 0.4-1.5.
+const HERD_SCALE: float = 0.75  # TUNING (not in GDD) a 48 x 56 duckbill drawn 36 x 42 px
+## Height (px) of a galloping beast's hop.
+const HERD_BOB: float = 4.0  # TUNING (not in GDD)
+## Hops per herd segment (one segment is a few ticks of the run).
+const HERD_BOUNDS: float = 1.0  # TUNING (not in GDD)

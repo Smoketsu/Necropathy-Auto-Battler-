@@ -60,6 +60,12 @@ Archivist, Vhal'Neth and her arms) and Act XII the Electronic Empire (331-360;
 **Line of Fire**: Empire shots stop on the first undead in their line, so the
 front row shields the back, and the guns hit hard; Kestrel, the Motherboard,
 Deus Ex Machina). Each stage
+fight for it for a few seconds; Moloch, Lilith, the Morning Star), then (built
+on this branch, waves 361-420 once Acts X-XII sit before them; here they follow
+Act IX) Act XIII the Concord of Stars (**Abduction**: saucers lift your back-row
+undead out of the fight for 6 s; the Hive Mother, Vrask'Tal, the Harvester) and
+Act XIV the Age of Titans (**Stampedes**: telegraphed herds trample a lane of both
+armies and turn back when hurt; Scarmaw, Old Ironbrow, Old Gravejaw). Each stage
 has its own floor, enemy table and miniboss. Act-unlocked classes: Powder
 Wraith (Vandermere), Blood Spawn (Carmilla), Fallen Seraph (Seraphine),
 Fallen Hero (Paragon), Bound Oni (Amaterasu), Draugr Thane (Odin), Ushabti
@@ -69,6 +75,9 @@ Iron Revenant (Deus Ex Machina), Bone Golem (Warriors' 10,000 kills); every act 
 (Magazine Lord, Nosferatu, Ossuary Titan, Seraph of Ruin, Black Paragon, Oni
 Lord, Barrow King, Eternal Guard, Legion of Tartarus, Lilim Matriarch, Prince of Hell,
 Leviathan, Wraith Drone, Deus Revenant). Part I systems: a 3-star unit holding its paired sigil evolves (gold
+Morning Star), Ghost Saucer (the Harvester), Bonehorn (Old Gravejaw), Bone Golem (Warriors' 10,000 kills); every act class evolves
+(Magazine Lord, Nosferatu, Ossuary Titan, Seraph of Ruin, Black Paragon, Oni
+Lord, Barrow King, Eternal Guard, Legion of Tartarus, Lilim Matriarch, Prince of Hell, Black Mothership, Fossil Tyrant). Part I systems: a 3-star unit holding its paired sigil evolves (gold
 ring, costs 2 Army Cap); bosses drop sigils; Commanders, ultimates and relics
 are chosen between descents (logic; their panels come next).
 
@@ -90,6 +99,7 @@ godot --headless --import
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno] [--repeat=R]
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host] [--repeat=R]
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|acts1112] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|eye|empire] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|acts1314] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|concord|primeval] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -121,6 +131,10 @@ docs/BALANCE.md "Acts VIII-IX" for every stage; `--act=eye|empire --wave-from=30
 and "Acts XI-XII" for Part III's first acts); the `unlocks`, `acts45`, `acts67`,
 `acts89` and `acts1112` boards field the act-unlocked classes (`acts89` and
 `acts1112` with their evolutions).
+`acts89` and `acts1314` boards field the act-unlocked classes (`acts89` / `acts1314` with
+their evolutions); Acts XIII-XIV at their real waves: `--act=concord|primeval
+--wave-from=361|371|381|391|401|411 --waves=10 --board=bonds --board-mult=1.07^(W-1) x k`
+(docs/BALANCE.md "Acts XIII-XIV").
 
 ### Baseline (seed 1, default board, 10 waves)
 

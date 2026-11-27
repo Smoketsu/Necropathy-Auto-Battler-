@@ -79,6 +79,9 @@ court / city / shogunate / norse / dynasty / pantheon / inferno / host; "" = cam
 menagerie / bonds / unlocks / acts45 / acts67 / acts89 / acts1112), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
 court / city / shogunate / norse / dynasty / pantheon / inferno / eye / empire; "" = campaign order), `--repeat=R` (play the set R
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / acts1314), `--board-mult=X` (1; board HP / damage x
+X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
+court / city / shogunate / norse / dynasty / pantheon / inferno / concord / primeval; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -271,6 +274,8 @@ the seed-1 checksum must not move.
 | X the Celestial Host (`host`, 271-300) | `acts/host_act_data.gd`; `rules/hallowed_light.gd` **Hallowed Light**: every 7 s (5 s in waves 6-9) a shaft 80 px wide warns 1.2 s, then sweeps the arena at 50 px/s; an undead inside deals x0.6; waves 6-9 add bands along the front (columns) to the bands across the depth (rows) | silver_stair, wheel_of_thrones, empyrean | the Cherub of the Gate, the Dominion of the Spheres, the Herald of the Seventh Trumpet / Seraiel, the Throne, the Voice | Bound Ophan (the Voice; `orbit_roll`) -> Throne of Bones (Turning Bones) |
 | XI the Ancient Eye (`eye`, 301-330 once Act X sits before it; 271-300 on this branch) | `acts/eye_act_data.gd` (row key `claimer`); `rules/claims.gd` **Claims**: an undead that falls within 3.5 tiles of a claimer (every enemy in waves 6-9) lies drowned 1 s, then rises as a hostile Drowned Thrall (`eye_thrall`, x0.6 growth, 15 s) wearing its sprite with a teal tint; a slain thrall gives +20 Soul meter; at most 4 (6) a fight | harbour, archive, spire | the Harbourmaster, the Librarian, the Grand Hierophant / Abbot Merrow (the Change), the Archivist (Footnotes), Vhal'Neth (arms; Dreaming x0.85 while one stands; Waking) | Spawn of the Deep (Vhal'Neth; `grasp`) -> Leviathan (Crushing Depths) |
 | XII the Electronic Empire (`empire`, 331-360 once Act X sits before it) | `acts/empire_act_data.gd`; `rules/line_of_fire.gd` **Line of Fire**: every enemy shot that is not a blast stops on the first undead body in its line (the front shields the back); enemy shooters' hits x1.15 (x1.35 in waves 6-9) | wastes, assembly, citadel | the Trojan Horse, the Beta Build, Valkyrie 2.0 / Kestrel (Lock-On, decoys, blades), the Motherboard, Deus Ex Machina (Siege Core drones, the Founder) | Grave Drone (the Motherboard; `volley`) -> Wraith Drone (Overclock); Iron Revenant (Deus Ex Machina; `missile_salvo`) -> Deus Revenant (Recoil Frame) |
+| XIII the Concord of Stars (`concord`, 361-390 once Acts X-XII sit before it; 271-300 on this branch) | `acts/concord_act_data.gd`; `rules/abduction.gd` **Abduction**: every 11 s a saucer hangs over the undead deepest in their lines (two in waves 6-9), its beam shows 1.5 s, then the unit is lifted out of the fight for 6 s and comes back where it stood (`CombatResolver.lift()`) | crash_site, proving_moon, ark | the Brood Matriarch, the Warbeast, the Luminous Archon / the Hive Mother (flight form), Vrask'Tal (cloak, skulls, the Last Trophy), the Harvester (Reaping emitters, true form) | Ghost Saucer (the Harvester; `saucer_lift`) -> Black Mothership (Crop Circles) |
+| XIV the Age of Titans (`primeval`, 391-420 once Acts X-XII sit before it; 301-330 on this branch) | `acts/primeval_act_data.gd`; `rules/stampedes.gd` **Stampedes**: every 12 s (9 s in waves 6-9, two herds) a lane along one grid column warns 1.6 s, then a herd runs in from the enemy edge trampling both armies (12% max HP, a stun); every undead it tramples hurts it and a hurt herd turns back over the enemy line (stage key `herd`) | fern_basin, great_plain, last_day | Ironjaw (and her nest), Mother Clubtail, Thunderwing / Scarmaw, Old Ironbrow (his herd, the Break), Old Gravejaw (the swallowing Bite) | Bonehorn (Old Gravejaw; `trample_charge`) -> Fossil Tyrant (Petrified Horns) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
@@ -284,6 +289,14 @@ Act VII reuses shared traits), `pantheon/`
 (glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah), `eye/` (split),
 `empire/` (lock_on: `paint()` is shared with Kestrel). Act XI-XII kit helpers: `Harbourmaster.throw_line()`,
 `BetaBuild.burst()` (enemy shots through `sim.fire()`, so Line of Fire applies) / `swing()` (a cone).
+(glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah), `concord/`
+(cloak, emitter), `primeval/` (pack, nest). **Lift** (Acts XIII-XIV, DECISIONS
+A13-1): `CombatResolver.lift(sim, src, dst, seconds) -> bool` is the one path (the
+unit leaves every loop with `alive = false` and no death, a lifted enemy counts in
+`sim.pending`, it comes back where it stood; never a boss / miniboss, a charmed unit
+or a side's last unit; `revive()` skips it; events `lift` / `drop`); Abduction's
+`back_row()` / `beam()`, Stampedes' `herd()` (also Old Ironbrow's), Vrask'Tal's
+static `leap()` (also Scarmaw's); view event `run` {from, to, ticks, sprite, one}.
 **Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
 seconds) -> bool` is the one path (the unit's `side` flips and flips back via
 `sim.later()`; never a boss / miniboss or a side's last unit; status

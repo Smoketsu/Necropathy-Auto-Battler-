@@ -127,6 +127,15 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.35, "damage": 1.2},  # Necropathy deus_revenant mult (max_hp 1.35, damage 1.2)
 		"set": {"radius": 17.0},  # Necropathy radius 17
 		"rite_args": {"missiles": 4, "damage_mult": 2.5}},  # Necropathy salvo_missiles 4, salvo_fraction 2.5
+	# Act units of Acts XIII-XIV (Necropathy summon_evolution_data.gd pairings; DECISIONS A13-2, A14-2).
+	"black_mothership": {"from": "ghost_saucer", "name": "Black Mothership", "sprite": "summons/black_mothership", "sigil": "crop_circles",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy black_mothership mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 12.0},  # Necropathy radius 12
+		"rite_args": {"lifts": 2, "drop_r_tiles": 1.4}},  # Necropathy lifts 2, lift_radius x1.3
+	"fossil_tyrant": {"from": "bonehorn", "name": "Fossil Tyrant", "sprite": "summons/fossil_tyrant", "sigil": "petrified_horns",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy fossil_tyrant mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 16.0, "mass": 6.0},  # Necropathy radius 16; mass TUNING (a tyrant's bulk)
+		"rite_args": {"damage_mult": 2.8, "w_px": 12.0, "roar_r_tiles": 2.5, "roar_stun_s": 0.8}},  # Necropathy charge_damage x1.4, charge_rim x1.5, roar_radius 80 px, roar_stun 0.8
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").
