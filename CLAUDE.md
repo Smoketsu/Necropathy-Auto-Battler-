@@ -105,12 +105,16 @@ scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, p
                   unlocks.gd, meta_bot.gd (--bot --descents=N), meta_check.gd (--meta-check)
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
-                  class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo)
+                  class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo),
+                  touch_rail; shell.gd (Shell: save, menus), title_menu, ossuary_screen, settings_screen, offline_card
 scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), unit_sprite.gd, battle_vfx.gd
 scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
-scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt)   scripts/audio/ sfx.gd (autoload)
+scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt), menu_screen.gd, confirm_dialog.gd,
+                  ui_motion.gd, touch_support.gd, touch_button.gd   scripts/audio/ sfx.gd (autoload)
+scripts/core/     settings.gd (autoload Settings), save_backup.gd   scripts/data/ menu_data, confirm_data, ui_motion_data,
+                  touch_data, save_backup_data
 scripts/autotest.gd, scripts/main.gd (scenes/main.tscn)   tools/determinism_check.sh
 ```
 
@@ -293,10 +297,9 @@ reader called from the one place it applies.
 
 ## Main screen (milestone 2; DECISIONS U1-U12)
 
-`scripts/main.gd` opens `MainScreen` (a Control) and calls `screen.start(state)`
-with a fresh `RunState` (LOAD HOOK: hand a loaded state there instead);
-`screen.fight_applied(state)` is emitted after every `Descent.finish()` (SAVE
-HOOK). The screen owns the RunState and changes it ONLY through the run layer
+`scripts/main.gd` opens the `Shell`, which loads the save and calls
+`screen.start(state)` on `MainScreen` (a Control); `screen.fight_applied(state)`
+is emitted after every `Descent.finish()` (the Shell saves there). The screen owns the RunState and changes it ONLY through the run layer
 API, from its `act_*()` methods (`act_buy(i)`, `act_move(uid, {"cell": Vector2i}
 | {"slot": int})`, `act_sell(uid)`, `act_reroll`, `act_lock`, `act_level_necro`,
 `act_level_class(kind)`, `act_fight`, `act_push`, `act_speed`, `act_march`,
@@ -335,6 +338,24 @@ plays a `ScreenDemoData` script with real mouse / key events (click, drag,
 hover, key, idle, fighting, until_wave, bot, fast, march, shot, quit).
 `--screen-bot` lets RunBot play the visible screen.
 
+## Menus (milestone 3; DECISIONS V1-V11)
+
+The `Shell` (scripts/screen/shell.gd) owns `meta` and the save: load at start,
+`Offline.collect()` + `OfflineCard`, save after every fight / Ossuary change /
+quit / focus loss / Web page hide. It answers MainScreen's `menu_requested`,
+`ossuary_requested`, `reckon_requested` (from `act_menu()`, `act_ossuary()`,
+`act_reckon()`) and opens at most one menu (`_open()`; the screen pauses via
+`set_menu_open()`). Menus extend `MenuScreen` (copied from Gravewatch: header
+with Back + chip, ornate panel that shrinks to fit, hint strip, `tab_row()`,
+`button()`); destructive actions go through `ConfirmDialog.ask()` (Cancel
+focused); motion through `UiMotion` (instant under --autotest / Reduce motion).
+`shell.between` = between descents (pickers live; Descend rebuilds the untouched
+descent). Words and sizes in `MenuData`. Device options: the `Settings`
+autoload (`set_option(key, value)`). Hooks for later screens: `BossRail.commander_box`,
+`MainScreen.unit_card_hooks`, `OssuaryScreen.before_descent_box`. Web build:
+README "Web build"; Playwright drives it (taps map layout px through the
+centred layout; the phone TouchRail adds 140 px).
+
 ## Status (milestone 2 logic, Nov 2026)
 
 Built:
@@ -352,6 +373,7 @@ Built:
   the money self-check.
 - The main screen (GDD §10, DECISIONS U1-U12): see "Main screen". Milestone 2 is
   playable.
+- Menus and saves (DECISIONS V1-V11): see "Menus (milestone 3)". The Web build
+  exports and plays in Chromium (CI artifact `OssuaryTactics-web`).
 
-Next: milestone 3 (GDD §13.1: saves, offline
-progress, Reckoning and Soul Ash, menus).
+Next: Commanders / sigils / relics UI on the hooks (DECISIONS V9), later acts.

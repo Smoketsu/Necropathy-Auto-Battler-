@@ -81,7 +81,33 @@ a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
 Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=2815907607`.
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
-events and saves screenshots.
+events and saves screenshots (`tour`; `reckon` plays the bot to wave 26 and
+opens the Reckon dialog). With `--meta-save` the check also runs the Shell's
+meta actions (Reckon, an Ossuary buy and refund, the pickers, save then load,
+the save code; `screen: meta actions ok`).
+
+### Menus and saves (milestone 3)
+
+A launch loads `user://ossuary_save.json`, pays the offline estimate and shows
+its card ("While You Slept"), else the title menu (Continue / Ossuary /
+Settings / Quit). The game saves after every fight, every Ossuary change, on
+quit and when the page is hidden. The right rail holds Reckon (from wave 25,
+with the Soul Ash it pays now and what the next stage adds) and the Ossuary
+(trees as tabs, Refund all, difficulty and Profane Oath pickers between
+descents). Settings: volume, Reduce motion, scientific numbers, 8x watch speed
+(after Grim Haste), save code backup / restore, New game. On a phone in
+landscape a thumb column (Fight, speed, Pause, Reroll, Lock, Level, Menu)
+fills the spare width.
+
+### Web build
+
+```bash
+mkdir -p build/web && touch build/.gdignore
+godot --headless --export-release "Web" build/web/index.html   # templates: web_nothreads_*.zip
+python3 tools/patch_web_audio.py build/web/index.js            # always (also runs the GL patch)
+cd build/web && python3 -m http.server 8765                    # open http://localhost:8765
+```
+CI exports it on every push (artifact `OssuaryTactics-web`); nothing is published.
 
 ### Run layer (milestone 2)
 
@@ -124,7 +150,8 @@ checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
 - `scripts/meta/`, `scripts/save/`: the meta layer (MetaState, MetaModifiers,
   Ossuary, Prestige, Offline, Unlocks, MetaBot, MetaCheck) and the save file.
 - `scripts/screen/`: the main screen (MainScreen and its panels, the scripted
-  demo).
+  demo, the phone TouchRail) and the Shell with its menus (TitleMenu,
+  OssuaryScreen, SettingsScreen, OfflineCard).
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from
@@ -138,8 +165,8 @@ checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
 - Only Act I's three stages exist. The portrait (phone) layout is not built.
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
-- The Web export preset and shell are copied from Gravewatch but the Web build
-  has not been exported or tested in this repo yet.
+- The Web build was checked in headless Chromium (desktop and an 844 x 390
+  touch viewport), not on a real phone.
 
 ## Credits
 
