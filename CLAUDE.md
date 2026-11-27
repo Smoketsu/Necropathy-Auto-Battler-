@@ -100,10 +100,13 @@ scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
 scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
                   run_bot.gd (--bot), run_check.gd (--run-check)
 scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, prestige.gd, offline.gd,
-                  unlocks.gd, meta_bot.gd (--bot --descents=N), meta_check.gd (--meta-check)
+                  unlocks.gd, meta_bot.gd (--bot --descents=N), meta_check.gd (--meta-check),
+                  loadout.gd + loadout_modifiers.gd (Commander / ultimate / relic picks and their one path)
+scripts/run/      evolutions.gd, sigils.gd, part1_check.gd   scripts/combat/ auras.gd (aura, Soul meter, ultimates)
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/view/     battle_view.gd (the M1 screen), unit_sprite.gd, battle_vfx.gd (attack layer)
 scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
+                  evolution_data, sigil_data, commander_data, ultimate_data, relic_data,
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd   scripts/audio/ sfx.gd (autoload)
@@ -243,7 +246,7 @@ Descent.sim_board(s) -> Array                    # {kind, cell, mult, stars} boa
 Economy.bone_for_win(w), bone_reward(w, first_boss), loss_reward(w, best), class_level_cost(tier, l),
 class_level_mult(l), necro_level_cost(level, act), act_of_wave(w), is_boss_wave(w), act_price(base, act)
 ```
-Evolution hooks into `Merge._on_star_up()`. Autotest: `--bot[=fights]` (RunBot),
+Evolution hooks into `Merge._on_star_up()` (see "Part I systems API"). Autotest: `--bot[=fights]` (RunBot),
 `--run-check` (RunCheck, the money rules and the campaign seams; in CI).
 
 ## Meta layer API (milestone 3, logic only; DECISIONS M1-M7)
@@ -286,6 +289,66 @@ per-descent best wave / hours / Soul Ash / wall / curve; see docs/BALANCE.md)
 and `--meta-check --meta-save` (MetaCheck; in CI). An Ossuary row needing an
 unbuilt system is `"built": false`; a new effect is a row + one MetaModifiers
 reader called from the one place it applies.
+
+## Part I systems API (milestone 4, logic only; DECISIONS S1-S14)
+
+Evolutions, sigils, Commanders, the Soul meter and ultimates, relics (GDD §3.3,
+§8). Numbers in `EvolutionData`, `SigilData`, `CommanderData`, `UltimateData`,
+`RelicData` (+ statuses `dread_rally` / `decree` / `exposed` / `eclipse_slow`
+in `CombatData`). One path each: unit stats -> `Descent.sim_board()` entry keys;
+Commander aura / relics / ultimate pick -> `LoadoutModifiers` (`s.meta.loadout`);
+inside a fight -> `Auras` (scripts/combat/auras.gd). With no Commander, relic,
+ultimate or sigil everything is neutral (the seed-1 checksum is unchanged).
+
+```
+# A unit Dictionary also has "evo" ("" or an EvolutionData id) and "sigils" (held SigilData ids).
+# Sigils (RunState: s.sigils inventory, s.sigil_offer, s.sigils_found)
+SigilData.ORDER / SIGILS[id] {name, icon, desc, global, stats}; Sigils.slots(u) -> int (1; 3-star 2)
+Sigils.equip(s, uid, id) -> String       # "" or the reason; evolves on the spot when 3-star + its sigil
+Sigils.unequip(s, uid, id) -> String     # back to the inventory (an evolution is permanent)
+Sigils.offer_price(s) -> int; Sigils.buy_offer(s) -> String     # the shop's sigil (Act IV on; "" = none offered)
+Sigils.all_held(s) -> Array; Sigils.pin(s, id) -> String (needs the Reliquary; "" unpins); s.meta.state.pinned_sigil
+Descent.finish(s, sim)["sigils"]          # ids dropped by that fight (boss first clear, miniboss 25%)
+# Evolutions (never hint a recipe before it is known)
+Evolutions.known(meta, evo_id) -> bool; meta.evolutions (ids made at least once)
+Evolutions.recipe(evo_id) -> {from, partner, sigil, name}   # show only when known()
+Evolutions.of_class(kind) -> Array; EvolutionData.EVOLUTIONS[id] {name, sprite, ...}
+Evolutions.cap_cost(u) -> int (2 evolved); s.board_cost(); s.fielded_units(); s.sitting_out() -> Array (uids over the cap)
+s.evolved -> Array ("evo@fight" this descent)
+# Commanders / ultimates / relics (between descents, like difficulty; all on the MetaState)
+CommanderData.ORDER / COMMANDERS[id] {name, sprite, perk, desc, aura, unlock}
+Loadout.commander_locked(meta, id) -> String ("" = open, else "Reach wave 30" / "Beat ..." / "60 Soul Ash")
+Loadout.pick_commander(meta, id) -> String ("" = picked; id "" = none); meta.commander
+UltimateData.ORDER / ULTIMATES[id] {name, icon, desc, unlock, args}
+Loadout.ultimate_locked(meta, id) -> String; Loadout.pick_ultimate(meta, id) -> String; meta.ultimate
+RelicData.ORDER / RELICS[id] {name, icon, desc, cost, effects}; Loadout.price(id) -> int
+Loadout.buy(meta, id) -> String           # relics and {"ash": N} Commanders, kept forever (meta.owned)
+Loadout.equip_relic(meta, id) -> String; Loadout.unequip_relic(meta, id); meta.relics; run.meta.relic_slots() -> int
+# Soul meter and the cast (in a fight; the view reads, the player casts)
+sim.soul / UltimateData.SOUL_MAX; sim.ultimate; sim.ult_queued; sim.ults_cast
+sim.cast_ultimate() -> bool               # queues the cast for the next tick (false: no ultimate / not full / queued)
+sim.auto_ult = 0                          # manual casting (Descent.begin() sets UltimateData.AUTO_FOES: auto)
+sim.commander                             # the Commander id the view draws behind the back row (never a unit)
+BattleUnit.evo                            # evolved: the view draws the gold rim; event {"type": "ultimate", "id"}
+```
+Autotest: `--bot [--commander=ID] [--ultimate=ID] [--relics=a,b]` (locks
+bypassed) prints `bot: evolutions=... sigils_found=... held=... ults=...
+soul_fills=...`; the multi-descent bot prints it per descent. `--run-check`
+and `--meta-check` include `Part1Check`. View preview: `--view-evolve
+--view-commander=ID --view-ultimate=ID`.
+
+**Add an evolution:** a row in `EvolutionData.EVOLUTIONS` (from, name, sprite,
+sigil, optional partner, mult, set, rite_args), its sigil row in `SigilData`
+(+ `ORDER`), the art (`summons/<id>.png` + `_walk`) and its `SpriteData.HEIGHTS`.
+**Add a sigil:** a `SigilData.SIGILS` row with existing stat keys (a new key:
+one more line in `Sigils.entry_mods()` and a board-entry key read in
+`BattleSim._add_unit()`). A boss row may carry `"sigil": id` (its first-clear drop).
+**Add a Commander:** a `CommanderData.COMMANDERS` row (+ `ORDER`, art) with an
+existing aura key; a new key is read in ONE place (`LoadoutModifiers` for the
+run layer, an `Auras` hook for the sim). **Add an ultimate:** an
+`UltimateData.ULTIMATES` row (+ `ORDER`), a `match` branch in `Auras.cast()`,
+an effect strip `effects/<id>.png`. **Add a relic:** a `RelicData.RELICS` row
+with existing effect keys (a new key: one reader, listed in relic_data.gd).
 
 ## Status (milestone 2 logic, Nov 2026)
 
