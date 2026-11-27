@@ -117,6 +117,22 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "archer", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
 		{"kind": "mender", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
 	],  # TUNING (not in GDD)
+	# Acts XI-XII's classes (Spawn of the Deep, Grave Drone, Iron Revenant), each also
+	# evolved (Leviathan, Wraith Drone, Deus Revenant): their Rites in a real fight.
+	"acts1112": [
+		{"kind": "warrior", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "spawn_of_the_deep", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "spawn_of_the_deep", "cell": Vector2i(3, 0), "stars": 3, "mult": 3.2, "evo": "leviathan"},
+		{"kind": "abomination", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warrior", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "grave_drone", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "grave_drone", "cell": Vector2i(4, 2), "stars": 3, "mult": 3.2, "evo": "wraith_drone"},
+		{"kind": "mage", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "iron_revenant", "cell": Vector2i(1, 3), "stars": 2, "mult": 1.8},
+		{"kind": "mender", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "iron_revenant", "cell": Vector2i(5, 3), "stars": 3, "mult": 3.2, "evo": "deus_revenant"},
+	],  # TUNING (not in GDD)
 	# The acts45 board with the Acts VIII-IX classes in (Myrmidon Shades for the Hound
 	# and Rogue, an Archfiend for the Abomination, a Succubus for the Archer) and the
 	# Acts IV-V classes evolved (Black Paragon, Oni Lord): their Rites in a real fight.

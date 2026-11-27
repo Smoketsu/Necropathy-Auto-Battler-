@@ -397,4 +397,44 @@ const UNITS: Dictionary = {
 			"roll_w_px": 8.0, "damage_mult": 2.0, "stun_s": 0.3, "roll_back": 0},  # TUNING (not in GDD) Necropathy roll_orbit 0.8 s, roll_damage 22 (x2.2 a rim blow)
 		"sound": "enemy_hit",
 	},
+	# ------------------------------------------------ Act-unlocked classes of Acts XI-XII (GDD §3.1, §7.3; DECISIONS A11-2, A12-2)
+	# Necropathy Spawn of the Deep (Act XI finale class, Vhal'Neth): tentacled spawn that seize foes and hold them fast.
+	"spawn_of_the_deep": {
+		"name": "Spawn of the Deep", "sprite": "summons/spawn_of_the_deep", "role": "frontline", "kinship": "flesh", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "vhalneth"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Vhal'Neth)
+		"hp": 300.0,  # TUNING (not in GDD) tier 4 heavy (Necropathy 210 vs the Abomination's 260; Bound Oni 320)
+		"damage": 18.0,  # TUNING (not in GDD) a tentacle lash (Necropathy 14)
+		"interval": 1.4,  # TUNING (not in GDD) Necropathy attack_interval 1.4 s
+		"range": 1.1, "speed": 66.0, "radius": 15.0, "mass": 6.0, "armour": 0.2,  # TUNING (not in GDD) Necropathy move_speed 66, radius 15, block_mass 6
+		"attack": "melee",
+		"rite": "grasp",
+		"rite_args": {"grasp_n": 1, "reach_tiles": 1.6, "hold_s": 2.0, "damage_mult": 1.5, "sweep_tiles": 0.0, "sweep_mult": 2.0, "stagger_s": 1.5},  # TUNING (not in GDD) Necropathy grasp (one foe held)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Grave Drone (Act XII class, the Motherboard): skull drones hovering over the army, firing bone darts.
+	"grave_drone": {
+		"name": "Grave Drone", "sprite": "summons/grave_drone", "role": "ranged", "kinship": "constructs", "tier": 3,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "motherboard"},  # GDD §3.1 "Drone (Motherboard)"
+		"hp": 70.0,  # TUNING (not in GDD) tier 3, frail (Necropathy 30 = an archer's)
+		"damage": 11.0,  # TUNING (not in GDD) a bone dart (Necropathy 6 vs the archer's 8)
+		"interval": 1.1,  # TUNING (not in GDD) Necropathy attack_interval 1.2 s
+		"range": 4.5, "speed": 100.0, "radius": 8.0, "mass": 0.6, "armour": 0.0,  # TUNING (not in GDD) Necropathy 190 px reach, 100 px/s, radius 7
+		"attack": "shot", "shot": "projectiles/scrap_bolt", "shot_speed": 460.0,  # TUNING (not in GDD) Necropathy projectile_speed 460
+		"rite": "volley",
+		"rite_args": {"arrows": 3, "damage_mult": 1.2},  # TUNING (not in GDD) a fan of darts at three foes
+		"sound": "spear_cast",
+	},
+	# Necropathy Iron Revenant (Act XII finale class, Deus Ex Machina): an undead war-frame; arcing shells, missile salvos.
+	"iron_revenant": {
+		"name": "Iron Revenant", "sprite": "summons/iron_revenant", "role": "ranged", "kinship": "constructs", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "deus_ex_machina"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Deus Ex Machina)
+		"hp": 380.0,  # TUNING (not in GDD) tier 5 ranged heavy (Archfiend t5 500: a frame, not a wall)
+		"damage": 30.0,  # TUNING (not in GDD) a cannon shell
+		"interval": 1.8,  # TUNING (not in GDD)
+		"range": 5.0, "speed": 55.0, "radius": 15.0, "mass": 6.0, "armour": 0.25,  # TUNING (not in GDD) Necropathy radius 15
+		"attack": "blast", "shot": "projectiles/iron_shell", "shot_speed": 380.0, "splash": 0.8,  # TUNING (not in GDD) arcing shells
+		"rite": "missile_salvo",
+		"rite_args": {"missiles": 2, "range_tiles": 6.0, "radius_tiles": 1.0, "damage_mult": 2.0, "flight_s": 0.9},  # TUNING (not in GDD) Necropathy salvo_radius 40 px
+		"sound": "mage_burst",
+	},
 }

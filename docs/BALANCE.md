@@ -237,3 +237,27 @@ Unholy 8/10 (both lost: hard), Vengeful Dead, Blunted Bones, Tide and Blade
 Seed 2 (`--descents=16 --seed=2 --lichdom --repeat=2`, identical on repeat,
 checksum 2949398029): first Lichdom after 16 descents, 22.3 sim hours, best
 wave 179, +3 Phylacteries. Seed 1, 40 descents: checksum 3271053968.
+## Acts XI-XII: stage gates (DECISIONS A11-4, A12-3)
+
+Same probe as Acts VIII-IX, at the waves these acts take once Act X sits
+before them (301-360): `--act=eye|empire --wave-from=W --waves=10
+--board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3. "reg" = regular waves
+won (of 8); then the miniboss and the boss (boss HP left when lost). After the
+Vhal'Neth fixes (A11-4).
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Gullhaven Harbour (301) | reg 8, Harbourmaster W, Merrow L 62-77% | reg 8, mb W, Merrow W / L 34% / L 3% | all W |
+| the Hollow Archive (311) | reg 8, Librarian W, Archivist L 70-82% | all W | all W |
+| Ul-Thalos (321) | reg 6-7, Grand Hierophant W, Vhal'Neth L 74-87% | reg 7, mb W, Vhal'Neth W / L 76% / L 60% | reg 8, mb W, Vhal'Neth W / L 8% / W |
+| the Scrap Wastes (331) | reg 8, Trojan Horse W, Kestrel L 73% / W / L 46% | all W | all W |
+| the Assembly Halls (341) | reg 6, Beta Build W, Motherboard L 45-97% | reg 7-8, mb W, Motherboard L 61% / L 14% / W | all W |
+| the Iron Citadel (351) | reg 6-8, Valkyrie 2.0 W, Deus Ex Machina L 63-80% | reg 8, mb W, Deus L 6-43% | reg 8, mb W, Deus W / W / Dawn at 0% |
+
+Reading: every miniboss falls where its stage's regulars fall; every boss is a
+gate above its regulars and falls by k 1, the act finales (Ul-Thalos, the
+Citadel) hardest. Line of Fire stopped 13-65 shots a stage on the front row
+(seed 1, k 0.7); Claims raised 4-14 thralls a stage. Before A11-4 Vhal'Neth
+stood at k 1 on two seeds with 66-77% left (her arms and blasts on a clump that
+could not get round her). The `acts1112` board (the three new classes, each also
+evolved) wins 25-28 of the 30 waves of each act at x0.8 on seeds 1-2.

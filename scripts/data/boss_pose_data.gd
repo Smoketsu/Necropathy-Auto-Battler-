@@ -44,4 +44,11 @@ const POSES: Dictionary = {
 	"host/seraiel": {1: "raised", 3: "raised"},  # TUNING (not in GDD) Gravewatch: the sword raised overhead (the Sword, the Gate and every blow)
 	"host/throne": {1: "open", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the wheels parted, the Core open / the wheels thrust forward
 	"host/voice": {1: "unveiled", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the face wings lowered (Be Not Afraid) / wings flung forward
+	"bosses/merrow": {1: "sermon", 3: "sermon"},  # TUNING (not in GDD) Gravewatch: preaching, arms raised (also every blow, DECISIONS Z9 there)
+	"bosses/merrow_changed": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the limbs lashing forward
+	"bosses/archivist": {1: "cast", 2: "split", 3: "strike"},  # TUNING (not in GDD) Gravewatch: Recitation / Footnotes / the tome slammed down
+	"bosses/vhalneth": {3: "strike"},  # TUNING (not in GDD) Gravewatch: her head lunging, the tentacle hair lashing
+	"bosses/kestrel": {1: "aim", 3: "aim"},  # TUNING (not in GDD) Gravewatch: kneeling, rifle raised (also every blow; her blades are their own still)
+	"bosses/motherboard": {1: "windup", 3: "strike"},  # TUNING (not in GDD) Gravewatch: crane arms raised / claws slammed down
+	"bosses/deus_ex_machina": {1: "fire", 3: "fire"},  # TUNING (not in GDD) Gravewatch: the Walker firing (also every blow)
 }

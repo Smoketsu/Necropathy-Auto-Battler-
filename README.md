@@ -52,14 +52,23 @@ the Necropolis Dynasty (181-210; **Rebirth**: the fallen rise once unless an
 area blow burns their Name; Anubis, Sekhmet, Osiris and Ammit), Act VIII the Olympian Republic (211-240; **Wrath of the Gods**:
 telegraphed strikes hit both armies; Achilles, Zeus, Hades) and Act IX the
 Inferno (241-270; **Temptation**: hell's kiss charms your strongest undead to
-fight for it for a few seconds; Moloch, Lilith, the Morning Star). Each stage
+fight for it for a few seconds; Moloch, Lilith, the Morning Star). Part III
+opens with Act XI the Ancient Eye (301-330 once Act X sits before it; **Claims**:
+an undead that falls near a claimer rises as a hostile Drowned Thrall wearing
+its body, and killing the thrall gives Soul meter back; Abbot Merrow, the
+Archivist, Vhal'Neth and her arms) and Act XII the Electronic Empire (331-360;
+**Line of Fire**: Empire shots stop on the first undead in their line, so the
+front row shields the back, and the guns hit hard; Kestrel, the Motherboard,
+Deus Ex Machina). Each stage
 has its own floor, enemy table and miniboss. Act-unlocked classes: Powder
 Wraith (Vandermere), Blood Spawn (Carmilla), Fallen Seraph (Seraphine),
 Fallen Hero (Paragon), Bound Oni (Amaterasu), Draugr Thane (Odin), Ushabti
 Sentinel (Osiris), Myrmidon Shade (Hades), Succubus (Lilith), Archfiend (the
-Morning Star), Bone Golem (Warriors' 10,000 kills); every act class evolves
+Morning Star), Spawn of the Deep (Vhal'Neth), Grave Drone (the Motherboard),
+Iron Revenant (Deus Ex Machina), Bone Golem (Warriors' 10,000 kills); every act class evolves
 (Magazine Lord, Nosferatu, Ossuary Titan, Seraph of Ruin, Black Paragon, Oni
-Lord, Barrow King, Eternal Guard, Legion of Tartarus, Lilim Matriarch, Prince of Hell). Part I systems: a 3-star unit holding its paired sigil evolves (gold
+Lord, Barrow King, Eternal Guard, Legion of Tartarus, Lilim Matriarch, Prince of Hell,
+Leviathan, Wraith Drone, Deus Revenant). Part I systems: a 3-star unit holding its paired sigil evolves (gold
 ring, costs 2 Army Cap); bosses drop sigils; Commanders, ultimates and relics
 are chosen between descents (logic; their panels come next).
 
@@ -80,6 +89,7 @@ battle view only reads it.
 godot --headless --import
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno] [--repeat=R]
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|acts1112] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|eye|empire] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -107,6 +117,10 @@ A10): `--act=host --wave-from=291 --waves=10 --board=act10 --board-mult=5e8`
 (the Empyrean and the Voice; the `act10` board fields a Bound Ophan and a
 Throne of Bones); watch it with `--view-act=host --view-wave=300
 --view-board=act10 --view-mult=5e8`.
+docs/BALANCE.md "Acts VIII-IX" for every stage; `--act=eye|empire --wave-from=301|331`
+and "Acts XI-XII" for Part III's first acts); the `unlocks`, `acts45`, `acts67`,
+`acts89` and `acts1112` boards field the act-unlocked classes (`acts89` and
+`acts1112` with their evolutions).
 
 ### Baseline (seed 1, default board, 10 waves)
 
