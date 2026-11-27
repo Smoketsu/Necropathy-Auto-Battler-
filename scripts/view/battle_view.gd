@@ -45,6 +45,14 @@ var _wave_label: Label = null
 var _status: Label = null
 ## See _wave_label.
 var _speed_btn: Button = null
+## Part I preview flags: every undead class with an evolution fights evolved (3-star).
+var view_evolve: bool = false
+## Part I preview flags: the Commander / ultimate of the fight (ids; "" = none). The ultimate auto-casts.
+var view_commander: String = ""
+## See view_commander.
+var view_ultimate: String = ""
+## The Commander's stand behind the back row (drawn when sim.commander is set).
+var _cmd: UnitLayer = null
 
 
 func _ready() -> void:
@@ -56,6 +64,12 @@ func _ready() -> void:
 			wave = maxi(1, int(a.get_slice("=", 1)))
 		elif a.begins_with("--view-seed="):
 			run_seed = int(a.get_slice("=", 1))
+		elif a == "--view-evolve":
+			view_evolve = true
+		elif a.begins_with("--view-commander="):
+			view_commander = a.get_slice("=", 1)
+		elif a.begins_with("--view-ultimate="):
+			view_ultimate = a.get_slice("=", 1)
 		elif a.begins_with("--view-speed="):
 			speed_index = clampi(int(a.get_slice("=", 1)), 0, BattleVfxData.WATCH_SPEEDS.size() - 1)
 	var z := BattleVfxData.WORLD_ZOOM  # Screen px per arena px.
@@ -67,6 +81,9 @@ func _ready() -> void:
 	floor_layer.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	floor_layer.draw_fn = _draw_floor
 	_world.add_child(floor_layer)
+	_cmd = UnitLayer.new()
+	_cmd.draw_fn = _draw_commander
+	_world.add_child(_cmd)
 	_units = Node2D.new()
 	_units.y_sort_enabled = true
 	_world.add_child(_units)
@@ -129,7 +146,13 @@ func _start_wave() -> void:
 		s.queue_free()
 	_sprites.clear()
 	_vfx.clear()
-	sim = BattleSim.new(BoardData.TEST_BOARDS[board_id], FormationBuilder.build(act, wave, run_seed), run_seed, wave)
+	sim = BattleSim.new(_board(), FormationBuilder.build(act, wave, run_seed), run_seed, wave)
+	if view_commander != "" or view_ultimate != "":  # Part I preview: the same path a descent takes (Auras.configure()).
+		var m := MetaState.new()
+		m.commander = view_commander if CommanderData.COMMANDERS.has(view_commander) else ""
+		m.ultimate = view_ultimate if UltimateData.ULTIMATES.has(view_ultimate) else ""
+		Auras.configure(sim, MetaModifiers.of(m))
+	_cmd.queue_redraw()
 	sim.record_events = true
 	_add_sprites()
 	_acc = 0.0
@@ -168,6 +191,28 @@ func _process(delta: float) -> void:
 	for s: UnitSprite in _sprites:
 		s.sync(alpha, _time, sim.tick)
 	_shots.queue_redraw()
+
+
+## The undead board of the fight: the test board, evolved at 3 stars with --view-evolve.
+func _board() -> Array:
+	var out: Array = []
+	for e: Dictionary in BoardData.TEST_BOARDS[board_id]:
+		var c := e.duplicate()
+		var evos := Evolutions.of_class(String(c["kind"]))
+		if view_evolve and not evos.is_empty():
+			c["evo"] = evos[0]
+			c["stars"] = 3
+		out.append(c)
+	return out
+
+
+## The Commander behind the back row (a non-combatant: never in the sim's units).
+func _draw_commander(ci: CanvasItem) -> void:
+	if sim == null or sim.commander == "":
+		return
+	var p := BattleSim.cell_pos(BattleUnit.UNDEAD, CommanderData.STAND_CELL)  # His stand (px).
+	SpriteBank.draw_disc(ci, p + Vector2(0, 10), 22.0, BattleVfxData.COMMANDER_DISC)
+	SpriteBank.draw(ci, String(CommanderData.COMMANDERS[sim.commander]["sprite"]), p, false, Color(1, 1, 1, BattleVfxData.COMMANDER_ALPHA))
 
 
 ## Adds a UnitSprite for every sim unit that has none yet (the wave's units, then
@@ -227,6 +272,21 @@ func _play_events() -> void:
 						_vfx.fx("frost_shatter", dst.position + Vector2(0, -10), BattleVfxData.FREEZE_FX_D, 0.0)
 			"rite":
 				_vfx.rite(src)
+			"ultimate":
+				var id := String(ev["id"])  # Ultimate cast.
+				var side := BattleUnit.ENEMY if id == "eclipse" else BattleUnit.UNDEAD  # The army it touches.
+				var at := Vector2.ZERO  # Its living units' centre (px).
+				var n := 0
+				for u: BattleUnit in sim.units:
+					if u.alive and u.side == side:
+						at += u.pos
+						n += 1
+				at = at / float(n) if n > 0 else BattleSim.cell_pos(side, Vector2i(3, 1))
+				_vfx.add(BattleVfx.Kind.ANIM, at, BattleVfxData.ULT_FX_D, BattleVfxData.ULT_TIME, Color.WHITE, id)
+				var r := _vfx.add(BattleVfx.Kind.RING, at, BattleVfxData.ULT_RING_R, BattleVfxData.ULT_TIME, BattleVfxData.ULT_TINT)
+				r.size0 = 20.0
+				_status.text = String(UltimateData.ULTIMATES[id]["name"])
+				Sfx.play("mage_burst")
 			"death":
 				dst.die(_time)
 				_vfx.death(dst)
