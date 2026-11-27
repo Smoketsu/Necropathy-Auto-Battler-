@@ -9,6 +9,8 @@
 ##   ["hover", target]      — move the mouse there (the detail card shows).
 ##   ["key", action]        — press and release the first key of a ScreenData.ACTIONS action.
 ##   ["press", keycode]     — press and release a raw key (Key; menus: KEY_RIGHT, KEY_ENTER).
+##   ["jump", w, board, lv] — demos only: the board becomes TEST_BOARDS[board] at 3 stars (one unit
+##                            evolved), classes at level lv, the next fight wave w (late-act screenshots).
 ##   ["best_wave", n]       — raise the descent's best wave to n (a screenshot shortcut to open the Reckoning; demos only).
 ##   ["idle"]               — wait until between fights with the next formation shown.
 ##   ["fighting"]           — wait until a fight is being stepped.
@@ -68,6 +70,25 @@ const SCRIPTS: Dictionary = {
 		["fast", true], ["until_wave", 13], ["fast", false],
 		["idle"], ["click", "pause"], ["wait", 0.5],
 		["shot", "7_paused"],
+		["quit"],
+	],
+	# Late acts on the main screen (DECISIONS J4): Act II's Captain Crow and Act V's Kage
+	# with the act-unlocked classes and an evolved unit, previews and fights (floors, labels, bosses).
+	"acts": [
+		["march", false], ["wait", 1.0],
+		["jump", 40, "unlocks", 30], ["wait", 0.8], ["hover", "cell:2,0"], ["wait", 0.4],
+		["shot", "act2_preview"],
+		["click", "fight"], ["fighting"], ["wait", 3.0],
+		["shot", "act2_fight"],
+		["idle"], ["wait", 0.5],
+		["jump", 130, "acts45", 80], ["wait", 0.8],
+		["shot", "act5_preview"],
+		["click", "fight"], ["fighting"], ["wait", 3.0],
+		["shot", "act5_fight"],
+		["idle"], ["wait", 0.5],
+		["jump", 100, "acts45", 75], ["wait", 0.8],
+		["click", "fight"], ["fighting"], ["wait", 4.0],
+		["shot", "act4_fight"],
 		["quit"],
 	],
 	# The rail's Reckon button and its confirm dialog (Cancel focused)

@@ -71,18 +71,20 @@ tools/determinism_check.sh                               # 100 identical runs (R
 xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/f.png --quit-after 300
 ```
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
-`--wave-from=10 --waves=1` plays Sir Alaric), `--board=ID`
-(`BoardData.TEST_BOARDS`: default / weak / full / starter / menagerie / bonds),
-`--board-mult=X` (1; board HP / damage x X, for late bosses), `--act=ID`
-(`CampaignData.ACTS`; "" = campaign order), `--repeat=R` (play the set R times,
-exit 1 unless identical). The battle view takes `--view-board=ID --view-wave=N
---view-seed=N --view-speed=0..2`. Main screen: `--screen-check[=N]` (headless
-screen check, under --autotest), `--screen-bot`, `--screen-speed=0..2`,
-`--screen-demo=ID --screen-shots=DIR` (see "Main screen"). Run layer: `--bot[=N]` (a bot descent of N
---view-seed=N --view-speed=0..2 --view-mult=X`. Run layer: `--bot[=N]` (a bot descent of N
-fights, with `--seed` / `--repeat`) and `--run-check` (money-rule self-check).
-Meta layer: `--bot --descents=N` (multi-descent bot) and `--meta-check --meta-save`.
-Run at most 4
+`--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu),
+`--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
+menagerie / bonds / unlocks / acts45), `--board-mult=X` (1; board HP / damage x
+X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
+court / city / shogunate; "" = campaign order), `--repeat=R` (play the set R
+times, exit 1 unless identical). The battle view takes `--view-board=ID
+--view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
+the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
+Main screen: `--screen-check[=N]` (headless screen check, under --autotest),
+`--screen-bot`, `--screen-speed=0..2`, `--screen-demo=ID --screen-shots=DIR`
+(see "Main screen"). Run layer: `--bot[=N]` (a bot descent of N fights, with
+`--seed` / `--repeat`, `--commander=ID --ultimate=ID --relics=a,b`) and
+`--run-check` (money-rule and Part I self-check). Meta layer: `--bot
+--descents=N` (multi-descent bot) and `--meta-check --meta-save`. Run at most 4
 Godot processes at once (4-core machine).
 
 **Done means:** `--import` clean; the autotest on two seeds shows zero
@@ -96,22 +98,24 @@ a Web export in Playwright); everything committed and pushed.
 ```
 scripts/combat/   battle_sim.gd (BattleSim: one wave), battle_unit.gd (BattleUnit, both sides),
                   battle_shot.gd, unit_ai.gd, combat_resolver.gd, rites.gd + rite.gd + rites/<id>.gd,
-                  spatial_hash.gd, act_rule.gd (ActRule) + act_rules/<act id>.gd
+                  spatial_hash.gd, auras.gd (Auras: Commander aura, Soul meter, ultimates)
 scripts/enemies/  formation_builder.gd, campaign.gd (Campaign), enemy_trait.gd + traits/<id>.gd,
-                  boss_kit.gd (BossKit) + bosses/<id>.gd, boss_strikes.gd (BossStrikes); data/acts/<act>_act_data.gd
+                  boss_kit.gd (BossKit) + bosses/<id>.gd, boss_strikes.gd (BossStrikes), kit_moves.gd (KitMoves),
+                  act_rule.gd (ActRule) + rules/<rule_id>.gd (Boarding, Bloodfeast, escalation, The Draw)
 scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
 scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
                   run_bot.gd (--bot), run_check.gd (--run-check)
 scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, prestige.gd, offline.gd,
                   unlocks.gd, meta_bot.gd (--bot --descents=N), meta_check.gd (--meta-check),
                   loadout.gd + loadout_modifiers.gd (Commander / ultimate / relic picks and their one path)
-scripts/run/      evolutions.gd, sigils.gd, part1_check.gd   scripts/combat/ auras.gd (aura, Soul meter, ultimates)
+scripts/run/      evolutions.gd, sigils.gd, part1_check.gd (Part I checks, in --run-check / --meta-check)
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
                   class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo),
                   touch_rail; shell.gd (Shell: save, menus), title_menu, ossuary_screen, settings_screen, offline_card
 scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), unit_sprite.gd, battle_vfx.gd
-scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
+scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS), campaign_data,
+                  shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
                   evolution_data, sigil_data, commander_data, ultimate_data, relic_data,
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
@@ -189,45 +193,33 @@ Put it in a stage row's `miniboss` / `boss`. Mid-fight units:
 
 **Act (campaign rows)** — ONE data file `scripts/data/acts/<act_id>_act_data.gd`
 with `const ACT` (the ACTS row: id, name, numeral, its three stage ids, rule
-text, `rule_kinds` weighted x RULE_WEIGHT_MULT in waves 6-9, `rule_args`),
-`const STAGES` (three rows: name, floor, miniboss, boss, table) and `const
-KINDS` (its enemy rows), and ONE line in `CampaignData.ACT_FILES`;
-`CampaignData.ACTS` / `STAGES` and `EnemyData.KINDS` are the merged static
-lists (Act I stays in `COVENANT_*`). Campaign (`locate(wave, act)`, `stage()`,
-`wave_kind()`, `label()`), FormationBuilder and the battle view's floor pick it
-up by order. Act rule (GDD §5.2): `scripts/combat/act_rules/<act_id>.gd`
-`extends ActRule` (loaded by the act id; none = no rule), hooks
-`board(sim, enemy_board) -> Array` (BattleSim._init: hold enemies back, bring
-them in with `sim.later()` / `spawn()`, count them in `sim.pending`) and
-`on_dealt(sim, src, dst, amount, dot)` (CombatResolver.damage, after the hit
-lands); `ActRule.full(sim)` = waves 6-9; counters via `ActRule.count(sim, key,
-n)` (`sim.rule_stats`, printed by the autotest). `BattleSim.new(..., wave,
-act := "")` takes the act ("" = the wave's act in campaign order). Shared kit
-helpers: `BossStrikes` (picks, telegraphed circles, squads, rally), Boarding's
-`land()` (a crew on the flank), the Grappler's `pull()`, the werewolf's
-`transform()` (a unit changes row mid-fight; the view follows its sprite).
-Enemy traits also have `on_death(sim, u)`; the generic `mark_strike` trait is
-a caster's telegraphed circle.
-**Act (campaign rows)** — a `CampaignData.ACTS` row (id, name, numeral, its
-three stage ids, rule text, `rule_kinds` weighted x RULE_WEIGHT_MULT in waves
-6-9) and three `CampaignData.STAGES` rows (name, floor, miniboss, boss,
-table); its kinds in a new data file merged into `EnemyData.KINDS`. Campaign
-(`locate(wave, act)`, `stage()`, `wave_kind()`, `label()`) and FormationBuilder
-pick it up by order. Act rules (GDD §5.2): one factor / one call in the
-resolver or the sim, switched on by the act id.
-**Later acts** (DECISIONS A4-0, A4-2) live in ONE file each,
-`scripts/data/acts/<id>_act_data.gd` (consts ACT = the act row + `position`
-1..15, `rule_id`, `rule_args`; STAGES; KINDS), plus one line in
-`CampaignData.ACT_FILES`. Read them only through `Campaign` (`acts()` = the
-campaign order, positions 1.. without a gap; `act_row(id)`, `stage_row(id)`,
-`kind(id)`, `act_of_kind(id)`). The act's rule is `scripts/enemies/rules/<rule_id>.gd`
-`extends ActRule` (a fresh instance per fight, `sim.rule`; hooks `setup(sim)`,
-`step(sim)`, `hit(sim, src, dst, amount) -> float`, `report() -> Dictionary`,
-`full_strength()` = waves 6-9). Act traits in `scripts/enemies/traits/<id>/`,
-kits in `scripts/enemies/bosses/<id>.gd`; shared kit moves in `KitMoves`
-(`call_in(sim, u, squad, tele, gap)`, `slam(...)`, `barrage(...)`, `picks(...)`).
-Test an act before its position is reachable: `--act=<id> --wave-from=<real
-first wave>`; look at it with `--view-act=<id>`.
+text, `rule_kinds` weighted x RULE_WEIGHT_MULT in waves 6-9, `rule_id`,
+`rule_args`), `const STAGES` (three rows: name, floor, miniboss, boss, table,
+plus the act's own keys) and `const KINDS` (its enemy rows), and ONE line in
+`CampaignData.ACT_FILES` (the list order is the campaign order: 30 waves per
+act). `CampaignData.ACTS` / `STAGES` and `EnemyData.KINDS` are the merged
+static lists every reader uses (Act I stays in `COVENANT_*`); Campaign
+(`locate(wave, act)`, `stage()`, `act_row()`, `wave_kind()`, `label()`),
+FormationBuilder, the economy's act number and the battle view's floor pick it
+up by order; past the last act the campaign wraps to Act I. **Act rule** (GDD
+§5.2; DECISIONS J1): `scripts/enemies/rules/<rule_id>.gd` `extends ActRule`, a
+FRESH instance per fight (`sim.rule`, made by `ActRule.for_fight()` from
+`sim.act`; null = no rule, as Act I), hooks `board(sim, enemy_board) -> Array`
+(before the enemies are built: hold some back, count them in `sim.pending`,
+bring them in with `sim.later()` / `spawn()`), `setup(sim)`, `step(sim)` (after
+the kits), `hit(sim, src, dst, amount) -> float` (ONE resolver factor after the
+crit), `on_dealt(sim, src, dst, amount, dot)` (after a hit lands),
+`full_strength()` (waves 6-9), `count(key, n)` / `report()` (the autotest's
+`act rules:` line). `BattleSim.new(..., wave, act := "")` ("" = the wave's act
+in campaign order). Act traits in `scripts/enemies/traits/<act>/`, kits in
+`scripts/enemies/bosses/<id>.gd`; shared kit helpers `BossStrikes` (picks,
+telegraphed circles, squads, rally), `KitMoves` (`call_in`, `slam`,
+`barrage`, `picks`), Boarding's static `land()` (a crew on the undead flank),
+the Grappler's `pull()`, the werewolf's `transform()` (a unit changes row
+mid-fight; the view follows its sprite). Enemy traits also have `on_death(sim,
+u)`; generic traits `mark_strike` (a caster's telegraphed circle), `aura`,
+`shield_front`, `lash`. A boss row may carry `"sigil": id` (its first-clear
+drop; otherwise a seeded pick).
 
 **Kinship / Bond** — a `SynergyData.KINSHIPS` row (classes, thresholds, one
 effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |
@@ -245,7 +237,7 @@ source. Board entries may carry `stars` (default 1; Bonds need 2).
 cell; role a GDD §3.2 role or "any") and its id in `FormationData.ORDER`.
 `FormationBuilder.build(act: String, wave: int, run_seed: int, template := "") -> Array`.
 
-**Board / sim** — `BattleSim.new(board: Array, enemy_board: Array, run_seed: int, wave: int)`,
+**Board / sim** — `BattleSim.new(board: Array, enemy_board: Array, run_seed: int, wave: int, act := "")`,
 then `run()` (headless) or `step()` per tick; read `done`, `winner`
 (`BattleUnit.UNDEAD` / `ENEMY`), `timed_out`, `tick`, `units`, `shots`,
 `events`, `survivors(side)`, `dealt_by(side)`, `checksum()`.
@@ -256,18 +248,25 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## Acts II-III (one data file each in `scripts/data/acts/`; DECISIONS A2, A3)
+## Part I campaign: Acts I-V (waves 1-150; DECISIONS C1-C15, A2-A5, J1-J4)
 
-| Act | Data / rule | Stages (waves) | Minibosses / bosses | Kinds | Unlocks |
-|---|---|---|---|---|---|
-| II the Black Tide (`corsair`) | `corsair_act_data.gd`; `act_rules/corsair.gd` **Boarding**: 25% of the wave (50% in waves 6-9, never the lead) lands on the undead flank after 5 s (marks 1.2 s ahead); `land()` also brings the Ghost Bosun's, Marrec's and Vandermere's crews | cutter (31-40), galleon (41-50), maelstrom (51-60) | Bosun Gorran (sweep, bellow), Old Hollow-Eye (tentacle grabs), the Ghost Bosun (whistle: a crew boards) / Captain Crow (Broadside lines, the Leap, Fire Ship), Admiral Marrec (lunge, the Fleet, Gold Fever; the Boarding at phase 2), Captain Vandermere (Dead Men's Oath until phase 2, lanterns, the Crew, the Maelstrom) | deckhand, musketeer, powder runner (`corsair/powder_keg`), swashbuckler (`corsair/lunge`), grappler (`corsair/hook`), boatswain (aura), gunnery mate, voodoo navigator (`mark_strike`), boarding bruiser (lash), hull crab (shield_front), sea serpent, drowned deckhand / gunner (row `tint`) | Powder Wraith (Vandermere) |
-| III the Sanguine Court (`court`) | `court_act_data.gd`; `act_rules/court.gd` **Bloodfeast**: an enemy's damaging blow heals it 15% of what landed (30% in waves 6-9) | ravensmoor (61-70), witchwood (71-80), castle_sanguis (81-90) | Old Greymane (lunge, howl), the Bog Mother (drag, slam), the Chiropteran King (shriek, carry-off) / Vargr (the Hunt, the Turning, the Moon-Eater), Isolde Vane (hex circles, cauldron bombs; the Three Sisters at phase 2), Queen Carmilla (Mist Dance, Nobles; the Elder at phase 3: wing buffet) | blood thrall, vampire bat, ghoul (`court/ghoul`), blood knight (lash), werewolf (`court/werewolf`: beast at half HP), vampire noble (`court/drain`), crimson witch (`mark_strike`, heals), bloated thrall (`court/blood_pool`), chiropteran (`mark_strike`) | Blood Spawn (Carmilla) |
+| Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
+|---|---|---|---|---|
+| I the Crimson Covenant (`covenant`, 1-30) | `campaign_data.gd` / `enemy_data.gd` (`COVENANT_*`); no rule object (Chaplains heal, Purifiers hurt undead: kinds) | graveyard, crimson_march, sanctum | Inquisitor, Templar Commander, Cathedral Guardian / Sir Alaric, Marshal Vael, Seraphine | (Act I bosses open base classes; Seraphine: Fallen Seraph) |
+| II the Black Tide (`corsair`, 31-60) | `acts/corsair_act_data.gd`; `rules/boarding.gd` **Boarding**: 25% of the wave (50% in waves 6-9, never the lead) lands on the undead flank after 5 s (marks 1.2 s ahead); boss crews through `land()` | cutter, galleon, maelstrom | Bosun Gorran, Old Hollow-Eye, the Ghost Bosun / Captain Crow, Admiral Marrec, Captain Vandermere | Powder Wraith (Vandermere; `keg_burst`) |
+| III the Sanguine Court (`court`, 61-90) | `acts/court_act_data.gd`; `rules/bloodfeast.gd` **Bloodfeast**: an enemy's damaging blow heals it 15% of what landed (30% in waves 6-9) | ravensmoor, witchwood, castle_sanguis | Old Greymane, the Bog Mother, the Chiropteran King / Vargr, Isolde Vane, Queen Carmilla and the Elder | Blood Spawn (Carmilla; `bloodthirst`) |
+| IV the Last Line (`city`, 91-120) | `acts/city_act_data.gd`; `rules/escalation.gd` **the escalation clock**: the stage's next tiers called as reinforcements (stage key `calls`; 1 call, 2 in waves 6-9) | skid_row, fort_kessler, liberty_heights | Big Sal, the Mammoth, Atlas / Don Marrow, General Harrow, Paragon | Fallen Hero (Paragon; `hero_slam`) |
+| V the Shogunate (`shogunate`, 121-150) | `acts/shogunate_act_data.gd`; `rules/draw.gd` **The Draw**: the first enemy hit of a fight is an iai cut x3 (three in waves 6-9) | province, kurogane, sun_road | Shuten-doji, the General of the Left, the Kirin / Kage, Shogun Kurogane, Amaterasu | Bound Oni (Amaterasu; `kanabo`) |
 
-Act-unlocked classes (end of `UnitData.UNITS`): Powder Wraith (t1 siege, bone,
-`keg_burst`), Blood Spawn (t2 skirmisher, flesh, `bloodthirst`), Bone Golem (t4
-frontline, bone, `bone_bulwark`; `"unlock": {"kills": {"class": "warrior",
-"n": 10000}}`, read by `Unlocks.open()`), Fallen Seraph (t5 caster, clergy,
-`seraph_dive`; Seraphine). Waves past 90 wrap to Act I until Acts IV+ exist.
+Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
+"warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
+is read by `Unlocks.met()` (units through `Unlocks.open()`, Commanders and
+ultimates through `Loadout`). Traits by act: `corsair/` (powder_keg, lunge,
+hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
+`shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire). Statuses
+`cover`, `power_armour`; view events `draw` {src, from, to}, `rule` {src,
+text}. Each stage has its own floor (`STAGES.floor`), drawn by the battle view
+through its one `_set_floor(sim)` (the main screen's board too).
 
 ## Run layer API (milestone 2, logic only; DECISIONS R1-R11, I1-I4)
 
@@ -406,17 +405,6 @@ autoload (`set_option(key, value)`). Hooks for later screens: `BossRail.commande
 `MainScreen.unit_card_hooks`, `OssuaryScreen.before_descent_box`. Web build:
 README "Web build"; Playwright drives it (taps map layout px through the
 centred layout; the phone TouchRail adds 140 px).
-## Acts IV-V (built; DECISIONS A4-0 .. A5-4, docs/BALANCE.md "Acts IV-V")
-
-| Act (position, waves) | Data / rule | Stages | Minibosses / bosses | Unlock |
-|---|---|---|---|---|
-| IV the Last Line (`city`, 4, 91-120) | `acts/city_act_data.gd`; `rules/escalation.gd` (reinforcement calls by tier, stage key `calls`; 2 calls in waves 6-9) | skid_row, fort_kessler, liberty_heights | Big Sal, the Mammoth, Atlas / Don Marrow, General Harrow, Paragon | Fallen Hero (Paragon; Rite `hero_slam`) |
-| V the Shogunate (`shogunate`, 5, 121-150) | `acts/shogunate_act_data.gd`; `rules/draw.gd` (The Draw: first enemy hit x3, three in waves 6-9) | province, kurogane, sun_road | Shuten-doji, the General of the Left, the Kirin / Kage, Shogun Kurogane, Amaterasu | Bound Oni (Amaterasu; Rite `kanabo`) |
-
-Traits: `city/vehicle`, `city/super` (dash | smoke), `shogunate/ambush`, `grapple`,
-`smash`, `cavalry`, `kitsune`, `fox_fire`. New statuses `cover`, `power_armour`;
-view events `draw` {src, from, to}, `rule` {src, text}; test board `acts45`.
-They join the campaign order once Acts II-III (positions 2-3) exist.
 ## Part I systems API (milestone 4, logic only; DECISIONS S1-S14)
 
 Evolutions, sigils, Commanders, the Soul meter and ultimates, relics (GDD §3.3,

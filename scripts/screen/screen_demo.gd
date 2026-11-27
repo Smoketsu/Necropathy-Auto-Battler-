@@ -116,6 +116,8 @@ func _step(st: Array, delta: float) -> bool:
 		"best_wave":
 			screen.s.best_wave = maxi(screen.s.best_wave, int(st[1]))  # Screenshot shortcut only (opens the Reckoning).
 			screen.refresh_all()
+		"jump":
+			_jump(int(st[1]), String(st[2]), int(st[3]))
 		"bot":
 			screen.bot = bool(st[1])
 		"fast":
@@ -135,6 +137,30 @@ func _step(st: Array, delta: float) -> bool:
 			print("DEMO done: wave=%d best_wave=%d fights=%d" % [screen.s.wave, screen.s.best_wave, screen.s.fights])
 			get_tree().quit(0)
 	return true
+
+
+## Screenshot shortcut (demos only, never a game rule): replaces the board with
+## test board `board_id` (BoardData.TEST_BOARDS) at 3 stars, the first class
+## with an evolution evolved, every class at level `level`, the Necromancer at
+## the top level, and sets the next fight to wave `wave` (best wave = wave - 1).
+func _jump(wave: int, board_id: String, level: int) -> void:
+	var s := screen.s
+	s.units.clear()
+	var evolved := false  # One evolved unit (the gold ring, cap cost 2).
+	for e: Dictionary in BoardData.TEST_BOARDS[board_id]:
+		var k := String(e["kind"])
+		var u := s.add_unit(k, 3, 0, -1)
+		u["cell"] = [(e["cell"] as Vector2i).x, (e["cell"] as Vector2i).y]
+		var evos := Evolutions.of_class(k)
+		if not evolved and not evos.is_empty() and not EvolutionData.EVOLUTIONS[evos[0]].has("partner"):
+			u["evo"] = String(evos[0])
+			evolved = true
+		s.class_levels[k] = level
+	s.necro_level = ShopData.NECRO_LEVEL_MAX
+	s.wave = wave
+	s.best_wave = wave - 1
+	s.farm = false
+	screen._changed()
 
 
 ## Centre of target `t` in viewport px.
