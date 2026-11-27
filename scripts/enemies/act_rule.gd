@@ -16,6 +16,8 @@
 ##                                      (attacker present, not a DoT; after the crit).
 ##   on_dealt(sim, src, dst, amount, dot) CombatResolver.damage(), after a hit
 ##                                      landed `amount` (barrier + HP) on `dst`.
+##   on_kill(sim, src, dst, area)       CombatResolver.damage(), after that hit
+##                                      killed `dst` (`area`: an area blow).
 ## Counters for the autotest's "act rules:" line: count(key, n) (report() returns
 ## them; a rule may override report()). Deal damage and statuses only through
 ## CombatResolver, spawn only through sim.spawn(), randomness only from sim.rng.
@@ -81,6 +83,11 @@ func hit(_sim: BattleSim, _src: BattleUnit, _dst: BattleUnit, amount: float) -> 
 
 ## A hit by `src` (may be null) landed `amount` on `dst` (`dot`: a bleed pulse).
 func on_dealt(_sim: BattleSim, _src: BattleUnit, _dst: BattleUnit, _amount: float, _dot: bool) -> void:
+	pass
+
+
+## A hit by `src` (may be null) killed `dst` (`area`: it was an area blow).
+func on_kill(_sim: BattleSim, _src: BattleUnit, _dst: BattleUnit, _area: bool) -> void:
 	pass
 
 

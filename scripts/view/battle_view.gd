@@ -365,6 +365,9 @@ func _play_events() -> void:
 			"spawn":
 				_vfx.rite(dst)
 			"reassemble":
+				dst.died_at = -INF  # Revived after a death (Rebirth, Anubis, Dread Rally): shown again.
+				dst.modulate.a = 1.0
+				dst.visible = true
 				_vfx.fx("undead_death", dst.position + Vector2(0, -8), BattleVfxData.DEATH_D, 0.0)
 				_vfx.ward(dst)
 			"heal":

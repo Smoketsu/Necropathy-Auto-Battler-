@@ -125,6 +125,8 @@ const STATUSES: Dictionary = {
 	"exposed": {"dmg_in": 1.3},  # TUNING (not in GDD) Necropathy Eclipse: +30% damage taken after the darkness
 	"eclipse_slow": {"move": 0.4},  # TUNING (not in GDD) Necropathy Eclipse on bosses: slowed 60% (never frozen)
 	"windup": {"stops": true, "buff": true},  # TUNING (not in GDD) a boss / miniboss winding up or dashing (BossKit): no walking, no blows
+	"berserk": {"dmg_out": 1.35, "move": 1.2, "attack": 0.9, "buff": true},  # TUNING (not in GDD) Act VI Berserkergang (Gravewatch berserk damage x1.35, speed x1.25)
+	"holmgang": {"dmg_out": 1.3, "buff": true},  # TUNING (not in GDD) Sigrun's duel: her blows on the chosen foe (she takes x duel_mult from the rest)
 }
 
 # --- DoTs (bleed) ------------------------------------------------------------------------------
