@@ -29,3 +29,12 @@ const ACT_PRICE_SCALE: float = 1.35  # TUNING (not in GDD)
 ## Longest stretch of offline time that pays out, before Fortune upgrades.
 ## Units: seconds. Range 3600-86400.
 const OFFLINE_CAP_S: int = 43200  # TUNING (not in GDD) DECISIONS D3 (12 h kept)
+
+## Bone of a stage boss's first clear in a descent, as a multiple of B(w)
+## (replaces the normal pay, not added to it). Range 1-50.
+const BOSS_FIRST_CLEAR_MULT: float = 10.0  # GDD §6.2
+## Bone multiplier M_bone of B(w) before Soul Ash upgrades (Grave Tithe, M3). Range 0.1-100.
+const BONE_MULT: float = 1.0  # GDD §6.1
+## Fraction of B(w) a LOST fight pays while the descent has not won any wave
+## yet (no soft lock at wave 1; 0 once a wave is won, as GDD §6.2). Range 0-1.
+const FIRST_WIN_MERCY: float = 1.0  # TUNING (not in GDD) DECISIONS R8

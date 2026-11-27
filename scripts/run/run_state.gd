@@ -1,0 +1,279 @@
+## RunState: one descent's whole state as plain data (GDD §2, §3.3, §6), no
+## nodes. Everything is ints, strings, Arrays and Dictionaries, so
+## to_dict() / from_dict() round-trip through JSON for the save system.
+## The board / bench moves, class levels and Necromancer Levels live here;
+## buying and selling in Shop, merging in Merge, fighting in Descent.
+##
+## A unit is a Dictionary:
+##   uid   — int, unique in this descent (never reused).
+##   kind  — UnitData.UNITS id.
+##   stars — 1..ShopData.STAR_MAX.
+##   paid  — Bone paid for every copy merged into it (the sell refund base).
+##   cell  — [col, row] on the board (row 0 = front), or [] when on the bench.
+##   slot  — bench slot 0..BENCH_SLOTS-1, or -1 when on the board.
+class_name RunState
+extends RefCounted
+
+## Run seed (deterministic stream of every fight, formation and shop roll).
+var run_seed: int = 1
+## Wave the next fight plays (>= 1). Pushing: best_wave + 1; farming: the farmed wave.
+var wave: int = 1
+## Highest wave won in this descent (0 = none yet).
+var best_wave: int = 0
+## Run currency (Bone, >= 0).
+var bone: int = ShopData.START_BONE
+## Necromancer Level 1..ShopData.NECRO_LEVEL_MAX (Army Cap = level + CAP_BONUS).
+var necro_level: int = 1
+## Owned units (rows documented in the header), in uid order.
+var units: Array = []
+## Next uid to hand out (>= 1).
+var next_uid: int = 1
+## Class id -> class level (>= 1; a missing class is level 1).
+var class_levels: Dictionary = {}
+## Current shop offers: ShopData.OFFERS class ids, "" = bought / empty.
+var offers: Array = []
+## True while the offers are locked (kept through waves until unlocked; DECISIONS R6).
+var locked: bool = false
+## Free rerolls in hand (one per boss first clear; GDD §6.3).
+var free_rolls: int = 0
+## Shop rolls made so far (each roll's RNG is seeded from run_seed and this count).
+var rolls: int = 0
+## Farm mode (GDD §2.2): replay `wave` for Bone instead of advancing after a win.
+var farm: bool = false
+## March On (GDD §2.1): the view auto-starts the next wave after the pause.
+var march_on: bool = true
+## Boss waves already cleared in this descent (the x10 first-clear pay is paid once each).
+var bosses_cleared: Array = []
+## Fights played in this descent.
+var fights: int = 0
+## Fights won / lost.
+var wins: int = 0
+var losses: int = 0  # Fights lost (a Dawn timeout counts).
+## Bone earned from wins (lifetime of the descent).
+var bone_earned: int = 0
+## Bone spent (shop, rerolls, levels; sells are not netted out).
+var bone_spent: int = 0
+
+
+## A fresh descent for run seed `seed`, with its first (free) shop roll.
+static func new_run(p_seed: int) -> RunState:
+	var s := RunState.new()
+	s.run_seed = p_seed
+	Shop.roll(s)
+	return s
+
+
+## Army Cap: units allowed on the board.
+func army_cap() -> int:
+	return necro_level + ShopData.CAP_BONUS
+
+
+## Act (1-based) of the next fight.
+func act() -> int:
+	return Economy.act_of_wave(wave)
+
+
+## The unit with uid `uid`, or {} when there is none.
+func unit(uid: int) -> Dictionary:
+	for u: Dictionary in units:
+		if int(u["uid"]) == uid:
+			return u
+	return {}
+
+
+## Units on the board, in uid order.
+func board_units() -> Array:
+	return units.filter(func(u: Dictionary) -> bool: return int(u["slot"]) < 0)
+
+
+## Units on the bench, in uid order.
+func bench_units() -> Array:
+	return units.filter(func(u: Dictionary) -> bool: return int(u["slot"]) >= 0)
+
+
+## The unit on board cell `cell`, or {}.
+func unit_at(cell: Vector2i) -> Dictionary:
+	for u: Dictionary in units:
+		if int(u["slot"]) < 0 and Vector2i(int(u["cell"][0]), int(u["cell"][1])) == cell:
+			return u
+	return {}
+
+
+## The unit in bench slot `slot`, or {}.
+func unit_in_slot(slot: int) -> Dictionary:
+	for u: Dictionary in units:
+		if int(u["slot"]) == slot:
+			return u
+	return {}
+
+
+## The lowest free bench slot, or -1 when the bench is full.
+func free_slot() -> int:
+	for i in ShopData.BENCH_SLOTS:
+		if unit_in_slot(i).is_empty():
+			return i
+	return -1
+
+
+## Board cell of unit `u` (Vector2i; only meaningful when it is on the board).
+static func cell_of(u: Dictionary) -> Vector2i:
+	return Vector2i(int(u["cell"][0]), int(u["cell"][1]))
+
+
+## Moves unit `uid` to board cell `cell`, swapping with a unit already there.
+## Refused (false) for a bad uid / cell, or when it comes from the bench onto
+## an empty cell and the board is at Army Cap.
+func place(uid: int, cell: Vector2i) -> bool:
+	var u := unit(uid)
+	if u.is_empty() or cell.x < 0 or cell.y < 0 or cell.x >= BoardData.COLS or cell.y >= BoardData.ROWS:
+		return false
+	var other := unit_at(cell)  # Unit already on the target cell.
+	if other == u:
+		return true
+	var from_bench := int(u["slot"]) >= 0  # Coming from the bench.
+	if from_bench and other.is_empty() and board_units().size() >= army_cap():
+		return false
+	if not other.is_empty():
+		other["slot"] = u["slot"]
+		other["cell"] = u["cell"]
+	u["slot"] = -1
+	u["cell"] = [cell.x, cell.y]
+	return true
+
+
+## Moves unit `uid` to bench slot `slot` (-1 = the lowest free slot), swapping
+## with a unit already there (a board unit swapped in takes the cell). False
+## when the bench is full or the uid / slot is bad.
+func to_bench(uid: int, slot: int = -1) -> bool:
+	var u := unit(uid)
+	if u.is_empty():
+		return false
+	if slot < 0:
+		if int(u["slot"]) >= 0:
+			return true
+		slot = free_slot()
+	if slot < 0 or slot >= ShopData.BENCH_SLOTS:
+		return false
+	var other := unit_in_slot(slot)  # Unit already in the slot.
+	if other == u:
+		return true
+	if not other.is_empty():
+		other["slot"] = u["slot"]
+		other["cell"] = u["cell"]
+	u["slot"] = slot
+	u["cell"] = []
+	return true
+
+
+## Class level of `kind` (>= 1).
+func class_level(kind: String) -> int:
+	return int(class_levels.get(kind, 1))
+
+
+## Bone to raise class `kind` one level.
+func class_level_cost(kind: String) -> int:
+	return Economy.class_level_cost(int(UnitData.UNITS[kind].get("tier", 1)), class_level(kind))
+
+
+## Buys one level of class `kind` (every copy, GDD §3.3). False when unaffordable.
+func level_class(kind: String) -> bool:
+	if not UnitData.UNITS.has(kind) or not spend(class_level_cost(kind)):
+		return false
+	class_levels[kind] = class_level(kind) + 1
+	return true
+
+
+## Bone to raise the Necromancer Level, or -1 at the top.
+func necro_level_cost() -> int:
+	return Economy.necro_level_cost(necro_level, act())
+
+
+## Buys one Necromancer Level (+1 Army Cap, better shop odds). False at the top or unaffordable.
+func level_necro() -> bool:
+	var c := necro_level_cost()  # Its price.
+	if c < 0 or not spend(c):
+		return false
+	necro_level += 1
+	return true
+
+
+## Trait-independent stat preview of class `kind` at `stars` for the class
+## level panel: {"level", "cost", "hp": [now, next], "damage": [now, next],
+## "heal": [now, next], "ward": [now, next]} (numbers before kinships / Bonds).
+func class_preview(kind: String, stars: int = 1) -> Dictionary:
+	var row: Dictionary = UnitData.UNITS[kind]
+	var lv := class_level(kind)  # Current level.
+	var now := ShopData.STAR_MULT[stars] * Economy.class_level_mult(lv)  # Multiplier now.
+	var nxt := ShopData.STAR_MULT[stars] * Economy.class_level_mult(lv + 1)  # After one more level.
+	var out := {"level": lv, "cost": class_level_cost(kind)}
+	for k: String in ["hp", "damage", "heal", "ward"]:
+		var base := float(row.get(k, 0.0))  # Row value.
+		out[k] = [base * now, base * nxt]
+	return out
+
+
+## Takes `amount` Bone if there is enough (counted as spent). False otherwise.
+func spend(amount: int) -> bool:
+	if amount < 0 or bone < amount:
+		return false
+	bone -= amount
+	bone_spent += amount
+	return true
+
+
+## Adds a new unit of `kind` at `stars` to bench slot `slot`; returns it.
+func add_unit(kind: String, stars: int, paid: int, slot: int) -> Dictionary:
+	var u := {"uid": next_uid, "kind": kind, "stars": stars, "paid": paid, "cell": [], "slot": slot}
+	next_uid += 1
+	units.append(u)
+	return u
+
+
+## Copies of `kind` owned (a 2-star counts 3, a 3-star 9).
+func copies_owned(kind: String) -> int:
+	var n := 0
+	for u: Dictionary in units:
+		if String(u["kind"]) == kind:
+			n += int(pow(ShopData.MERGE_COPIES, int(u["stars"]) - 1))
+	return n
+
+
+## The whole state as a JSON-safe Dictionary.
+func to_dict() -> Dictionary:
+	return {
+		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "bone": bone,
+		"necro_level": necro_level, "units": units.duplicate(true), "next_uid": next_uid,
+		"class_levels": class_levels.duplicate(), "offers": offers.duplicate(), "locked": locked,
+		"free_rolls": free_rolls, "rolls": rolls, "farm": farm, "march_on": march_on,
+		"bosses_cleared": bosses_cleared.duplicate(), "fights": fights, "wins": wins, "losses": losses,
+		"bone_earned": bone_earned, "bone_spent": bone_spent,
+	}
+
+
+## A state rebuilt from to_dict() output (also after a JSON round trip,
+## which turns ints into floats: every number is converted back).
+static func from_dict(d: Dictionary) -> RunState:
+	var s := RunState.new()
+	for k: String in ["run_seed", "wave", "best_wave", "bone", "necro_level", "next_uid", "free_rolls",
+			"rolls", "fights", "wins", "losses", "bone_earned", "bone_spent"]:
+		s.set(k, int(d[k]))
+	s.locked = bool(d["locked"])
+	s.farm = bool(d["farm"])
+	s.march_on = bool(d["march_on"])
+	for u: Dictionary in d["units"]:
+		var cell: Array = u["cell"]  # [] or [col, row].
+		s.units.append({"uid": int(u["uid"]), "kind": String(u["kind"]), "stars": int(u["stars"]),
+				"paid": int(u["paid"]), "cell": [] if cell.is_empty() else [int(cell[0]), int(cell[1])],
+				"slot": int(u["slot"])})
+	for k: String in d["class_levels"]:
+		s.class_levels[k] = int(d["class_levels"][k])
+	for o in d["offers"]:
+		s.offers.append(String(o))
+	for b in d["bosses_cleared"]:
+		s.bosses_cleared.append(int(b))
+	return s
+
+
+## Checksum of the whole state (determinism and save checks).
+func checksum() -> int:
+	return JSON.stringify(to_dict(), "", true).hash()

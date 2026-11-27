@@ -76,7 +76,9 @@ Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--board-mult=X` (1; board HP / damage x X, for late bosses), `--act=ID`
 (`CampaignData.ACTS`; "" = campaign order), `--repeat=R` (play the set R times,
 exit 1 unless identical). The battle view takes `--view-board=ID --view-wave=N
---view-seed=N --view-speed=0..2`. Run at most 4
+--view-seed=N --view-speed=0..2`. Run layer: `--bot[=N]` (a bot descent of N
+fights, with `--seed` / `--repeat`) and `--run-check` (money-rule self-check).
+Run at most 4
 Godot processes at once (4-core machine).
 
 **Done means:** `--import` clean; the autotest on two seeds shows zero
@@ -94,9 +96,10 @@ scripts/combat/   battle_sim.gd (BattleSim: one wave), battle_unit.gd (BattleUni
 scripts/enemies/  formation_builder.gd, campaign.gd (Campaign), enemy_trait.gd + traits/<id>.gd,
                   boss_kit.gd (BossKit) + bosses/<id>.gd
 scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
-scripts/run/      economy.gd (growth curves)
+scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
+                  run_bot.gd (--bot), run_check.gd (--run-check)
 scripts/view/     battle_view.gd (the M1 screen), unit_sprite.gd, battle_vfx.gd (attack layer)
-scripts/data/     unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
+scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd   scripts/audio/ sfx.gd (autoload)
@@ -203,22 +206,58 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## Status (M1 "Combat prototype", Nov 2026)
+## Run layer API (milestone 2, logic only; DECISIONS R1-R11, I1-I4)
 
-Built: the battle sim (both sides one unit type, 20 ticks/s, 45 s Dawn,
-targeting with class preferences / commitment / overkill reservation,
-body-blocking front line, enemies always advance, one resolver, statuses as
-data, Rites by name), the five base classes, six Covenant kinds (Chaplain
-heals, Purifier x1.5 vs undead), five formation templates, the enemy growth
-curve, the rendered battle view (walk strips, lunges, slashes, projectiles,
-hit flashes, deaths, auto-continue, 1x / 2x / 4x), the autotest and the
-determinism check, CI.
+One descent is a `RunState` (plain data, no nodes); the modules are static
+functions on it. All numbers in `ShopData` / `EconomyData`. Enemies come from `FormationBuilder.build("", wave, seed)` (Campaign
+order); the act number for prices from `Economy.act_of_wave()` (via
+`Campaign.locate()`, laps count as the acts they stand in for). Units are
+Dictionaries `{uid, kind, stars, paid, cell: [col, row] | [], slot: bench 0..8 | -1}`.
 
-Act I content (milestone 2, DECISIONS C1-C15): the 12 base classes with
-their Rites and `unlock` waves, the 7 kinships and 14 Bonds (Synergies), Act
-I's three stages with their own tables (waves 1-30, wrapping after), three
-minibosses and three bosses on BossKit with telegraphs, phases and strike
-poses, enemy traits, mid-fight spawns, bleeds.
+```
+RunState.new_run(seed: int) -> RunState          # fresh descent, first free roll
+s.to_dict() -> Dictionary / RunState.from_dict(d) -> RunState / s.checksum() -> int   # JSON-safe
+s.bone, s.wave (next fight), s.best_wave, s.necro_level, s.army_cap(), s.act(), s.farm, s.march_on,
+s.offers (Array of class ids, "" = bought), s.locked, s.free_rolls, s.units
+s.board_units() / s.bench_units() -> Array; s.unit(uid) / s.unit_at(cell) / s.unit_in_slot(slot) -> Dictionary
+s.place(uid, cell: Vector2i) -> bool             # to the board; swaps; refused past Army Cap
+s.to_bench(uid, slot := -1) -> bool              # to the bench; swaps; -1 = first free slot
+s.class_level(kind) -> int; s.class_level_cost(kind) -> int; s.level_class(kind) -> bool
+s.necro_level_cost() -> int (-1 at the top); s.level_necro() -> bool
+s.class_preview(kind, stars := 1) -> {level, cost, hp: [now, next], damage: [..], heal: [..], ward: [..]}
+Shop.buy(s, offer_index) -> bool                 # to the bench, then merges; full bench / no Bone = false
+Shop.sell(s, uid) -> int (Bone refunded); Shop.sell_value(s, uid) -> int
+Shop.reroll(s) -> bool; Shop.reroll_cost(s) -> int; Shop.toggle_lock(s)
+Shop.price(s, kind) -> int; Shop.odds(s) -> [t1..t5 %]; Shop.pool_left(s, kind) -> int; Shop.unlocked(s, kind) -> bool
+Merge.resolve(s) -> Array (uids that gained a star; Shop.buy calls it)
+Descent.begin(s) -> BattleSim                    # stepped: the view sets record_events and steps it
+Descent.finish(s, sim) -> {wave, won, bone, first_boss, farm}   # apply the result, roll the shop
+Descent.play(s) -> Dictionary                    # headless: begin + run + finish
+Descent.push(s)                                  # leave Farm mode: next fight = best wave + 1
+Descent.unit_mult(s, u) -> float                 # THE one composition of a unit's mult (stars x level)
+Descent.sim_board(s) -> Array                    # {kind, cell, mult, stars} board entries for BattleSim
+Economy.bone_for_win(w), bone_reward(w, first_boss), loss_reward(w, best), class_level_cost(tier, l),
+class_level_mult(l), necro_level_cost(level, act), act_of_wave(w), is_boss_wave(w), act_price(base, act)
+```
+Evolution hooks into `Merge._on_star_up()`. Autotest: `--bot[=fights]` (RunBot),
+`--run-check` (RunCheck, the money rules and the campaign seams; in CI).
 
-Next (GDD §13.1 milestone 2): shop, bench, merge (stars), Bone, class levels
-(the run layer, built in parallel), the real main screen (GDD §10.1).
+## Status (milestone 2 logic, Nov 2026)
+
+Built:
+- M1: the battle sim (20 ticks/s, 45 s Dawn, targeting with preferences /
+  commitment / overkill reservation, body-blocking, enemies always advance,
+  one resolver, statuses as data, Rites by name), formation templates, the
+  enemy growth curve, the rendered battle view (walk strips, lunges, slashes,
+  projectiles, hit flashes, deaths, 1x / 2x / 4x), autotest, determinism check, CI.
+- Act I content (DECISIONS C1-C15): the 12 base classes with their Rites and
+  `unlock` waves, the 7 kinships and 14 Bonds (Synergies), Act I's three
+  stages (waves 1-30, wrapping after), three minibosses and three bosses on
+  BossKit (telegraphs, phases, strike poses), enemy traits, mid-fight spawns, bleeds.
+- The run layer (DECISIONS R1-R11, integrated I1-I4): RunState, Shop, Merge,
+  Descent, Bone, class and Necromancer levels, Farm mode / push, the bot and
+  the money self-check. Logic only: no screen yet.
+
+Next: the real main screen (GDD §10.1: shop, bench, board, kinship tracker,
+the battle view inside it), then milestone 3 (GDD §13.1: saves, offline
+progress, Reckoning and Soul Ash, menus).

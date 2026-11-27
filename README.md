@@ -49,6 +49,23 @@ Bone and Clergy kinships, and waves follow the stage tables with the opening,
 the miniboss and Alaric.)
 A change that must not affect combat keeps this checksum.
 
+### Run layer (logic only, milestone 2)
+
+```bash
+godot --headless -- --autotest --run-check                 # money rules: RUN CHECK OK
+godot --headless -- --autotest --bot[=300] --seed=1 [--repeat=R]   # the bot plays one descent
+```
+The bot summary (`bot:` lines) gives the best wave, fights, Bone earned /
+spent, the board's stars, the class levels, the first fight's result, the
+fight of each stage boss's first clear (`wave@fight`), the wave it walled at,
+the best wave every 50 fights and a checksum. Baselines, 300 fights (Act I
+repeats past wave 30, prices x1.35 per lap):
+
+```
+seed 1: best_wave=59 boss_first_clears=10@40 20@59 30@130 40@172 50@214 wall=wave 30 checksum=4273193034
+seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave 40 checksum=1131747795
+```
+
 ## Tree
 
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,
@@ -56,7 +73,8 @@ A change that must not affect combat keeps this checksum.
 - `scripts/enemies/`: formations (FormationBuilder), the campaign map
   (Campaign), enemy traits (EnemyTrait + `traits/`) and boss kits (BossKit +
   `bosses/`).
-- `scripts/run/economy.gd`: growth curves.
+- `scripts/run/`: the descent (RunState, Shop, Merge, Descent, Economy) and
+  its bot / self-check (RunBot, RunCheck).
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from
@@ -67,8 +85,8 @@ A change that must not affect combat keeps this checksum.
 
 ## Known limits
 
-- No shop, bench, stars, levels, Bone, menus or saves on this branch (the run
-  layer is built in parallel). Only Act I's three stages exist.
+- The shop, bench, stars, levels and Bone exist as logic only (no screen yet);
+  no menus or saves yet (milestones 2-3). Only Act I's three stages exist.
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web export preset and shell are copied from Gravewatch but the Web build

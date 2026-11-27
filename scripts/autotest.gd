@@ -15,12 +15,19 @@
 ## always plays N waves. Summary lines: wins / losses, the checksum, the board's
 ## kinships and bonds, Rites by class, and one line per miniboss / boss fought
 ## (phases reached, specials cast, result). Exit code 0 = ok.
+## Run layer: `--bot[=N]` plays a descent with RunBot instead, `--run-check`
+## runs the money-rule self-check (RunCheck).
 class_name Autotest
 extends RefCounted
 
 
 ## Parses the flags, plays, prints, and returns the process exit code.
 static func run() -> int:
+	for a: String in OS.get_cmdline_user_args():
+		if a == "--bot" or a.begins_with("--bot="):
+			return RunBot.run()
+		if a == "--run-check":
+			return RunCheck.run()
 	var opt := {"seed": "1", "waves": "10", "wave-from": "1", "board": "default", "act": "", "repeat": "1"}  # Flag -> value text.
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--") and a.contains("="):
