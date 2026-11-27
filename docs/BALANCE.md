@@ -165,6 +165,27 @@ gate above its regulars, the act finales (the Harvester, Old Gravejaw) hardest.
 Abduction lifts 8-25 undead a stage set (more as the fights drag); Stampedes
 trample about twice as many undead as enemies (the herd enters from the enemy
 edge but the undead stand in its lane longer) and turn back 1-6 times a set.
+## Act XV: stage gates (DECISIONS A15-1 .. A15-4)
+
+Same probe at the act's real waves (`--act=wild --wave-from=421 / 431 / 441
+--waves=10 --board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3; mb / boss =
+result and the boss's HP left):
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Greenwood (421) | reg 7-8, mb W, Stag King L 86-94% | reg 8, Stag King L 0% / 33% / 22% | all W |
+| Fae Court (431) | reg 8, mb W, Summer Queen L 51-63% | reg 8, Queen W / L 13% / W | all W |
+| World-Tree (441) | reg 4-6, mb W, Green Mother L 78-94% | reg 7-8, Green Mother L 34-85% | reg 8, Green Mother W / W / L 17% (1150 HP; at 1250 HP W on one seed) |
+
+At k 1.2 the Green Mother falls on all three seeds. Reading: the Act X shape
+(minibosses fall where their regulars fall; each boss is a gate a little above
+them; the Green Mother, the campaign's last boss, is the hardest, two seeds of
+three at k 1, as the Voice). The Fae Court's endless Summer (one turn a fight,
+two with the Winter Prince) is gentler than the turning stages. Rule counters
+at the World-Tree k 1 seed 1: turns 40, thickets 17 (12 cut free), sprouts 15,
+claims 2. The `act15` board (a World-Root Warden and an Ossuary Oak in the
+bonds board) reaches the Green Mother at k 0.7 and times out at 37% / 6%
+(seeds 1-2; Ossuary Oak 8-13 lashes over the stage).
 
 ## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
 

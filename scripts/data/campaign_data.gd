@@ -104,6 +104,7 @@ const ACT_FILES: Array = [
 	preload("res://scripts/data/acts/empire_act_data.gd"),  # GDD §7.3 Act XII, the Electronic Empire (waves 331-360 once Act X sits before it)
 	preload("res://scripts/data/acts/concord_act_data.gd"),  # GDD §7.3 Act XIII, the Concord of Stars (waves 361-390 once Acts X-XII sit before it)
 	preload("res://scripts/data/acts/primeval_act_data.gd"),  # GDD §7.3 Act XIV, the Age of Titans (waves 391-420 once Acts X-XII sit before it)
+	preload("res://scripts/data/acts/wild_act_data.gd"),  # GDD §7.3 Act XV, the Turning Year (waves 421-450 once Acts XI-XIV sit before it)
 ]
 
 ## Every act in campaign order: Act I's row, then each ACT_FILES script's ACT.

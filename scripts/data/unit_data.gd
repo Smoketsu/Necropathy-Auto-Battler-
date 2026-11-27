@@ -462,6 +462,17 @@ const UNITS: Dictionary = {
 		"rite": "trample_charge",
 		"rite_args": {"range_tiles": 8.0, "pack_r_tiles": 1.5, "min_foes": 3, "past_tiles": 1.9, "telegraph_s": 0.45, "run_s": 0.6,
 			"w_px": 8.0, "damage_mult": 2.0, "stun_s": 0.4, "roar_r_tiles": 0.0, "roar_stun_s": 0.0},  # TUNING (not in GDD) Necropathy charge_range 260 px, charge_past 60 px, windup 0.45, rim 8, min_enemies 3
+	# Necropathy Ossuary Oak (Act XV finale class, the campaign's): a slow tree of bone that roots in place and lashes every foe around it.
+	"ossuary_oak": {
+		"name": "Ossuary Oak", "sprite": "summons/ossuary_oak", "role": "frontline", "kinship": "bone", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "wild_green_mother"},  # GDD §3.1 "Each by the same boss as in Necropathy" (the Green Mother)
+		"hp": 320.0,  # Necropathy max_hp 320 (a blocker of bone; Bone Golem 420)
+		"damage": 18.0,  # TUNING (not in GDD) a branch blow (Necropathy 14, x tier budget)
+		"interval": 1.6,  # Necropathy attack_interval 1.6 s
+		"range": 1.3, "speed": 44.0, "radius": 16.0, "mass": 8.0, "armour": 0.3,  # Necropathy move_speed 44 ("slow"), radius 16, block_mass 8; armour TUNING
+		"attack": "melee",
+		"rite": "root_lash",
+		"rite_args": {"r_tiles": 2.0, "trigger": 2, "damage_mult": 1.4, "barrier_frac": 0.15, "root_s": 0.0},  # TUNING (not in GDD) Necropathy lash_radius 70 px, lash_trigger 2, root_mass (here a barrier: it holds)
 		"sound": "enemy_hit",
 	},
 }

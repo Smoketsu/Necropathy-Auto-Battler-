@@ -57,4 +57,7 @@ const POSES: Dictionary = {
 	"primeval/scarmaw": {1: "leap", 3: "leap"},  # TUNING (not in GDD) Necropathy: crouched to spring / in the air (her leaps and her rakes)
 	"primeval/ironbrow": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the horns driven forward (the Break is its own still, primeval/ironbrow_broken)
 	"primeval/gravejaw": {1: "roar", 3: "roar"},  # TUNING (not in GDD) Necropathy: jaws wide, head up (the Roar, the Bite and his blows)
+	"wild/stag_king": {1: "horn", 3: "strike"},  # TUNING (not in GDD) Gravewatch: the horn raised (the Hunt) / antlers lowered in a goring thrust
+	"wild/summer_queen": {1: "mask", 3: "strike"},  # TUNING (not in GDD) Gravewatch: behind her mask (the Masque) / one arm swept forward in petals
+	"wild/green_mother": {1: "cast", 2: "burial", 3: "cast"},  # TUNING (not in GDD) Gravewatch: arms raised (the Turning, every blow) / hands to the earth (the Burial)
 }

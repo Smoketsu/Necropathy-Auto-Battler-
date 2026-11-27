@@ -435,6 +435,33 @@ const HEIGHTS: Dictionary = {
 	"summons/bonehorn": 34.0,  # TUNING (not in GDD) a summon
 	"summons/fossil_tyrant": 44.0,  # TUNING (not in GDD) a summon
 	"summons/ghost_saucer": 34.0,  # TUNING (not in GDD) a summon
+	# Act XV, the Turning Year (assets/sprites/wild/, copied from Gravewatch; heights as there).
+	"wild/thornling": 20.0,  # TUNING (not in GDD) fodder: a twig creature (walk strip)
+	"wild/hunt_hound": 28.0,  # TUNING (not in GDD) a spectral hound of the Wild Hunt (walk strip)
+	"wild/fae_knight": 52.0,  # TUNING (not in GDD) leaf-plate armour and a thorn sword (walk strip)
+	"wild/dryad": 52.0,  # TUNING (not in GDD) a tree spirit in a leaf gown (walk, idle strips)
+	"wild/treant": 80.0,  # TUNING (not in GDD) a walking oak (walk strip)
+	"wild/corpse_bloom": 48.0,  # TUNING (not in GDD) a huge pink flower on bones (no strip)
+	"wild/winter_fae": 52.0,  # TUNING (not in GDD) frost-lace gown, frost wings (walk, idle strips)
+	"wild/great_stag": 64.0,  # TUNING (not in GDD) a huge stag with moss antlers (walk strip)
+	"wild/wild_rider": 64.0,  # TUNING (not in GDD) a spectral horseman of the Wild Hunt (walk strip)
+	"wild/will_o_wisp": 30.0,  # TUNING (not in GDD) a drifting cold light; 2 empty rows on top for the glide (glide strip)
+	"wild/spore_mother": 52.0,  # TUNING (not in GDD) a mushroom matron (walk, idle strips)
+	"wild/masked_courtier": 52.0,  # TUNING (not in GDD) a gown of roses and a thorn rapier, the Queen's face (walk, idle strips)
+	"wild/huntsman": 68.0,  # TUNING (not in GDD) Greenwood miniboss on a great antlered mount (walk strip)
+	"wild/winter_prince": 56.0,  # TUNING (not in GDD) Fae Court miniboss: frost armour, a cloak of snow (walk strip)
+	"wild/gardener_of_roots": 88.0,  # TUNING (not in GDD) World-Tree miniboss: a great treant with root-hands (walk strip)
+	"wild/stag_king": 88.0,  # TUNING (not in GDD) Greenwood boss: stag-headed lord of the forest (walk strip)
+	"wild/stag_king_horn": 88.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): the horn raised
+	"wild/stag_king_strike": 83.0,  # TUNING (not in GDD) strike pose (BossPoseData 3): antlers lowered, goring forward
+	"wild/summer_queen": 80.0,  # TUNING (not in GDD) Fae Court boss: butterfly wings, a gown of roses (glide, idle strips)
+	"wild/summer_queen_mask": 80.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): behind her mask (the Masque)
+	"wild/summer_queen_strike": 76.0,  # TUNING (not in GDD) strike pose (BossPoseData 3): an arm swept forward in petals
+	"wild/green_mother": 144.0,  # TUNING (not in GDD) World-Tree boss, the campaign's last: a goddess grown from the tree (walk, idle strips)
+	"wild/green_mother_cast": 144.0,  # TUNING (not in GDD) attack pose (BossPoseData 1 / 3): arms raised (the Turning, every blow)
+	"wild/green_mother_burial": 144.0,  # TUNING (not in GDD) attack pose (BossPoseData 2): hands to the earth (the Burial)
+	"summons/ossuary_oak": 56.0,  # TUNING (not in GDD) Act XV class: a slow tree of bone, thorn lashes, soul-teal knots (walk strip)
+	"summons/world_root_warden": 64.0,  # TUNING (not in GDD) its evolution: a warden of the world's roots in bone (walk strip)
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.

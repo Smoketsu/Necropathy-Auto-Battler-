@@ -73,7 +73,7 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10 / act15), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
 court / city / shogunate / norse / dynasty / pantheon / inferno / host; "" = campaign order), `--repeat=R` (play the set R
 menagerie / bonds / unlocks / acts45 / acts67 / acts89 / acts1112), `--board-mult=X` (1; board HP / damage x
@@ -82,6 +82,7 @@ court / city / shogunate / norse / dynasty / pantheon / inferno / eye / empire; 
 menagerie / bonds / unlocks / acts45 / acts67 / acts89 / acts1314), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
 court / city / shogunate / norse / dynasty / pantheon / inferno / concord / primeval; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / norse / dynasty / pantheon / inferno / host / wild; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -258,7 +259,7 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## The campaign: Acts I-X (waves 1-300; DECISIONS C1-C15, A2-A9, J1-J5)
+## The campaign: Acts I-X and XV (waves 1-300, 421-450; DECISIONS C1-C15, A2-A9, J1-J5)
 
 | Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
 |---|---|---|---|---|
@@ -276,6 +277,7 @@ the seed-1 checksum must not move.
 | XII the Electronic Empire (`empire`, 331-360 once Act X sits before it) | `acts/empire_act_data.gd`; `rules/line_of_fire.gd` **Line of Fire**: every enemy shot that is not a blast stops on the first undead body in its line (the front shields the back); enemy shooters' hits x1.15 (x1.35 in waves 6-9) | wastes, assembly, citadel | the Trojan Horse, the Beta Build, Valkyrie 2.0 / Kestrel (Lock-On, decoys, blades), the Motherboard, Deus Ex Machina (Siege Core drones, the Founder) | Grave Drone (the Motherboard; `volley`) -> Wraith Drone (Overclock); Iron Revenant (Deus Ex Machina; `missile_salvo`) -> Deus Revenant (Recoil Frame) |
 | XIII the Concord of Stars (`concord`, 361-390 once Acts X-XII sit before it; 271-300 on this branch) | `acts/concord_act_data.gd`; `rules/abduction.gd` **Abduction**: every 11 s a saucer hangs over the undead deepest in their lines (two in waves 6-9), its beam shows 1.5 s, then the unit is lifted out of the fight for 6 s and comes back where it stood (`CombatResolver.lift()`) | crash_site, proving_moon, ark | the Brood Matriarch, the Warbeast, the Luminous Archon / the Hive Mother (flight form), Vrask'Tal (cloak, skulls, the Last Trophy), the Harvester (Reaping emitters, true form) | Ghost Saucer (the Harvester; `saucer_lift`) -> Black Mothership (Crop Circles) |
 | XIV the Age of Titans (`primeval`, 391-420 once Acts X-XII sit before it; 301-330 on this branch) | `acts/primeval_act_data.gd`; `rules/stampedes.gd` **Stampedes**: every 12 s (9 s in waves 6-9, two herds) a lane along one grid column warns 1.6 s, then a herd runs in from the enemy edge trampling both armies (12% max HP, a stun); every undead it tramples hurts it and a hurt herd turns back over the enemy line (stage key `herd`) | fern_basin, great_plain, last_day | Ironjaw (and her nest), Mother Clubtail, Thunderwing / Scarmaw, Old Ironbrow (his herd, the Break), Old Gravejaw (the swallowing Bite) | Bonehorn (Old Gravejaw; `trample_charge`) -> Fossil Tyrant (Petrified Horns) |
+| XV the Turning Year (`wild`, 421-450) | `acts/wild_act_data.gd`; `rules/turning_year.gd` **the Turning Year**: the season turns every 10 s (7 s in waves 6-9; stage key `season`: the Fae Court holds Summer, the World-Tree turns twice as fast): Spring thickets root an undead (`rooted`) until allies cut it free, Summer hastes the enemy (`rally`), Autumn raises every 3rd fallen foe as a Sprout, Winter chills the undead; `force_season()` / `claim()` for the kits | greenwood, fae_court, world_tree | the Huntsman, the Winter Prince, the Gardener of Roots / the Stag King, the Summer Queen, the Green Mother (the Turning, the Burial `buried`, the Last Claim: real act rules borrowed 7 s each) | Ossuary Oak (the Green Mother; `root_lash`) -> World-Root Warden (Heartwood) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
@@ -297,6 +299,7 @@ unit leaves every loop with `alive = false` and no death, a lifted enemy counts 
 or a side's last unit; `revive()` skips it; events `lift` / `drop`); Abduction's
 `back_row()` / `beam()`, Stampedes' `herd()` (also Old Ironbrow's), Vrask'Tal's
 static `leap()` (also Scarmaw's); view event `run` {from, to, ticks, sprite, one}.
+`HostMoves.lane()` / `band()`, a still shaft drawn through the `shaft` event); Act XV reuses shared traits (statuses `rooted`, `buried`).
 **Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
 seconds) -> bool` is the one path (the unit's `side` flips and flips back via
 `sim.later()`; never a boss / miniboss or a side's last unit; status

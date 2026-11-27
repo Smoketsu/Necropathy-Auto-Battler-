@@ -100,6 +100,7 @@ godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=de
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host] [--repeat=R]
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|acts1112] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|eye|empire] [--repeat=R]
 godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|acts1314] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|concord|primeval] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10|act15] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host|wild] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -135,6 +136,11 @@ and "Acts XI-XII" for Part III's first acts); the `unlocks`, `acts45`, `acts67`,
 their evolutions); Acts XIII-XIV at their real waves: `--act=concord|primeval
 --wave-from=361|371|381|391|401|411 --waves=10 --board=bonds --board-mult=1.07^(W-1) x k`
 (docs/BALANCE.md "Acts XIII-XIV").
+--view-board=act10 --view-mult=5e8`. Act XV (the Turning Year, the campaign's
+finale, DECISIONS A15): `--act=wild --wave-from=441 --waves=10 --board=act15
+--board-mult=5.6e12` (the World-Tree and the Green Mother's Last Claim; the
+`act15` board fields an Ossuary Oak and a World-Root Warden); watch it with
+`--view-act=wild --view-wave=450 --view-board=act15 --view-mult=8e12`.
 
 ### Baseline (seed 1, default board, 10 waves)
 
