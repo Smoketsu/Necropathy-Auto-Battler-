@@ -1,0 +1,283 @@
+## BattleSim: one wave's fight, stepped at a fixed CombatData.TICK_RATE
+## (GDD §5, §12.1). Pure data and code, no nodes and no rendering: the
+## autotest runs it headless with run(), the battle view steps it with
+## step() and reads `units`, `shots` and (with record_events) `events`.
+## Deterministic per seed: the only randomness is `rng`, seeded with
+## run_seed ^ wave (GDD §5.1); the only clock is `tick`. Units are created
+## in board order (undead first, then enemies) and every loop walks them by
+## id, so the same board, enemies and seed always give the same result.
+##
+## Tick order: think (targets) -> steer (movement) -> separation passes
+## (body-blocking) -> act (Rites, heals, wards, attacks) -> shots fly and
+## land -> win / loss check (a side wiped out; Dawn at DAWN_TICKS = loss).
+class_name BattleSim
+extends RefCounted
+
+## Seeded random source of this fight (crits, start-up cooldown stagger, Rites).
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Ticks stepped so far (0 before the first step).
+var tick: int = 0
+## Wave number this fight is (>= 1; informational, also part of the seed).
+var wave: int = 1
+## Every unit of both sides by id (dead ones stay, alive = false).
+var units: Array[BattleUnit] = []
+## Projectiles in flight (landed ones are dropped at the start of the next tick).
+var shots: Array[BattleShot] = []
+## True once the fight is over.
+var done: bool = false
+## Winning side once done: BattleUnit.UNDEAD or BattleUnit.ENEMY (a Dawn timeout counts as ENEMY). -1 while running.
+var winner: int = -1
+## True when Dawn ended the fight (a loss).
+var timed_out: bool = false
+## When true, the resolver and AI append view events to `events` (the
+## battle view turns it on; headless runs leave it off for speed).
+var record_events: bool = false
+## Events of the last step() (cleared at its start). Each is a Dictionary
+## with "type": "melee" {src, dst} | "shot" {src, dst} | "hit" {src, dst,
+## amount, crit, area} | "impact" {src, pos, splash} | "heal" {src, dst,
+## amount} | "ward" {src, dst, amount} | "status" {src, dst, status} |
+## "rite" {src, rite} | "death" {src, dst}. Unit fields are BattleUnit ids.
+var events: Array[Dictionary] = []
+## Spatial index of the living units, rebuilt every tick.
+var grid: SpatialHash = SpatialHash.new(CombatData.HASH_CELL_PX)
+## Reused query buffer.
+var _buf: Array = []
+
+
+## Builds the fight: `board` (undead) and `enemy_board` are Arrays of board
+## entries {kind, cell, mult?} (BoardData.TEST_BOARDS format; enemy kinds from
+## EnemyData.KINDS); seeded with run_seed ^ wave.
+func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int) -> void:
+	wave = p_wave
+	rng.seed = run_seed ^ p_wave
+	for e: Dictionary in board:
+		_add_unit(BattleUnit.UNDEAD, e, UnitData.UNITS[e["kind"]])
+	for e: Dictionary in enemy_board:
+		_add_unit(BattleUnit.ENEMY, e, EnemyData.KINDS[e["kind"]])
+
+
+## Arena position (px) of cell `cell` (Vector2i(col, row), row 0 = front) on side `side`'s grid.
+static func cell_pos(side: int, cell: Vector2i) -> Vector2:
+	var front := BoardData.NO_MANS_LAND_PX * 0.5 + BoardData.CELL_PX * (float(cell.y) + 0.5)  # Distance from the centre line (px).
+	var y := (float(cell.x) - float(BoardData.COLS - 1) * 0.5) * BoardData.CELL_PX  # Offset along the front (px).
+	return BoardData.ARENA_CENTRE + Vector2(-front if side == BattleUnit.UNDEAD else front, y)
+
+
+## Creates a unit of `side` from board entry `e` and data row `row`.
+func _add_unit(side: int, e: Dictionary, row: Dictionary) -> void:
+	var u := BattleUnit.new()
+	var m := float(e.get("mult", 1.0))  # HP and damage multiplier.
+	u.id = units.size()
+	u.side = side
+	u.kind = String(e["kind"])
+	u.row = row
+	u.role = String(row.get("role", "frontline"))
+	u.undead = bool(row.get("undead", side == BattleUnit.UNDEAD))
+	u.cell = e["cell"]
+	u.max_hp = float(row["hp"]) * m
+	u.hp = u.max_hp
+	u.damage = float(row["damage"]) * m
+	u.heal_amount = float(row.get("heal", 0.0)) * m
+	u.ward_amount = float(row.get("ward", 0.0)) * m
+	u.interval = float(row["interval"])
+	u.reach = (float(row["range"]) - 1.0) * BoardData.TILE_PX + CombatData.MELEE_REACH_PX
+	u.speed = float(row["speed"])
+	u.radius = float(row["radius"])
+	u.mass = float(row.get("mass", 1.0))
+	u.armour = float(row.get("armour", 0.0))
+	u.pos = cell_pos(side, u.cell)
+	u.prev_pos = u.pos
+	u.facing = 1 if side == BattleUnit.UNDEAD else -1
+	var iv := roundi(u.interval * float(CombatData.TICK_RATE))  # Interval (ticks).
+	u.cooldown = rng.randi_range(0, iv / 2)  # Staggered first blows.
+	units.append(u)
+
+
+## Steps until the fight is over (headless).
+func run() -> void:
+	while not done:
+		step()
+
+
+## Advances the fight by one tick (see the header for the order).
+func step() -> void:
+	if done:
+		return
+	tick += 1
+	events.clear()
+	for i in range(shots.size() - 1, -1, -1):
+		if not shots[i].alive:
+			shots.remove_at(i)
+	for u: BattleUnit in units:
+		if u.alive:
+			u.prev_pos = u.pos
+	_rebuild_grid()
+	for u: BattleUnit in units:
+		if u.alive:
+			UnitAI.think(self, u)
+	for u: BattleUnit in units:
+		if u.alive:
+			UnitAI.steer(self, u)
+	for p in CombatData.SEPARATION_PASSES:
+		_rebuild_grid()
+		_separate()
+	_rebuild_grid()
+	for u: BattleUnit in units:
+		if u.alive:
+			UnitAI.act(self, u)
+	_step_shots()
+	_check_end()
+
+
+## Re-inserts every living unit into `grid`.
+func _rebuild_grid() -> void:
+	grid.clear()
+	for u: BattleUnit in units:
+		if u.alive:
+			grid.insert(u, u.pos)
+
+
+## Pushes overlapping bodies apart, lighter bodies further (mass; a unit
+## fighting in reach weighs ANCHOR_MASS_MULT more, so a busy front line holds
+## and enemies must go through it), then clamps everyone to the arena.
+func _separate() -> void:
+	for u: BattleUnit in units:
+		if not u.alive:
+			continue
+		grid.query(u.pos, CombatData.BODY_QUERY_PX, _buf)
+		for o: BattleUnit in _buf:
+			if o.id <= u.id or not o.alive:
+				continue
+			var d := o.pos - u.pos  # u -> o.
+			var dist := d.length()  # Centre distance (px).
+			var overlap := u.radius + o.radius - dist  # Overlap (px).
+			if overlap <= 0.0:
+				continue
+			var n := d / dist if dist > 0.001 else Vector2(1.0 if o.side == BattleUnit.ENEMY else -1.0, 0.0)  # Push axis.
+			var mu := u.mass * (CombatData.ANCHOR_MASS_MULT if u.engaged else 1.0)  # u's weight.
+			var mo := o.mass * (CombatData.ANCHOR_MASS_MULT if o.engaged else 1.0)  # o's weight.
+			u.pos -= n * overlap * mo / (mu + mo)
+			o.pos += n * overlap * mu / (mu + mo)
+	var r := BoardData.ARENA_RECT  # Playable area.
+	for u: BattleUnit in units:
+		if u.alive:
+			u.pos = u.pos.clamp(r.position, r.end)
+
+
+## Fires a projectile from `src` at `dst` dealing `dmg` (a blast when
+## `splash` > 0 px). Its damage is reserved on `dst` until it lands.
+func fire(src: BattleUnit, dst: BattleUnit, dmg: float, splash: float) -> void:
+	var s := BattleShot.new()
+	s.src = src
+	s.dst = dst
+	s.pos = src.pos
+	s.prev_pos = src.pos
+	s.aim = dst.pos
+	s.speed = float(src.row.get("shot_speed", 300.0))
+	s.damage = dmg
+	s.splash = splash
+	s.sprite = String(src.row.get("shot", ""))
+	s.reserved = dmg
+	dst.incoming += dmg
+	shots.append(s)
+	if record_events:
+		emit({"type": "shot", "src": src.id, "dst": dst.id})
+
+
+## Moves every shot; lands it when it reaches its target (or the target's
+## last position): damage through the resolver, a blast on every foe of the
+## shooter within its splash.
+func _step_shots() -> void:
+	for s: BattleShot in shots:
+		if not s.alive:
+			continue
+		s.prev_pos = s.pos
+		if s.dst.alive:
+			s.aim = s.dst.pos
+		var to := s.aim - s.pos  # Toward the aim point.
+		var reach := s.speed * CombatData.DT + (s.dst.radius if s.dst.alive else 0.0)  # Landing distance this tick (px).
+		if to.length() > reach:
+			s.pos += to.normalized() * s.speed * CombatData.DT
+			continue
+		s.pos = s.aim
+		s.alive = false
+		s.dst.incoming = maxf(0.0, s.dst.incoming - s.reserved)
+		if s.splash > 0.0:
+			if record_events:
+				emit({"type": "impact", "src": s.src.id, "pos": s.pos, "splash": s.splash})
+			for e: BattleUnit in foes_near(s.src.side, s.pos, s.splash):
+				CombatResolver.damage(self, s.src, e, s.damage, true)
+		elif s.dst.alive:
+			CombatResolver.damage(self, s.src, s.dst, s.damage)
+
+
+## Ends the fight when a side has no living unit, or at Dawn (a loss).
+func _check_end() -> void:
+	var alive := [0, 0]  # Living units per side.
+	for u: BattleUnit in units:
+		if u.alive:
+			alive[u.side] += 1
+	if alive[BattleUnit.ENEMY] == 0:
+		done = true
+		winner = BattleUnit.UNDEAD
+	elif alive[BattleUnit.UNDEAD] == 0:
+		done = true
+		winner = BattleUnit.ENEMY
+	elif tick >= CombatData.DAWN_TICKS:
+		done = true
+		timed_out = true
+		winner = BattleUnit.ENEMY
+
+
+## Living units NOT of side `side` within `r` px of `p` (by id order).
+func foes_near(side: int, p: Vector2, r: float) -> Array[BattleUnit]:
+	return _near(p, r, side, false)
+
+
+## Living units of side `side` within `r` px of `p` (by id order).
+func allies_near(side: int, p: Vector2, r: float) -> Array[BattleUnit]:
+	return _near(p, r, side, true)
+
+
+## Living units within `r` px of `p`, of side `side` (`same`) or not, sorted by id.
+func _near(p: Vector2, r: float, side: int, same: bool) -> Array[BattleUnit]:
+	var out: Array[BattleUnit] = []
+	grid.query(p, r, _buf)
+	for u: BattleUnit in _buf:
+		if u.alive and (u.side == side) == same:
+			out.append(u)
+	out.sort_custom(func(a: BattleUnit, b: BattleUnit) -> bool: return a.id < b.id)
+	return out
+
+
+## Appends view event `ev` (callers check record_events first; see `events`).
+func emit(ev: Dictionary) -> void:
+	events.append(ev)
+
+
+## Living units of side `side`.
+func survivors(side: int) -> int:
+	var n := 0
+	for u: BattleUnit in units:
+		if u.alive and u.side == side:
+			n += 1
+	return n
+
+
+## Total damage dealt by side `side` (after armour and barriers).
+func dealt_by(side: int) -> float:
+	var d := 0.0
+	for u: BattleUnit in units:
+		if u.side == side:
+			d += u.dealt
+	return d
+
+
+## A hash of the whole final state (tick, winner, every unit's life, HP,
+## barrier, Rite meter and position, rounded) for determinism checks.
+func checksum() -> int:
+	var parts := PackedStringArray([str(tick), str(winner)])  # State as text.
+	for u: BattleUnit in units:
+		parts.append("%d:%d:%d:%d:%d:%d:%d" % [u.id, int(u.alive), roundi(u.hp * 1000.0), roundi(u.barrier * 1000.0),
+				roundi(u.rite * 1000.0), roundi(u.pos.x * 100.0), roundi(u.pos.y * 100.0)])
+	return "|".join(parts).hash()

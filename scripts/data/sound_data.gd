@@ -1,0 +1,26 @@
+## SoundData: the sampled sound effects (Necropathy's Kenney CC0-based takes,
+## copied from assets/audio/sfx/) and how each plays. A sound id's takes are
+## <id>.ogg, <id>_2.ogg, ... in SFX_DIR (Sfx picks one per play). Row keys
+## follow Necropathy's SoundData.SOUNDS. Data only, no logic.
+class_name SoundData
+extends RefCounted
+
+## Folder of the sampled takes.
+const SFX_DIR: String = "res://assets/audio/sfx/"
+## Voices (AudioStreamPlayers) shared by all sounds. Range 4-32.
+const MAX_VOICES: int = 12  # TUNING (not in GDD)
+
+## Sound id -> row:
+##   volume_db    — playback volume (dB, typically -30..0).
+##   max_voices   — most copies of this sound playing at once (the oldest is cut).
+##   min_interval — ms before the same sound may start again (cheap rejection).
+##   pitch_var    — random pitch spread per play (+- fraction, 0..0.5).
+## Values are Necropathy's (scripts/data/sound_data.gd).
+const SOUNDS: Dictionary = {
+	"enemy_hit": {"volume_db": -23.0, "max_voices": 4, "min_interval": 30, "pitch_var": 0.18},  # TUNING (not in GDD)
+	"enemy_death": {"volume_db": -20.0, "max_voices": 4, "min_interval": 40, "pitch_var": 0.15},  # TUNING (not in GDD)
+	"summon_death": {"volume_db": -17.0, "max_voices": 3, "min_interval": 80, "pitch_var": 0.12},  # TUNING (not in GDD)
+	"spear_cast": {"volume_db": -22.0, "max_voices": 3, "min_interval": 60, "pitch_var": 0.12},  # TUNING (not in GDD)
+	"mage_burst": {"volume_db": -18.0, "max_voices": 3, "min_interval": 70, "pitch_var": 0.1},  # TUNING (not in GDD)
+	"priest_ward": {"volume_db": -17.0, "max_voices": 1, "min_interval": 150, "pitch_var": 0.0},  # TUNING (not in GDD)
+}

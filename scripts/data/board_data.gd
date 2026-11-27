@@ -1,0 +1,71 @@
+## BoardData: the placement grids, the arena they sit in, and the fixed test
+## boards the M1 prototype fights with (GDD §2.1, §5, §13.3 "Grid size").
+## The grid is for placement only (DECISIONS D2): units start on cell centres,
+## then fight in continuous space. Logic (cell -> arena px) lives in
+## BattleSim.cell_pos(); this file holds data only.
+##
+## Coordinates: arena px (the battle view draws them zoomed by
+## BattleVfxData.WORLD_ZOOM around ARENA_CENTRE). The undead grid is on the left facing right (+x), the enemy grid
+## mirrored on the right. A cell is Vector2i(col, row): col 0..COLS-1 runs top
+## to bottom, row 0..ROWS-1 runs from the front (row 0 = the GDD's "row 1",
+## nearest the enemy) to the back.
+class_name BoardData
+extends RefCounted
+
+## Columns per grid (cells side by side along the front). Range 3-9.
+const COLS: int = 7  # GDD §2.1 (7 x 4; DECISIONS D1)
+## Rows per grid (depth, front to back). Range 2-6.
+const ROWS: int = 4  # GDD §2.1 (7 x 4; DECISIONS D1)
+## Size of one placement cell (px, square). Must hold a 44 px sprite. Range 40-72.
+const CELL_PX: float = 48.0  # TUNING (not in GDD)
+## Necropathy's range unit: px per "tile" of unit range (UnitData "range"). Range fixed.
+const TILE_PX: float = 32.0  # GDD §3.4 "Range converts at Necropathy's 32 px per tile"
+
+## Arena centre (px): the middle of no-man's land between the two front rows.
+const ARENA_CENTRE: Vector2 = Vector2(640.0, 400.0)  # TUNING (not in GDD)
+## Gap between the two grids' front edges (px). Range 64-320.
+const NO_MANS_LAND_PX: float = 160.0  # TUNING (not in GDD)
+## Playable rectangle (px): units are clamped inside it every tick. Sized to
+## what the battle view shows at BattleVfxData.WORLD_ZOOM under the top bar.
+const ARENA_RECT: Rect2 = Rect2(220.0, 196.0, 840.0, 410.0)  # TUNING (not in GDD)
+
+## Fixed test boards for the M1 prototype and the autotest (--board=<name>):
+## name -> Array of board entries, each a Dictionary:
+##   kind — UnitData.UNITS id (String).
+##   cell — Vector2i(col 0..COLS-1, row 0..ROWS-1; row 0 = front).
+##   mult — optional stat multiplier for HP and damage (float, default 1.0;
+##          later milestones put stars x levels x Soul Ash here).
+const TEST_BOARDS: Dictionary = {
+	# Five base classes, eight units: a three-Warrior front, casters behind.
+	"default": [
+		{"kind": "warrior", "cell": Vector2i(2, 0)},
+		{"kind": "warrior", "cell": Vector2i(3, 0)},
+		{"kind": "warrior", "cell": Vector2i(4, 0)},
+		{"kind": "warder", "cell": Vector2i(3, 1)},
+		{"kind": "mage", "cell": Vector2i(3, 2)},
+		{"kind": "archer", "cell": Vector2i(1, 3)},
+		{"kind": "archer", "cell": Vector2i(5, 3)},
+		{"kind": "mender", "cell": Vector2i(3, 3)},
+	],  # TUNING (not in GDD)
+	# A small, weak board that should start losing within a few waves.
+	"weak": [
+		{"kind": "warrior", "cell": Vector2i(3, 0)},
+		{"kind": "archer", "cell": Vector2i(3, 3)},
+		{"kind": "mender", "cell": Vector2i(4, 3)},
+	],  # TUNING (not in GDD)
+	# A full twelve-unit board (Necromancer Level 10's Army Cap).
+	"full": [
+		{"kind": "warrior", "cell": Vector2i(1, 0)},
+		{"kind": "warrior", "cell": Vector2i(2, 0)},
+		{"kind": "warrior", "cell": Vector2i(3, 0)},
+		{"kind": "warrior", "cell": Vector2i(4, 0)},
+		{"kind": "warrior", "cell": Vector2i(5, 0)},
+		{"kind": "warder", "cell": Vector2i(2, 1)},
+		{"kind": "warder", "cell": Vector2i(4, 1)},
+		{"kind": "mage", "cell": Vector2i(1, 2)},
+		{"kind": "mage", "cell": Vector2i(5, 2)},
+		{"kind": "archer", "cell": Vector2i(2, 3)},
+		{"kind": "archer", "cell": Vector2i(4, 3)},
+		{"kind": "mender", "cell": Vector2i(3, 3)},
+	],  # TUNING (not in GDD)
+}

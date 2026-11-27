@@ -1,0 +1,31 @@
+## EconomyData: every tunable number for Bone income, costs and growth.
+## Logic lives in run/economy.gd; this file holds data only (GDD §12.3).
+## M1 only reads ENEMY_GROWTH (through Economy.enemy_scale()); the rest is the
+## §12.3 table for the M2 / M3 shop and economy agents.
+class_name EconomyData
+extends RefCounted
+
+## Bone paid for winning wave 1, before any multiplier. Units: Bone. Range 1-20.
+const BONE_BASE: float = 4.0  # TUNING (not in GDD)
+
+## Per-wave growth of Bone income (B(w) = BONE_BASE * BONE_GROWTH^(w-1)).
+## Unitless multiplier. Range 1.01-1.15; must stay below ENEMY_GROWTH for runs to wall.
+const BONE_GROWTH: float = 1.08  # TUNING (not in GDD)
+
+## Per-wave growth of enemy HP and damage (E(w) = E0 * ENEMY_GROWTH^(w-1)).
+## Unitless multiplier. Range 1.03-1.12.
+const ENEMY_GROWTH: float = 1.07  # TUNING (not in GDD)
+
+## Cost growth for each class level (C(l) = tier cost * LEVEL_COST_GROWTH^l).
+## Unitless multiplier. Range 1.05-1.30.
+const LEVEL_COST_GROWTH: float = 1.15  # TUNING (not in GDD)
+
+## Stat multiplier gained per class level, compounding. Unitless. Range 1.02-1.15.
+const LEVEL_STAT_GAIN: float = 1.08  # TUNING (not in GDD)
+
+## Shop price multiplier applied once per act after Act I. Unitless. Range 1.0-2.0.
+const ACT_PRICE_SCALE: float = 1.35  # TUNING (not in GDD)
+
+## Longest stretch of offline time that pays out, before Fortune upgrades.
+## Units: seconds. Range 3600-86400.
+const OFFLINE_CAP_S: int = 43200  # TUNING (not in GDD) DECISIONS D3 (12 h kept)

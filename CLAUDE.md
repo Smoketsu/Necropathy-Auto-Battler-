@@ -1,0 +1,173 @@
+# CLAUDE.md: Necropathy: Ossuary Tactics
+
+Guidance for Claude Code (and any agent) in this repo. Read this, then
+`README.md` (what runs, the tree) and `docs/GDD.md` (the design).
+`docs/DECISIONS.md` lists every decision the GDD does not cover: **append a
+row when you make one.**
+
+## What this is
+
+An incremental auto battler in Necropathy's universe: you place Necropathy's
+undead on a 7 x 4 grid, they fight the 15 acts' factions on their own, the
+wave counter climbs, and Reckoning (prestige) resets it for Soul Ash. Godot
+4.3, statically typed GDScript, GL Compatibility, 1280 x 720 landscape.
+
+Sister repos, both **read only** (copy files out with `cp`; never edit them,
+never run Godot or git in them):
+- `/home/user/Vampire-Survivors-Clone-Lol`: Necropathy, the main game (art,
+  audio, enemy data, the horde AI and combat resolver this sim is modelled on).
+- `/home/user/Tower-Defence-Necropathy`: Gravewatch, the tower-defense spin-off
+  (the model for this repo's structure; SpriteBank, the UI kit and the attack
+  effects were copied from it).
+
+## Owner decisions (override the GDD; DECISIONS D1-D6)
+
+- Grid 7 x 4; placement-only (continuous movement after the start).
+- Offline cap 12 h; no link to the Necropathy save (own `user://`).
+- Kinships only for the act-unlocked units (no new Bonds); the name stays
+  "Necropathy: Ossuary Tactics".
+
+## Non-negotiable conventions
+
+1. Every script starts with a header comment; **every** member variable,
+   constant, exported field and data row key is commented with what it is,
+   its units and its range.
+2. All tunable numbers in `scripts/data/*.gd` (no logic there), tagged
+   `# GDD §N` or `# TUNING (not in GDD)`. Rite numbers live in their unit
+   row's `rite_args`.
+3. Static typing everywhere.
+4. One path per concern: damage / healing / barriers / statuses / kills ->
+   `CombatResolver`; the Rite meter -> `Rites`; targeting / movement / basic
+   actions -> `UnitAI`; projectiles -> `BattleSim.fire()`; enemy growth ->
+   `Economy.enemy_scale()`; formations -> `FormationBuilder`.
+5. Deterministic per seed: the battle's only randomness is `sim.rng` (seeded
+   `run_seed ^ wave`), its only clock `sim.tick`; formations use their own
+   RNG seeded from `(run_seed, wave)`. No wall clock, instance ids or unseeded
+   RNG in gameplay. Loops walk units by id; area queries return units sorted
+   by id. Units are created once per wave and never reused inside it, so a
+   stored `BattleUnit` stays valid: check `alive`.
+6. The sim never depends on rendering: no nodes in `scripts/combat/`. Visuals
+   (`scripts/view/`) only read the sim and its `events`; they never write sim
+   state or use `sim.rng`.
+7. No physics engine for units (the spatial hash and the separation pass).
+   Prefer textures over per-frame polygons / circles (`SpriteBank.draw_disc()`,
+   the ring / streak / slash masks). No shader that reads the screen. Never
+   call `AudioServer.add_bus()` (use `set_bus_count()`, as `Sfx` does).
+8. Autotest friendly: new systems work headless, never touch `user://` under
+   `--autotest`, and add a line to the summary for anything new.
+9. Commits: no model names; end with the `Co-Authored-By:` and
+   `Claude-Session:` lines you were given.
+
+## Commands
+
+```bash
+G=/home/user/tools/godot/Godot_v4.3-stable_linux.x86_64   # download 4.3-stable Linux x86_64 if missing
+$G --headless --import                                   # must print no errors
+$G --headless -- --autotest --seed=1                     # 10 waves, default board (~0.5 s)
+$G --headless -- --autotest --seed=2 --board=weak --waves=20 --act=covenant
+tools/determinism_check.sh                               # 100 identical runs (RUNS, PROCS, SEED, BOARD, WAVES env)
+# Look at it: Godot renders under xvfb (llvmpipe) and Movie Maker writes PNG frames:
+xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/f.png --quit-after 300
+```
+Autotest flags: `--seed=N` (1), `--waves=N` (10), `--board=ID`
+(`BoardData.TEST_BOARDS`: default / weak / full), `--act=ID` (`EnemyData.ACTS`),
+`--repeat=R` (play the set R times, exit 1 unless identical). Run at most 4
+Godot processes at once (4-core machine).
+
+**Done means:** `--import` clean; the autotest on two seeds shows zero
+`SCRIPT ERROR` / `ERROR:` / `WARNING:` lines; `tools/determinism_check.sh`
+passes; a change meant not to touch combat keeps the seed-1 checksum (see
+README "Baseline"); a visible change is checked by eye (xvfb frames above, or
+a Web export in Playwright); everything committed and pushed.
+
+## Tree
+
+```
+scripts/combat/   battle_sim.gd (BattleSim: one wave), battle_unit.gd (BattleUnit, both sides),
+                  battle_shot.gd, unit_ai.gd, combat_resolver.gd, rites.gd + rite.gd + rites/<id>.gd,
+                  spatial_hash.gd
+scripts/enemies/  formation_builder.gd
+scripts/run/      economy.gd (growth curves)
+scripts/view/     battle_view.gd (the M1 screen), unit_sprite.gd, battle_vfx.gd (attack layer)
+scripts/data/     unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
+                  battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
+scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
+scripts/ui/       ui_theme.gd, kit_style_box.gd   scripts/audio/ sfx.gd (autoload)
+scripts/autotest.gd, scripts/main.gd (scenes/main.tscn)   tools/determinism_check.sh
+```
+
+## Extension points (new content in NEW files; shared edits small and additive)
+
+**Unit class** — a row in `UnitData.UNITS` (every key documented at the top of
+that file: name, sprite, role, kinship, tier, hp, damage, interval, range,
+speed, radius, mass, armour, attack "melee"|"shot"|"blast", shot, shot_speed,
+splash, heal, ward, crit, prefers {role: bonus}, undead_mult, rite, rite_args,
+sound). Copy its art from the sister repos (`assets/sprites/summons/<id>.png`
+and `<id>_walk.png`) and add its height to `SpriteData.HEIGHTS`; a projectile
+sprite goes in `SpriteData.FLAT_SIZES`; a sound id in `SoundData.SOUNDS` (with
+its `.ogg` takes). Board entries are `{kind, cell: Vector2i(col, row), mult}`;
+`mult` (HP and damage) is where stars x levels x Soul Ash go.
+
+**Rite** — `scripts/combat/rites/<id>.gd`, `extends Rite`, one shared instance
+(no per-unit state; keep that on the unit), overriding
+`func cast(sim: BattleSim, u: BattleUnit, args: Dictionary) -> bool`
+(false = nothing to do, the meter stays full). Name it in the row's `rite`,
+its numbers in `rite_args`. Tools: `u.target`, `UnitAI.in_reach(a, b)`,
+`UnitAI.score(sim, u, e)`, `sim.foes_near(side, pos, r)`,
+`sim.allies_near(side, pos, r)` (both `-> Array[BattleUnit]`, sorted by id),
+`sim.fire(src, dst, dmg, splash_px)`, `sim.rng`, and the resolver below. Emit
+a view event with `if sim.record_events: sim.emit({...})`.
+
+**CombatResolver** (static, the one path):
+`damage(sim, src, dst, amount: float, area := false) -> float`,
+`heal(sim, src, dst, amount) -> float`, `ward(sim, src, dst, amount) -> float`,
+`apply_status(sim, src, dst, id: String, seconds: float, power := 1.0)`,
+`status_mult(sim, u, key: String) -> float`, `stopped(sim, u) -> bool`,
+`has_status(sim, u, id) -> bool`, `kill(sim, dst, src)`. A new damage rule
+(kinship, Bond, act rule) is ONE factor in `damage()`, in the documented order.
+Charge the Rite meter only with `Rites.charge(u, amount)`.
+
+**Status** — a row in `CombatData.STATUSES` (keys stops / move / attack /
+dmg_out / dmg_in / boss_half); apply it with `CombatResolver.apply_status()`.
+Every read already goes through `status_mult()` / `stopped()`; a status with a
+new kind of effect adds its key there. Give it a look in `BattleView._play_events()`
+("status" event) / `BattleVfx`.
+
+**Enemy kind** — a row in `EnemyData.KINDS` (UnitData's keys + `rank`
+fodder|elite|miniboss|boss) and its art; list it in its act's table in
+`EnemyData.ACTS` (`role: [[kind, weight, first_wave], ...]`). A later act is a
+new `ACTS` key (put a big act's kinds in a new data file and merge them in
+`EnemyData` with one line). Act rules (GDD §5.2) are M2+: hook them as one
+factor / one call in the resolver or the sim, switched on by the act id.
+
+**Formation template** — a row in `FormationData.TEMPLATES`
+(`[[col, row, role], ...]` in fill order, at least `COUNT_MAX` slots, no repeated
+cell; role a GDD §3.2 role or "any") and its id in `FormationData.ORDER`.
+`FormationBuilder.build(act: String, wave: int, run_seed: int, template := "") -> Array`.
+
+**Board / sim** — `BattleSim.new(board: Array, enemy_board: Array, run_seed: int, wave: int)`,
+then `run()` (headless) or `step()` per tick; read `done`, `winner`
+(`BattleUnit.UNDEAD` / `ENEMY`), `timed_out`, `tick`, `units`, `shots`,
+`events`, `survivors(side)`, `dealt_by(side)`, `checksum()`.
+`BattleSim.cell_pos(side, cell) -> Vector2`.
+
+**Visual of a new event** — the sim emits a Dictionary event (see
+`BattleSim.events`); `BattleView._play_events()` turns it into a `BattleVfx`
+call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
+the seed-1 checksum must not move.
+
+## Status (M1 "Combat prototype", Nov 2026)
+
+Built: the battle sim (both sides one unit type, 20 ticks/s, 45 s Dawn,
+targeting with class preferences / commitment / overkill reservation,
+body-blocking front line, enemies always advance, one resolver, statuses as
+data, Rites by name), the five base classes, six Covenant kinds (Chaplain
+heals, Purifier x1.5 vs undead), five formation templates, the enemy growth
+curve, the rendered battle view (walk strips, lunges, slashes, projectiles,
+hit flashes, deaths, auto-continue, 1x / 2x / 4x), the autotest and the
+determinism check, CI.
+
+Next (GDD §13.1 milestone 2, Act I slice): shop, bench, merge (stars), Bone,
+class levels, waves 1-30 with the three Act I bosses (`enemies/boss_kit.gd`,
+strike poses through `SpriteBank.draw_pose()` + `BossPoseData`), 12 base units,
+kinships and the 14 Bonds, the real main screen (GDD §10.1).

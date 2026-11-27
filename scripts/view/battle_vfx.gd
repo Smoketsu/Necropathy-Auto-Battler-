@@ -1,0 +1,245 @@
+## BattleVfx: the battle view's attack layer (adapted from Gravewatch's TdVfx,
+## its DECISIONS V1-V8): melee lunges with slash crescents and nudges, hit
+## sparks, muzzle flashes, impact bursts with splash rings at the REAL radius,
+## heal soul-threads, ward and stun rings, Rite flashes and death bursts. The
+## battle view TELLS it what the sim resolved (from BattleSim.events); it
+## never touches the sim and uses its own RNG, so a fight plays out the same
+## with or without it. Textures only (strips, masks, the soft disc), no
+## polygons. Numbers in BattleVfxData.
+class_name BattleVfx
+extends Node2D
+
+## Effect kinds.
+enum Kind { ANIM, SLASH, RING, THREAD }
+
+## One live effect.
+class Fx:
+	## Kind (Kind).
+	var kind: int = 0
+	## Effect strip id (ANIM: effects/<id>).
+	var id: String = ""
+	## Arena px where it plays (THREAD: its start).
+	var pos: Vector2 = Vector2.ZERO
+	## THREAD: arena px of its far end.
+	var to: Vector2 = Vector2.ZERO
+	## Size (px): ANIM / SLASH diameter, RING end radius, THREAD width.
+	var size: float = 0.0
+	## RING: start radius (px).
+	var size0: float = 0.0
+	## View s it starts (may be in the future: a delayed effect) and its length (s).
+	var t0: float = 0.0
+	## See t0.
+	var dur: float = 0.3
+	## Colour multiplier (SLASH: core colour).
+	var tint: Color = Color.WHITE
+	## SLASH: additive rim colour.
+	var edge: Color = Color.WHITE
+	## Rotation (radians; SLASH: its swing direction).
+	var ang: float = 0.0
+	## SLASH: true mirrors the crescent.
+	var flip: bool = false
+	## True: drawn on the additive glow layer.
+	var glow: bool = false
+
+## View time now (s; set by the battle view every frame).
+var time: float = 0.0
+## Live effects, oldest first.
+var _live: Array[Fx] = []
+## Additive glow layer over the effects.
+var _add: UnitLayer = null
+## Visual-only random source (slash mirroring); never the sim's RNG.
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## The shared soft glow disc (_soft()).
+static var _soft_tex: GradientTexture2D = null
+
+
+func _ready() -> void:
+	_rng.seed = 7  # Fixed: visuals only.
+	_add = UnitLayer.new()
+	var m := CanvasItemMaterial.new()  # Additive blend.
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_add.material = m
+	_add.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # The thread mask tiles along its length.
+	_add.draw_fn = func(ci: CanvasItem) -> void: _draw_list(ci, true)
+	add_child(_add)
+
+
+## Drops every effect (a new wave).
+func clear() -> void:
+	_live.clear()
+
+
+## Adds an effect (see Fx), `delay` s from now. Returns it.
+func add(kind: int, pos: Vector2, size: float, dur: float, tint: Color, id: String = "", delay: float = 0.0) -> Fx:
+	while _live.size() >= BattleVfxData.CAP:
+		_live.pop_front()
+	var f := Fx.new()
+	f.kind = kind
+	f.pos = pos
+	f.size = size
+	f.dur = maxf(dur, 0.01)
+	f.tint = tint
+	f.id = id
+	f.t0 = time + delay
+	f.glow = kind == Kind.RING or kind == Kind.THREAD or id == "volley_hit" or id == "volley_flash"
+	_live.append(f)
+	return f
+
+
+## `src` struck `dst` in melee: the lunge, the slash crescent (gold-white for
+## the undead, red for enemies) and the target's nudge.
+func melee(src: UnitSprite, dst: UnitSprite) -> void:
+	var dir := (dst.position - src.position).normalized() if dst.position != src.position else Vector2(float(src.unit.facing), 0.0)  # src -> dst.
+	src.lunge(time, dir)
+	var friend := src.unit.side == BattleUnit.UNDEAD  # Undead blow.
+	var f := add(Kind.SLASH, dst.position - dir * 4.0, BattleVfxData.SLASH_D if friend else BattleVfxData.ENEMY_SLASH_D,
+			BattleVfxData.SLASH_TIME, BattleVfxData.SLASH_TINT if friend else BattleVfxData.ENEMY_SLASH_TINT, "",
+			BattleVfxData.LUNGE_TIME * BattleVfxData.LUNGE_OUT * 0.5)
+	f.ang = dir.angle()
+	f.flip = _rng.randf() < 0.5
+	f.edge = BattleVfxData.SLASH_EDGE if friend else BattleVfxData.ENEMY_SLASH_EDGE
+	dst.nudge(time + BattleVfxData.LUNGE_TIME * BattleVfxData.LUNGE_OUT, dir)
+
+
+## `u` took a hit (`crit` = bigger spark): a spark on its body.
+func hit(u: UnitSprite, crit: bool) -> void:
+	add(Kind.ANIM, u.position + Vector2(_rng.randf_range(-4, 4), -10), BattleVfxData.SPARK_D * (BattleVfxData.CRIT_MULT if crit else 1.0),
+			BattleVfxData.SPARK_TIME, BattleVfxData.SPARK_TINT, "volley_hit")
+
+
+## `u` loosed a projectile: a muzzle flash in its side's shot colour.
+func muzzle(u: UnitSprite) -> void:
+	add(Kind.ANIM, u.position + Vector2(float(u.unit.facing) * 8.0, -BattleVfxData.MUZZLE_LIFT), BattleVfxData.MUZZLE_D,
+			BattleVfxData.MUZZLE_TIME, shot_tint(u.unit.side), "volley_flash")
+
+
+## A blast landed at `pos` with splash radius `r` (px) from side `side`: a
+## burst and a ring showing the real radius (`big`: a Rite's).
+func impact(pos: Vector2, r: float, side: int, big: bool) -> void:
+	var tint := shot_tint(side)  # Its side's colour.
+	add(Kind.ANIM, pos, r * 2.0, BattleVfxData.IMPACT_TIME, Color.WHITE, "bolt_impact" if big else "volley_hit")
+	var ring := add(Kind.RING, pos, r * BattleVfxData.RING_TO, BattleVfxData.RING_TIME * (1.5 if big else 1.0), tint)
+	ring.size0 = r * BattleVfxData.RING_FROM
+
+
+## `src` healed `dst`: a soul-thread and a sparkle.
+func heal(src: UnitSprite, dst: UnitSprite) -> void:
+	var f := add(Kind.THREAD, src.position + Vector2(0, -14), BattleVfxData.THREAD_W, BattleVfxData.THREAD_TIME, BattleVfxData.THREAD_TINT)
+	f.to = dst.position + Vector2(0, -8)
+	add(Kind.ANIM, dst.position + Vector2(0, -8), BattleVfxData.HEAL_SPARKLE_D, 0.4, BattleVfxData.THREAD_TINT, "volley_hit", 0.12)
+
+
+## `dst` was warded: a bone-white ring closing on it.
+func ward(dst: UnitSprite) -> void:
+	var r := add(Kind.RING, dst.position + Vector2(0, -6), BattleVfxData.WARD_R, BattleVfxData.WARD_TIME, BattleVfxData.WARD_TINT)
+	r.size0 = BattleVfxData.WARD_R * 1.8
+
+
+## `dst` was stunned: a small gold ring over it.
+func stun(dst: UnitSprite) -> void:
+	var r := add(Kind.RING, dst.position + Vector2(0, -20), 14.0, 0.5, BattleVfxData.STUN_TINT)
+	r.size0 = 4.0
+
+
+## `u` cast its Rite: a violet flash and ring.
+func rite(u: UnitSprite) -> void:
+	add(Kind.ANIM, u.position + Vector2(0, -12), BattleVfxData.RITE_FLASH_D, BattleVfxData.RITE_TIME, BattleVfxData.RITE_TINT, "volley_flash")
+	var r := add(Kind.RING, u.position, BattleVfxData.RITE_R, BattleVfxData.RITE_TIME, BattleVfxData.RITE_TINT)
+	r.size0 = 6.0
+
+
+## `u` died: its burst (undead bone dust or enemy blood).
+func death(u: UnitSprite) -> void:
+	add(Kind.ANIM, u.position + Vector2(0, -8), BattleVfxData.DEATH_D, BattleVfxData.DEATH_TIME, Color.WHITE,
+			"undead_death" if u.unit.side == BattleUnit.UNDEAD else "enemy_death")
+
+
+## Shot / impact colour of side `side`.
+static func shot_tint(side: int) -> Color:
+	return BattleVfxData.SHOT_UNDEAD if side == BattleUnit.UNDEAD else BattleVfxData.SHOT_ENEMY
+
+
+func _process(_delta: float) -> void:
+	for i in range(_live.size() - 1, -1, -1):
+		if time - _live[i].t0 >= _live[i].dur:
+			_live.remove_at(i)
+	queue_redraw()
+	_add.queue_redraw()
+
+
+func _draw() -> void:
+	_draw_list(self, false)
+
+
+## Draws every started effect of one layer (`glow`: the additive one) on `ci`.
+func _draw_list(ci: CanvasItem, glow: bool) -> void:
+	var ring := SpriteBank.texture("td/range_ring")  # Grey ring mask.
+	for f: Fx in _live:
+		if time < f.t0:
+			continue
+		var p := clampf((time - f.t0) / f.dur, 0.0, 1.0)  # 0..1 through it.
+		if f.kind == Kind.SLASH:
+			_draw_slash(ci, f, p, glow)
+			continue
+		if f.glow != glow:
+			continue
+		match f.kind:
+			Kind.ANIM:
+				SpriteBank.draw_anim(ci, f.id, f.pos, f.size, p, 1.0, f.tint)
+			Kind.RING:
+				if ring != null:
+					var r := lerpf(f.size0, f.size, 1.0 - (1.0 - p) * (1.0 - p))  # Eased radius (px).
+					ci.draw_texture_rect(ring, Rect2(f.pos - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(f.tint, f.tint.a * (1.0 - p)))
+			Kind.THREAD:
+				_draw_thread(ci, f, p)
+
+
+## The soft glow disc texture (radial gradient, made once).
+static func _soft() -> Texture2D:
+	if _soft_tex == null:
+		var g := Gradient.new()  # Centre -> rim.
+		g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 64
+		t.height = 64
+		_soft_tex = t
+	return _soft_tex
+
+
+## A sword crescent (td/vfx_slash strip, 6 frames: 3 sweep, 3 fade) along
+## f.ang; the coloured rim is the additive pass (`edge`), the core the normal one.
+func _draw_slash(ci: CanvasItem, f: Fx, p: float, edge: bool) -> void:
+	var tex := SpriteBank.texture("td/vfx_slash")
+	if tex == null:
+		return
+	var fh := tex.get_size().y  # Frame size (texels).
+	var frames := int(tex.get_size().x / fh)  # Frame count.
+	var sw := BattleVfxData.SLASH_SWEEP  # Sweep share.
+	var hold := sw + BattleVfxData.SLASH_HOLD  # End of the hold.
+	var fr := 2  # Frame now.
+	if p < sw:
+		fr = mini(int(p / sw * 3.0), 2)
+	elif p >= hold:
+		fr = mini(3 + int((p - hold) / maxf(1.0 - hold, 0.01) * float(frames - 3)), frames - 1)
+	var s := f.size * (BattleVfxData.SLASH_EDGE_SCALE if edge else 1.0)  # Drawn size (px).
+	ci.draw_set_transform(f.pos, f.ang, Vector2(1.0, -1.0 if f.flip else 1.0))
+	ci.draw_texture_rect_region(tex, Rect2(-s * 0.5, -s * 0.5, s, s), Rect2(fh * float(fr), 0.0, fh, fh), f.edge if edge else f.tint)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A heal soul-thread from f.pos to f.to with a mote running along it.
+func _draw_thread(ci: CanvasItem, f: Fx, p: float) -> void:
+	var link := SpriteBank.texture("td/synergy_link")  # Grey link mask.
+	var d := f.to - f.pos  # Thread vector.
+	var a := 1.0 - p * p  # Fade.
+	if link != null:
+		ci.draw_set_transform(f.pos, d.angle(), Vector2.ONE)
+		ci.draw_texture_rect(link, Rect2(Vector2(0, -f.size * 0.5), Vector2(d.length(), f.size)), true, Color(f.tint, f.tint.a * a))
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var m := f.pos + d * minf(p * 1.6, 1.0)  # The running mote.
+	ci.draw_texture_rect(_soft(), Rect2(m - Vector2(8, 8), Vector2(16, 16)), false, Color(f.tint, a))

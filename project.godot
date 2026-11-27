@@ -1,0 +1,45 @@
+; Engine configuration file for Necropathy: Ossuary Tactics (Godot 4.3).
+; Display, stretch and renderer settings match Necropathy's and Gravewatch's
+; (1280x720 layout, canvas_items / expand, GL Compatibility). The project name
+; differs, so user:// (settings, saves) is separate from both (DECISIONS D4).
+
+config_version=5
+
+[application]
+
+config/name="Necropathy Ossuary Tactics"
+config/version="0.1.0"
+config/description="Necropathy: Ossuary Tactics, an incremental auto battler built from Necropathy's undead horde."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://assets/ui/icon.png"
+boot_splash/bg_color=Color(0.0862745, 0.101961, 0.109804, 1)
+boot_splash/show_image=false
+
+[audio]
+
+; Same as Necropathy: stream through the mixer on the Web so finished voices are reclaimed.
+general/default_playback_type.web=0
+
+[autoload]
+
+Sfx="*res://scripts/audio/sfx.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+; Same as Gravewatch: the pixel font is a fixed raster scaled per tier; with
+; oversampling on, a stretched canvas (phones) spaced its scaled glyphs apart.
+fonts/dynamic_fonts/use_oversampling=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.03, 0.02, 0.05, 1)

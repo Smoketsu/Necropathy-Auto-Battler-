@@ -1,0 +1,110 @@
+## CombatData: every tunable number of the battle simulation that is not a
+## unit row: the tick rate and Dawn timer, steering and body-blocking, the
+## targeting weights (Necropathy GDD §4.9 / §27 scoring), the Rite meter
+## (GDD §5.3), crits and the status table. Logic lives in scripts/combat/;
+## this file holds data only.
+class_name CombatData
+extends RefCounted
+
+# --- Clock ---------------------------------------------------------------------------
+
+## Simulation ticks per second (fixed step). Fixed: changing it changes every result.
+const TICK_RATE: int = 20  # GDD §5.1 "fixed 20 ticks/s"
+## Seconds per tick (1 / TICK_RATE).
+const DT: float = 1.0 / float(TICK_RATE)  # GDD §5.1
+## Ticks before Dawn: a wave still running then is a loss. 45 s x 20.
+const DAWN_TICKS: int = 900  # GDD §2.1 "45 s Dawn timer expires (a timeout is a loss)"
+## Pause (s) between a finished wave and the next one with March On. Range 0-10.
+const MARCH_ON_PAUSE_S: float = 2.0  # GDD §2.1 "the next wave starts after a 2 s pause"
+
+# --- Reach and steering ----------------------------------------------------------------
+
+## Edge-to-edge reach (px) of a 1-tile (melee) unit; each further tile of
+## range adds BoardData.TILE_PX (reach = (range - 1) * TILE_PX + this). Range 2-16.
+const MELEE_REACH_PX: float = 8.0  # TUNING (not in GDD) DECISIONS D7
+## Melee units walk until the gap is this fraction of their reach (then attack
+## while within the full reach: no jitter at the boundary). Range 0.2-0.9.
+const APPROACH_MELEE: float = 0.5  # TUNING (not in GDD)
+## Ranged units (range > 1 tile) walk until the gap is this fraction of their reach. Range 0.5-1.0.
+const APPROACH_RANGED: float = 0.9  # TUNING (not in GDD)
+## Body-blocking: a unit standing and fighting (target in reach) weighs this
+## many times its row "mass" when bodies push apart, so a busy front line is
+## not shoved aside ("undead don't dodge"). Range 1-20.
+const ANCHOR_MASS_MULT: float = 6.0  # TUNING (not in GDD) GDD §5.1 "Frontline units body-block"
+## Overlap resolution passes per tick. Range 1-4.
+const SEPARATION_PASSES: int = 2  # TUNING (not in GDD)
+## Spatial hash cell size (px), about twice the usual neighbour query radius.
+const HASH_CELL_PX: float = 64.0  # TUNING (not in GDD)
+## Radius (px) of the neighbour query used for body overlap (>= twice the largest unit radius).
+const BODY_QUERY_PX: float = 40.0  # TUNING (not in GDD)
+
+# --- Targeting (Necropathy GDD §4.9 / §27) ----------------------------------------------
+
+## score = W_DIST * closeness + W_ROLE * class preference + W_FINISH * missing HP
+##         - W_OVERKILL * (already doomed by shots in flight). Terms are 0..1.
+## Weight of closeness (1 - distance / TARGET_NORM_PX). Range 0-3.
+const W_DIST: float = 1.0  # TUNING (not in GDD) Necropathy UnitData distance weight
+## Weight of the unit row's "prefers" bonus for the target's role. Range 0-3.
+const W_ROLE: float = 1.0  # TUNING (not in GDD)
+## Weight of the target's missing HP fraction (finish the wounded). Range 0-2.
+const W_FINISH: float = 0.3  # TUNING (not in GDD)
+## Penalty for a target whose HP is already covered by damage in flight (overkill reservation). Range 0-5.
+const W_OVERKILL: float = 2.0  # TUNING (not in GDD) GDD §5.1 "overkill reservation"
+## Distance (px) at which closeness reaches 0. Range 200-1400.
+const TARGET_NORM_PX: float = 700.0  # TUNING (not in GDD)
+## Ticks a unit keeps its target before it may switch (target commitment). 1 s.
+const COMMIT_TICKS: int = 20  # TUNING (not in GDD) Necropathy TARGET_COMMIT_TIME 1 s
+## A committed unit switches only to a target scoring at least this much better. Range 0-1.
+const SWITCH_MARGIN: float = 0.25  # TUNING (not in GDD) Necropathy SWITCH_MARGIN
+
+# --- Support actions ---------------------------------------------------------------------
+
+## A healer only heals an ally missing at least this fraction of its heal amount. Range 0-1.
+const HEAL_MIN_MISSING: float = 0.5  # TUNING (not in GDD)
+## A Warder wards an ally hit within this many ticks, or a frontline unit in melee. 3 s.
+const WARD_HIT_WINDOW: int = 60  # TUNING (not in GDD) Necropathy ALLY_WARD_HIT_WINDOW
+## Allies still holding this fraction of a ward's barrier are skipped. Range 0-1.
+const WARD_REFRESH: float = 0.5  # TUNING (not in GDD) Necropathy ALLY_WARD_REFRESH_FRACTION
+## Ward target score = missing barrier fraction + missing HP fraction + this for
+## a frontline ally (front first). Range 0-2.
+const WARD_W_FRONTLINE: float = 0.5  # TUNING (not in GDD) Necropathy ALLY_WARD_W_ROLE
+
+# --- Rites (GDD §5.3) -----------------------------------------------------------------------
+
+## Rite meter value at which the unit casts its Rite.
+const RITE_MAX: float = 100.0  # GDD §5.3 "At 100 it casts"
+## Rite charge per basic action (attack, heal or ward).
+const RITE_ON_ATTACK: float = 10.0  # GDD §5.3 "fills on attacking (+10)"
+## Rite charge per 1% of max HP lost.
+const RITE_PER_PCT_LOST: float = 1.0  # GDD §5.3 "+1 per 1% max HP lost"
+
+# --- Damage --------------------------------------------------------------------------------
+
+## Chance (0..1) that a damaging hit crits, before the row's own "crit" bonus. Rolled on the sim RNG.
+const BASE_CRIT: float = 0.05  # TUNING (not in GDD) GDD §5.1 "crits ... work the same as in the main game"
+## Damage multiplier of a crit. Range 1-3.
+const CRIT_MULT: float = 1.5  # TUNING (not in GDD)
+## Highest armour fraction any unit can reach (0..1).
+const ARMOUR_CAP: float = 0.9  # TUNING (not in GDD) Necropathy enemy armor range 0..0.9
+## Smallest attack interval (s) after every speed effect.
+const MIN_INTERVAL_S: float = 0.25  # TUNING (not in GDD)
+
+# --- Statuses ------------------------------------------------------------------------------
+
+## Status id -> effect while it lasts (CombatResolver.apply_status() starts or
+## refreshes one; every read goes through CombatResolver.status_mult()).
+## Row keys, every one optional (missing = no effect):
+##   stops    — bool: the unit neither moves nor acts (stun, freeze).
+##   move     — float: move speed multiplier (per power 1.0; see below).
+##   attack   — float: attack interval multiplier (> 1 = slower).
+##   dmg_out  — float: damage dealt multiplier.
+##   dmg_in   — float: damage taken multiplier.
+##   boss_half — bool: half duration on a "boss" rank unit (GDD §4.1 "half on bosses").
+## A status carries a `power` 0..1 when applied: the multiplier used is
+## lerp(1, value, power), so one row serves weak and strong versions.
+const STATUSES: Dictionary = {
+	"stun": {"stops": true, "boss_half": true},  # TUNING (not in GDD)
+	"chill": {"move": 0.6, "attack": 1.35},  # TUNING (not in GDD) Frost Wraith chill (M2)
+	"weaken": {"dmg_out": 0.75},  # TUNING (not in GDD) Banshee Dirge (M2)
+	"mark": {"dmg_in": 1.2},  # TUNING (not in GDD) Volley of the Fallen mark (M2)
+}

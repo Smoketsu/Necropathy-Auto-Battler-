@@ -1,0 +1,69 @@
+# Ossuary Tactics CI (modelled on Gravewatch's, which follows Necropathy's).
+#
+# On every push / pull request, one job:
+#   import       - imports the project with Godot 4.3 headless; fails on any script error.
+#   autotest     - the headless battle check on two seeds and the weak board; fails on any
+#                  SCRIPT ERROR / ERROR: / WARNING: line or a non-zero exit.
+#   determinism  - tools/determinism_check.sh: the same board and seed 100 times
+#                  (4 processes x 25 repeats); fails on any checksum difference.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # GODOT_VERSION: engine version the project targets (must match project.godot features).
+  GODOT_VERSION: "4.3"
+  # GODOT: path where the downloaded Godot editor binary is placed (read by determinism_check.sh).
+  GODOT: /home/runner/godot/Godot_v4.3-stable_linux.x86_64
+  # GODOT_URL: official Linux editor build used for import and tests.
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+
+jobs:
+  test:
+    name: import, autotest, determinism
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        run: |
+          if [ ! -x "$GODOT" ]; then
+            mkdir -p "$(dirname "$GODOT")"
+            curl -sSL -o /tmp/godot.zip "$GODOT_URL"
+            unzip -q /tmp/godot.zip -d "$(dirname "$GODOT")"
+          fi
+          "$GODOT" --headless --version
+
+      - name: Import project
+        run: |
+          "$GODOT" --headless --import 2>&1 | tee import.log
+          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" import.log; then
+            echo "::error::Script errors during import"; exit 1
+          fi
+
+      - name: Autotest (seeds 1 and 2, weak board)
+        run: |
+          set -euo pipefail
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 2>&1 | tee seed1.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=2 2>&1 | tee seed2.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=weak 2>&1 | tee weak.log
+          grep -qF "AUTOTEST DONE" seed1.log
+          grep -qF "AUTOTEST DONE" seed2.log
+          grep -qF "AUTOTEST DONE" weak.log
+          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" seed1.log seed2.log weak.log; then
+            echo "::error::Errors in the autotest"; exit 1
+          fi
+
+      - name: Determinism check (100 runs)
+        run: tools/determinism_check.sh

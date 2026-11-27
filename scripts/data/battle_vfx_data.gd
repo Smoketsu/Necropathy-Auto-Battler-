@@ -1,0 +1,149 @@
+## BattleVfxData: every visual number of the battle view (BattleView,
+## UnitSprite, BattleVfx). Most values are Gravewatch's TdVfxData attack-layer
+## numbers (its DECISIONS V1-V8: lunges, slash crescents, nudges, impacts),
+## kept so fights read the same. Purely visual: nothing here reaches the sim.
+## Data only, no logic.
+class_name BattleVfxData
+extends RefCounted
+
+## Watch speeds the speed button cycles through (x real time).
+const WATCH_SPEEDS: Array[float] = [1.0, 2.0, 4.0]  # GDD §5.4 "Watch speed: 1x, 2x, 4x"
+## Most sim ticks stepped in one frame (a slow frame drops time instead of spiralling).
+const MAX_STEPS_PER_FRAME: int = 12  # TUNING (not in GDD)
+## World zoom of the battle view (screen px per arena px, about ARENA_CENTRE):
+## the 44 px pixel-art units read better a little larger (the sharp-pixel
+## shader keeps fractional scales crisp). Range 1-2.
+const WORLD_ZOOM: float = 1.5  # TUNING (not in GDD)
+## Floor tile (SpriteData-style key under assets/sprites/), repeated over the arena.
+const FLOOR: String = "tiles/graveyard"  # GDD §11.1 "One arena per act, built from that act's tileset"
+## Floor tint outside the arena rect (darkened edge bands, no full-screen overlay).
+const OUTSIDE_TINT: Color = Color(0.0, 0.0, 0.0, 0.45)  # TUNING (not in GDD)
+## Grid cell outline colours: undead side, enemy side.
+const CELL_UNDEAD: Color = Color(0.55, 0.45, 0.9, 0.35)  # TUNING (not in GDD) violet base
+## See CELL_UNDEAD.
+const CELL_ENEMY: Color = Color(0.95, 0.35, 0.35, 0.3)  # TUNING (not in GDD) crimson = enemy
+## Fill alpha of a grid cell (0..1).
+const CELL_FILL_A: float = 0.06  # TUNING (not in GDD)
+
+# --- Units ---------------------------------------------------------------------------------
+
+## Walk cycle: px of movement per full walk cycle (all strip frames). Range 16-64.
+const STRIDE_PX: float = 26.0  # TUNING (not in GDD)
+## Hit flash length (s).
+const FLASH_TIME: float = 0.09  # TUNING (not in GDD)
+## Friendly melee lunge reach (px) and length (s); enemies lunge ENEMY_LUNGE_PX.
+const LUNGE_PX: float = 9.0  # TUNING (not in GDD) TdVfxData LUNGE_PX
+## See LUNGE_PX.
+const ENEMY_LUNGE_PX: float = 5.0  # TUNING (not in GDD) TdVfxData ENEMY_LUNGE_PX
+## See LUNGE_PX.
+const LUNGE_TIME: float = 0.26  # TUNING (not in GDD) TdVfxData LUNGE_TIME
+## Fraction of LUNGE_TIME spent going out (the rest is the step back).
+const LUNGE_OUT: float = 0.3  # TUNING (not in GDD) TdVfxData LUNGE_OUT
+## A struck unit's nudge back (px) and length (s).
+const NUDGE_PX: float = 2.5  # TUNING (not in GDD) TdVfxData NUDGE_PX / FLINCH_PX
+## See NUDGE_PX.
+const NUDGE_TIME: float = 0.12  # TUNING (not in GDD)
+## Seconds a dead unit takes to fade out.
+const DEATH_FADE: float = 0.35  # TUNING (not in GDD)
+## HP bar: width (px), height (px), gap above the sprite top (px).
+const BAR_W: float = 26.0  # TUNING (not in GDD)
+## See BAR_W.
+const BAR_H: float = 3.0  # TUNING (not in GDD)
+## See BAR_W.
+const BAR_GAP: float = 4.0  # TUNING (not in GDD)
+## HP bar colours: undead fill, enemy fill, barrier, Rite meter, background.
+const BAR_UNDEAD: Color = Color(0.35, 0.9, 0.55)  # TUNING (not in GDD) soul-teal
+## See BAR_UNDEAD.
+const BAR_ENEMY: Color = Color(0.92, 0.3, 0.3)  # TUNING (not in GDD) crimson
+## See BAR_UNDEAD.
+const BAR_BARRIER: Color = Color(0.85, 0.9, 1.0)  # TUNING (not in GDD) bone white
+## See BAR_UNDEAD.
+const BAR_RITE: Color = Color(0.7, 0.45, 1.0)  # TUNING (not in GDD) violet
+## See BAR_UNDEAD.
+const BAR_BACK: Color = Color(0.0, 0.0, 0.0, 0.6)  # TUNING (not in GDD)
+
+# --- Effects (BattleVfx) ----------------------------------------------------------------------
+
+## Most live effects at once (oldest dropped first).
+const CAP: int = 160  # TUNING (not in GDD) Gravewatch cap (Full effects)
+## Slash crescent: diameter (px), length (s), core tints (friendly gold-white,
+## enemy red), additive rim tints, rim scale, sweep / hold fractions.
+const SLASH_D: float = 52.0  # TUNING (not in GDD) TdVfxData SLASH_D 104 for 56 px tower art drawn larger; units are 44 px here
+## See SLASH_D.
+const ENEMY_SLASH_D: float = 44.0  # TUNING (not in GDD) TdVfxData ENEMY_SLASH_D 66, scaled like SLASH_D
+## See SLASH_D.
+const SLASH_TIME: float = 0.34  # TUNING (not in GDD) TdVfxData SLASH_TIME
+## See SLASH_D.
+const SLASH_TINT: Color = Color(1.0, 0.96, 0.72)  # TUNING (not in GDD) gold-white = friendly melee
+## See SLASH_D.
+const ENEMY_SLASH_TINT: Color = Color(1.0, 0.78, 0.72)  # TUNING (not in GDD) red = enemy blows
+## See SLASH_D.
+const SLASH_EDGE: Color = Color(1.0, 0.55, 0.15, 0.95)  # TUNING (not in GDD) gold-orange rim
+## See SLASH_D.
+const ENEMY_SLASH_EDGE: Color = Color(1.0, 0.3, 0.25, 0.95)  # TUNING (not in GDD)
+## See SLASH_D.
+const SLASH_EDGE_SCALE: float = 1.18  # TUNING (not in GDD)
+## See SLASH_D.
+const SLASH_SWEEP: float = 0.2  # TUNING (not in GDD)
+## See SLASH_D.
+const SLASH_HOLD: float = 0.5  # TUNING (not in GDD)
+## Hit spark on a struck body: diameter (px), length (s), tint.
+const SPARK_D: float = 30.0  # TUNING (not in GDD)
+## See SPARK_D.
+const SPARK_TIME: float = 0.25  # TUNING (not in GDD)
+## See SPARK_D.
+const SPARK_TINT: Color = Color(1.0, 0.85, 0.55)  # TUNING (not in GDD)
+## Crit spark size multiplier.
+const CRIT_MULT: float = 1.7  # TUNING (not in GDD)
+## Muzzle flash: diameter (px), length (s), lift above the feet (px).
+const MUZZLE_D: float = 26.0  # TUNING (not in GDD)
+## See MUZZLE_D.
+const MUZZLE_TIME: float = 0.22  # TUNING (not in GDD) TdVfxData MUZZLE_TIME
+## See MUZZLE_D.
+const MUZZLE_LIFT: float = 10.0  # TUNING (not in GDD)
+## Impact burst and splash ring: length (s), ring start / end as fractions of the REAL splash radius.
+const IMPACT_TIME: float = 0.45  # TUNING (not in GDD) TdVfxData IMPACT_TIME
+## See IMPACT_TIME.
+const RING_TIME: float = 0.3  # TUNING (not in GDD) TdVfxData RING_TIME
+## See IMPACT_TIME.
+const RING_FROM: float = 0.35  # TUNING (not in GDD)
+## See IMPACT_TIME.
+const RING_TO: float = 1.0  # TUNING (not in GDD) an area hit shows its real radius
+## Shot colours by side (impact tints, trails): undead violet-soul, enemy gold-red.
+const SHOT_UNDEAD: Color = Color(0.75, 0.55, 1.0)  # TUNING (not in GDD)
+## See SHOT_UNDEAD.
+const SHOT_ENEMY: Color = Color(1.0, 0.6, 0.35)  # TUNING (not in GDD)
+## Shot trail length (px) and width (px) behind a projectile.
+const TRAIL_LEN: float = 34.0  # TUNING (not in GDD)
+## See TRAIL_LEN.
+const TRAIL_W: float = 5.0  # TUNING (not in GDD)
+## Shot sprite lift above the ground line (px).
+const SHOT_LIFT: float = 12.0  # TUNING (not in GDD)
+## Heal soul-thread: tint, length (s), width (px); heal sparkle diameter (px).
+const THREAD_TINT: Color = Color(0.45, 1.0, 0.7, 0.95)  # TUNING (not in GDD) TdVfxData THREAD_TINT
+## See THREAD_TINT.
+const THREAD_TIME: float = 0.6  # TUNING (not in GDD)
+## See THREAD_TINT.
+const THREAD_W: float = 8.0  # TUNING (not in GDD)
+## See THREAD_TINT.
+const HEAL_SPARKLE_D: float = 34.0  # TUNING (not in GDD)
+## Ward ring: tint, radius (px), length (s).
+const WARD_TINT: Color = Color(0.8, 0.88, 1.0, 0.9)  # TUNING (not in GDD)
+## See WARD_TINT.
+const WARD_R: float = 22.0  # TUNING (not in GDD)
+## See WARD_TINT.
+const WARD_TIME: float = 0.45  # TUNING (not in GDD)
+## Stun ring tint.
+const STUN_TINT: Color = Color(1.0, 0.9, 0.35, 0.9)  # TUNING (not in GDD)
+## Rite cast: ring tint, ring radius (px), flash diameter (px), length (s).
+const RITE_TINT: Color = Color(0.75, 0.5, 1.0, 0.95)  # TUNING (not in GDD)
+## See RITE_TINT.
+const RITE_R: float = 34.0  # TUNING (not in GDD)
+## See RITE_TINT.
+const RITE_FLASH_D: float = 56.0  # TUNING (not in GDD)
+## See RITE_TINT.
+const RITE_TIME: float = 0.5  # TUNING (not in GDD)
+## Death burst diameter (px) and length (s).
+const DEATH_D: float = 64.0  # TUNING (not in GDD)
+## See DEATH_D.
+const DEATH_TIME: float = 0.5  # TUNING (not in GDD)
