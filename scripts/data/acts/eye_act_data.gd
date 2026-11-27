@@ -309,10 +309,10 @@ const KINDS: Dictionary = {
 	# (wounded only x dream_mult), Stirring (her Gaze, the Call), Waking (the roar, her risen face).
 	"vhalneth": {
 		"name": "Vhal'Neth, the Dreaming Mother", "sprite": "bosses/vhalneth", "role": "caster", "rank": "boss",
-		"hp": 1150.0, "damage": 16.0, "interval": 1.3,  # TUNING (not in GDD) the act's last boss
-		"range": 4.0, "speed": 0.0, "radius": 30.0, "mass": 20.0, "armour": 0.3,  # GDD §7.3 Necropathy "she never walks"
-		"attack": "blast", "shot": "projectiles/shadow_bolt", "shot_speed": 300.0, "splash": 1.0,  # TUNING (not in GDD)
-		"sound": "mage_burst", "claimer": true,  # GDD §5.2 the dead are hers
+		"hp": 850.0, "damage": 11.0, "interval": 1.3,  # TUNING (not in GDD) the act's last boss (DECISIONS A11-4: was 1150 HP, 16 damage)
+		"range": 4.0, "speed": 0.0, "radius": 22.0, "mass": 12.0, "armour": 0.3,  # GDD §7.3 Necropathy "she never walks"; DECISIONS A11-4 body 30 -> 22 (a wall the undead could not get round)
+		"attack": "blast", "shot": "projectiles/shadow_bolt", "shot_speed": 300.0, "splash": 0.7,  # TUNING (not in GDD) DECISIONS A11-4 (was 1.0)
+		"sound": "mage_burst",  # DECISIONS A11-4: no claimer (her cult claims for her; the finale snowballed)
 		"kit": "vhalneth",
 		"sigil": "crushing_depths",  # TUNING (not in GDD) her first clear drops the Spawn of the Deep's evolution sigil (DECISIONS A11-2)
 		"kit_args": {
@@ -320,9 +320,9 @@ const KINDS: Dictionary = {
 			"first_s": 3.0, "cooldown_s": 5.0, "phase_cooldown": [1.0, 0.9, 0.8],  # TUNING (not in GDD)
 			"attacks": [["arms", 1], ["gaze", 1], ["call", 2], ["roar", 3]],  # GDD §7.2 (Necropathy's arms, Gaze, the Call, the Waking roar)
 			"arm_kind": "vhalneth_arm", "arm_n": 2, "arm_max": 3, "arm_gap_px": 70.0, "arm_tele_s": 1.2,  # TUNING (not in GDD) Gravewatch arms 3, regrow 2: here 2, +1 a phase (max 3), regrown once all are cut
-			"dream_mult": 0.5,  # TUNING (not in GDD) Gravewatch wound 0.3: damage she takes while an arm stands
+			"dream_mult": 0.85,  # TUNING (not in GDD) Gravewatch wound 0.3; DECISIONS A11-4 (was 0.5): damage she takes while an arm stands
 			"gaze_r_tiles": 1.8, "gaze_tele_s": 1.2, "gaze_mult": 1.2, "gaze_weaken_s": 4.0,  # TUNING (not in GDD) Gravewatch gaze_radius 120, gaze_mult 0.6, gaze_time 6
-			"call_squad": [["eye_initiate", 3], ["eye_spawn", 1]], "call_tele_s": 1.2, "call_gap_px": 30.0,  # TUNING (not in GDD) Gravewatch call 6 + 1
+			"call_squad": [["eye_initiate", 3]], "call_tele_s": 1.2, "call_gap_px": 30.0,  # TUNING (not in GDD) Gravewatch call 6 + 1; DECISIONS A11-4 (was 3 + a Spawn)
 			"roar_r_tiles": 4.5, "roar_tele_s": 1.3, "roar_mult": 1.2, "roar_stun_s": 1.4,  # TUNING (not in GDD) Gravewatch roar_radius 220, roar_stun 1.6
 			"wake_kind": "vhalneth_waking", "wake_mult": 1.3,  # TUNING (not in GDD) phase 3: the Waking
 		},
@@ -330,21 +330,21 @@ const KINDS: Dictionary = {
 	# Vhal'Neth Waking (phase 3; court/werewolf transform(); HP / damage unused).
 	"vhalneth_waking": {
 		"name": "Vhal'Neth, the Dreaming Mother", "sprite": "bosses/vhalneth_waking", "role": "caster", "rank": "boss",
-		"hp": 1150.0, "damage": 16.0, "interval": 1.1,  # TUNING (not in GDD) hp / damage unused (the kit keeps hers, x wake_mult)
-		"range": 4.0, "speed": 0.0, "radius": 32.0, "mass": 20.0, "armour": 0.3,  # TUNING (not in GDD)
-		"attack": "blast", "shot": "projectiles/shadow_bolt", "shot_speed": 320.0, "splash": 1.2,  # TUNING (not in GDD)
-		"sound": "mage_burst", "claimer": true,
+		"hp": 850.0, "damage": 11.0, "interval": 1.1,  # TUNING (not in GDD) hp / damage unused (the kit keeps hers, x wake_mult)
+		"range": 4.0, "speed": 0.0, "radius": 24.0, "mass": 12.0, "armour": 0.3,  # TUNING (not in GDD)
+		"attack": "blast", "shot": "projectiles/shadow_bolt", "shot_speed": 320.0, "splash": 0.9,  # TUNING (not in GDD) DECISIONS A11-4 (was 1.2)
+		"sound": "mage_burst",
 	},
 	# An Arm of Vhal'Neth (Necropathy ArmKit): it stands where it rose and SLAMS a telegraphed lane toward the undead.
 	"vhalneth_arm": {
 		"name": "Arm of Vhal'Neth", "sprite": "eye/vhalneth_arm", "role": "frontline", "rank": "elite",
-		"hp": 240.0, "damage": 12.0, "interval": 1.6,  # TUNING (not in GDD) Gravewatch 1500 (her eighth)
-		"range": 1.6, "speed": 0.0, "radius": 18.0, "mass": 20.0, "armour": 0.2,  # TUNING (not in GDD) it never walks
+		"hp": 150.0, "damage": 9.0, "interval": 1.6,  # TUNING (not in GDD) Gravewatch 1500 (her eighth); DECISIONS A11-4 HP 240 -> 150, damage 12 -> 9
+		"range": 1.6, "speed": 0.0, "radius": 18.0, "mass": 20.0, "armour": 0.1,  # TUNING (not in GDD) it never walks
 		"attack": "melee", "sound": "enemy_hit",
 		"kit": "vhalneth_arm",
 		"kit_args": {
-			"first_s": 3.0, "cooldown_s": 8.0, "attacks": [["lane", 1]],  # TUNING (not in GDD) Gravewatch first 4, every 10
-			"lane_n": 3, "lane_step_px": 44.0, "lane_r_tiles": 1.1, "lane_tele_s": 1.4, "lane_mult": 1.6, "lane_stun_s": 0.8,  # TUNING (not in GDD) Gravewatch circles 3, step 44, radius 34, delay 1.4
+			"first_s": 3.0, "cooldown_s": 10.0, "attacks": [["lane", 1]],  # TUNING (not in GDD) Gravewatch first 4, every 10
+			"lane_n": 2, "lane_step_px": 44.0, "lane_r_tiles": 1.1, "lane_tele_s": 1.4, "lane_mult": 1.3, "lane_stun_s": 0.5,  # TUNING (not in GDD) Gravewatch circles 3, step 44, radius 34, delay 1.4; DECISIONS A11-4 circles 3 -> 2, lane_mult 1.6 -> 1.3, stun 0.8 -> 0.5
 		},
 	},
 }
