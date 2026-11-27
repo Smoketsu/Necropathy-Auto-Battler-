@@ -1,0 +1,137 @@
+## UnitSlot: one place a unit can stand on the main screen (GDD §10.2): a
+## board cell (laid over the battle view's undead grid, transparent: the
+## preview's sprite shows the unit) or a bench slot (a kit slot frame drawing
+## the unit's icon and star pips). One control for every input: a click / tap
+## selects or moves (MainScreen.on_slot_pressed), a drag carries {"uid"} to
+## another slot (move) or to the shop (sell), keys and pads reach it through
+## focus. Reads the RunState through its screen; every change goes through
+## the screen's actions, never here.
+class_name UnitSlot
+extends Button
+
+## The owning screen (its RunState and actions).
+var screen: MainScreen = null
+## Board cell (col, row), or (-1, -1) for a bench slot.
+var cell: Vector2i = Vector2i(-1, -1)
+## Bench slot 0..ShopData.BENCH_SLOTS-1, or -1 for a board cell.
+var slot: int = -1
+## True while the pointer is over it (hover overlay).
+var _hover: bool = false
+
+
+## A board cell slot.
+static func board(scr: MainScreen, c: Vector2i, px: float) -> UnitSlot:
+	var u := UnitSlot.new()
+	u.screen = scr
+	u.cell = c
+	u.flat = true
+	u.custom_minimum_size = Vector2(px, px)
+	u.size = Vector2(px, px)
+	u._setup()
+	return u
+
+
+## A bench slot.
+static func bench(scr: MainScreen, i: int) -> UnitSlot:
+	var u := UnitSlot.new()
+	u.screen = scr
+	u.slot = i
+	u.custom_minimum_size = ScreenData.SLOT_SIZE
+	for st: String in ["normal", "hover", "pressed", "disabled"]:
+		u.add_theme_stylebox_override(st, UiTheme.style("slot"))
+	u._setup()
+	return u
+
+
+func _setup() -> void:
+	focus_mode = Control.FOCUS_ALL
+	action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	pressed.connect(func() -> void: screen.on_slot_pressed(self))
+	mouse_entered.connect(func() -> void:
+		_hover = true
+		queue_redraw()
+		screen.show_unit_detail(unit_uid(), get_global_rect()))
+	mouse_exited.connect(func() -> void:
+		_hover = false
+		queue_redraw()
+		screen.hide_detail())
+	focus_entered.connect(func() -> void:
+		queue_redraw()
+		screen.show_unit_detail(unit_uid(), get_global_rect()))
+	focus_exited.connect(func() -> void:
+		queue_redraw()
+		screen.hide_detail())
+
+
+## True for a board cell.
+func is_board() -> bool:
+	return slot < 0
+
+
+## The move target this slot stands for: {"cell": Vector2i} or {"slot": int}.
+func target() -> Dictionary:
+	return {"cell": cell} if is_board() else {"slot": slot}
+
+
+## Uid of the unit standing here, or -1.
+func unit_uid() -> int:
+	if screen == null or screen.s == null:
+		return -1
+	var u: Dictionary = screen.s.unit_at(cell) if is_board() else screen.s.unit_in_slot(slot)
+	return -1 if u.is_empty() else int(u["uid"])
+
+
+func _get_drag_data(_at: Vector2) -> Variant:
+	var uid := unit_uid()
+	if uid < 0:
+		return null
+	var u := screen.s.unit(uid)
+	var prev := IconArt.make(String(u["kind"]), ScreenData.UNIT_ICON_PX)  # Follows the pointer.
+	prev.position = -Vector2.ONE * ScreenData.UNIT_ICON_PX * 0.5
+	var holder := Control.new()  # Centres the icon on the pointer.
+	holder.add_child(prev)
+	set_drag_preview(holder)
+	screen.drag_started(uid)
+	return {"uid": uid}
+
+
+func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and (data as Dictionary).has("uid")
+
+
+func _drop_data(_at: Vector2, data: Variant) -> void:
+	screen.act_move(int((data as Dictionary)["uid"]), target())
+
+
+func _draw() -> void:
+	var r := Rect2(Vector2.ZERO, size)  # Whole slot.
+	var uid := unit_uid()
+	if not is_board() and uid >= 0:
+		var u := screen.s.unit(uid)
+		var ip := ScreenData.UNIT_ICON_PX  # Icon box (px).
+		SpriteBank.draw_icon_art(self, String(u["kind"]), Rect2((size.x - ip) * 0.5, ScreenData.BENCH_ICON_TOP, ip, ip))
+		_draw_pips(int(u["stars"]), Vector2(size.x * 0.5, size.y - ScreenData.BENCH_PIP_BOTTOM))
+	var over := ""  # Cell overlay to draw.
+	if uid >= 0 and uid == screen.selected:
+		over = ScreenData.CELL_SELECT
+	elif screen.dragging >= 0 and (_hover or has_focus()):
+		over = ScreenData.CELL_VALID if screen.move_reason(screen.dragging, target()) == "" else ScreenData.CELL_INVALID
+	elif screen.selected >= 0 and (_hover or has_focus()):
+		over = ScreenData.CELL_VALID if screen.move_reason(screen.selected, target()) == "" else ScreenData.CELL_INVALID
+	elif _hover or has_focus():
+		over = ScreenData.CELL_HOVER
+	var tex := SpriteBank.texture(over) if over != "" else null
+	if tex != null:
+		draw_texture_rect(tex, r, false)
+
+
+## Star pips centred on `c` (the bench; board units show theirs under the sprite).
+func _draw_pips(stars: int, c: Vector2) -> void:
+	var pip := SpriteBank.texture(BattleVfxData.PIP_SPRITE)
+	if pip == null:
+		return
+	var px := ScreenData.BENCH_PIP_PX  # Pip size here (px).
+	var gap := ScreenData.BENCH_PIP_GAP  # Gap (px).
+	var w := float(stars) * px + float(stars - 1) * gap  # Row width (px).
+	for i in stars:
+		draw_texture_rect(pip, Rect2(c.x - w * 0.5 + float(i) * (px + gap), c.y, px, px), false)

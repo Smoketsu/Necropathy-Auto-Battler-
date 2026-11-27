@@ -76,7 +76,9 @@ Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--board-mult=X` (1; board HP / damage x X, for late bosses), `--act=ID`
 (`CampaignData.ACTS`; "" = campaign order), `--repeat=R` (play the set R times,
 exit 1 unless identical). The battle view takes `--view-board=ID --view-wave=N
---view-seed=N --view-speed=0..2`. Run layer: `--bot[=N]` (a bot descent of N
+--view-seed=N --view-speed=0..2`. Main screen: `--screen-check[=N]` (headless
+screen check, under --autotest), `--screen-bot`, `--screen-speed=0..2`,
+`--screen-demo=ID --screen-shots=DIR` (see "Main screen"). Run layer: `--bot[=N]` (a bot descent of N
 fights, with `--seed` / `--repeat`) and `--run-check` (money-rule self-check).
 Run at most 4
 Godot processes at once (4-core machine).
@@ -98,11 +100,13 @@ scripts/enemies/  formation_builder.gd, campaign.gd (Campaign), enemy_trait.gd +
 scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
 scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
                   run_bot.gd (--bot), run_check.gd (--run-check)
-scripts/view/     battle_view.gd (the M1 screen), unit_sprite.gd, battle_vfx.gd (attack layer)
+scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
+                  class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo)
+scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), unit_sprite.gd, battle_vfx.gd
 scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
-scripts/ui/       ui_theme.gd, kit_style_box.gd   scripts/audio/ sfx.gd (autoload)
+scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt)   scripts/audio/ sfx.gd (autoload)
 scripts/autotest.gd, scripts/main.gd (scenes/main.tscn)   tools/determinism_check.sh
 ```
 
@@ -242,6 +246,50 @@ class_level_mult(l), necro_level_cost(level, act), act_of_wave(w), is_boss_wave(
 Evolution hooks into `Merge._on_star_up()`. Autotest: `--bot[=fights]` (RunBot),
 `--run-check` (RunCheck, the money rules and the campaign seams; in CI).
 
+## Main screen (milestone 2; DECISIONS U1-U12)
+
+`scripts/main.gd` opens `MainScreen` (a Control) and calls `screen.start(state)`
+with a fresh `RunState` (LOAD HOOK: hand a loaded state there instead);
+`screen.fight_applied(state)` is emitted after every `Descent.finish()` (SAVE
+HOOK). The screen owns the RunState and changes it ONLY through the run layer
+API, from its `act_*()` methods (`act_buy(i)`, `act_move(uid, {"cell": Vector2i}
+| {"slot": int})`, `act_sell(uid)`, `act_reroll`, `act_lock`, `act_level_necro`,
+`act_level_class(kind)`, `act_fight`, `act_push`, `act_speed`, `act_march`,
+`act_pause`): each returns "" or the short refusal reason (shown in the top bar
+with the "denied" sound). Mouse, touch, keys, pad, the bot and the checks all
+call them. `move_reason(uid, target)` says in advance whether a move is legal.
+
+Structure: layout rects, sizes, colours, words, timings and key bindings in
+`ScreenData` (areas TOP / LEFT / CENTRE / RIGHT / BENCH / SHOP / CLASSES: a
+portrait layout is a second set of rects). Panels: `TopBar` (wave label,
+banner queue `top.banner(text, colour)` / `top.refuse()`, Bone count-up, Fight
+/ speed / March / Pause, Farm + Push), `KinRail` (Synergies.evaluate() on
+Descent.sim_board()), `BossRail` (next boss + the reserved Commander slot),
+`BoardPanel` (BattleView with `embedded = true`, `zoom` / `screen_centre`, and
+a `UnitSlot` over each undead cell), `ShopPanel` (bench UnitSlots, OfferCards,
+Reroll / Lock / Level), `ClassPanel` (RunState.class_preview()), `DetailCard`
+(`show_unit_detail` / `show_offer_detail` / `show_text_detail`). Between fights
+the board shows `Descent.begin(s)` UNSTEPPED (the next formation; released when
+replaced); `act_fight()` begins the real sim with `record_events` and the view
+steps it, emitting `fight_done`. Numbers on screen go through `NumFmt.short()`.
+Hotkeys are `ScreenData.ACTIONS` (added to the InputMap at startup, handled in
+`MainScreen._input`); chips via `InputHints.attach(button, action)`.
+
+**Add a panel:** a new script in `scripts/screen/` with `build(screen)` and
+`refresh()` (read `screen.s`, call `screen.act_*()`), its rect in `ScreenData`,
+then in `MainScreen._ready()` `_place(Panel.new(), ScreenData.RECT)`, `build(self)`
+and append it to `panels`. A new action is an `act_*()` method returning a
+reason; give it a WORDS entry, an ACTIONS binding if it has a key, and a
+`target_rect()` name so demos can click it.
+
+**Test it:** `--autotest --screen-check[=N]` (headless: scripted actions with
+`_expect()` checks, then N RunBot fights through the screen; must print
+`matches_bot=yes`, i.e. the same checksum as `--bot=N`). Look at it: `xvfb-run
+... --rendering-driver opengl3 -- --seed=3 --screen-demo=tour --screen-shots=DIR`
+plays a `ScreenDemoData` script with real mouse / key events (click, drag,
+hover, key, idle, fighting, until_wave, bot, fast, march, shot, quit).
+`--screen-bot` lets RunBot play the visible screen.
+
 ## Status (milestone 2 logic, Nov 2026)
 
 Built:
@@ -256,8 +304,9 @@ Built:
   BossKit (telegraphs, phases, strike poses), enemy traits, mid-fight spawns, bleeds.
 - The run layer (DECISIONS R1-R11, integrated I1-I4): RunState, Shop, Merge,
   Descent, Bone, class and Necromancer levels, Farm mode / push, the bot and
-  the money self-check. Logic only: no screen yet.
+  the money self-check.
+- The main screen (GDD §10, DECISIONS U1-U12): see "Main screen". Milestone 2 is
+  playable.
 
-Next: the real main screen (GDD §10.1: shop, bench, board, kinship tracker,
-the battle view inside it), then milestone 3 (GDD §13.1: saves, offline
+Next: milestone 3 (GDD §13.1: saves, offline
 progress, Reckoning and Soul Ash, menus).

@@ -23,4 +23,14 @@ const SOUNDS: Dictionary = {
 	"spear_cast": {"volume_db": -22.0, "max_voices": 3, "min_interval": 60, "pitch_var": 0.12},  # TUNING (not in GDD)
 	"mage_burst": {"volume_db": -18.0, "max_voices": 3, "min_interval": 70, "pitch_var": 0.1},  # TUNING (not in GDD)
 	"priest_ward": {"volume_db": -17.0, "max_voices": 1, "min_interval": 150, "pitch_var": 0.0},  # TUNING (not in GDD)
+	# Main screen (GDD §10): shop, levels, results. Necropathy's UI takes and volumes.
+	"purchase": {"volume_db": -13.0, "max_voices": 1, "min_interval": 90, "pitch_var": 0.0},  # TUNING (not in GDD) buy
+	"denied": {"volume_db": -15.0, "max_voices": 1, "min_interval": 90, "pitch_var": 0.03},  # TUNING (not in GDD) a refused action
+	"ui_tick": {"volume_db": -25.0, "max_voices": 2, "min_interval": 45, "pitch_var": 0.02},  # TUNING (not in GDD) toggles, moves
+	"ui_confirm": {"volume_db": -17.0, "max_voices": 2, "min_interval": 60, "pitch_var": 0.0},  # TUNING (not in GDD) a won wave
+	"level_up": {"volume_db": -11.0, "max_voices": 1, "min_interval": 200, "pitch_var": 0.0},  # TUNING (not in GDD) class / Necromancer Level
+	"summon_rise": {"volume_db": -19.0, "max_voices": 2, "min_interval": 150, "pitch_var": 0.05},  # TUNING (not in GDD) a merge, a unit placed
+	"boss_arrive": {"volume_db": -9.0, "max_voices": 1, "min_interval": 1000, "pitch_var": 0.0},  # TUNING (not in GDD) a boss wave starts
+	"chest_open": {"volume_db": -9.0, "max_voices": 1, "min_interval": 300, "pitch_var": 0.0},  # TUNING (not in GDD) boss cleared, class unlocked
+	"player_death": {"volume_db": -7.0, "max_voices": 1, "min_interval": 1000, "pitch_var": 0.0},  # TUNING (not in GDD) a lost wave
 }

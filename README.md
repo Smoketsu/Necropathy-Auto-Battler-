@@ -6,18 +6,37 @@ all fifteen acts' factions) on its own, and push a wave counter that never
 stops climbing. Godot 4.3, GDScript, GL Compatibility. Design: `docs/GDD.md`;
 decisions it does not cover: `docs/DECISIONS.md`; agent guide: `CLAUDE.md`.
 
-## What runs now (milestone 1, "Combat prototype")
+## How to play (milestone 2: the main screen)
 
-Open the project and press Play: a fixed test board (three Skeleton Warriors,
-a Crypt Warder, an Undead Mage, two Skeletal Archers, a Grave Mender) fights
-Covenant formations wave after wave. A win advances the wave, a loss drops
-back one; the next wave starts by itself after 2 s. The button in the top bar
-cycles the watch speed 1x / 2x / 4x. Act I content (milestone 2): the twelve
-base classes with their Rites, the seven Kinships and fourteen Bonds
-(`scripts/combat/synergies.gd`), Act I's three stages (waves 1-30, then they
-wrap) with their own enemy tables, three minibosses and Sir Alaric, Marshal
-Vael and Grand Inquisitor Seraphine with telegraphed attacks and phases. View
-flags: `-- --view-board=bonds --view-wave=10 --view-seed=1 --view-speed=1`.
+Open the project and press Play: a fresh descent starts on the main screen.
+
+- **Buy** undead from the shop at the bottom (click an offer or press 1-5).
+  The price is soul-teal when you can afford it, crimson when you cannot;
+  each card shows the tier, the kinship and the copies left in the pool.
+  Three copies of a class merge into a 2-star unit, three 2-stars into a 3-star.
+- **Place** them: drag a unit from the bench onto your grid (the left one), or
+  tap it and then tap a cell. The Army Cap ("Army 2/3") limits the board;
+  raise it with the **Level** button (Necromancer Level, also better shop odds).
+- **Fight**: the first wave waits for the Fight button (F); after that March On
+  starts the next wave 2 s after each fight. Between fights the enemy grid shows
+  the NEXT formation; during a fight the board is locked (changes apply next
+  wave) but the shop, bench and levels keep working.
+- A win pays Bone and advances the wave; a loss drops back one wave into
+  **Farm** mode (the crimson tag): you replay that wave for Bone until you press
+  **Push**. A stage boss's first clear pays ten times and a free reroll.
+- **Class levels** (bottom right) raise every copy of a class; each button shows
+  the real change ("HP 108->117") and its cost.
+- **Sell** by dragging a unit onto the shop (the cards show "Sell +N") or with S
+  on the selected unit. **Reroll** (R) and **Lock** (L) the offers.
+- The left rail tracks kinships (counts and thresholds, gold when on) and the
+  Bonds you are close to; hover or focus a row for its hint. The right rail
+  shows the next boss. Hover any unit or offer for its card.
+- Space pauses, Tab cycles the watch speed 1x / 2x / 4x. Everything works with
+  arrows + Enter and a gamepad (D-pad + A, X reroll, Y lock, hold B sell, Start
+  pause, RB speed, LB fight).
+
+There are no saves yet: each launch is a new descent. The M1 battle view
+prototype is still there: `-- --view-board=bonds --view-wave=10 --view-seed=1 --view-speed=1`.
 
 Under the hood every fight is a `BattleSim`: both armies are one unit type,
 stepped at a fixed 20 ticks/s, seeded `run_seed ^ wave`, with no nodes, so it
@@ -49,7 +68,22 @@ Bone and Clergy kinships, and waves follow the stage tables with the opening,
 the miniboss and Alaric.)
 A change that must not affect combat keeps this checksum.
 
-### Run layer (logic only, milestone 2)
+### Main screen
+
+```bash
+godot --headless -- --autotest --screen-check[=45] --seed=1   # headless screen check
+godot -- --screen-bot --screen-speed=2 --seed=3                # watch the bot play the real screen
+xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 -- --seed=3 --screen-demo=tour --screen-shots=/tmp/shots
+```
+The screen check runs the real screen headless: scripted actions (buy, drag,
+tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
+a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
+THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
+Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=2815907607`.
+`--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
+events and saves screenshots.
+
+### Run layer (milestone 2)
 
 ```bash
 godot --headless -- --autotest --run-check                 # money rules: RUN CHECK OK
@@ -75,6 +109,8 @@ seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave
   `bosses/`).
 - `scripts/run/`: the descent (RunState, Shop, Merge, Descent, Economy) and
   its bot / self-check (RunBot, RunCheck).
+- `scripts/screen/`: the main screen (MainScreen and its panels, the scripted
+  demo).
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from
@@ -85,8 +121,10 @@ seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave
 
 ## Known limits
 
-- The shop, bench, stars, levels and Bone exist as logic only (no screen yet);
-  no menus or saves yet (milestones 2-3). Only Act I's three stages exist.
+- No menus or saves yet (milestone 3): each launch is a fresh descent. Only
+  Act I's three stages exist. The portrait (phone) layout is not built; the
+  landscape screen fits a phone but its smallest buttons are under the
+  touch-target size.
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web export preset and shell are copied from Gravewatch but the Web build

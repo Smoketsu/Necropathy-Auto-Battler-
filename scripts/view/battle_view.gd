@@ -8,9 +8,30 @@
 ## rails) is M2. The view only reads the sim (positions interpolated between
 ## ticks, events turned into effects); it never writes sim state or uses the
 ## sim's RNG.
+##
+## Embedded mode (`embedded` = true, the main screen): no HUD and no wave flow
+## of its own. The owner hands it a sim with show_sim() (a fresh, unstepped
+## sim is the between-fights preview of both formations), sets `running`,
+## `speed` and `turbo`, and hears `fight_done` when a stepped sim finishes.
+## `zoom` and `screen_centre` place the arena inside the owner's area.
 class_name BattleView
 extends Node2D
 
+## Emitted (embedded mode) once the sim being stepped is done.
+signal fight_done
+
+## True when a MainScreen owns the flow (no HUD, no wave loop; see the header).
+var embedded: bool = false
+## Screen px per arena px (BattleVfxData.WORLD_ZOOM standalone; the main screen's own).
+var zoom: float = BattleVfxData.WORLD_ZOOM
+## Local px where BoardData.ARENA_CENTRE is drawn (standalone: the arena centre itself).
+var screen_centre: Vector2 = BoardData.ARENA_CENTRE
+## Embedded: true while the sim is stepped (false = preview, paused or finished).
+var running: bool = false
+## Embedded: watch speed multiplier (BattleVfxData.WATCH_SPEEDS value).
+var speed: float = 1.0
+## Embedded: > 0 steps this many ticks per frame regardless of time (headless screen check).
+var turbo: int = 0
 ## Test board shown (BoardData.TEST_BOARDS id).
 var board_id: String = "default"
 ## Enemy act (CampaignData.ACTS id; "" = the campaign's own order).
@@ -58,10 +79,9 @@ func _ready() -> void:
 			run_seed = int(a.get_slice("=", 1))
 		elif a.begins_with("--view-speed="):
 			speed_index = clampi(int(a.get_slice("=", 1)), 0, BattleVfxData.WATCH_SPEEDS.size() - 1)
-	var z := BattleVfxData.WORLD_ZOOM  # Screen px per arena px.
 	_world = Node2D.new()
-	_world.scale = Vector2(z, z)
-	_world.position = BoardData.ARENA_CENTRE * (1.0 - z)  # Zoom about the arena centre.
+	_world.scale = Vector2(zoom, zoom)
+	_world.position = screen_centre - BoardData.ARENA_CENTRE * zoom  # ARENA_CENTRE lands on screen_centre.
 	add_child(_world)
 	var floor_layer := UnitLayer.new()  # Static: drawn once.
 	floor_layer.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -77,8 +97,29 @@ func _ready() -> void:
 	_vfx = BattleVfx.new()
 	_vfx.z_index = 3
 	_world.add_child(_vfx)
+	if embedded:
+		return
 	_build_hud()
 	_start_wave()
+
+
+## Local px of arena point `p` (where the view draws it).
+func to_view(p: Vector2) -> Vector2:
+	return _world.position + p * zoom
+
+
+## Embedded: shows `s` (its sprites at their current positions; a fresh sim is
+## a preview). The caller releases the sim it replaces when it owns that one.
+func show_sim(s: BattleSim) -> void:
+	for sp: UnitSprite in _sprites:
+		sp.queue_free()
+	_sprites.clear()
+	_vfx.clear()
+	sim = s
+	_acc = 0.0
+	_add_sprites()
+	for sp: UnitSprite in _sprites:
+		sp.sync(1.0, _time, sim.tick)
 
 
 ## Builds the top bar: wave, status and the speed button.
@@ -119,7 +160,7 @@ func _update_speed_label() -> void:
 
 ## Leaving mid-fight: break the unfinished sim's reference cycles (BattleSim.release()).
 func _exit_tree() -> void:
-	if sim != null:
+	if sim != null and not embedded:
 		sim.release()
 
 
@@ -142,6 +183,9 @@ func _start_wave() -> void:
 
 
 func _process(delta: float) -> void:
+	if embedded:
+		_process_embedded(delta)
+		return
 	var spd := BattleVfxData.WATCH_SPEEDS[speed_index]  # Watch speed.
 	_time += delta * spd
 	_vfx.time = _time
@@ -151,20 +195,49 @@ func _process(delta: float) -> void:
 			wave = wave + 1 if sim.winner == BattleUnit.UNDEAD else maxi(1, wave - 1)
 			_start_wave()
 	else:
-		_acc += delta * spd
-		var steps := 0  # Ticks this frame.
-		while _acc >= CombatData.DT and steps < BattleVfxData.MAX_STEPS_PER_FRAME and not sim.done:
-			sim.step()
-			_add_sprites()
-			_play_events()
-			_acc -= CombatData.DT
-			steps += 1
-		if steps == BattleVfxData.MAX_STEPS_PER_FRAME:
-			_acc = 0.0  # A slow frame drops time instead of spiralling.
+		_advance(delta * spd)
 		if sim.done:
 			_pause_left = CombatData.MARCH_ON_PAUSE_S
 			_status.text = "Victory" if sim.winner == BattleUnit.UNDEAD else ("Dawn breaks" if sim.timed_out else "Defeat")
 	var alpha := 1.0 if sim.done else clampf(_acc / CombatData.DT, 0.0, 1.0)  # Fraction of the tick elapsed.
+	for s: UnitSprite in _sprites:
+		s.sync(alpha, _time, sim.tick)
+	_shots.queue_redraw()
+
+
+## Steps the sim by `dt` s of sim time (at most MAX_STEPS_PER_FRAME ticks,
+## or exactly `turbo` ticks when turbo > 0), adding sprites and effects.
+func _advance(dt: float) -> void:
+	_acc += dt
+	var cap := turbo if turbo > 0 else BattleVfxData.MAX_STEPS_PER_FRAME  # Ticks allowed this frame.
+	if turbo > 0:
+		_acc = CombatData.DT * float(turbo)
+	var steps := 0  # Ticks this frame.
+	while _acc >= CombatData.DT and steps < cap and not sim.done:
+		sim.step()
+		_add_sprites()
+		_play_events()
+		_acc -= CombatData.DT
+		steps += 1
+	if steps == cap:
+		_acc = 0.0  # A slow frame drops time instead of spiralling.
+	if turbo > 0:
+		_vfx.clear()  # Turbo: view time barely moves, so effects would pile up undrawn.
+
+
+## Embedded frame: steps a running sim at `speed`, reports its end, syncs the sprites.
+func _process_embedded(delta: float) -> void:
+	if sim == null:
+		return
+	var spd := speed if running else 0.0  # Effective watch speed (0 = frozen).
+	_time += delta * spd
+	_vfx.time = _time
+	if running and not sim.done:
+		_advance(delta * spd)
+		if sim.done:
+			running = false
+			fight_done.emit()
+	var alpha := 1.0 if (sim.done or not running) else clampf(_acc / CombatData.DT, 0.0, 1.0)  # Fraction of the tick elapsed.
 	for s: UnitSprite in _sprites:
 		s.sync(alpha, _time, sim.tick)
 	_shots.queue_redraw()
@@ -208,7 +281,8 @@ func _play_events() -> void:
 				_vfx.fx(String(ev["id"]), ev["pos"], float(ev["size"]), float(ev.get("angle", 0.0)))
 			"phase":
 				_vfx.rite(src)
-				_status.text = "%s  ·  phase %d" % [String(src.unit.row["name"]), int(ev["phase"])]
+				if _status != null:
+					_status.text = "%s  ·  phase %d" % [String(src.unit.row["name"]), int(ev["phase"])]
 			"spawn":
 				_vfx.rite(dst)
 			"reassemble":
@@ -238,8 +312,8 @@ func _play_events() -> void:
 ## The floor: the act's tile over the screen, a dark band outside the arena,
 ## and both grids' cells (drawn once; the layer never redraws).
 func _draw_floor(ci: CanvasItem) -> void:
-	var half_view := get_viewport_rect().size * 0.5 / BattleVfxData.WORLD_ZOOM  # Half the visible arena (px).
-	var view := Rect2(BoardData.ARENA_CENTRE - half_view, half_view * 2.0).grow(64.0)  # Visible arena (px).
+	var vp := get_viewport_rect().size / zoom  # Viewport size in arena px.
+	var view := Rect2(BoardData.ARENA_CENTRE - vp, vp * 2.0)  # Covers the visible arena wherever it is placed (px).
 	var tex := SpriteBank.texture(BattleVfxData.FLOOR)
 	if tex != null:
 		ci.draw_texture_rect(tex, view, true)

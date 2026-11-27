@@ -196,3 +196,14 @@ const LOB_ARC: float = 70.0  # TUNING (not in GDD)
 const DASH_W: float = 14.0  # TUNING (not in GDD)
 ## See DASH_W.
 const DASH_TIME: float = 0.3  # TUNING (not in GDD)
+
+## --- Star pips (GDD §10.3 "Stars show as 1-3 pips under a unit") ---
+
+## SpriteData key of one star pip (tools/ot_ui_art.py).
+const PIP_SPRITE: String = "ui/pip_star"  # GDD §11.2 "Star pips"
+## Drawn size of a pip (arena px, square). Range 4-12.
+const PIP_PX: float = 7.0  # TUNING (not in GDD)
+## Gap between pips (arena px). Range 0-4.
+const PIP_GAP: float = 1.0  # TUNING (not in GDD)
+## Top of the pip row below the unit's position (arena px, + = down). Range 0-16.
+const PIP_Y: float = 6.0  # TUNING (not in GDD)

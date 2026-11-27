@@ -160,8 +160,21 @@ func _draw_bars(ci: CanvasItem) -> void:
 		ci.draw_rect(Rect2(x, top - 2, w * minf(unit.barrier / unit.max_hp, 1.0), 2), BattleVfxData.BAR_BARRIER)
 	if String(unit.row.get("rite", "")) != "":
 		ci.draw_rect(Rect2(x, top + bh + 1, w * unit.rite / CombatData.RITE_MAX, 1), BattleVfxData.BAR_RITE)
+	_draw_pips(ci)
 	var tex := SpriteBank.texture("td/vfx_status")  # Status icon strip.
 	if _icon >= 0 and tex != null:
 		var px := float(BattleVfxData.STATUS_ICON_PX)  # Icon size (texels).
 		var s := px * BattleVfxData.STATUS_ICON_SCALE  # Drawn size (px).
 		ci.draw_texture_rect_region(tex, Rect2(-s * 0.5, top - s - 3.0, s, s), Rect2(px * float(_icon), 0.0, px, px))
+
+
+## Star pips under an undead unit's feet (GDD §10.3: 1-3 pips; enemies have none).
+func _draw_pips(ci: CanvasItem) -> void:
+	var pip := SpriteBank.texture(BattleVfxData.PIP_SPRITE)  # Pip art (null = none drawn).
+	if unit.side != BattleUnit.UNDEAD or pip == null:
+		return
+	SpriteBank.apply_sharp(ci)
+	var px := BattleVfxData.PIP_PX  # Pip size (px).
+	var w := float(unit.stars) * px + float(unit.stars - 1) * BattleVfxData.PIP_GAP  # Row width (px).
+	for i in unit.stars:
+		ci.draw_texture_rect(pip, Rect2(-w * 0.5 + float(i) * (px + BattleVfxData.PIP_GAP), BattleVfxData.PIP_Y, px, px), false)
