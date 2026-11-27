@@ -109,6 +109,19 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy prince_of_hell mult (max_hp 1.4, damage 1.3)
 		"set": {"radius": 17.0, "mass": 9.0},  # Necropathy radius 17; mass TUNING (block_mass 10)
 		"rite_args": {"arc_deg": 180.0, "weaken_s": 3.0}},  # Necropathy cleave_arc 180 (a full circle), dread_duration 3
+	# Act units of Acts XI-XII (Necropathy summon_evolution_data.gd pairings; DECISIONS A11-2, A12-2).
+	"leviathan": {"from": "spawn_of_the_deep", "name": "Leviathan", "sprite": "summons/leviathan", "sigil": "crushing_depths",
+		"mult": {"hp": 1.4, "damage": 1.25},  # Necropathy leviathan mult (max_hp 1.4, damage 1.25)
+		"set": {"radius": 18.0},  # Necropathy radius 18
+		"rite_args": {"grasp_n": 2, "sweep_tiles": 2.4, "sweep_mult": 2.0}},  # Necropathy grasp_targets 2, sweep_radius 80 px, sweep_fraction 2.0
+	"wraith_drone": {"from": "grave_drone", "name": "Wraith Drone", "sprite": "summons/wraith_drone", "sigil": "overclock",
+		"mult": {"hp": 1.35, "damage": 1.2},  # Necropathy wraith_drone mult (max_hp 1.35, damage 1.2)
+		"set": {"radius": 9.0},  # Necropathy radius 8 (+1 for its flame)
+		"rite_args": {"arrows": 5}},  # TUNING (not in GDD) Necropathy dart_count 3, piercing: a wider fan
+	"deus_revenant": {"from": "iron_revenant", "name": "Deus Revenant", "sprite": "summons/deus_revenant", "sigil": "recoil_frame",
+		"mult": {"hp": 1.35, "damage": 1.2},  # Necropathy deus_revenant mult (max_hp 1.35, damage 1.2)
+		"set": {"radius": 17.0},  # Necropathy radius 17
+		"rite_args": {"missiles": 4, "damage_mult": 2.5}},  # Necropathy salvo_missiles 4, salvo_fraction 2.5
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").

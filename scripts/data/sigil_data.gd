@@ -72,13 +72,20 @@ const SIGILS: Dictionary = {
 		"stats": {"rite": 0.25}},  # TUNING (not in GDD) Necropathy: the Succubus's passive (longer, more charms)
 	"crown_of_horns": {"name": "Crown of Horns", "icon": "crown_of_horns", "desc": "+15% damage", "global": false,
 		"stats": {"damage": 0.15}},  # TUNING (not in GDD) Necropathy: the Archfiend's passive
+	"crushing_depths": {"name": "Crushing Depths", "icon": "salt_of_the_deep", "desc": "+20% HP", "global": false,
+		"stats": {"hp": 0.2}},  # TUNING (not in GDD) Necropathy: the Spawn of the Deep's passive (the Leviathan's)
+	"overclock": {"name": "Overclock", "icon": "overclock", "desc": "+12% attack speed", "global": false,
+		"stats": {"rate": 0.88}},  # TUNING (not in GDD) Necropathy: the Grave Drone's passive
+	"recoil_frame": {"name": "Recoil Frame", "icon": "recoil_frame", "desc": "+8% armour", "global": false,
+		"stats": {"armour": 0.08}},  # TUNING (not in GDD) Necropathy: the Iron Revenant's passive
 }
 
 ## Sigil ids in a fixed order (deterministic picks, the UI's inventory order).
 const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command", "soul_recycling", "unholy_resilience",
 	"bound_souls", "unholy_precision", "forbidden_knowledge", "bone_plating", "blood_scent", "mournsong", "siegecraft",
 	"dark_benediction", "slow_match", "thirst_eternal", "grave_masonry", "fallen_grace", "cold_iron", "answering_words",
-	"origin_story", "onis_resolve", "myrmidon_oath", "sweet_surrender", "crown_of_horns"]  # TUNING (not in GDD)
+	"origin_story", "onis_resolve", "myrmidon_oath", "sweet_surrender", "crown_of_horns",
+	"crushing_depths", "overclock", "recoil_frame"]  # TUNING (not in GDD)
 
 ## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
 const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2

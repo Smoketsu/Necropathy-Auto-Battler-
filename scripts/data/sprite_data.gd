@@ -297,6 +297,69 @@ const HEIGHTS: Dictionary = {
 	"summons/prince_of_hell": 72.0,  # TUNING (not in GDD) a summon
 	"summons/black_paragon": 54.0,  # TUNING (not in GDD) a summon
 	"summons/oni_lord": 70.0,  # TUNING (not in GDD) a summon
+	# Acts XI-XII (the Ancient Eye, the Electronic Empire): Gravewatch art pass sizes (DECISIONS A11-3, A12-3).
+	"eye/eye_initiate": 46.0,  # TUNING (not in GDD) Gravewatch: a hunched cultist
+	"eye/eye_chanter": 64.0,  # TUNING (not in GDD) Gravewatch: squad leader with the eye staff
+	"eye/deep_kin": 56.0,  # TUNING (not in GDD) Gravewatch: a bruiser of the deep
+	"eye/tide_caller": 54.0,  # TUNING (not in GDD) Gravewatch: the conch staff above
+	"eye/netcaster": 50.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"eye/harbourmaster": 124.0,  # TUNING (not in GDD) Gravewatch miniboss tier
+	"eye/scribe": 48.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"eye/ink_wraith": 44.0,  # TUNING (not in GDD) Gravewatch floating flanker
+	"eye/spore_pilgrim": 50.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"eye/gibbering_mass": 60.0,  # TUNING (not in GDD) Gravewatch heavy tier
+	"eye/gibbering_lesser": 44.0,  # TUNING (not in GDD) the first split
+	"eye/gibbering_least": 32.0,  # TUNING (not in GDD) the last split
+	"eye/librarian": 110.0,  # TUNING (not in GDD) Gravewatch miniboss tier
+	"eye/eye_siren": 56.0,  # TUNING (not in GDD) Gravewatch elite caster
+	"eye/eye_spawn": 66.0,  # TUNING (not in GDD) Gravewatch heavy tier
+	"eye/eye_hierophant": 64.0,  # TUNING (not in GDD) Gravewatch elite leader
+	"eye/grand_hierophant": 128.0,  # TUNING (not in GDD) Gravewatch miniboss tier
+	"eye/vhalneth_arm": 124.0,  # TUNING (not in GDD) Gravewatch: an arm rearing out of the surf
+	"bosses/merrow": 130.0,  # TUNING (not in GDD) Gravewatch: Abbot Merrow, robed
+	"bosses/merrow_sermon": 150.0,  # TUNING (not in GDD) boss attack pose (arms raised)
+	"bosses/merrow_changed": 136.0,  # TUNING (not in GDD) after the Change
+	"bosses/merrow_changed_strike": 120.0,  # TUNING (not in GDD) boss attack pose (lunging lash)
+	"bosses/archivist": 130.0,  # TUNING (not in GDD) Gravewatch boss tier
+	"bosses/archivist_cast": 152.0,  # TUNING (not in GDD) boss attack pose (Recitation)
+	"bosses/archivist_split": 134.0,  # TUNING (not in GDD) boss attack pose (Footnotes)
+	"bosses/archivist_strike": 124.0,  # TUNING (not in GDD) boss attack pose (the tome slammed)
+	"bosses/vhalneth": 150.0,  # TUNING (not in GDD) Gravewatch: her face, eyes open
+	"bosses/vhalneth_strike": 142.0,  # TUNING (not in GDD) boss attack pose (the head lunging)
+	"bosses/vhalneth_waking": 156.0,  # TUNING (not in GDD) her face risen, roaring
+	"summons/spawn_of_the_deep": 60.0,  # TUNING (not in GDD) Gravewatch heavy summon
+	"summons/leviathan": 76.0,  # TUNING (not in GDD) its evolution, bigger
+	"summons/drowned_thrall_ally": 44.0,  # TUNING (not in GDD) a Drowned Thrall (the Claims' fallback look)
+	"empire/scout_drone": 32.0,  # TUNING (not in GDD) Gravewatch: a small flying drone
+	"empire/kill_drone": 32.0,  # TUNING (not in GDD) Gravewatch: the armoured drone
+	"empire/line_trooper": 50.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"empire/spotter": 56.0,  # TUNING (not in GDD) Gravewatch elite marksman
+	"empire/aegis_bot": 48.0,  # TUNING (not in GDD) Gravewatch: a squat walker behind its shield
+	"empire/mortar_walker": 48.0,  # TUNING (not in GDD) Gravewatch: a low four-legged walker
+	"empire/arc_engineer": 50.0,  # TUNING (not in GDD) Gravewatch support tier
+	"empire/juggernaut": 62.0,  # TUNING (not in GDD) Gravewatch heavy elite
+	"empire/fabricator": 54.0,  # TUNING (not in GDD) Gravewatch: the build bay
+	"empire/valkyrie_duelist": 52.0,  # TUNING (not in GDD) Gravewatch elite (figure redesign)
+	"empire/sentry_turret": 44.0,  # TUNING (not in GDD) Gravewatch: a domed emplacement
+	"empire/motherboard_turret": 32.0,  # TUNING (not in GDD) the Motherboard's tripod turret
+	"empire/deus_shield_drone": 24.0,  # TUNING (not in GDD) a Siege Core shield drone
+	"empire/trojan_horse": 104.0,  # TUNING (not in GDD) Gravewatch miniboss
+	"empire/beta_build": 104.0,  # TUNING (not in GDD) Gravewatch miniboss
+	"empire/valkyrie_prime": 104.0,  # TUNING (not in GDD) Gravewatch miniboss (Valkyrie 2.0)
+	"bosses/kestrel": 124.0,  # TUNING (not in GDD) Gravewatch boss tier
+	"bosses/kestrel_aim": 108.0,  # TUNING (not in GDD) boss attack pose (kneeling, rifle raised)
+	"bosses/kestrel_blades": 124.0,  # TUNING (not in GDD) her last phase, arm blade raised
+	"bosses/motherboard": 150.0,  # TUNING (not in GDD) Gravewatch boss tier
+	"bosses/motherboard_windup": 150.0,  # TUNING (not in GDD) boss attack pose (crane arms raised)
+	"bosses/motherboard_strike": 150.0,  # TUNING (not in GDD) boss attack pose (claws slammed down)
+	"bosses/deus_ex_machina": 156.0,  # TUNING (not in GDD) Gravewatch: the Walker
+	"bosses/deus_ex_machina_fire": 156.0,  # TUNING (not in GDD) boss attack pose (cannons blazing)
+	"bosses/deus_ex_machina_siege": 140.0,  # TUNING (not in GDD) the Siege Core, knelt
+	"bosses/deus_ex_machina_founder": 156.0,  # TUNING (not in GDD) the Founder, Varn's face in the light
+	"summons/grave_drone": 28.0,  # TUNING (not in GDD) Gravewatch: a small flying skull drone
+	"summons/wraith_drone": 32.0,  # TUNING (not in GDD) its evolution
+	"summons/iron_revenant": 58.0,  # TUNING (not in GDD) Gravewatch heavy summon
+	"summons/deus_revenant": 70.0,  # TUNING (not in GDD) its evolution
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.
@@ -340,6 +403,13 @@ const FLAT_SIZES: Dictionary = {
 	"corsair/grapple_hook": 16.0,  # TUNING (not in GDD) a GRAPPLING HOOK, an object
 	"corsair/cursed_coin": 12.0,  # TUNING (not in GDD) Marrec's cursed coin, 12 x 12 (Pillow, the act's brass ramp)
 	"projectiles/iron_shell": 20.0,  # TUNING (not in GDD) Acts IV-V bullets, teppo balls and tank shells (Gravewatch art)
+	"projectiles/archive_page": 12.0,  # TUNING (not in GDD) Gravewatch: a Recitation page (Act XI)
+	"projectiles/harbour_anchor": 28.0,  # TUNING (not in GDD) Gravewatch: the Harbourmaster's anchor (Act XI)
+	"projectiles/soul_round": 12.0,  # TUNING (not in GDD) Gravewatch: a soul-teal rifle round (Act XII troopers)
+	"projectiles/scrap_bolt": 14.0,  # TUNING (not in GDD) Gravewatch: a scrap bolt (Act XII drones; the Grave Drone's dart)
+	"projectiles/trojan_rocket": 24.0,  # TUNING (not in GDD) Gravewatch: the Trojan Horse's rocket (Act XII)
+	"projectiles/empire_rail": 46.0,  # TUNING (not in GDD) Gravewatch: the Lock-On rail slug (Act XII)
+	"projectiles/empire_missile": 26.0,  # TUNING (not in GDD) Gravewatch: a missile (Act XII; the Iron Revenant's salvo)
 }
 ## Longest side (px) for a flat sprite key missing from FLAT_SIZES.
 const DEFAULT_FLAT_SIZE: float = 20.0  # TUNING (not in GDD)

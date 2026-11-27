@@ -41,4 +41,11 @@ const POSES: Dictionary = {
 	"bosses/moloch": {3: "strike"},  # TUNING (not in GDD) Gravewatch: a massive fist slammed down
 	"bosses/lilith": {3: "strike"},  # TUNING (not in GDD) Gravewatch: one clawed hand lashed forward (her demon form is its own still, bosses/lilith_demon)
 	"bosses/morning_star": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the burning blade swept forward (the Beast is its own still, bosses/morning_star_beast)
+	"bosses/merrow": {1: "sermon", 3: "sermon"},  # TUNING (not in GDD) Gravewatch: preaching, arms raised (also every blow, DECISIONS Z9 there)
+	"bosses/merrow_changed": {3: "strike"},  # TUNING (not in GDD) Gravewatch: the limbs lashing forward
+	"bosses/archivist": {1: "cast", 2: "split", 3: "strike"},  # TUNING (not in GDD) Gravewatch: Recitation / Footnotes / the tome slammed down
+	"bosses/vhalneth": {3: "strike"},  # TUNING (not in GDD) Gravewatch: her head lunging, the tentacle hair lashing
+	"bosses/kestrel": {1: "aim", 3: "aim"},  # TUNING (not in GDD) Gravewatch: kneeling, rifle raised (also every blow; her blades are their own still)
+	"bosses/motherboard": {1: "windup", 3: "strike"},  # TUNING (not in GDD) Gravewatch: crane arms raised / claws slammed down
+	"bosses/deus_ex_machina": {1: "fire", 3: "fire"},  # TUNING (not in GDD) Gravewatch: the Walker firing (also every blow)
 }
