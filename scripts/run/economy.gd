@@ -34,14 +34,16 @@ static func act_price(base: float, act: int) -> int:
 	return ceili(base * act_price_scale(act) - 0.000001)
 
 
-## B(w): Bone for a win at wave `wave` (at least 1).
-static func bone_for_win(wave: int) -> int:
-	return maxi(1, roundi(EconomyData.BONE_BASE * pow(EconomyData.BONE_GROWTH, float(maxi(wave, 1) - 1)) * EconomyData.BONE_MULT))
+## B(w): Bone for a win at wave `wave` (at least 1); `mult` = the Soul Ash
+## part of M_bone (MetaModifiers.bone_mult(), Grave Tithe; 1 = none).
+static func bone_for_win(wave: int, mult: float = 1.0) -> int:
+	return maxi(1, roundi(EconomyData.BONE_BASE * pow(EconomyData.BONE_GROWTH, float(maxi(wave, 1) - 1)) * EconomyData.BONE_MULT * mult))
 
 
-## Bone for a win at `wave`; `first_boss_clear` = a stage boss beaten for the first time this descent (x10).
-static func bone_reward(wave: int, first_boss_clear: bool) -> int:
-	var b := bone_for_win(wave)  # B(w).
+## Bone for a win at `wave`; `first_boss_clear` = a stage boss beaten for the
+## first time this descent (x10); `mult` as bone_for_win().
+static func bone_reward(wave: int, first_boss_clear: bool, mult: float = 1.0) -> int:
+	var b := bone_for_win(wave, mult)  # B(w).
 	return roundi(float(b) * EconomyData.BOSS_FIRST_CLEAR_MULT) if first_boss_clear else b
 
 

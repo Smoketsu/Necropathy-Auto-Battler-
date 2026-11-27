@@ -175,6 +175,12 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 		return
 	if Synergies.prevent_death(sim, dst):
 		return
+	if sim.last_rites and dst.side == BattleUnit.UNDEAD:  # Last Rites (Ossuary): the first undead to fall stands at 1 HP.
+		sim.last_rites = false
+		dst.hp = 1.0
+		if sim.record_events:
+			sim.emit({"type": "reassemble", "src": -1, "dst": dst.id})
+		return
 	dst.alive = false
 	dst.hp = 0.0
 	dst.barrier = 0.0

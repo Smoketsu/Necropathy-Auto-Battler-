@@ -1,0 +1,75 @@
+# Balance notes
+
+## Milestone 3: the wall and the faster second descent (GDD §12.2, §13.1)
+
+Exit: "the bot's waves-per-hour curve shows a clear wall and a faster second
+descent". Tool: the multi-descent bot (MetaBot), empty meta save, Necromancer
+difficulty, no Oath:
+
+```bash
+G=/home/user/tools/godot/Godot_v4.3-stable_linux.x86_64
+$G --headless -- --autotest --bot --seed=1 --descents=4
+$G --headless -- --autotest --bot --seed=2 --descents=4
+```
+
+Policy (all knobs in `MetaData.BOT_*`): RunBot's turn each fight; Reckon once
+the Reckoning is open and no new best wave came for 60 fights (or after 800
+fights); spend Soul Ash on the cheapest affordable row of `BOT_OSSUARY`,
+repeatedly. Hours are sim hours at the 1x pace (each fight's ticks + the 2 s
+March On pause), the same clock the offline estimate uses (DECISIONS M3).
+"to prev best" = sim hours until this descent reached the previous descent's
+best wave.
+
+### Before tuning (first-pass data: Marrow / Bones 4 Soul Ash x1.35, +15%; stall 40 fights)
+
+| seed | descent | best wave | at (h) | fights | Soul Ash | Soul Ash / h | wall | to prev best |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 29 | 0.41 | 122 | 5 | 7.6 | 30 | - |
+| 1 | 2 | 58 | 0.71 | 229 | 23 | 25.9 | 59 | 0.4 h |
+| 1 | 3 | 59 | 0.60 | 180 | 24 | 30.8 | 60 | 0.6 h |
+
+Descent 1 Reckoned at Seraphine's door (the bot needs ~50 farm fights to beat
+her; a 40-fight stall was too impatient), then 5 Soul Ash bought one level:
+descent 2 reached wave 29 no faster (0.4 h vs 0.41 h). No exit.
+
+### After tuning (three changes)
+
+1. `MetaData.BOT_STALL_FIGHTS` 40 -> 60: the bot waits out a boss gate the
+   levels can close (I4: Seraphine falls ~50 fights after the bot reaches her).
+2. Necrotic Marrow / Sharpened Bones: 2 Soul Ash x1.3 per level (was 4 x1.35),
+   Grave Tithe 3 x1.3 (was 5 x1.35): a first Reckoning (~25-35 Soul Ash) buys
+   3-4 levels of each.
+3. Necrotic Marrow / Sharpened Bones +20% per level (was +15%): one first
+   Reckoning is about x1.6 HP and x1.6 damage, enough for the lap-2 Seraphine
+   (wave 60) that stopped seed 1's second descent at +15%.
+
+The Soul Ash formula stays the GDD's (0.5 x (W/10)^2.2 x M).
+
+| seed | descent | best wave | at (h) | fights | Soul Ash | Soul Ash / h | wall | to prev best |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 59 | 1.41 | 320 | 24 | 14.7 | 30 | - |
+| 1 | 2 | 89 | 1.56 | 358 | 61 | 33.0 | 59 | 0.5 h |
+| 1 | 3 | 99 | 1.14 | 323 | 77 | 56.2 | 100 | 0.8 h |
+| 1 | 4 | 89 | 0.44 | 183 | 67 | 92.8 | 90 | - |
+| 2 | 1 | 69 | 1.39 | 374 | 35 | 22.5 | 40 | - |
+| 2 | 2 | 99 | 1.45 | 364 | 77 | 47.0 | 60 | 0.4 h |
+| 2 | 3 | 99 | 1.06 | 281 | 85 | 65.0 | 100 | 1.1 h |
+| 2 | 4 | 99 | 0.82 | 222 | 93 | 87.0 | 100 | 0.8 h |
+
+Curves (best wave every 0.5 sim h):
+```
+seed 1 d1: 0.5:29 1.0:49 1.5:59      d2: 0.5:58 1.0:79 1.5:85   d3: 0.5:69 1.0:89   d4: 0.5:89
+seed 2 d1: 0.5:39 1.0:57 1.5:69      d2: 0.5:79 1.0:88 1.5:99   d3: 0.5:79 1.0:89   d4: 0.5:87 1.0:99
+```
+
+Reading: descent 1 walls (its most lost pushes are at Seraphine, wave 30, or
+the lap-2 Alaric, wave 40; it tops out at 59 / 69). Descent 2 reaches descent 1's best ~3x
+faster (0.5 h vs 1.4 h) and goes 30 waves further. Soul Ash per hour climbs
+every descent (15 -> 33 -> 56 -> 93 on seed 1). Descents 3-4 meet the next
+wall at waves 90-100 (lap-3 / lap-4 bosses, all still Act I's stages): a
+fourth descent's Reckoning can come early (seed 1 d4 stopped at 89 after a
+60-fight stall), so the stall rule is a bot policy, not a player model.
+
+Open: only Act I exists, so every wall past wave 30 is a re-lapped Act I
+boss; Head Start, Legion of Bone and the Oath are barely bought by the bot's
+cheapest-first policy at these Soul Ash amounts and are untested for balance.

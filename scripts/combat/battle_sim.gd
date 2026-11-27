@@ -52,6 +52,9 @@ var syn: Dictionary = {}
 var bonds: Dictionary = {}
 ## Active Bond per-hit mark bonuses: Array of {cls, vs, mult} (Synergies.hit_mult()).
 var syn_hits: Array = []
+## Last Rites (Ossuary, set by Descent.begin()): true until the first undead to
+## fall this wave is spared at 1 HP (CombatResolver.kill()). Default off.
+var last_rites: bool = false
 ## Delayed effects (telegraphed blows, landing boulders): Array of [due tick, Callable],
 ## in scheduling order; run by step() after the units act (later()).
 var _later: Array = []
@@ -63,7 +66,10 @@ var _buf: Array = []
 
 ## Builds the fight: `board` (undead) and `enemy_board` are Arrays of board
 ## entries {kind, cell, mult?, stars?} (BoardData.TEST_BOARDS format; enemy kinds
-## from EnemyData.KINDS); seeded with run_seed ^ wave. The undead board's
+## from EnemyData.KINDS); seeded with run_seed ^ wave. Optional meta keys
+## (Descent.sim_board(), from MetaModifiers): hp_mult (x HP), dmg_mult (x
+## damage), armour_add (+ armour fraction), rite_gain (Rite charge x; Spirit
+## multiplies on top); absent = neutral. The undead board's
 ## synergies are applied once here (Synergies.setup()).
 func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int) -> void:
 	wave = p_wave
@@ -94,9 +100,9 @@ func _add_unit(side: int, e: Dictionary, row: Dictionary, at: Variant = null) ->
 	u.role = String(row.get("role", "frontline"))
 	u.undead = bool(row.get("undead", side == BattleUnit.UNDEAD))
 	u.cell = e["cell"]
-	u.max_hp = float(row["hp"]) * m
+	u.max_hp = float(row["hp"]) * m * float(e.get("hp_mult", 1.0))
 	u.hp = u.max_hp
-	u.damage = float(row["damage"]) * m
+	u.damage = float(row["damage"]) * m * float(e.get("dmg_mult", 1.0))
 	u.heal_amount = float(row.get("heal", 0.0)) * m
 	u.ward_amount = float(row.get("ward", 0.0)) * m
 	u.interval = float(row["interval"])
@@ -104,7 +110,8 @@ func _add_unit(side: int, e: Dictionary, row: Dictionary, at: Variant = null) ->
 	u.speed = float(row["speed"])
 	u.radius = float(row["radius"])
 	u.mass = float(row.get("mass", 1.0))
-	u.armour = float(row.get("armour", 0.0))
+	u.armour = float(row.get("armour", 0.0)) + float(e.get("armour_add", 0.0))
+	u.rite_gain = float(e.get("rite_gain", 1.0))
 	u.stars = int(e.get("stars", 1))
 	u.pos = cell_pos(side, u.cell) if at == null else at
 	u.prev_pos = u.pos

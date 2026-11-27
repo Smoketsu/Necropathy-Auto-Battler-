@@ -1,0 +1,136 @@
+## MetaModifiers: the ONE path every Ossuary / difficulty / Oath effect takes
+## into a descent (GDD §9.2, §9.4). A RunState carries one (`s.meta`); the
+## run layer asks it, never MetaState directly:
+##   Descent.sim_board()   unit_hp_mult(), unit_dmg_mult(distinct), armour_add(), rite_gain()
+##   Descent.begin()       last_rites()
+##   Descent.enemy_board() enemy_mult()                (difficulty x Oath, in one place)
+##   Descent.finish()      bone_mult(); then on_fight() (farm ring, lifetime stats, unlocks)
+##   RunState.army_cap()   army_cap_bonus()
+##   RunState.new_run()    start_wave(), vanguard(), free_rolls()
+##   Prestige              ash_mult()     Offline   offline_cap_s()   the view   watch_8x()
+## Live: it reads its MetaState on every call, so an Ossuary purchase counts at
+## once. `state` null (the default) = every factor neutral, so a run without a
+## save plays exactly as before the meta layer (the baselines stay byte-identical).
+class_name MetaModifiers
+extends RefCounted
+
+## The meta save it reads (null = no meta: every factor neutral).
+var state: MetaState = null
+
+
+## A modifier set reading `m` (null = neutral).
+static func of(m: MetaState) -> MetaModifiers:
+	var mm := MetaModifiers.new()
+	mm.state = m
+	return mm
+
+
+## Effect of every bought row whose stat is `stat`: sum of per_level x level (0 without a save).
+func _sum(stat: String) -> float:
+	if state == null:
+		return 0.0
+	var t := 0.0  # Running total.
+	for id: String in OssuaryData.ROWS:
+		var row: Dictionary = OssuaryData.ROWS[id]
+		if String(row["stat"]) == stat and bool(row["built"]):
+			t += float(row["per_level"]) * float(state.level(id))
+	return t
+
+
+## Unit HP multiplier (Necrotic Marrow). x1+.
+func unit_hp_mult() -> float:
+	return 1.0 + _sum("unit_hp")
+
+
+## Unit damage multiplier (Sharpened Bones, Commander's Presence per distinct
+## class among `distinct` board classes). x1+.
+func unit_dmg_mult(distinct: int) -> float:
+	return (1.0 + _sum("unit_damage")) * (1.0 + _sum("presence_damage") * float(distinct))
+
+
+## Armour fraction added to every undead unit (Bone Mail; capped by the sim). 0+.
+func armour_add() -> float:
+	return _sum("armour")
+
+
+## Rite charge multiplier (Quickened Rites). x1+.
+func rite_gain() -> float:
+	return 1.0 + _sum("rite_gain")
+
+
+## True with Last Rites (the first undead to fall each wave survives at 1 HP).
+func last_rites() -> bool:
+	return _sum("last_rites") > 0.0
+
+
+## Extra Army Cap (Legion of Bone). 0+.
+func army_cap_bonus() -> int:
+	return roundi(_sum("army_cap"))
+
+
+## Bone multiplier M_bone of every win (Grave Tithe). x1+.
+func bone_mult() -> float:
+	return 1.0 + _sum("bone_gain")
+
+
+## Enemy HP and damage multiplier: difficulty x (1 + Oath tier x OATH_ENEMY_PER_TIER).
+func enemy_mult() -> float:
+	if state == null:
+		return 1.0
+	return float(MetaData.DIFFICULTIES[state.difficulty]["enemy_mult"]) * (1.0 + float(oath_tier()) * MetaData.OATH_ENEMY_PER_TIER)
+
+
+## Profane Oath tier in force (the chosen tier, never above the level bought).
+func oath_tier() -> int:
+	return 0 if state == null else clampi(state.oath, 0, roundi(_sum("oath_max")))
+
+
+## Soul Ash multiplier M of a Reckoning: difficulty x Oath x Ash Harvest.
+func ash_mult() -> float:
+	if state == null:
+		return 1.0
+	return float(MetaData.DIFFICULTIES[state.difficulty]["ash_mult"]) * (1.0 + float(oath_tier()) * MetaData.OATH_ASH_PER_TIER) * (1.0 + _sum("ash_gain"))
+
+
+## Offline cap in seconds (12 h + Long Vigil).
+func offline_cap_s() -> int:
+	return MetaData.OFFLINE_CAP_S + roundi(_sum("offline_cap_s"))
+
+
+## Wave a new descent starts at (Head Start; 1 without it).
+func start_wave() -> int:
+	return MetaData.HEAD_START_WAVES[clampi(roundi(_sum("head_start")), 0, MetaData.HEAD_START_WAVES.size() - 1)]
+
+
+## True with Chosen Vanguard (a new descent starts with a 2-star MetaData.VANGUARD_KIND).
+func vanguard() -> bool:
+	return _sum("vanguard") > 0.0
+
+
+## Free rerolls a new descent starts with (Fate's Thread).
+func free_rolls() -> int:
+	return roundi(_sum("free_rolls"))
+
+
+## True when the view may offer 8x watch speed (Grim Haste).
+func watch_8x() -> bool:
+	return _sum("watch_8x") > 0.0
+
+
+## Meta bookkeeping after a fight of `s` (called by Descent.finish(), the one
+## place): the best wave ever, boss first clears (permanent {"boss": id}
+## unlocks), lifetime kills per class, and a farm fight into the offline ring.
+## `res` = finish()'s result, `ticks` = the fight's sim ticks, `farmed` = it was a farm fight.
+func on_fight(s: RunState, sim: BattleSim, res: Dictionary, farmed: bool) -> void:
+	if state == null:
+		return
+	state.best_wave_ever = maxi(state.best_wave_ever, s.best_wave)
+	if bool(res["won"]) and Economy.is_boss_wave(int(res["wave"])):
+		var boss := String(Campaign.stage(int(res["wave"])).get("boss", ""))  # Its EnemyData kind.
+		if boss != "" and not state.bosses_cleared.has(boss):
+			state.bosses_cleared.append(boss)
+	for u: BattleUnit in sim.units:
+		if u.side == BattleUnit.UNDEAD and u.kills > 0:
+			state.kills[u.kind] = int(state.kills.get(u.kind, 0)) + u.kills
+	if farmed:
+		Offline.record(state, sim.tick, int(res["bone"]), bool(res["won"]))

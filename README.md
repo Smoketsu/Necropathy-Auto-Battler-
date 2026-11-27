@@ -66,6 +66,18 @@ seed 1: best_wave=59 boss_first_clears=10@40 20@59 30@130 40@172 50@214 wall=wav
 seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave 40 checksum=1131747795
 ```
 
+### Meta layer (logic only, milestone 3)
+
+```bash
+godot --headless -- --autotest --meta-check --meta-save          # saves, backup, migration, Reckoning, offline, refunds: META CHECK OK
+godot --headless -- --autotest --bot --descents=4 --seed=1       # Reckons and buys Ossuary rows between descents
+```
+Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
+last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
+Profane Oath. The multi-descent bot's table and the tuning are in
+`docs/BALANCE.md`. Baselines, 3 descents: seed 1 best waves 59 / 89 / 99
+checksum=1935292208; seed 2 69 / 99 / 99 checksum=2970969170.
+
 ## Tree
 
 - `scripts/combat/`: the simulation (BattleSim, BattleUnit, BattleShot, UnitAI,
@@ -75,6 +87,8 @@ seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave
   `bosses/`).
 - `scripts/run/`: the descent (RunState, Shop, Merge, Descent, Economy) and
   its bot / self-check (RunBot, RunCheck).
+- `scripts/meta/`, `scripts/save/`: the meta layer (MetaState, MetaModifiers,
+  Ossuary, Prestige, Offline, Unlocks, MetaBot, MetaCheck) and the save file.
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from
@@ -86,7 +100,8 @@ seed 2: best_wave=59 boss_first_clears=10@42 20@65 30@98 40@159 50@205 wall=wave
 ## Known limits
 
 - The shop, bench, stars, levels and Bone exist as logic only (no screen yet);
-  no menus or saves yet (milestones 2-3). Only Act I's three stages exist.
+  saves, offline, Reckoning and the Ossuary exist as logic only too (no menus
+  yet). Only Act I's three stages exist.
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
 - The Web export preset and shell are copied from Gravewatch but the Web build

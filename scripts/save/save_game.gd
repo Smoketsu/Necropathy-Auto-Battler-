@@ -1,0 +1,113 @@
+## SaveGame: the one save file (GDD §12.1): JSON in user:// holding the
+## MetaState, the current RunState and the wall-clock time of the save, with a
+## `version` field and migrate() from day one. Before each overwrite the old
+## main file is copied to the backup slot; a main file that fails to parse is
+## replaced by the backup on load. Writes go to a temp file, then a rename.
+## Never touches user:// under `--autotest` unless `--meta-save` is passed.
+## Wall-clock time is read ONLY here (the save stamp and the time away for
+## Offline); the sim never sees it.
+class_name SaveGame
+extends RefCounted
+
+## Main file path (MetaData.SAVE_PATH; the meta-check points it elsewhere).
+static var path: String = MetaData.SAVE_PATH
+## Backup file path (MetaData.BACKUP_PATH; the meta-check points it elsewhere).
+static var backup_path: String = MetaData.BACKUP_PATH
+
+
+## True when saving / loading may touch user:// (not under --autotest unless --meta-save).
+static func can_write() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return not args.has("--autotest") or args.has("--meta-save")
+
+
+## Wall-clock seconds now (Unix time; the only clock read of the meta layer).
+static func now() -> int:
+	return int(Time.get_unix_time_from_system())
+
+
+## The save text for `meta` and `run` (null = no descent in progress) stamped `saved_at` (Unix s).
+static func encode(meta: MetaState, run: RunState, saved_at: int) -> String:
+	return JSON.stringify({"version": MetaData.SAVE_VERSION, "saved_at": saved_at, "meta": meta.to_dict(),
+			"run": run.to_dict() if run != null else {}})
+
+
+## Brings a parsed save Dictionary up to MetaData.SAVE_VERSION (in place) and
+## returns it. Version 1 -> 2: meta "ash" renamed "soul_ash"; the lifetime and
+## farm sections appear (MetaState defaults fill them).
+static func migrate(d: Dictionary) -> Dictionary:
+	var v := int(d.get("version", 1))
+	if v < 2:
+		var m: Dictionary = d.get("meta", {})
+		if m.has("ash"):
+			m["soul_ash"] = m["ash"]
+			m.erase("ash")
+		d["meta"] = m
+		v = 2
+	d["version"] = v
+	return d
+
+
+## Parses save text: {"meta": MetaState, "run": RunState or null, "saved_at": int}
+## or {} when it is not a valid save (bad JSON, missing meta, newer version).
+static func decode(text: String) -> Dictionary:
+	var j := JSON.new()  # Instance parse: a bad file is a return code, not an engine error line.
+	if j.parse(text) != OK:
+		return {}
+	var parsed: Variant = j.data
+	if not (parsed is Dictionary) or not (parsed as Dictionary).has("meta"):
+		return {}
+	var d := migrate(parsed as Dictionary)
+	if int(d["version"]) > MetaData.SAVE_VERSION:
+		return {}
+	var meta := MetaState.from_dict(d["meta"])
+	var run: RunState = null
+	var rd: Dictionary = d.get("run", {})
+	if not rd.is_empty():
+		run = RunState.from_dict(rd)
+		run.meta = MetaModifiers.of(meta)
+	return {"meta": meta, "run": run, "saved_at": int(d.get("saved_at", 0))}
+
+
+## Writes `meta` and `run` (null = between descents) now. The current main file
+## goes to the backup slot first. Returns OK, or ERR_UNAVAILABLE when can_write() is false.
+static func save(meta: MetaState, run: RunState) -> Error:
+	if not can_write():
+		return ERR_UNAVAILABLE
+	return write(meta, run, now())
+
+
+## Writes the save with stamp `saved_at` (no can_write() check; save() and the meta-check use it).
+static func write(meta: MetaState, run: RunState, saved_at: int) -> Error:
+	if FileAccess.file_exists(path) and not decode(FileAccess.get_file_as_string(path)).is_empty():
+		DirAccess.copy_absolute(path, backup_path)
+	var tmp := path + ".tmp"  # Written first, then renamed over the main file.
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(encode(meta, run, saved_at))
+	f.close()
+	return DirAccess.rename_absolute(tmp, path)
+
+
+## Loads the save: {"meta", "run" (or null), "saved_at", "away_s" (real s since
+## the save, >= 0), "from_backup": bool}; {} when there is no save (or
+## can_write() is false: the caller starts fresh with MetaState.new()).
+static func load_save() -> Dictionary:
+	if not can_write():
+		return {}
+	return read(now())
+
+
+## Reads the main file, else the backup; `at` = now (Unix s) for away_s.
+static func read(at: int) -> Dictionary:
+	var from_backup := false
+	var d: Dictionary = decode(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+	if d.is_empty() and FileAccess.file_exists(backup_path):
+		d = decode(FileAccess.get_file_as_string(backup_path))
+		from_backup = not d.is_empty()
+	if d.is_empty():
+		return {}
+	d["away_s"] = maxi(0, at - int(d["saved_at"]))
+	d["from_backup"] = from_backup
+	return d

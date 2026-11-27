@@ -19,16 +19,10 @@ static func tier_of(kind: String) -> int:
 	return clampi(int(UnitData.UNITS[kind].get("tier", 1)), 1, 5)
 
 
-## True when class `kind` may be offered: row key "unlock" absent = open;
-## {"wave": N} = open once best_wave >= N; any other unlock type stays closed
-## until the meta save can grant it (DECISIONS R7).
+## True when class `kind` may be offered (the one reader is Unlocks.open():
+## waves ever reached and boss first clears; DECISIONS R7, M4).
 static func unlocked(s: RunState, kind: String) -> bool:
-	var u: Dictionary = UnitData.UNITS[kind].get("unlock", {})
-	if u.is_empty():
-		return true
-	if u.has("wave") and u.size() == 1:
-		return s.best_wave >= int(u["wave"])
-	return false
+	return Unlocks.open(s, kind)
 
 
 ## Bone price of one copy of `kind` in the current act.

@@ -78,6 +78,7 @@ Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 exit 1 unless identical). The battle view takes `--view-board=ID --view-wave=N
 --view-seed=N --view-speed=0..2`. Run layer: `--bot[=N]` (a bot descent of N
 fights, with `--seed` / `--repeat`) and `--run-check` (money-rule self-check).
+Meta layer: `--bot --descents=N` (multi-descent bot) and `--meta-check --meta-save`.
 Run at most 4
 Godot processes at once (4-core machine).
 
@@ -98,8 +99,11 @@ scripts/enemies/  formation_builder.gd, campaign.gd (Campaign), enemy_trait.gd +
 scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
 scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
                   run_bot.gd (--bot), run_check.gd (--run-check)
+scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, prestige.gd, offline.gd,
+                  unlocks.gd, meta_bot.gd (--bot --descents=N), meta_check.gd (--meta-check)
+scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/view/     battle_view.gd (the M1 screen), unit_sprite.gd, battle_vfx.gd (attack layer)
-scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data,
+scripts/data/     shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd   scripts/audio/ sfx.gd (autoload)
@@ -241,6 +245,47 @@ class_level_mult(l), necro_level_cost(level, act), act_of_wave(w), is_boss_wave(
 ```
 Evolution hooks into `Merge._on_star_up()`. Autotest: `--bot[=fights]` (RunBot),
 `--run-check` (RunCheck, the money rules and the campaign seams; in CI).
+
+## Meta layer API (milestone 3, logic only; DECISIONS M1-M7)
+
+Everything that survives a Reckoning is a `MetaState` (plain JSON-safe data);
+its effects reach a run ONLY through `MetaModifiers` (`s.meta`), which the run
+layer asks (`Descent.sim_board / enemy_board / begin / finish`,
+`RunState.army_cap / new_run`, `Unlocks`). A RunState without a MetaState is
+neutral (every M2 baseline is byte-identical). Numbers in `MetaData` /
+`OssuaryData`; wall clock only in `SaveGame`.
+
+```
+# Start of the app
+var d := SaveGame.load_save()          # {} = no save (or --autotest): meta = MetaState.new(), run = null
+meta = d["meta"]; run = d["run"]       # run.meta is already MetaModifiers.of(meta); null = between descents
+if run == null: run = RunState.new_run(seed, MetaModifiers.of(meta))
+var card := Offline.collect(run, int(d["away_s"]))   # pays the Bone; card {away_s, counted_s, capped, waves, bone, win_rate}
+                                       # show it when card["waves"] > 0; d["from_backup"] = the main file was bad
+# Saving: after each Descent.finish(), after an Ossuary / picker change, on quit / minimise
+SaveGame.save(meta, run) -> Error      # no-op (ERR_UNAVAILABLE) under --autotest without --meta-save
+# Reckon button
+Prestige.preview(run) -> {open, ash, next_wave, next_ash, adds, open_at}   # "Reckon now = ash; clearing wave next_wave adds adds"
+Prestige.reckon(run) -> RunState       # null if not open; pays Soul Ash, keeps meta; replace run with the result, then save
+# Ossuary screen
+OssuaryData.TREES / TREE_NAMES; Ossuary.rows(tree) -> Array[String] (built rows only)
+OssuaryData.ROWS[id] -> {name, desc, per_level, max_level, ...}; meta.level(id); Ossuary.cost(meta, id) (-1 = maxed)
+Ossuary.buy(meta, id) -> bool; Ossuary.refund_all(meta) -> int; Ossuary.spent(meta) -> int; meta.soul_ash
+# Pickers (between descents only: before new_run / right after a Reckoning)
+MetaData.DIFFICULTY_ORDER / DIFFICULTIES[id] {name, enemy_mult, ash_mult}; Ossuary.set_difficulty(meta, id) -> bool; meta.difficulty
+Ossuary.set_oath(meta, tier) -> bool (0..meta.level("profane_oath")); meta.oath
+# Flags the view reads
+run.meta.watch_8x() -> bool            # offer 8x watch speed
+run.meta.oath_tier(), run.meta.enemy_mult(), run.meta.ash_mult()
+# Lifetime (Codex / stats screens)
+meta.best_wave_ever, meta.reckonings, meta.soul_ash_total, meta.bosses_cleared, meta.kills {class: n}
+Offline.rate(meta) -> {s_per_wave, bone_per_wave, win_rate, samples}
+```
+Autotest: `--bot --descents=N` (MetaBot: Reckons, buys Ossuary rows, prints
+per-descent best wave / hours / Soul Ash / wall / curve; see docs/BALANCE.md)
+and `--meta-check --meta-save` (MetaCheck; in CI). An Ossuary row needing an
+unbuilt system is `"built": false`; a new effect is a row + one MetaModifiers
+reader called from the one place it applies.
 
 ## Status (milestone 2 logic, Nov 2026)
 

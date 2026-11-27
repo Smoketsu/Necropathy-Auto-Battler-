@@ -53,19 +53,38 @@ var losses: int = 0  # Fights lost (a Dawn timeout counts).
 var bone_earned: int = 0
 ## Bone spent (shop, rerolls, levels; sells are not netted out).
 var bone_spent: int = 0
+## The meta layer's modifiers (the one path for Ossuary / difficulty / Oath
+## effects). Not saved with the run: SaveGame re-attaches it on load. Neutral by default.
+var meta: MetaModifiers = MetaModifiers.new()
 
 
-## A fresh descent for run seed `seed`, with its first (free) shop roll.
-static func new_run(p_seed: int) -> RunState:
+## A fresh descent for run seed `seed` under meta modifiers `mm` (null =
+## neutral), with its first (free) shop roll. Head Start begins at its wave
+## with the Bone of the waves skipped (their bosses count as cleared), Chosen
+## Vanguard adds a 2-star unit, Fate's Thread free rerolls (DECISIONS M6).
+static func new_run(p_seed: int, mm: MetaModifiers = null) -> RunState:
 	var s := RunState.new()
 	s.run_seed = p_seed
+	if mm != null:
+		s.meta = mm
+	var sw := s.meta.start_wave()  # Head Start wave (1 = none).
+	for w in range(1, sw):
+		s.bone += Economy.bone_reward(w, Economy.is_boss_wave(w), s.meta.bone_mult())
+		if Economy.is_boss_wave(w):
+			s.bosses_cleared.append(w)
+	s.wave = sw
+	s.best_wave = sw - 1
+	if s.meta.vanguard():
+		var k := MetaData.VANGUARD_KIND
+		s.add_unit(k, 2, ShopData.MERGE_COPIES * Shop.price(s, k), 0)
+	s.free_rolls += s.meta.free_rolls()
 	Shop.roll(s)
 	return s
 
 
 ## Army Cap: units allowed on the board.
 func army_cap() -> int:
-	return necro_level + ShopData.CAP_BONUS
+	return necro_level + ShopData.CAP_BONUS + meta.army_cap_bonus()
 
 
 ## Act (1-based) of the next fight.

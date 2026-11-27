@@ -76,5 +76,16 @@ jobs:
             echo "::error::Errors in the run layer checks"; exit 1
           fi
 
+      - name: Meta layer (self-check, multi-descent bot twice in one process)
+        run: |
+          set -euo pipefail
+          timeout 120 "$GODOT" --headless -- --autotest --meta-check --meta-save 2>&1 | tee metacheck.log
+          timeout 400 "$GODOT" --headless -- --autotest --bot --seed=1 --descents=2 --repeat=2 2>&1 | tee metabot.log
+          grep -qF "META CHECK OK" metacheck.log
+          grep -qF "identical=yes" metabot.log
+          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" metacheck.log metabot.log; then
+            echo "::error::Errors in the meta layer checks"; exit 1
+          fi
+
       - name: Determinism check (100 runs)
         run: tools/determinism_check.sh

@@ -11,6 +11,7 @@
 ## out), spend what is left on the cheapest class level of the board, and
 ## push again once farming has paid for ShopData.BOT_PUSH_UPGRADES upgrades.
 ## `--seed=N` sets the run seed, `--repeat=R` replays and fails unless identical.
+## `--descents=N` plays N descents with Reckonings and the Ossuary instead (MetaBot).
 class_name RunBot
 extends RefCounted
 
@@ -28,7 +29,7 @@ static func run() -> int:
 	var first := 0  # Checksum of the first repeat.
 	var ok := true
 	for rep in maxi(1, int(opt["repeat"])):
-		var sum := play(run_seed, budget, rep == 0)
+		var sum := play(run_seed, budget, rep == 0) if not opt.has("descents") else MetaBot.play(run_seed, maxi(1, int(opt["descents"])), rep == 0)
 		if rep == 0:
 			first = sum
 		elif sum != first:

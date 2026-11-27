@@ -16,7 +16,9 @@
 ## kinships and bonds, Rites by class, and one line per miniboss / boss fought
 ## (phases reached, specials cast, result). Exit code 0 = ok.
 ## Run layer: `--bot[=N]` plays a descent with RunBot instead, `--run-check`
-## runs the money-rule self-check (RunCheck).
+## runs the money-rule self-check (RunCheck), `--bot --descents=N` the
+## multi-descent bot (MetaBot), `--meta-check` the meta layer's self-check
+## (MetaCheck; its file checks need `--meta-save`).
 class_name Autotest
 extends RefCounted
 
@@ -28,6 +30,8 @@ static func run() -> int:
 			return RunBot.run()
 		if a == "--run-check":
 			return RunCheck.run()
+		if a == "--meta-check":
+			return MetaCheck.run()
 	var opt := {"seed": "1", "waves": "10", "wave-from": "1", "board": "default", "act": "", "repeat": "1"}  # Flag -> value text.
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--") and a.contains("="):
