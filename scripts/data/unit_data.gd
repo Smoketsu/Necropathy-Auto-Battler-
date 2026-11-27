@@ -317,4 +317,31 @@ const UNITS: Dictionary = {
 		"rite_args": {"radius_tiles": 1.4, "telegraph_s": 0.5, "damage_mult": 2.0, "stun_s": 1.2},  # TUNING (not in GDD) Necropathy smash_radius / smash_stun_duration
 		"sound": "enemy_hit",
 	},
+	# Necropathy Draugr Thane (Act VI finale class): an undead jarl that holds the front; its frost-axe chills.
+	"draugr_thane": {
+		"name": "Draugr Thane", "sprite": "summons/draugr_thane", "role": "frontline", "kinship": "champions", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "odin"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Necropathy UnlockData: Odin and Fenrir)
+		"hp": 300.0,  # TUNING (not in GDD) tier 4 heavy (Necropathy 230 vs the Bound Oni's 240 -> ours 320)
+		"damage": 22.0,  # TUNING (not in GDD) (Necropathy 16, the Abomination's)
+		"interval": 1.5,  # TUNING (not in GDD) Necropathy attack_interval 1.5 s
+		"range": 1.1, "speed": 62.0, "radius": 14.0, "mass": 7.0, "armour": 0.25,  # TUNING (not in GDD) Necropathy move_speed 62, radius 14, block_mass 7
+		"attack": "melee",
+		"hit_status": ["chill", 1.6, 0.5],  # TUNING (not in GDD) Necropathy axe_slow 0.3 for 1.6 s on every blow
+		"rite": "frost_cleave",
+		"rite_args": {"r_tiles": 1.8, "half_deg": 60.0, "telegraph_s": 0.45, "damage_mult": 1.8, "chill_s": 2.2, "freeze_s": 0.0},  # TUNING (not in GDD) Necropathy cleave_radius 50 px, cleave_windup 0.45, cleave_slow_duration 2.2
+		"sound": "enemy_hit",
+	},
+	# Necropathy Ushabti Sentinel (Act VII finale class): a stone servant that holds the line and rises from its rubble.
+	"ushabti_sentinel": {
+		"name": "Ushabti Sentinel", "sprite": "summons/ushabti_sentinel", "role": "frontline", "kinship": "constructs", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "osiris"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Necropathy UnlockData: Osiris and Ammit)
+		"hp": 240.0,  # TUNING (not in GDD) tier 4 blocker with a second life (Necropathy 110, the Warrior's 60 x1.8)
+		"damage": 18.0,  # TUNING (not in GDD) a stone fist (Necropathy 12)
+		"interval": 1.3,  # TUNING (not in GDD) Necropathy attack_interval 1.3 s
+		"range": 1.0, "speed": 60.0, "radius": 11.0, "mass": 5.0, "armour": 0.3,  # TUNING (not in GDD) Necropathy move_speed 70, radius 11, block_mass 5; stone
+		"attack": "melee",
+		"rite": "stone_reform",
+		"rite_args": {"reassemble_hp": 0.5, "r_tiles": 1.6, "damage_mult": 1.5, "stun_s": 0.5},  # GDD §3.1 "reassembles once" at half health (Necropathy reassemble_hp 0.5); shockwave TUNING (Necropathy reform_radius 50 px)
+		"sound": "enemy_hit",
+	},
 }

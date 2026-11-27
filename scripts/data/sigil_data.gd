@@ -48,12 +48,25 @@ const SIGILS: Dictionary = {
 		"stats": {"damage": 0.15}},  # TUNING (not in GDD) Necropathy: more damage to structures and elites
 	"dark_benediction": {"name": "Dark Benediction", "icon": "dark_benediction", "desc": "+20% HP", "global": false,
 		"stats": {"hp": 0.2}},  # TUNING (not in GDD)
+	# Evolution sigils of the act-unlocked classes (Necropathy paired passives).
+	"slow_match": {"name": "Slow Match", "icon": "slow_match", "desc": "+15% Rite charge, +5% damage", "global": false,
+		"stats": {"rite": 0.15, "damage": 0.05}},  # TUNING (not in GDD) Necropathy: the kegs' fuses
+	"thirst_eternal": {"name": "Thirst Eternal", "icon": "thirst_eternal", "desc": "+10% HP, +10% damage", "global": false,
+		"stats": {"hp": 0.1, "damage": 0.1}},  # TUNING (not in GDD) Necropathy: blood drinkers drink deeper
+	"grave_masonry": {"name": "Grave Masonry", "icon": "grave_masonry", "desc": "+6% armour, +10% HP", "global": false,
+		"stats": {"armour": 0.06, "hp": 0.1}},  # TUNING (not in GDD) Necropathy: bone built into walls
+	"fallen_grace": {"name": "Fallen Grace", "icon": "fallen_grace", "desc": "+8% crit chance, +10% move speed", "global": false,
+		"stats": {"crit": 0.08, "speed": 0.1}},  # TUNING (not in GDD) Necropathy: the fallen's dives
+	"cold_iron": {"name": "Cold Iron", "icon": "grave_frost", "desc": "+5% armour, +10% damage", "global": false,
+		"stats": {"armour": 0.05, "damage": 0.1}},  # TUNING (not in GDD) Necropathy has no Cold Iron icon: Grave Frost's frost rune stands in
+	"answering_words": {"name": "Answering Words", "icon": "answering_words", "desc": "+15% HP, +10% Rite charge", "global": false,
+		"stats": {"hp": 0.15, "rite": 0.1}},  # TUNING (not in GDD) Necropathy: the shabti answers its call
 }
 
 ## Sigil ids in a fixed order (deterministic picks, the UI's inventory order).
 const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command", "soul_recycling", "unholy_resilience",
 	"bound_souls", "unholy_precision", "forbidden_knowledge", "bone_plating", "blood_scent", "mournsong", "siegecraft",
-	"dark_benediction"]  # TUNING (not in GDD)
+	"dark_benediction", "slow_match", "thirst_eternal", "grave_masonry", "fallen_grace", "cold_iron", "answering_words"]  # TUNING (not in GDD)
 
 ## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
 const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2

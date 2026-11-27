@@ -62,6 +62,32 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.5, "damage": 1.3, "heal": 1.4},  # TUNING (not in GDD)
 		"set": {"ward": 20.0},  # TUNING (not in GDD) heals AND wards (the Warder's 14 x 1.4)
 		"rite_args": {"heal": 18.0, "radius_tiles": 5.0}},  # TUNING (not in GDD)
+	# Part I act-unlocked classes (Necropathy summon_evolution_data.gd pairings).
+	"magazine_lord": {"from": "powder_wraith", "name": "Magazine Lord", "sprite": "summons/magazine_lord", "sigil": "slow_match",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy magazine_lord mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 12.0},  # Necropathy radius 12
+		"rite_args": {"r_tiles": 2.0, "damage_mult": 4.2}},  # TUNING (not in GDD) Necropathy keg_radius x1.25, two kegs a march
+	"nosferatu": {"from": "blood_spawn", "name": "Nosferatu", "sprite": "summons/nosferatu", "sigil": "thirst_eternal",
+		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy nosferatu mult
+		"set": {"radius": 11.0},  # Necropathy radius 11
+		"rite_args": {"damage_mult": 3.0, "drink": 0.9}},  # TUNING (not in GDD) Necropathy: they drink deep
+	"ossuary_titan": {"from": "bone_golem", "name": "Ossuary Titan", "sprite": "summons/ossuary_titan", "sigil": "grave_masonry",
+		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy ossuary_titan mult
+		"set": {"radius": 19.0, "mass": 10.0},  # Necropathy radius 19, block_mass 12
+		"rite_args": {"r_tiles": 2.75, "damage_mult": 1.8, "barrier_frac": 0.35}},  # TUNING (not in GDD) Necropathy slam_radius x1.25, a bone barrier
+	"ruin_seraph": {"from": "fallen_seraph", "name": "Seraph of Ruin", "sprite": "summons/ruin_seraph", "sigil": "fallen_grace",
+		"mult": {"hp": 1.3, "damage": 1.2},  # Necropathy ruin_seraph mult
+		"set": {"radius": 11.0},  # Necropathy radius 11
+		"rite_args": {"r_tiles": 2.6, "damage_mult": 3.0}},  # TUNING (not in GDD) Necropathy: a second, wider ring of feathers (ring_growth 0.4)
+	# Part II act-unlocked classes (Acts VI-VII).
+	"barrow_king": {"from": "draugr_thane", "name": "Barrow King", "sprite": "summons/barrow_king", "sigil": "cold_iron",
+		"mult": {"hp": 1.4, "damage": 1.3},  # Necropathy barrow_king mult
+		"set": {"radius": 16.0, "mass": 10.0},  # Necropathy radius 16, block_mass 10
+		"rite_args": {"r_tiles": 2.35, "freeze_s": 1.0}},  # Necropathy cleave_radius x1.3, cleave_freeze_duration 1.0
+	"eternal_guard": {"from": "ushabti_sentinel", "name": "Eternal Guard", "sprite": "summons/eternal_guard", "sigil": "answering_words",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy eternal_guard mult
+		"set": {"radius": 13.0},  # Necropathy radius 13
+		"rite_args": {"reassemble_hp": 0.75, "r_tiles": 2.1, "damage_mult": 2.1}},  # Necropathy reassemble_hp 0.75, reform_radius x1.3, reform_damage x1.4
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").
