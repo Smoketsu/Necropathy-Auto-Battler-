@@ -8,8 +8,10 @@
 ## id, so the same board, enemies and seed always give the same result.
 ##
 ## Tick order: think (targets) -> steer (movement) -> separation passes
-## (body-blocking) -> act (Rites, heals, wards, attacks) -> shots fly and
-## land -> win / loss check (a side wiped out; Dawn at DAWN_TICKS = loss).
+## (body-blocking) -> act (Rites, heals, wards, attacks) -> enemy traits and
+## boss kits (EnemyTrait.step) -> delayed effects due (later()) -> bleeds ->
+## synergy regen -> shots fly and land -> spawned units join -> win / loss
+## check (a side wiped out; Dawn at DAWN_TICKS = loss).
 class_name BattleSim
 extends RefCounted
 
@@ -36,17 +38,33 @@ var record_events: bool = false
 ## with "type": "melee" {src, dst} | "shot" {src, dst} | "hit" {src, dst,
 ## amount, crit, area} | "impact" {src, pos, splash} | "heal" {src, dst,
 ## amount} | "ward" {src, dst, amount} | "status" {src, dst, status} |
-## "rite" {src, rite} | "death" {src, dst}. Unit fields are BattleUnit ids.
+## "rite" {src, rite} | "death" {src, dst} | "telegraph" {src, shape "circle" |
+## "line" | "cone", pos, to?, r (radius / half width px), half? (cone rad), ticks}
+## | "lob" {src, from, to, ticks, sprite} | "dash" {src, from, to} | "fx" {src,
+## id (effect strip), pos, size px} | "phase" {src, phase} | "spawn" {dst} |
+## "reassemble" {dst}. Unit fields are BattleUnit ids.
 var events: Array[Dictionary] = []
 ## Spatial index of the living units, rebuilt every tick.
 var grid: SpatialHash = SpatialHash.new(CombatData.HASH_CELL_PX)
+## The undead board's synergies (Synergies.evaluate() result: kinships, bonds, counts).
+var syn: Dictionary = {}
+## Active Bond rows by id (Synergies.setup(); read by Synergies' hooks and Rites).
+var bonds: Dictionary = {}
+## Active Bond per-hit mark bonuses: Array of {cls, vs, mult} (Synergies.hit_mult()).
+var syn_hits: Array = []
+## Delayed effects (telegraphed blows, landing boulders): Array of [due tick, Callable],
+## in scheduling order; run by step() after the units act (later()).
+var _later: Array = []
+## Units waiting to join the fight (spawn()): Array of [side, kind, pos, mult]; added at the end of the tick.
+var _spawns: Array = []
 ## Reused query buffer.
 var _buf: Array = []
 
 
 ## Builds the fight: `board` (undead) and `enemy_board` are Arrays of board
-## entries {kind, cell, mult?} (BoardData.TEST_BOARDS format; enemy kinds from
-## EnemyData.KINDS); seeded with run_seed ^ wave.
+## entries {kind, cell, mult?, stars?} (BoardData.TEST_BOARDS format; enemy kinds
+## from EnemyData.KINDS); seeded with run_seed ^ wave. The undead board's
+## synergies are applied once here (Synergies.setup()).
 func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int) -> void:
 	wave = p_wave
 	rng.seed = run_seed ^ p_wave
@@ -54,6 +72,7 @@ func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int) -> void
 		_add_unit(BattleUnit.UNDEAD, e, UnitData.UNITS[e["kind"]])
 	for e: Dictionary in enemy_board:
 		_add_unit(BattleUnit.ENEMY, e, EnemyData.KINDS[e["kind"]])
+	Synergies.setup(self, board)
 
 
 ## Arena position (px) of cell `cell` (Vector2i(col, row), row 0 = front) on side `side`'s grid.
@@ -63,8 +82,9 @@ static func cell_pos(side: int, cell: Vector2i) -> Vector2:
 	return BoardData.ARENA_CENTRE + Vector2(-front if side == BattleUnit.UNDEAD else front, y)
 
 
-## Creates a unit of `side` from board entry `e` and data row `row`.
-func _add_unit(side: int, e: Dictionary, row: Dictionary) -> void:
+## Creates a unit of `side` from board entry `e` and data row `row` (at `at`
+## arena px instead of its cell when given). Returns it.
+func _add_unit(side: int, e: Dictionary, row: Dictionary, at: Variant = null) -> BattleUnit:
 	var u := BattleUnit.new()
 	var m := float(e.get("mult", 1.0))  # HP and damage multiplier.
 	u.id = units.size()
@@ -85,12 +105,59 @@ func _add_unit(side: int, e: Dictionary, row: Dictionary) -> void:
 	u.radius = float(row["radius"])
 	u.mass = float(row.get("mass", 1.0))
 	u.armour = float(row.get("armour", 0.0))
-	u.pos = cell_pos(side, u.cell)
+	u.stars = int(e.get("stars", 1))
+	u.pos = cell_pos(side, u.cell) if at == null else at
 	u.prev_pos = u.pos
 	u.facing = 1 if side == BattleUnit.UNDEAD else -1
 	var iv := roundi(u.interval * float(CombatData.TICK_RATE))  # Interval (ticks).
 	u.cooldown = rng.randi_range(0, iv / 2)  # Staggered first blows.
 	units.append(u)
+	u.kit = EnemyTrait.for_row(row)
+	if u.kit != null:
+		u.kit_args = row.get("kit_args", row.get("trait_args", {}))
+		u.kit.setup(self, u)
+	return u
+
+
+## Runs `fn` (a Callable taking no arguments) `seconds` from now, after the
+## units act on that tick (telegraphed blows, landing boulders). Same-tick
+## effects run in the order they were scheduled.
+func later(seconds: float, fn: Callable) -> void:
+	_later.append([tick + maxi(1, roundi(seconds * float(CombatData.TICK_RATE))), fn])
+
+
+## Adds a unit of `kind` (EnemyData.KINDS for ENEMY, UnitData.UNITS for UNDEAD) of
+## side `side` at arena px `pos` with HP / damage multiplier `mult`, at the end of
+## this tick (so no loop over `units` changes under it). Emits "spawn".
+func spawn(side: int, kind: String, pos: Vector2, mult: float) -> void:
+	_spawns.append([side, kind, pos, mult])
+
+
+## Runs the delayed effects due by now (see later()).
+func _run_later() -> void:
+	if _later.is_empty():
+		return
+	var due: Array = []  # Callables due, in order.
+	var keep: Array = []  # Not due yet.
+	for item: Array in _later:
+		if int(item[0]) <= tick:
+			due.append(item[1])
+		else:
+			keep.append(item)
+	_later = keep
+	for fn: Callable in due:
+		fn.call()
+
+
+## Adds the units queued by spawn().
+func _flush_spawns() -> void:
+	for s: Array in _spawns:
+		var side := int(s[0])  # Its side.
+		var row: Dictionary = EnemyData.KINDS[s[1]] if side == BattleUnit.ENEMY else UnitData.UNITS[s[1]]
+		var u := _add_unit(side, {"kind": s[1], "cell": Vector2i(-1, -1), "mult": s[3]}, row, (s[2] as Vector2).clamp(BoardData.ARENA_RECT.position, BoardData.ARENA_RECT.end))
+		if record_events:
+			emit({"type": "spawn", "src": -1, "dst": u.id})
+	_spawns.clear()
 
 
 ## Steps until the fight is over (headless).
@@ -125,7 +192,14 @@ func step() -> void:
 	for u: BattleUnit in units:
 		if u.alive:
 			UnitAI.act(self, u)
+	for u: BattleUnit in units:
+		if u.alive and u.kit != null:
+			u.kit.step(self, u)
+	_run_later()
+	CombatResolver.step_dots(self)
+	Synergies.step(self)
 	_step_shots()
+	_flush_spawns()
 	_check_end()
 
 
@@ -227,6 +301,21 @@ func _check_end() -> void:
 		done = true
 		timed_out = true
 		winner = BattleUnit.ENEMY
+	if done:
+		release()
+
+
+## Breaks the reference cycles a finished fight would keep alive (RefCounted
+## has no cycle collector): units targeting each other, bleeds naming their
+## source, and delayed effects whose closures hold the sim and its units.
+## Called by the sim itself when the fight ends; call it on a sim dropped
+## before its end (the battle view does on exit).
+func release() -> void:
+	for u: BattleUnit in units:
+		u.target = null
+		u.dots.clear()
+	_later.clear()
+	_spawns.clear()
 
 
 ## Living units NOT of side `side` within `r` px of `p` (by id order).

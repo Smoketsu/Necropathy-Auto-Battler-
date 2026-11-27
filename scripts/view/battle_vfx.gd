@@ -10,7 +10,7 @@ class_name BattleVfx
 extends Node2D
 
 ## Effect kinds.
-enum Kind { ANIM, SLASH, RING, THREAD }
+enum Kind { ANIM, SLASH, RING, THREAD, TELE, LOB, STREAK }
 
 ## One live effect.
 class Fx:
@@ -40,6 +40,10 @@ class Fx:
 	var flip: bool = false
 	## True: drawn on the additive glow layer.
 	var glow: bool = false
+	## TELE: "circle" | "line" | "cone"; LOB: the flat sprite key flown.
+	var shape: String = ""
+	## TELE cone: half-angle (rad).
+	var half: float = 0.0
 
 ## View time now (s; set by the battle view every frame).
 var time: float = 0.0
@@ -122,10 +126,12 @@ func impact(pos: Vector2, r: float, side: int, big: bool) -> void:
 	ring.size0 = r * BattleVfxData.RING_FROM
 
 
-## `src` healed `dst`: a soul-thread and a sparkle.
+## `src` healed `dst`: a soul-thread and a sparkle (only the sparkle when no
+## unit healed it: regeneration, Flesh).
 func heal(src: UnitSprite, dst: UnitSprite) -> void:
-	var f := add(Kind.THREAD, src.position + Vector2(0, -14), BattleVfxData.THREAD_W, BattleVfxData.THREAD_TIME, BattleVfxData.THREAD_TINT)
-	f.to = dst.position + Vector2(0, -8)
+	if src != null:
+		var f := add(Kind.THREAD, src.position + Vector2(0, -14), BattleVfxData.THREAD_W, BattleVfxData.THREAD_TIME, BattleVfxData.THREAD_TINT)
+		f.to = dst.position + Vector2(0, -8)
 	add(Kind.ANIM, dst.position + Vector2(0, -8), BattleVfxData.HEAL_SPARKLE_D, 0.4, BattleVfxData.THREAD_TINT, "volley_hit", 0.12)
 
 
@@ -152,6 +158,36 @@ func rite(u: UnitSprite) -> void:
 func death(u: UnitSprite) -> void:
 	add(Kind.ANIM, u.position + Vector2(0, -8), BattleVfxData.DEATH_D, BattleVfxData.DEATH_TIME, Color.WHITE,
 			"undead_death" if u.unit.side == BattleUnit.UNDEAD else "enemy_death")
+
+
+## A telegraph (BattleSim "telegraph" event `ev`): the warning shape at its REAL
+## size, filling up over its wind-up (`friendly`: an undead Rite's, violet).
+func telegraph(ev: Dictionary, friendly: bool) -> void:
+	var f := add(Kind.TELE, ev["pos"], float(ev["r"]), float(ev["ticks"]) * CombatData.DT,
+			BattleVfxData.TELE_FRIEND if friendly else BattleVfxData.TELE_ENEMY)
+	f.shape = String(ev["shape"])
+	f.to = ev.get("to", f.pos)
+	f.half = float(ev.get("half", 0.0))
+
+
+## A boulder lobbed from `from` to `to`, landing after `dur` s (sprite `sprite`).
+func lob(from: Vector2, to: Vector2, dur: float, sprite: String) -> void:
+	var f := add(Kind.LOB, from, 0.0, dur, Color.WHITE)
+	f.to = to
+	f.shape = sprite
+
+
+## A dash / swoop / charge from `from` to `to` by side `side`: a fading streak.
+func dash(from: Vector2, to: Vector2, side: int) -> void:
+	var f := add(Kind.STREAK, from + Vector2(0, -10), BattleVfxData.DASH_W, BattleVfxData.DASH_TIME, shot_tint(side))
+	f.to = to + Vector2(0, -10)
+	f.glow = true
+
+
+## Named effect strip `id` (effects/<id>) at `pos`, `size` px across, rotated `angle` rad.
+func fx(id: String, pos: Vector2, size: float, angle: float) -> void:
+	var f := add(Kind.ANIM, pos, size, BattleVfxData.FX_TIME, Color.WHITE, id)
+	f.ang = angle
 
 
 ## Shot / impact colour of side `side`.
@@ -185,13 +221,63 @@ func _draw_list(ci: CanvasItem, glow: bool) -> void:
 			continue
 		match f.kind:
 			Kind.ANIM:
-				SpriteBank.draw_anim(ci, f.id, f.pos, f.size, p, 1.0, f.tint)
+				if f.ang != 0.0:
+					ci.draw_set_transform(f.pos, f.ang, Vector2.ONE)
+					SpriteBank.draw_anim(ci, f.id, Vector2.ZERO, f.size, p, 1.0, f.tint)
+					ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				else:
+					SpriteBank.draw_anim(ci, f.id, f.pos, f.size, p, 1.0, f.tint)
+			Kind.TELE:
+				_draw_tele(ci, f, p, ring)
+			Kind.LOB:
+				var at := f.pos.lerp(f.to, p) + Vector2(0, -4.0 * BattleVfxData.LOB_ARC * p * (1.0 - p))  # On its arc.
+				var nx := f.pos.lerp(f.to, minf(p + 0.05, 1.0)) + Vector2(0, -4.0 * BattleVfxData.LOB_ARC * (p + 0.05) * (0.95 - p))  # A little later.
+				if not SpriteBank.draw_flat(ci, f.shape, at, (nx - at).angle(), Color.WHITE, 1.3):
+					SpriteBank.draw_disc(ci, at, 6.0, BattleVfxData.SHOT_UNDEAD)
+			Kind.STREAK:
+				var streak := SpriteBank.texture("td/vfx_streak")  # Trail mask.
+				if streak != null:
+					var d := f.to - f.pos  # Streak vector.
+					ci.draw_set_transform(f.to, d.angle(), Vector2.ONE)
+					ci.draw_texture_rect(streak, Rect2(-d.length(), -f.size * 0.5, d.length(), f.size), false, Color(f.tint, f.tint.a * (1.0 - p)))
+					ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			Kind.RING:
 				if ring != null:
 					var r := lerpf(f.size0, f.size, 1.0 - (1.0 - p) * (1.0 - p))  # Eased radius (px).
 					ci.draw_texture_rect(ring, Rect2(f.pos - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(f.tint, f.tint.a * (1.0 - p)))
 			Kind.THREAD:
 				_draw_thread(ci, f, p)
+
+
+## A telegraph at `p` (0..1 through its wind-up): the outline at full size from the
+## start, the fill growing in, and (circle) a ring closing in to show the timing.
+func _draw_tele(ci: CanvasItem, f: Fx, p: float, ring: Texture2D) -> void:
+	var fill := Color(f.tint, BattleVfxData.TELE_FILL_A * p)  # Growing fill.
+	var edge := Color(f.tint, f.tint.a * (0.6 + 0.4 * p))  # Outline.
+	match f.shape:
+		"circle":
+			ci.draw_texture_rect(_soft(), Rect2(f.pos - Vector2(f.size, f.size), Vector2(f.size, f.size) * 2.0), false, fill)
+			if ring != null:
+				ci.draw_texture_rect(ring, Rect2(f.pos - Vector2(f.size, f.size), Vector2(f.size, f.size) * 2.0), false, edge)
+				var r := f.size * (1.0 - p)  # The closing ring (px).
+				ci.draw_texture_rect(ring, Rect2(f.pos - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(f.tint, 0.5))
+		"line":
+			var d := f.to - f.pos  # Line vector.
+			ci.draw_set_transform(f.pos, d.angle(), Vector2.ONE)
+			ci.draw_rect(Rect2(0.0, -f.size, d.length(), f.size * 2.0), Color(f.tint, BattleVfxData.TELE_FILL_A * 0.4))
+			ci.draw_rect(Rect2(0.0, -f.size, d.length() * p, f.size * 2.0), fill)
+			ci.draw_rect(Rect2(0.0, -f.size, d.length(), f.size * 2.0), edge, false, 1.0)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"cone":
+			var base := (f.to - f.pos).angle()  # Centre direction.
+			var n := BattleVfxData.TELE_CONE_RAYS  # Rays.
+			var w := f.size * f.half * 2.0 / float(n)  # Ray width (px): the arc shared out.
+			for i in n:
+				var a := base - f.half + f.half * 2.0 * (float(i) + 0.5) / float(n)  # This ray's angle.
+				ci.draw_set_transform(f.pos, a, Vector2.ONE)
+				ci.draw_rect(Rect2(0.0, -w * 0.5, f.size, w), Color(f.tint, BattleVfxData.TELE_FILL_A * (0.25 + 0.5 * p) / float(n) * 3.0))
+				ci.draw_rect(Rect2(f.size - 3.0, -w * 0.5, 3.0, w), edge)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The soft glow disc texture (radial gradient, made once).

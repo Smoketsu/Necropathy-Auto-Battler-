@@ -34,12 +34,21 @@ var _flashing: bool = false
 var _bars: Vector3 = Vector3(-1, -1, -1)
 ## Sprite key (row "sprite").
 var _key: String = ""
+## Boss pose drawn last (BossPoseData; 0 = walk / still).
+var _pose: int = 0
+## Status tint drawn last (BattleVfxData.STATUS_TINT; white = none).
+var _tint: Color = Color.WHITE
+## Status icon drawn last (index into td/vfx_status.png, -1 = none).
+var _icon: int = -1
+## True for a boss / miniboss (wider bars, poses).
+var _big: bool = false
 
 
 ## Binds the sprite to unit `u`.
 func setup(u: BattleUnit) -> void:
 	unit = u
 	_key = String(u.row.get("sprite", ""))
+	_big = String(u.row.get("rank", "")) in ["boss", "miniboss"]
 	body = UnitLayer.new()
 	body.draw_fn = _draw_body
 	add_child(body)
@@ -73,8 +82,9 @@ func die(t: float) -> void:
 
 
 ## Updates position, facing, walk frame, offsets and bars for view s `t`;
-## `alpha` 0..1 is the fraction of the current sim tick elapsed.
-func sync(alpha: float, t: float) -> void:
+## `alpha` 0..1 is the fraction of the current sim tick elapsed; `tick` the
+## sim's tick (status tints and boss poses are read against it).
+func sync(alpha: float, t: float, tick: int) -> void:
 	if died_at > -INF:
 		var f := (t - died_at) / BattleVfxData.DEATH_FADE  # 0..1 through the fade.
 		modulate.a = clampf(1.0 - f, 0.0, 1.0)
@@ -99,10 +109,23 @@ func sync(alpha: float, t: float) -> void:
 		off += nudge_dir * BattleVfxData.NUDGE_PX * sin(nf * PI)
 	body.position = off.round()
 	var fl := t < flash_until  # Flashing now.
-	if frame != body.walk_frame or fl != _flashing:
+	var pz := unit.pose if tick < unit.pose_until else 0  # Boss pose now.
+	var tint := Color.WHITE  # Body tint of the first active status in STATUS_ORDER.
+	var icon := -1  # Its icon.
+	for id: String in BattleVfxData.STATUS_ORDER:
+		if unit.statuses.has(id) and int(unit.statuses[id][0]) > tick:
+			tint = BattleVfxData.STATUS_TINT[id]
+			icon = int(BattleVfxData.STATUS_ICON.get(id, -1))
+			break
+	if frame != body.walk_frame or fl != _flashing or pz != _pose or tint != _tint:
 		body.walk_frame = frame
 		_flashing = fl
+		_pose = pz
+		_tint = tint
 		body.queue_redraw()
+	if icon != _icon:
+		_icon = icon
+		over.queue_redraw()
 	var bars := Vector3(unit.hp, unit.barrier, unit.rite)  # Bar values now.
 	if bars != _bars:
 		_bars = bars
@@ -116,7 +139,10 @@ static func _lunge_curve(f: float) -> float:
 
 
 func _draw_body(ci: CanvasItem) -> void:
-	if not SpriteBank.draw(ci, _key, Vector2.ZERO, _flashing):
+	if _pose > 0 and _big:
+		if SpriteBank.draw_pose(ci, _key, _pose, Vector2.ZERO, _flashing, _tint):
+			return
+	if not SpriteBank.draw(ci, _key, Vector2.ZERO, _flashing, _tint):
 		SpriteBank.draw_disc(ci, Vector2.ZERO, unit.radius, BattleVfxData.BAR_UNDEAD if unit.side == BattleUnit.UNDEAD else BattleVfxData.BAR_ENEMY)
 
 
@@ -125,7 +151,7 @@ func _draw_bars(ci: CanvasItem) -> void:
 		return
 	var h := SpriteBank.drawn_height(_key)  # Sprite height (px).
 	var top := h * (SpriteData.CENTER_OFFSET - 0.5) - BattleVfxData.BAR_GAP - BattleVfxData.BAR_H  # Bar y (px).
-	var w := BattleVfxData.BAR_W  # Bar width (px).
+	var w := BattleVfxData.BAR_W * (BattleVfxData.BOSS_BAR_MULT if _big else 1.0)  # Bar width (px).
 	var bh := BattleVfxData.BAR_H  # Bar height (px).
 	var x := -w * 0.5  # Bar left (px).
 	ci.draw_rect(Rect2(x - 1, top - 1, w + 2, bh + 2), BattleVfxData.BAR_BACK)
@@ -134,3 +160,8 @@ func _draw_bars(ci: CanvasItem) -> void:
 		ci.draw_rect(Rect2(x, top - 2, w * minf(unit.barrier / unit.max_hp, 1.0), 2), BattleVfxData.BAR_BARRIER)
 	if String(unit.row.get("rite", "")) != "":
 		ci.draw_rect(Rect2(x, top + bh + 1, w * unit.rite / CombatData.RITE_MAX, 1), BattleVfxData.BAR_RITE)
+	var tex := SpriteBank.texture("td/vfx_status")  # Status icon strip.
+	if _icon >= 0 and tex != null:
+		var px := float(BattleVfxData.STATUS_ICON_PX)  # Icon size (texels).
+		var s := px * BattleVfxData.STATUS_ICON_SCALE  # Drawn size (px).
+		ci.draw_texture_rect_region(tex, Rect2(-s * 0.5, top - s - 3.0, s, s), Rect2(px * float(_icon), 0.0, px, px))

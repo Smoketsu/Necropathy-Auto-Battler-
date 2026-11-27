@@ -4,7 +4,7 @@
 ## fixed tick rate x the watch speed. A finished wave waits
 ## CombatData.MARCH_ON_PAUSE_S, then the next starts by itself (March On):
 ## a win advances the wave, a loss drops back one (GDD §2.2). Fixed test
-## board and the Covenant's formations; the real main screen (shop, bench,
+## board and the campaign's formations (CampaignData stages, bosses with telegraphs); the real main screen (shop, bench,
 ## rails) is M2. The view only reads the sim (positions interpolated between
 ## ticks, events turned into effects); it never writes sim state or uses the
 ## sim's RNG.
@@ -13,8 +13,8 @@ extends Node2D
 
 ## Test board shown (BoardData.TEST_BOARDS id).
 var board_id: String = "default"
-## Enemy act (EnemyData.ACTS id).
-var act: String = "covenant"
+## Enemy act (CampaignData.ACTS id; "" = the campaign's own order).
+var act: String = ""
 ## Run seed (wave w is seeded run_seed ^ w).
 var run_seed: int = 1
 ## Current wave (>= 1).
@@ -48,6 +48,16 @@ var _speed_btn: Button = null
 
 
 func _ready() -> void:
+	# Prototype flags (after `--`): --view-board=ID (BoardData.TEST_BOARDS), --view-wave=N, --view-seed=N, --view-speed=0..2.
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--view-board=") and BoardData.TEST_BOARDS.has(a.get_slice("=", 1)):
+			board_id = a.get_slice("=", 1)
+		elif a.begins_with("--view-wave="):
+			wave = maxi(1, int(a.get_slice("=", 1)))
+		elif a.begins_with("--view-seed="):
+			run_seed = int(a.get_slice("=", 1))
+		elif a.begins_with("--view-speed="):
+			speed_index = clampi(int(a.get_slice("=", 1)), 0, BattleVfxData.WATCH_SPEEDS.size() - 1)
 	var z := BattleVfxData.WORLD_ZOOM  # Screen px per arena px.
 	_world = Node2D.new()
 	_world.scale = Vector2(z, z)
@@ -107,6 +117,12 @@ func _update_speed_label() -> void:
 	_speed_btn.text = "%dx" % int(BattleVfxData.WATCH_SPEEDS[speed_index])
 
 
+## Leaving mid-fight: break the unfinished sim's reference cycles (BattleSim.release()).
+func _exit_tree() -> void:
+	if sim != null:
+		sim.release()
+
+
 ## Builds the fight for `wave` and its sprites.
 func _start_wave() -> void:
 	for s: UnitSprite in _sprites:
@@ -115,15 +131,14 @@ func _start_wave() -> void:
 	_vfx.clear()
 	sim = BattleSim.new(BoardData.TEST_BOARDS[board_id], FormationBuilder.build(act, wave, run_seed), run_seed, wave)
 	sim.record_events = true
-	for u: BattleUnit in sim.units:
-		var s := UnitSprite.new()
-		s.setup(u)
-		_units.add_child(s)
-		_sprites.append(s)
+	_add_sprites()
 	_acc = 0.0
 	_pause_left = -1.0
-	_wave_label.text = "Act I  Wave %d" % wave
-	_status.text = "Fight"
+	_wave_label.text = "Wave %d" % wave
+	_status.text = Campaign.label(wave, act)
+	for u: BattleUnit in sim.units:
+		if u.kit is BossKit:
+			_status.text += "  ·  " + String(u.row["name"])
 
 
 func _process(delta: float) -> void:
@@ -140,6 +155,7 @@ func _process(delta: float) -> void:
 		var steps := 0  # Ticks this frame.
 		while _acc >= CombatData.DT and steps < BattleVfxData.MAX_STEPS_PER_FRAME and not sim.done:
 			sim.step()
+			_add_sprites()
 			_play_events()
 			_acc -= CombatData.DT
 			steps += 1
@@ -150,8 +166,18 @@ func _process(delta: float) -> void:
 			_status.text = "Victory" if sim.winner == BattleUnit.UNDEAD else ("Dawn breaks" if sim.timed_out else "Defeat")
 	var alpha := 1.0 if sim.done else clampf(_acc / CombatData.DT, 0.0, 1.0)  # Fraction of the tick elapsed.
 	for s: UnitSprite in _sprites:
-		s.sync(alpha, _time)
+		s.sync(alpha, _time, sim.tick)
 	_shots.queue_redraw()
+
+
+## Adds a UnitSprite for every sim unit that has none yet (the wave's units, then
+## anyone spawned mid-fight: Vael's squad, Seraphine's attendants).
+func _add_sprites() -> void:
+	for i in range(_sprites.size(), sim.units.size()):
+		var s := UnitSprite.new()
+		s.setup(sim.units[i])
+		_units.add_child(s)
+		_sprites.append(s)
 
 
 ## Turns the last tick's sim events into effects and sounds.
@@ -172,19 +198,40 @@ func _play_events() -> void:
 					_vfx.hit(dst, bool(ev["crit"]))
 			"impact":
 				_vfx.impact(ev["pos"], float(ev["splash"]), src.unit.side, bool(ev.get("rite", false)))
+			"telegraph":
+				_vfx.telegraph(ev, src.unit.side == BattleUnit.UNDEAD)
+			"lob":
+				_vfx.lob(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]))
+			"dash":
+				_vfx.dash(ev["from"], ev["to"], src.unit.side)
+			"fx":
+				_vfx.fx(String(ev["id"]), ev["pos"], float(ev["size"]), float(ev.get("angle", 0.0)))
+			"phase":
+				_vfx.rite(src)
+				_status.text = "%s  ·  phase %d" % [String(src.unit.row["name"]), int(ev["phase"])]
+			"spawn":
+				_vfx.rite(dst)
+			"reassemble":
+				_vfx.fx("undead_death", dst.position + Vector2(0, -8), BattleVfxData.DEATH_D, 0.0)
+				_vfx.ward(dst)
 			"heal":
 				_vfx.heal(src, dst)
 			"ward":
 				_vfx.ward(dst)
 				Sfx.play("priest_ward")
 			"status":
-				if String(ev["status"]) == "stun":
-					_vfx.stun(dst)
+				match String(ev["status"]):
+					"stun":
+						_vfx.stun(dst)
+					"freeze":
+						_vfx.fx("frost_shatter", dst.position + Vector2(0, -10), BattleVfxData.FREEZE_FX_D, 0.0)
 			"rite":
 				_vfx.rite(src)
 			"death":
 				dst.die(_time)
 				_vfx.death(dst)
+				if String(dst.unit.row.get("rank", "")) in ["boss", "miniboss"]:
+					_vfx.fx("boss_death", dst.position + Vector2(0, -20), BattleVfxData.BOSS_DEATH_D, 0.0)
 				Sfx.play("summon_death" if dst.unit.side == BattleUnit.UNDEAD else "enemy_death")
 
 

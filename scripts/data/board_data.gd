@@ -35,7 +35,46 @@ const ARENA_RECT: Rect2 = Rect2(220.0, 196.0, 840.0, 410.0)  # TUNING (not in GD
 ##   cell — Vector2i(col 0..COLS-1, row 0..ROWS-1; row 0 = front).
 ##   mult — optional stat multiplier for HP and damage (float, default 1.0;
 ##          later milestones put stars x levels x Soul Ash here).
+##   stars — optional board stars 1..3 (int, default 1; GDD §3.3). Only Bonds
+##          read it (both classes at SynergyData.BOND_STARS); the run layer's
+##          merge fills it, and folds the stars' stat bonus into `mult` itself.
 const TEST_BOARDS: Dictionary = {
+	# A fresh run's Army Cap: three tier-1 units (waves 1-3 must be winnable; DECISIONS C10).
+	"starter": [
+		{"kind": "warrior", "cell": Vector2i(3, 0)},
+		{"kind": "warrior", "cell": Vector2i(4, 0)},
+		{"kind": "archer", "cell": Vector2i(3, 3)},
+	],  # TUNING (not in GDD)
+	# The twelve base classes, one each, at one star (kinships only).
+	"menagerie": [
+		{"kind": "bone_hound", "cell": Vector2i(1, 0)},
+		{"kind": "warrior", "cell": Vector2i(2, 0)},
+		{"kind": "abomination", "cell": Vector2i(3, 0)},
+		{"kind": "gargoyle", "cell": Vector2i(4, 0)},
+		{"kind": "rogue", "cell": Vector2i(5, 0)},
+		{"kind": "warder", "cell": Vector2i(3, 1)},
+		{"kind": "mage", "cell": Vector2i(2, 2)},
+		{"kind": "banshee", "cell": Vector2i(3, 2)},
+		{"kind": "frost_wraith", "cell": Vector2i(4, 2)},
+		{"kind": "archer", "cell": Vector2i(1, 3)},
+		{"kind": "corpse_catapult", "cell": Vector2i(3, 3)},
+		{"kind": "mender", "cell": Vector2i(5, 3)},
+	],  # TUNING (not in GDD)
+	# The same twelve at two stars (x1.8, GDD §3.3): 13 of the 14 Bonds on (no Golem yet).
+	"bonds": [
+		{"kind": "bone_hound", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warrior", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "abomination", "cell": Vector2i(3, 0), "stars": 2, "mult": 1.8},
+		{"kind": "gargoyle", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "rogue", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "mage", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "banshee", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "frost_wraith", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "archer", "cell": Vector2i(1, 3), "stars": 2, "mult": 1.8},
+		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
+	],  # TUNING (not in GDD)
 	# Five base classes, eight units: a three-Warrior front, casters behind.
 	"default": [
 		{"kind": "warrior", "cell": Vector2i(2, 0)},

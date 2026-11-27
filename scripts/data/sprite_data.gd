@@ -50,6 +50,30 @@ const HEIGHTS: Dictionary = {
 	"enemies/chaplain": 42.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"enemies/purifier": 44.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"enemies/templar": 78.0,  # TUNING (not in GDD) art pass: 52 before; the upright lance rises well above the helm (body ~52)
+	"summons/bone_hound": 32.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/rogue": 44.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/abomination": 88.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/gargoyle": 56.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/frost_wraith": 48.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/banshee": 48.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"summons/corpse_catapult": 56.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"enemies/shieldbearer": 56.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"enemies/banner_bearer": 84.0,  # TUNING (not in GDD) Gravewatch art pass size (the banner rises far above the head)
+	"enemies/halberdier": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"enemies/battle_sister": 52.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"enemies/sanctified_sentinel": 72.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"enemies/radiant_inquisitor": 68.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"enemies/high_confessor": 64.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"enemies/sun_paladin": 70.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"enemies/inquisitor": 64.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"enemies/cathedral_guardian": 140.0,  # TUNING (not in GDD) ART_BIBLE manifest size
+	"bosses/alaric_windup": 177.0,  # TUNING (not in GDD) boss attack pose (hammer raised overhead; BossPoseData)
+	"bosses/alaric_charge": 117.0,  # TUNING (not in GDD) boss attack pose (shoulder charge)
+	"bosses/alaric_strike": 108.0,  # TUNING (not in GDD) boss attack pose (hammer slammed down)
+	"bosses/vael_windup": 133.0,  # TUNING (not in GDD) boss attack pose (flaming sword raised)
+	"bosses/vael_guard": 104.0,  # TUNING (not in GDD) boss attack pose (Shieldwall crouch)
+	"bosses/vael_strike": 118.0,  # TUNING (not in GDD) boss attack pose (cleave follow-through)
+	"bosses/seraphine_cast": 156.0,  # TUNING (not in GDD) boss attack pose (relic staff raised)
 	"bosses/alaric": 120.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"bosses/vael": 120.0,  # TUNING (not in GDD) ART_BIBLE manifest size
 	"bosses/seraphine": 130.0,  # TUNING (not in GDD) ART_BIBLE manifest size
@@ -82,6 +106,10 @@ const FLAT_SIZES: Dictionary = {
 	"projectiles/enemy_arrow": 20.0,  # TUNING (not in GDD)
 	"projectiles/mage_orb": 22.0,  # TUNING (not in GDD) art pass: 20 before; the grid art with its outline is 22 px long
 	"projectiles/priest_bolt": 14.0,  # TUNING (not in GDD)
+	"projectiles/shadow_bolt": 22.0,  # TUNING (not in GDD)
+	"projectiles/frost_bolt": 22.0,  # TUNING (not in GDD)
+	"projectiles/radiant_bolt": 20.0,  # TUNING (not in GDD)
+	"projectiles/corpse_boulder": 16.0,  # TUNING (not in GDD) catapult skull boulder
 }
 ## Longest side (px) for a flat sprite key missing from FLAT_SIZES.
 const DEFAULT_FLAT_SIZE: float = 20.0  # TUNING (not in GDD)
