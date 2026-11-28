@@ -530,7 +530,9 @@ one more line in `Sigils.entry_mods()` and a board-entry key read in
 `BattleSim._add_unit()`). A boss row may carry `"sigil": id` (its first-clear drop).
 **Add a Commander:** a `CommanderData.COMMANDERS` row (+ `ORDER`, art) with an
 existing aura key; a new key is read in ONE place (`LoadoutModifiers` for the
-run layer, an `Auras` hook for the sim). **Add an ultimate:** an
+run layer, an `Auras` hook for the sim). All 54 exist (DECISIONS N1); unit-stat auras
+(`hp` / `damage` / `haste` / `crit` / `armour` / `rite`, scoped by the row's `for`)
+go through `LoadoutModifiers.apply_aura()`, fight auras `status_time` / `boss_dmg` through `Auras`. **Add an ultimate:** an
 `UltimateData.ULTIMATES` row (+ `ORDER`), a `match` branch in `Auras.cast()`,
 an effect strip `effects/<id>.png`. **Add a relic:** a `RelicData.RELICS` row
 with existing effect keys (a new key: one reader, listed in relic_data.gd).

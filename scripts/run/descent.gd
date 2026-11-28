@@ -50,6 +50,7 @@ static func sim_board(s: RunState) -> Array:
 				e[k] = sm[k]
 		if String(u.get("evo", "")) != "":
 			e["evo"] = String(u["evo"])
+		lo.apply_aura(e)  # The Commander's unit-stat aura (neutral without one).
 		out.append(e)
 	return out
 

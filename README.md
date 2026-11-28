@@ -236,6 +236,8 @@ CLAUDE.md "Part I systems API", decisions S1-S14). `--bot [--commander=ID]
 line; `--run-check` / `--meta-check` cover them; the battle view previews them
 with `--view-evolve --view-commander=ID --view-ultimate=ID`. The fixed-board
 autotest checksum is unchanged (no Commander, ultimate or sigil by default).
+All 54 Necropathy characters are Commanders (DECISIONS N1); `--screen-demo=commanders`
+screenshots the Loadout's scrolling list and the Codex tab.
 
 ### Part I on the main screen (DECISIONS W1-W8)
 

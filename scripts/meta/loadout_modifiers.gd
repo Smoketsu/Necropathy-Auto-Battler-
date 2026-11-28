@@ -3,7 +3,7 @@
 ## ultimate, all read live from the MetaState (picked between descents, like
 ## difficulty). It sits next to MetaModifiers (`s.meta.loadout`), and the run
 ## layer asks it, never MetaState directly:
-##   Descent.sim_board()  hp_mult(front), dmg_mult(), rite_gain()
+##   Descent.sim_board()  hp_mult(front), dmg_mult(), rite_gain(), apply_aura(entry)
 ##   Descent.begin()      Auras.configure() reads aura(), ultimate(), ult_power(), relic()
 ##   Descent.finish()     bone_mult(), relic("reroll_every")
 ##   RunState.army_cap()  army_cap_bonus()        RunState.new_run()  relic("tier1_start")
@@ -68,6 +68,40 @@ func relic(key: String) -> float:
 ## Unit HP multiplier (relics' HP costs; front-row units also the Barrow Warden's Stonebone). x0+.
 func hp_mult(front: bool) -> float:
 	return maxf(0.1, 1.0 + relic("hp") + (aura_value("front_hp") if front else 0.0))
+
+
+## Board entry key each unit-stat aura changes, and how: [entry key, default, "mult" | "add" | "haste"].
+const STAT_AURAS: Dictionary = {
+	"hp": ["hp_mult", 1.0, "mult"], "damage": ["dmg_mult", 1.0, "mult"], "rite": ["rite_gain", 1.0, "mult"],
+	"haste": ["rate_mult", 1.0, "haste"], "crit": ["crit_add", 0.0, "add"], "armour": ["armour_add", 0.0, "add"],
+}
+
+
+## The Commander's unit-stat aura (CommanderData "hp" / "damage" / "haste" /
+## "crit" / "armour" / "rite") applied to board entry `e` when its class
+## matches the row's "for" (kinship or role of the base class). The one reader
+## of those keys, called by Descent.sim_board(). No Commander or another aura: untouched.
+func apply_aura(e: Dictionary) -> void:
+	var c := commander()
+	if c == "":
+		return
+	var row: Dictionary = CommanderData.COMMANDERS[c]
+	var a: Dictionary = row["aura"]
+	var key := String(a.keys()[0])  # The aura's one key.
+	if not STAT_AURAS.has(key):
+		return
+	var unit: Dictionary = UnitData.UNITS[String(e["kind"])]
+	var scope: Dictionary = row.get("for", {})  # {} = every unit.
+	for k: String in scope:
+		if String(unit.get(k, "")) != String(scope[k]):
+			return
+	var how: Array = STAT_AURAS[key]
+	var v := float(a[key])
+	var cur := float(e.get(String(how[0]), float(how[1])))
+	match String(how[2]):
+		"mult": e[how[0]] = cur * (1.0 + v)
+		"add": e[how[0]] = cur + v
+		"haste": e[how[0]] = cur * (1.0 - v)
 
 
 ## Unit damage multiplier (War Drum). x1+.

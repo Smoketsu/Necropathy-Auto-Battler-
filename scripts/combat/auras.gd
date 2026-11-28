@@ -3,7 +3,8 @@
 ## the ultimates. Each effect has ONE hook here, called from one place:
 ##   configure() / setup()  Descent.begin(): copies the picks from LoadoutModifiers onto the sim
 ##   step()       BattleSim.step(), at the start of each tick: queued / auto casts, Risen crumbling
-##   dmg_mult()   CombatResolver.damage(): the Carrion Lord's Grave Harvest
+##   dmg_mult()   CombatResolver.damage(): the Carrion Lord's Grave Harvest, boss_dmg auras
+##   status_time() CombatResolver.apply_status(): status_time auras (longer harmful statuses)
 ##   on_heal()    CombatResolver.heal(): the Fallen Confessor's Stolen Grace
 ##   on_status()  CombatResolver.apply_status(): the Plague Scholar's Contagion
 ##   spare()      CombatResolver.kill(): the Lich's Phylactery
@@ -44,12 +45,25 @@ static func setup(sim: BattleSim) -> void:
 			u.vars["reassemble_left"] = 1 + extra
 
 
-## Damage factor of attacker `src` (Grave Harvest: +kill_dmg per enemy death this wave). 1.0 without.
-static func dmg_mult(sim: BattleSim, src: BattleUnit) -> float:
-	var kd := float(sim.aura.get("kill_dmg", 0.0))
-	if kd <= 0.0 or src.side != BattleUnit.UNDEAD:
+## Damage factor of attacker `src` on `dst` (may be null): Grave Harvest
+## (+kill_dmg per enemy death this wave) and the boss_dmg auras (+fraction on
+## an elite, miniboss or boss). 1.0 without.
+static func dmg_mult(sim: BattleSim, src: BattleUnit, dst: BattleUnit = null) -> float:
+	if sim.aura.is_empty() or src.side != BattleUnit.UNDEAD:
 		return 1.0
-	return 1.0 + kd * float(sim.enemy_deaths)
+	var bd := float(sim.aura.get("boss_dmg", 0.0))
+	if bd > 0.0 and dst != null and String(dst.row.get("rank", "")) in ["elite", "miniboss", "boss"]:
+		return 1.0 + bd
+	return 1.0 + float(sim.aura.get("kill_dmg", 0.0)) * float(sim.enemy_deaths)
+
+
+## Duration factor of harmful status `id` that `src` puts on `dst` (the
+## status_time auras: undead on a foe). 1.0 without.
+static func status_time(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: String) -> float:
+	var st := float(sim.aura.get("status_time", 0.0))
+	if st <= 0.0 or src == null or src.side != BattleUnit.UNDEAD or dst.side == BattleUnit.UNDEAD or bool(CombatData.STATUSES[id].get("buff", false)):
+		return 1.0
+	return 1.0 + st
 
 
 ## After `src` healed `dst` by `got`: Stolen Grace wards for a fraction of it (Clergy healers).

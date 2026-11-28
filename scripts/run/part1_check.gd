@@ -139,7 +139,24 @@ static func meta_checks() -> PackedStringArray:
 		if u.side == BattleUnit.ENEMY and u != foe and CombatResolver.has_status(sim, u, "weaken"):
 			spread += 1
 	_ok(spread == 1, "Plague Scholar: a status spreads to exactly one more foe")
+	sim.aura = {"boss_dmg": 0.15}
+	var boss_u: BattleUnit = null  # Any elite / miniboss / boss foe of the fight.
+	var fod_u: BattleUnit = null  # Any fodder foe.
+	for u: BattleUnit in sim.units:
+		if u.side == BattleUnit.ENEMY:
+			if String(u.row.get("rank", "")) == "fodder":
+				fod_u = u
+			else:
+				boss_u = u
+	_ok(fod_u == null or is_equal_approx(Auras.dmg_mult(sim, sim.units[0], fod_u), 1.0), "boss_dmg: nothing on fodder")
+	_ok(boss_u == null or is_equal_approx(Auras.dmg_mult(sim, sim.units[0], boss_u), 1.15), "boss_dmg: +15% on an elite / boss")
+	sim.aura = {"status_time": 0.25}
+	CombatResolver.apply_status(sim, sim.units[0], fod_u, "weaken", 4.0)
+	_ok(int(fod_u.statuses["weaken"][0]) - sim.tick == roundi(5.0 * float(CombatData.TICK_RATE)), "status_time: a 4 s status lasts 5 s")
+	_ok(Auras.status_time(sim, null, fod_u, "weaken") == 1.0 and Auras.status_time(sim, sim.units[0], sim.units[1], "weaken") == 1.0,
+			"status_time: only an undead's status on a foe")
 	sim.release()
+	_commander_rows()
 	# Relics: each changes exactly its numbers.
 	var hc := _loaded({"relics": "hollow_crown"})
 	_ok(hc.army_cap() == 4 and is_equal_approx(hc.meta.loadout.hp_mult(false), 0.9), "Hollow Crown: +1 Army Cap, -10% HP")
@@ -180,6 +197,66 @@ static func meta_checks() -> PackedStringArray:
 	_ok(Loadout.equip_relic(lm, "war_drum") == "Not owned" and Loadout.buy(lm, "war_drum") == "" and Loadout.equip_relic(lm, "war_drum") == "", "a relic is bought, then equipped")
 	_ok(Loadout.buy(lm, "black_banner") != "" and Loadout.equip_relic(lm, "war_drum") == "", "Soul Ash runs out; equipping twice is a no-op")
 	return _fails
+
+
+## Every CommanderData row: listed once in ORDER, its art and height exist,
+## its unlock is a valid Unlocks.met() condition (a known boss kind), its
+## aura has one known key, and a unit-stat aura changes exactly its entry key
+## by its value on a matching class and nothing on another class.
+static func _commander_rows() -> void:
+	var known := ["bone", "reassemble", "clergy_ward", "kill_dmg", "contagion", "front_hp", "status_time", "boss_dmg"]  # Non-stat aura keys.
+	_ok(CommanderData.ORDER.size() == CommanderData.COMMANDERS.size(), "Commanders: ORDER lists every row (%d)" % CommanderData.COMMANDERS.size())
+	var base := {"hp_mult": 1.0, "dmg_mult": 1.0, "rite_gain": 1.0, "armour_add": 0.0}  # A neutral entry's stat keys.
+	for id: String in CommanderData.ORDER:
+		_ok(CommanderData.COMMANDERS.has(id), "Commander %s has a row" % id)
+		if not CommanderData.COMMANDERS.has(id):
+			continue
+		var row: Dictionary = CommanderData.COMMANDERS[id]
+		var spr := String(row["sprite"])
+		_ok(ResourceLoader.exists("res://assets/sprites/%s.png" % spr) and ResourceLoader.exists("res://assets/sprites/%s_walk.png" % spr) and SpriteData.HEIGHTS.has(spr), "Commander %s: art and height" % id)
+		var cond: Dictionary = row["unlock"]
+		var valid := cond.is_empty() or (cond.size() == 1 and (cond.has("wave") or cond.has("ash") or (cond.has("boss") and EnemyData.KINDS.has(String(cond["boss"])))))
+		_ok(valid and (cond.is_empty() or Unlocks.reason(cond) != ""), "Commander %s: valid unlock" % id)
+		var a: Dictionary = row["aura"]
+		var key := String(a.keys()[0]) if a.size() == 1 else ""
+		_ok(known.has(key) or LoadoutModifiers.STAT_AURAS.has(key), "Commander %s: one known aura key" % id)
+		if not LoadoutModifiers.STAT_AURAS.has(key):
+			_ok(not row.has("for"), "Commander %s: 'for' only on unit-stat auras" % id)
+			continue
+		var m := MetaState.new()
+		m.commander = id
+		var lo := LoadoutModifiers.of(m)
+		var scope: Dictionary = row.get("for", {})
+		var hit := ""  # A class the aura reaches.
+		var miss := ""  # A class it does not.
+		for k: String in UnitData.UNITS:
+			var match_all := true
+			for sk: String in scope:
+				match_all = match_all and String(UnitData.UNITS[k].get(sk, "")) == String(scope[sk])
+			if match_all and hit == "":
+				hit = k
+			elif not match_all and miss == "":
+				miss = k
+		_ok(hit != "", "Commander %s: its 'for' names real units" % id)
+		if hit == "":
+			continue
+		var e := base.duplicate()
+		e["kind"] = hit
+		lo.apply_aura(e)
+		var how: Array = LoadoutModifiers.STAT_AURAS[key]
+		var v := float(a[key])
+		var want := {"mult": float(how[1]) * (1.0 + v), "add": float(how[1]) + v, "haste": float(how[1]) * (1.0 - v)}[String(how[2])] as float
+		var only := true  # Every other key untouched.
+		for k: String in e:
+			if k != "kind" and k != String(how[0]) and e[k] != base.get(k):
+				only = false
+		_ok(only and is_equal_approx(float(e.get(String(how[0]), -1.0)), want), "Commander %s: %s changes exactly %s" % [id, key, how[0]])
+		if miss != "":
+			var e2 := base.duplicate()
+			e2["kind"] = miss
+			lo.apply_aura(e2)
+			e2.erase("kind")
+			_ok(e2 == base, "Commander %s: nothing on %s" % [id, miss])
 
 
 ## A fresh run (seed 41) under a meta save with `flags` applied as the bot's loadout flags.

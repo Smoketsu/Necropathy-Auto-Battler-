@@ -185,6 +185,8 @@ const LOADOUT_CARD := Vector2(270.0, 118.0)  # TUNING (not in GDD)
 const LOADOUT_COLS: int = 3  # TUNING (not in GDD)
 ## Portrait / icon box on a Loadout card (layout px).
 const LOADOUT_ART := Vector2(52.0, 64.0)  # TUNING (not in GDD)
+## Height of the Loadout's scrolling card list (layout px; 3 card rows, the 54 Commanders scroll; DECISIONS N1).
+const LOADOUT_LIST_H: float = 380.0  # TUNING (not in GDD)
 ## Loadout lines.
 const LOADOUT_WORDS: Dictionary = {
 	"pick_now": "Picks apply to this descent", "pick_later": "Locked during a descent: change after a Reckoning",

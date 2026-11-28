@@ -22,6 +22,8 @@ var tab: String = "commander"
 var _tabs: Dictionary = {}
 ## The card grid (rebuilt).
 var _grid: GridContainer = null
+## The scroll around the card grid.
+var _scroll: ScrollContainer = null
 ## The status line under the grid (slots / when picks apply).
 var _status: Label = null
 ## True when Back reopens the Ossuary (opened from its before-descent box).
@@ -47,7 +49,13 @@ func _build(b: VBoxContainer) -> void:
 	_grid.columns = MenuData.LOADOUT_COLS
 	_grid.add_theme_constant_override("h_separation", 8)
 	_grid.add_theme_constant_override("v_separation", 8)
-	b.add_child(_grid)
+	var scroll := ScrollContainer.new()  # 54 Commanders do not fit: the grid scrolls (DECISIONS N1).
+	_scroll = scroll
+	scroll.custom_minimum_size = Vector2((MenuData.LOADOUT_CARD.x + 8.0) * MenuData.LOADOUT_COLS + 16.0, MenuData.LOADOUT_LIST_H)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	b.add_child(scroll)
+	scroll.add_child(_grid)
 	_status = UiTheme.tier_label("", UiTheme.Tier.BODY, UiTheme.TEXT_DIM)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(_status)
@@ -88,6 +96,7 @@ func _refresh() -> void:
 	if tab == "relics":
 		when = String(w["slots"]) % [m.relics.size(), MetaModifiers.of(m).relic_slots()] + "  ·  " + when
 	_status.text = when
+	TouchSupport.pass_drags(_scroll)  # Finger-scroll over the new cards.
 	_status.add_theme_color_override("font_color", ScreenData.SOUL if shell.between else UiTheme.TEXT_DIM)
 
 
