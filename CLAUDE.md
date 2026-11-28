@@ -578,7 +578,7 @@ Achievements.rows(meta) -> [{id, name, desc, value, n, earned}]; Achievements.ea
 Achievements.newly(meta, before: Array) -> Array   # earned() diffed around a fight: the banners
 ```
 Act rules for two acts: `BattleSim.new(..., act = "a+b")` -> `rules/claim_pair.gd`
-(each act's own rule; every ActRule hook chained, `on_kill` included: a new hook must be forwarded there too). Autotest: `--bot --descents=N --lichdom`
+(each act's own rule; every ActRule hook chained, `on_kill` included: a new hook must be forwarded there too; a kit finds its own act's rule inside a pair with `ActRule.find(sim, method)`). Autotest: `--bot --descents=N --lichdom`
 (MetaBot takes a Lichdom after `LichdomData.BOT_LICH_STALL` descents without a
 new cycle best, buys automation in `BOT_AUTOMATION` order, uses Auto-Reckon;
 prints a `lichdom N:` line per cycle: descents, sim hours, best wave,
@@ -586,7 +586,7 @@ Phylacteries, automation bought, then achievements); `--meta-check` runs
 `EndgameCheck` (scripts/meta/endgame_check.gd). A never-stepped or half-run
 BattleSim must be `release()`d (or run out) or it leaks.
 
-## Status (Acts I-X integrated, Part II complete, Nov 2026)
+## Status (Acts I-XV integrated: the campaign is complete, waves 1-450, Nov 2026)
 
 Built:
 - M1: the battle sim (20 ticks/s, 45 s Dawn, targeting with preferences /
@@ -599,11 +599,17 @@ Built:
   and 15 bosses on BossKit (telegraphs, phases, strike poses), the four act
   rules on one `ActRule` mechanism, the 12 base classes and 6 act-unlocked
   classes with their Rites, 7 kinships and 14 Bonds (Synergies).
-- Part II (A6-A10): Acts VI-X, waves 151-300 (then the
-  campaign wraps; Act X, the Celestial Host, adds Hallowed Light, the Bound Ophan and Throne of Bones), with Berserkergang, Rebirth, Wrath of the Gods and
+- Part II (A6-A10): Acts VI-X, waves 151-300 (Act X, the Celestial Host, adds Hallowed Light, the Bound Ophan and Throne of Bones), with Berserkergang, Rebirth, Wrath of the Gods and
   Temptation (`CombatResolver.charm()`), twelve minibosses and twelve bosses,
   the Draugr Thane, Ushabti Sentinel, Myrmidon Shade, Succubus and Archfiend,
   and an evolution for every act class (Acts II-IX).
+- Part III (A11-A15, integrated L10-L12): Acts XI-XV, waves 301-450 (then the
+  campaign wraps; past 450 the Last Claim), with Claims, Line of Fire,
+  Abduction (`CombatResolver.lift()`), Stampedes and the Turning Year (the
+  Green Mother borrows six other acts' rules, also inside Last Claim pairs),
+  fifteen minibosses and fifteen bosses, the Spawn of the Deep, Grave Drone,
+  Iron Revenant, Ghost Saucer, Bonehorn and Ossuary Oak with their evolutions
+  and sigils: 30 classes, 45 bosses.
 - The run layer (DECISIONS R1-R11, I1-I4): RunState, Shop, Merge, Descent,
   Bone, class and Necromancer levels, Farm mode / push, the bot and the money
   self-check.
@@ -624,6 +630,7 @@ Built:
 - Part I on the main screen (W1-W8): the Commander box, sigils, Loadout,
   Codex, act-rule banners; checked in Chromium at 1280 x 720 and 844 x 390.
 
-Next: Part II's acts (one data file + rule each); balance (docs/BALANCE.md
-"Part I integrated": the bot's first descent stalls at 49-59, below the GDD's
-60-80; wave 150 first falls in descent 12-16).
+Next: owner playtests; the final balance pass (docs/BALANCE.md "The full
+curve": the `--lichdom` bot first clears wave 450 in Lichdom cycle 7 after
+~45-50 sim hours; late cycles take ~3 h each, faster than GDD §9.1's 2-5 days;
+the first descent walls at 49-50, below the GDD's 60-80).

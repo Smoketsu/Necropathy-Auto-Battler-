@@ -145,7 +145,7 @@ The screen check runs the real screen headless: scripted actions (buy, drag,
 tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
 a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
-Baseline seed 1, 45 fights: `best_wave=9 bosses=[] checksum=2063600073` (re-recorded with Act X; before `best_wave=15 bosses=[10] checksum=336415610`)
+Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=3371753483` (re-recorded with Acts XI-XV, DECISIONS L10: their sigils shift the seeded picks; before `best_wave=9 bosses=[] checksum=2063600073` with Act X)
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
 `acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
@@ -189,10 +189,10 @@ the best wave every 50 fights, the Part I line (evolutions, sigils) and a
 checksum. Baselines, 300 fights (campaign order, Part I systems on):
 
 ```
-seed 1: best_wave=59 boss_first_clears=10@56 20@66 30@124 40@152 50@243 wall=wave 50 checksum=1202049607
-seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@93 40@122 50@189 60@256 wall=wave 60 checksum=1272041802
+seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@107 40@126 50@211 60@268 wall=wave 50 checksum=2398346331
+seed 2: best_wave=69 boss_first_clears=10@45 20@58 30@90 40@119 50@205 60@262 wall=wave 49 checksum=24614429
 ```
-(Re-recorded with Act X (Turning Bones shifts the seeded sigil picks), DECISIONS A10; before: 936750402 / 2733045692 with Acts VI-IX, A6-A9 / J5: new sigils shift every
+(Re-recorded with Acts XI-XV (their sigils shift the seeded picks), DECISIONS L10; before: 1202049607 / 1272041802 with Act X; re-recorded with Act X (Turning Bones shifts the seeded sigil picks), DECISIONS A10; before: 936750402 / 2733045692 with Acts VI-IX, A6-A9 / J5: new sigils shift every
 seeded sigil pick; before: 3794910779 / 1624666051 at Acts VI-VII's merge.)
 
 ### Meta layer (logic only, milestone 3)
@@ -205,7 +205,8 @@ Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
 last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
 Profane Oath. The multi-descent bot's table and the tuning are in
 `docs/BALANCE.md` ("Part I integrated"). Baselines (integration, DECISIONS
-J1-J4): 2 descents seed 1 49 / 77 checksum=3124640388 (the CI run, re-recorded at the
+J1-J4): 2 descents seed 1 69 / 89 checksum=3874049272 (the CI run, re-recorded with
+Acts XI-XV, L10; before 49 / 77 checksum=3124640388, re-recorded at the
 Prestige II merge: masteries, DECISIONS L8, lift a class past level 25 into a +5%
 mastery; before 470462448 with Acts VIII-IX's sigils, A8-3); 20 descents (before
 Acts VIII-IX and masteries; not re-run since) seed 1 checksum=194584430, seed 2
@@ -221,7 +222,11 @@ godot --headless -- --autotest --bot --descents=40 --seed=1 --lichdom   # Lichdo
 Lichdom (Phylacteries), automation, masteries, skip-farm (`FarmSkip`), the
 Last Claim, Oath trials and achievements; checked by `--meta-check`
 (EndgameCheck). API in CLAUDE.md "Prestige II and endgame API"; the bot's
-cycle table in `docs/BALANCE.md` ("Prestige II").
+cycle table in `docs/BALANCE.md` ("Prestige II", and "The full curve" over the
+fifteen acts: wave 450 first falls in Lichdom cycle 7 after ~45-50 sim hours).
+Baseline `--bot --descents=11 --seed=1 --lichdom --repeat=2`: first Lichdom
+after 10 descents, 16.2 sim h, best wave 159, +3 Phylacteries, checksum
+3646119702 (identical on repeat).
 
 ### Part I systems (logic only, milestone 4)
 

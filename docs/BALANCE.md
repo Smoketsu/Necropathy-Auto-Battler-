@@ -305,3 +305,58 @@ Citadel) hardest. Line of Fire stopped 13-65 shots a stage on the front row
 stood at k 1 on two seeds with 66-77% left (her arms and blasts on a clump that
 could not get round her). The `acts1112` board (the three new classes, each also
 evolved) wins 25-28 of the 30 waves of each act at x0.8 on seeds 1-2.
+
+## The full curve: Lichdom cycles over the fifteen acts (DECISIONS L10)
+
+`--autotest --bot --descents=200 --seed=S --lichdom` with all fifteen acts in
+campaign order (waves 1-450, then Act I laps with the growth still climbing;
+the bot never enters the Last Claim). No balance data changed: nothing walls
+for good.
+
+Seed 1 (stopped after cycle 9, descent 63):
+
+| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
+|---|---|---|---|---|---|---|
+| 1 | 10 | 16.2 | 159 | 3 | 3 | auto-level, auto-equip, formation memory |
+| 2 | 7 | 8.3 | 179 | 3 | 6 | auto-shop |
+| 3 | 8 | 10.2 | 239 | 4 | 10 | Auto-Reckon |
+| 4 | 10 | 5.1 | 279 | 5 | 15 | - |
+| 5 | 10 | 5.3 | 348 | 6 | 21 | - |
+| 6 | 5 | 3.1 | 419 | 8 | 29 | - |
+| 7 | 4 | 2.8 | 479 | 9 | 38 | - |
+| 8 | 4 | 2.8 | 509 | 10 | 48 | - |
+| 9 | 4 | 2.7 | 536 | 10 | 58 | - |
+
+Wave 450 first falls in cycle 7's second descent (descent 52), after 49.8 sim
+hours of continuous 1x play in all.
+
+Seed 2 (stopped after cycle 8, descent 54):
+
+| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
+|---|---|---|---|---|---|---|
+| 1 | 10 | 14.3 | 159 | 3 | 3 | auto-level, auto-equip, formation memory |
+| 2 | 10 | 15.9 | 209 | 4 | 7 | auto-shop, Auto-Reckon |
+| 3 | 8 | 4.0 | 229 | 4 | 11 | - |
+| 4 | 6 | 3.0 | 269 | 5 | 16 | - |
+| 5 | 7 | 3.8 | 349 | 6 | 22 | - |
+| 6 | 4 | 2.5 | 418 | 8 | 30 | - |
+| 7 | 4 | 2.7 | 478 | 9 | 39 | - |
+| 8 | 5 | 3.5 | 519 | 10 | 49 | - |
+
+Wave 450 first falls in cycle 7's second descent (descent 47), after 45.0 sim
+hours in all.
+
+Reading: the first Lichdom keeps its pace (wave 150 in descent ~9-10, 14-16
+sim h; the first descent walls at 49-50, Alaric / Vael / Seraphine first clear
+in descent 1 as before). No act walls the bot for good: it passes the Act XI-XV
+finales (waves 330, 360, 390, 420, 450) in cycles 5-7 on both seeds. Cycles 1-3 are walls of the
+enemy curve (lost pushes 13-24 at the best wave); from cycle 4 the Phylacteries
+(x1.25 each, 15+) outgrow E(w) = 1.07^(w-1), and from cycle 6 the descents win
+every fight up to their best and end on Auto-Reckon's 0.5 h minimum (the
+pace, not the enemy, sets the depth: about +30-70 waves a cycle). The first
+clear of wave 450 needs 7 Lichdom cycles and ~45-50 sim hours of continuous
+1x play (2-3 weeks at a few hours a day; offline time pays Bone only). Left
+for the final balance pass: whether the late cycles (3 h each, shorter than
+GDD §9.1's 2-5 days) should be slowed (e.g. Auto-Reckon's minimum or a
+steeper E(w) past 300); no change made here because nothing stalls and the
+early game is untouched.
