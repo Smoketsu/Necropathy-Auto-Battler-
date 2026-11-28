@@ -30,6 +30,9 @@ extends RefCounted
 ## Parses the flags, plays, prints, and returns the process exit code.
 static func run() -> int:
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--bonds-off="):  # Every mode (the battle check and the bots).
+			Synergies.disabled.assign(a.substr(12).split(","))
+	for a: String in OS.get_cmdline_user_args():
 		if a == "--bot" or a.begins_with("--bot="):
 			return RunBot.run()
 		if a == "--run-check":
@@ -49,8 +52,6 @@ static func run() -> int:
 		push_error("autotest: unknown --board=%s or --act=%s" % [board_id, act])
 		return 2
 	var board: Array = BoardData.TEST_BOARDS[board_id]
-	if String(opt.get("bonds-off", "")) != "":
-		Synergies.disabled.assign(String(opt["bonds-off"]).split(","))
 	var bm := float(opt.get("board-mult", "1"))  # Extra board HP / damage multiplier (boss testing).
 	if bm != 1.0:
 		var scaled: Array = []  # The board with every mult x bm.
