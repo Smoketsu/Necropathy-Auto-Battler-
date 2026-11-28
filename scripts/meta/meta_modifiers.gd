@@ -167,7 +167,7 @@ func on_fight(s: RunState, sim: BattleSim, res: Dictionary, farmed: bool) -> voi
 		if u.side == BattleUnit.UNDEAD and u.kills > 0:
 			state.kills[u.kind] = int(state.kills.get(u.kind, 0)) + u.kills
 	if farmed:
-		Offline.record(state, sim.tick, int(res["bone"]), bool(res["won"]))
+		Offline.record(state, sim.tick, float(res["bone"]), bool(res["won"]))
 	if state.lichdoms > 0:
 		state.cycle_best_wave = maxi(state.cycle_best_wave, s.best_wave)
 	Masteries.record(state, s)

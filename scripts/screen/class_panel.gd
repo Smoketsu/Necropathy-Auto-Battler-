@@ -113,10 +113,14 @@ func refresh() -> void:
 				parts.append("%s %s->%s" % [String(ScreenData.STAT_SHORT[stat]), NumFmt.short(v[0]), NumFmt.short(v[1])])
 		var row: Array = _rows[i]
 		(row[2] as Label).text = "%s Lv %d" % [String(UnitData.UNITS[k]["name"]), int(p["level"])]
-		(row[0] as Label).text = "  ".join(parts.slice(0, 2))
+		var line := "  ".join(parts.slice(0, 2))  # Two stats when they fit, else the first (DECISIONS O4).
+		(row[0] as Label).text = line if line.length() <= ScreenData.CLASS_STATS_MAX_CHARS or parts.size() < 2 else parts[0]
+		(row[0] as Label).tooltip_text = "\n".join(parts)
 		var b: Button = row[1]
-		b.text = NumFmt.short(int(p["cost"]))
-		ShopPanel._afford(b, int(p["cost"]) <= s.bone)
+		b.text = NumFmt.short(float(p["cost"]))
+		var c := float(p["cost"])  # The full cost behind the short one (digits up to 1e21, then scientific).
+		b.tooltip_text = "%.0f" % c if c < 1e21 else String.num_scientific(c)
+		ShopPanel._afford(b, float(p["cost"]) <= s.bone)
 
 
 func _rebuild(ks: Array) -> void:
@@ -141,6 +145,7 @@ func _rebuild(ks: Array) -> void:
 		v.add_child(nm)
 		var st := UiTheme.tier_label("", UiTheme.Tier.BODY)
 		st.clip_text = true
+		st.mouse_filter = Control.MOUSE_FILTER_PASS  # Hover shows the tooltip with every stat.
 		v.add_child(st)
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(ScreenData.CLASS_BUTTON_W, ScreenData.SHOP_BUTTON_H)

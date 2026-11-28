@@ -277,11 +277,11 @@ static func _place_two(s: RunState) -> void:
 
 
 ## Bone paid by a forced win of wave 4 in `s`.
-static func _win_pay(s: RunState) -> int:
+static func _win_pay(s: RunState) -> float:
 	s.wave = 4
 	var sim := Descent.begin(s)
 	sim.winner = BattleUnit.UNDEAD
-	return int(Descent.finish(s, sim)["bone"])
+	return float(Descent.finish(s, sim)["bone"])
 
 
 ## Buys `n` copies of `kind` in `s` (merging); returns the unit holding them (highest stars).

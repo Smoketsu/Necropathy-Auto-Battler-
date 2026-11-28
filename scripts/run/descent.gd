@@ -82,14 +82,13 @@ static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 	var won := sim.winner == BattleUnit.UNDEAD
 	var first_boss := won and Economy.is_boss_wave(w) and not s.bosses_cleared.has(w)
 	var farmed := s.farm  # A farm fight (feeds the offline ring).
-	var pay := 0  # Bone paid.
+	var pay := 0.0  # Bone paid (a whole float).
 	var dropped: Array = []  # Sigil ids dropped.
 	s.fights += 1
 	if won:
 		s.wins += 1
 		pay = Economy.bone_reward(w, first_boss, s.meta.bone_mult() * s.meta.loadout.bone_mult())  # Grave Tithe x the Gravecaller.
-		s.bone += pay
-		s.bone_earned += pay
+		s.gain(pay)
 		s.best_wave = maxi(s.best_wave, w)
 		if first_boss:
 			s.bosses_cleared.append(w)
@@ -103,8 +102,7 @@ static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 	else:
 		s.losses += 1
 		pay = Economy.loss_reward(w, s.best_wave)
-		s.bone += pay
-		s.bone_earned += pay
+		s.gain(pay)
 		s.wave = maxi(1, w - 1)
 		s.farm = true
 	Shop.after_wave(s)

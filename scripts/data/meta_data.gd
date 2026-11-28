@@ -11,7 +11,7 @@ extends RefCounted
 ## Current save format version (SaveGame.migrate() brings older files up to it).
 ## Version 1 stored the Soul Ash as "ash" and had no lifetime / farm sections;
 ## version 2 had no prestige-II block ("p2": Lichdom, automation, masteries, Last Claim, trials). Range >= 1.
-const SAVE_VERSION: int = 3  # TUNING (not in GDD) DECISIONS M1, L8
+const SAVE_VERSION: int = 4  # TUNING (not in GDD) DECISIONS M1, L8, O3
 ## The save file (JSON). Own user:// (DECISIONS D4).
 const SAVE_PATH: String = "user://ossuary_save.json"  # TUNING (not in GDD)
 ## The backup slot: the previous good save, copied before each overwrite and

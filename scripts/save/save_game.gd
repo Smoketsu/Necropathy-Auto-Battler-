@@ -35,7 +35,9 @@ static func encode(meta: MetaState, run: RunState, saved_at: int) -> String:
 ## Brings a parsed save Dictionary up to MetaData.SAVE_VERSION (in place) and
 ## returns it. Version 1 -> 2: meta "ash" renamed "soul_ash"; the lifetime and
 ## farm sections appear (MetaState defaults fill them). Version 2 -> 3: the
-## prestige-II block "p2" starts empty (MetaState defaults).
+## prestige-II block "p2" starts empty (MetaState defaults). Version 3 -> 4
+## (DECISIONS O3): Bone amounts become floats (Economy.to_save() data); an old
+## int that had overflowed int64 into a negative number is repaired to 0.
 static func migrate(d: Dictionary) -> Dictionary:
 	var v := int(d.get("version", 1))
 	if v < 2:
@@ -50,6 +52,15 @@ static func migrate(d: Dictionary) -> Dictionary:
 		m3.erase("p2")
 		d["meta"] = m3
 		v = 3
+	if v < 4:  # Version 3 -> 4: overflowed (negative) Bone ints are repaired to 0; the rest read as floats.
+		var r: Dictionary = d.get("run", {})
+		for k: String in ["bone", "bone_earned", "bone_spent"]:
+			if r.has(k):
+				r[k] = Economy.from_save(r[k])
+		for u in r.get("units", []):
+			if u is Dictionary and (u as Dictionary).has("paid"):
+				u["paid"] = Economy.from_save(u["paid"])
+		v = 4
 	d["version"] = v
 	return d
 

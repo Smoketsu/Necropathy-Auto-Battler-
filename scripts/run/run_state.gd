@@ -1,6 +1,8 @@
 ## RunState: one descent's whole state as plain data (GDD §2, §3.3, §6), no
-## nodes. Everything is ints, strings, Arrays and Dictionaries, so
-## to_dict() / from_dict() round-trip through JSON for the save system.
+## nodes. Everything is ints, floats (Bone amounts, DECISIONS O1), strings, Arrays
+## and Dictionaries, so to_dict() / from_dict() round-trip through JSON for the
+## save system (Godot writes a whole float as its exact decimal integer, so a
+## Bone value round-trips exactly at any size and small ones read like ints).
 ## The board / bench moves, class levels and Necromancer Levels live here;
 ## buying and selling in Shop, merging in Merge, fighting in Descent.
 ##
@@ -8,7 +10,7 @@
 ##   uid   — int, unique in this descent (never reused).
 ##   kind  — UnitData.UNITS id.
 ##   stars — 1..ShopData.STAR_MAX.
-##   paid  — Bone paid for every copy merged into it (the sell refund base).
+##   paid  — Bone paid for every copy merged into it (the sell refund base; float, whole, >= 0).
 ##   cell  — [col, row] on the board (row 0 = front), or [] when on the bench.
 ##   slot  — bench slot 0..BENCH_SLOTS-1, or -1 when on the board.
 ##   evo   — EvolutionData id once evolved ("" = not evolved; kind stays the base class).
@@ -22,8 +24,8 @@ var run_seed: int = 1
 var wave: int = 1
 ## Highest wave won in this descent (0 = none yet).
 var best_wave: int = 0
-## Run currency (Bone, >= 0).
-var bone: int = ShopData.START_BONE
+## Run currency (Bone; a float holding a whole number, 0..EconomyData.NUM_CAP; DECISIONS O1).
+var bone: float = ShopData.START_BONE
 ## Necromancer Level 1..ShopData.NECRO_LEVEL_MAX (Army Cap = level + CAP_BONUS).
 var necro_level: int = 1
 ## Owned units (rows documented in the header), in uid order.
@@ -51,10 +53,10 @@ var fights: int = 0
 ## Fights won / lost.
 var wins: int = 0
 var losses: int = 0  # Fights lost (a Dawn timeout counts).
-## Bone earned from wins (lifetime of the descent).
-var bone_earned: int = 0
-## Bone spent (shop, rerolls, levels; sells are not netted out).
-var bone_spent: int = 0
+## Bone earned from wins (lifetime of the descent; float, 0..EconomyData.NUM_CAP).
+var bone_earned: float = 0.0
+## Bone spent (shop, rerolls, levels; sells are not netted out; float, 0..EconomyData.NUM_CAP).
+var bone_spent: float = 0.0
 ## Sigil inventory: SigilData ids not held by any unit (repeats allowed; GDD §8.2).
 var sigils: Array = []
 ## The shop's sigil offer this roll (SigilData id, "" = none; Act IV on, Sigils.roll_offer()).
@@ -84,7 +86,7 @@ static func new_run(p_seed: int, mm: MetaModifiers = null) -> RunState:
 		s.meta = mm
 	var sw := s.meta.start_wave()  # Head Start wave (1 = none).
 	for w in range(1, sw):
-		s.bone += Economy.bone_reward(w, Economy.is_boss_wave(w), s.meta.bone_mult())
+		s.gain(Economy.bone_reward(w, Economy.is_boss_wave(w), s.meta.bone_mult()), false)
 		if Economy.is_boss_wave(w):
 			s.bosses_cleared.append(w)
 	s.wave = sw
@@ -252,7 +254,7 @@ func class_level(kind: String) -> int:
 
 
 ## Bone to raise class `kind` one level.
-func class_level_cost(kind: String) -> int:
+func class_level_cost(kind: String) -> float:
 	return Economy.class_level_cost(int(UnitData.UNITS[kind].get("tier", 1)), class_level(kind))
 
 
@@ -265,7 +267,7 @@ func level_class(kind: String) -> bool:
 
 
 ## Bone to raise the Necromancer Level, or -1 at the top.
-func necro_level_cost() -> int:
+func necro_level_cost() -> float:
 	return Economy.necro_level_cost(necro_level, act())
 
 
@@ -294,16 +296,26 @@ func class_preview(kind: String, stars: int = 1) -> Dictionary:
 
 
 ## Takes `amount` Bone if there is enough (counted as spent). False otherwise.
-func spend(amount: int) -> bool:
-	if amount < 0 or bone < amount:
+## Costs and Bone are whole floats, so an exactly affordable cost passes `>=`.
+func spend(amount: float) -> bool:
+	if amount < 0.0 or bone < amount:
 		return false
 	bone -= amount
-	bone_spent += amount
+	bone_spent = Economy.cap(bone_spent + amount)
 	return true
 
 
+## Adds `amount` Bone (>= 0) to the hand, saturating at the one clamp
+## (Economy.cap()); `earned` = counted in bone_earned (wins, offline; a sell
+## refund and Head Start's Bone are not). The one way Bone comes in.
+func gain(amount: float, earned: bool = true) -> void:
+	bone = Economy.cap(bone + amount)
+	if earned:
+		bone_earned = Economy.cap(bone_earned + amount)
+
+
 ## Adds a new unit of `kind` at `stars` to bench slot `slot`; returns it.
-func add_unit(kind: String, stars: int, paid: int, slot: int) -> Dictionary:
+func add_unit(kind: String, stars: int, paid: float, slot: int) -> Dictionary:
 	var u := {"uid": next_uid, "kind": kind, "stars": stars, "paid": paid, "cell": [], "slot": slot, "evo": "", "sigils": []}
 	next_uid += 1
 	units.append(u)
@@ -330,31 +342,41 @@ func to_dict() -> Dictionary:
 ## to_dict() without the Last Claim flag.
 func _dict() -> Dictionary:
 	return {
-		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "bone": bone,
-		"necro_level": necro_level, "units": units.duplicate(true), "next_uid": next_uid,
+		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "bone": Economy.to_save(bone),
+		"necro_level": necro_level, "units": _saved_units(), "next_uid": next_uid,
 		"class_levels": class_levels.duplicate(), "offers": offers.duplicate(), "locked": locked,
 		"free_rolls": free_rolls, "rolls": rolls, "farm": farm, "march_on": march_on,
 		"bosses_cleared": bosses_cleared.duplicate(), "fights": fights, "wins": wins, "losses": losses,
-		"bone_earned": bone_earned, "bone_spent": bone_spent,
+		"bone_earned": Economy.to_save(bone_earned), "bone_spent": Economy.to_save(bone_spent),
 		"sigils": sigils.duplicate(), "sigil_offer": sigil_offer, "minis_cleared": minis_cleared.duplicate(),
 		"sigils_found": sigils_found, "evolved": evolved.duplicate(),
 	}
+
+
+## A deep copy of the units with each "paid" as save data (Economy.to_save()).
+func _saved_units() -> Array:
+	var out := units.duplicate(true)
+	for u: Dictionary in out:
+		u["paid"] = Economy.to_save(float(u["paid"]))
+	return out
 
 
 ## A state rebuilt from to_dict() output (also after a JSON round trip,
 ## which turns ints into floats: every number is converted back).
 static func from_dict(d: Dictionary) -> RunState:
 	var s := RunState.new()
-	for k: String in ["run_seed", "wave", "best_wave", "bone", "necro_level", "next_uid", "free_rolls",
-			"rolls", "fights", "wins", "losses", "bone_earned", "bone_spent"]:
+	for k: String in ["run_seed", "wave", "best_wave", "necro_level", "next_uid", "free_rolls",
+			"rolls", "fights", "wins", "losses"]:
 		s.set(k, int(d[k]))
+	for k: String in ["bone", "bone_earned", "bone_spent"]:  # Bone amounts stay floats (DECISIONS O1).
+		s.set(k, Economy.from_save(d[k]))
 	s.locked = bool(d["locked"])
 	s.farm = bool(d["farm"])
 	s.march_on = bool(d["march_on"])
 	for u: Dictionary in d["units"]:
 		var cell: Array = u["cell"]  # [] or [col, row].
 		s.units.append({"uid": int(u["uid"]), "kind": String(u["kind"]), "stars": int(u["stars"]),
-				"paid": int(u["paid"]), "cell": [] if cell.is_empty() else [int(cell[0]), int(cell[1])],
+				"paid": Economy.from_save(u["paid"]), "cell": [] if cell.is_empty() else [int(cell[0]), int(cell[1])],
 				"slot": int(u["slot"]), "evo": String(u.get("evo", "")), "sigils": []})
 		for x in u.get("sigils", []):
 			(s.units[-1]["sigils"] as Array).append(String(x))
@@ -376,6 +398,9 @@ static func from_dict(d: Dictionary) -> RunState:
 	return s
 
 
-## Checksum of the whole state (determinism and save checks).
+## Checksum of the whole state (determinism and save checks): the hash of its
+## JSON text, where Godot writes a whole float as its exact decimal integer (so
+## Bone below 2^53 hashes exactly as the old int did, and a huge value as its
+## exact digits: stable on a repeat and across machines; DECISIONS O3).
 func checksum() -> int:
 	return JSON.stringify(to_dict(), "", true).hash()

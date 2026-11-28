@@ -208,7 +208,7 @@ func _part1(op: String, st: Array) -> void:
 			for u: Dictionary in s.units:
 				u["evo"] = ""
 		"bone":
-			s.bone = int(st[1])
+			s.bone = float(st[1])
 		"relic":
 			m.owned.append(String(st[1]))
 			m.relics.append(String(st[1]))

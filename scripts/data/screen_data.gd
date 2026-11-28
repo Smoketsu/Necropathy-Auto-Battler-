@@ -102,6 +102,10 @@ const RAIL_ROW_H: float = 28.0  # TUNING (not in GDD)
 const RAIL_BOND_ROW_H: float = 44.0  # TUNING (not in GDD) DECISIONS V6
 ## Class-panel row height (layout px).
 const CLASS_ROW_H: float = 40.0  # TUNING (not in GDD)
+## Longest class-panel stats line (characters) that fits beside the icon and the Level
+## button at the body tier; a longer one (late-game scientific numbers, two stats)
+## shows its first stat only, the full values in the row's tooltip (DECISIONS O4). Range 16-40.
+const CLASS_STATS_MAX_CHARS: int = 24  # TUNING (not in GDD)
 ## Boss portrait box (right rail, layout px).
 const BOSS_BOX: Vector2 = Vector2(150, 130)  # TUNING (not in GDD)
 

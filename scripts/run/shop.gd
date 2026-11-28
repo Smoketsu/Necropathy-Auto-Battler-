@@ -26,13 +26,13 @@ static func unlocked(s: RunState, kind: String) -> bool:
 
 
 ## Bone price of one copy of `kind` in the current act.
-static func price(s: RunState, kind: String) -> int:
+static func price(s: RunState, kind: String) -> float:
 	return Economy.act_price(float(ShopData.TIER_COST[tier_of(kind)]), s.act())
 
 
 ## Bone a reroll costs now (0 with a free roll in hand).
-static func reroll_cost(s: RunState) -> int:
-	return 0 if s.free_rolls > 0 else Economy.act_price(float(ShopData.REROLL_COST), s.act())
+static func reroll_cost(s: RunState) -> float:
+	return 0.0 if s.free_rolls > 0 else Economy.act_price(float(ShopData.REROLL_COST), s.act())
 
 
 ## Tier odds [t1..t5] (percent) at the current Necromancer Level.
@@ -128,18 +128,18 @@ static func buy(s: RunState, index: int) -> bool:
 
 
 ## Bone selling unit `uid` would refund (70% of what it cost, rounded down; levels not refunded).
-static func sell_value(s: RunState, uid: int) -> int:
+static func sell_value(s: RunState, uid: int) -> float:
 	var u := s.unit(uid)
-	return 0 if u.is_empty() else floori(float(u["paid"]) * ShopData.SELL_REFUND + 0.000001)
+	return 0.0 if u.is_empty() else floorf(float(u["paid"]) * ShopData.SELL_REFUND + 0.000001)
 
 
 ## Sells unit `uid` (its copies go back to the pool); returns the Bone refunded (0 = no such unit).
-static func sell(s: RunState, uid: int) -> int:
+static func sell(s: RunState, uid: int) -> float:
 	var u := s.unit(uid)
 	if u.is_empty():
-		return 0
+		return 0.0
 	var v := sell_value(s, uid)
 	Sigils.release(s, u)  # Its sigils back to the inventory.
 	s.units.erase(u)
-	s.bone += v
+	s.gain(v, false)
 	return v

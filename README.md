@@ -179,9 +179,17 @@ CI exports it on every push (artifact `OssuaryTactics-web`); nothing is publishe
 ### Run layer (milestone 2)
 
 ```bash
-godot --headless -- --autotest --run-check                 # money rules: RUN CHECK OK
+godot --headless -- --autotest --run-check                 # money rules + late-game numbers: RUN CHECK OK
 godot --headless -- --autotest --bot[=300] --seed=1 [--repeat=R]   # the bot plays one descent
 ```
+Bone and every cost are floats holding whole numbers (exact below 2^53, then
+approximate), clamped at 1e300 (DECISIONS O1-O3; before, a class past level ~315
+or a win past wave ~450 with many Phylacteries overflowed int64). The run check
+prints `run check: big numbers: class L320 cost=8.0e19 wave460 win (40 Phylacteries)=6.6e19 cap=1.0e300`
+and asserts costs and pays stay positive, finite and increasing to level 1200 /
+wave 1500, saturate at the cap, and round-trip exactly through JSON
+(`Economy.to_save()`; save version 4). `--screen-demo=late_qa` shows the panels at
+class level 330 with 1e25 Bone and the Act XI-XV rule banners.
 The bot summary (`bot:` lines) gives the best wave, fights, Bone earned /
 spent, the board's stars, the class levels, the first fight's result, the
 fight of each stage boss's first clear (`wave@fight`), the wave it walled at,

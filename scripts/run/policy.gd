@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Raises the cheapest board class level (ties: class id order) while it leaves
 ## at least `reserve` Bone in hand; returns the levels bought.
-static func level_cheapest(s: RunState, reserve: int = 0) -> int:
+static func level_cheapest(s: RunState, reserve: float = 0.0) -> int:
 	var ups := 0
 	while true:
 		var best := ""  # Cheapest board class to level.
@@ -24,7 +24,7 @@ static func level_cheapest(s: RunState, reserve: int = 0) -> int:
 
 ## Buys every shop offer of a class already on the board while it leaves at
 ## least `reserve` Bone in hand (Shop.buy merges); returns the units bought.
-static func buy_board_copies(s: RunState, reserve: int = 0) -> int:
+static func buy_board_copies(s: RunState, reserve: float = 0.0) -> int:
 	var n := 0
 	var on_board: Dictionary = {}  # Classes on the board.
 	for u: Dictionary in s.board_units():

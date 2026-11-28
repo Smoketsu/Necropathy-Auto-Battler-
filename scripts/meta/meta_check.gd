@@ -52,7 +52,7 @@ static func run() -> int:
 	_ok(o.farm_ring.size() == MetaData.FARM_RING, "farm ring keeps the last %d" % MetaData.FARM_RING)
 	var est := Offline.estimate(MetaModifiers.of(o), 100 * 3600)
 	_ok(bool(est["capped"]) and int(est["counted_s"]) == MetaData.OFFLINE_CAP_S, "offline capped at 12 h")
-	_ok(int(est["waves"]) == MetaData.OFFLINE_CAP_S / 22 and int(est["bone"]) == int(est["waves"]) * 10, "offline waves / Bone from the ring")
+	_ok(int(est["waves"]) == MetaData.OFFLINE_CAP_S / 22 and float(est["bone"]) == float(est["waves"]) * 10.0, "offline waves / Bone from the ring")
 	o.ossuary["long_vigil"] = 2
 	_ok(int(Offline.estimate(MetaModifiers.of(o), 100 * 3600)["counted_s"]) == MetaData.OFFLINE_CAP_S + 4 * 3600, "Long Vigil raises the cap")
 	_ok(int(Offline.estimate(MetaModifiers.of(o), 3600)["counted_s"]) == 3600 and not bool(Offline.estimate(MetaModifiers.of(o), 3600)["capped"]), "uncapped short absence")
@@ -81,6 +81,20 @@ static func run() -> int:
 	_ok(not d.is_empty() and (d["meta"] as MetaState).soul_ash == 42 and (d["meta"] as MetaState).level("grave_tithe") == 2
 			and d["run"] == null, "version 1 migrates")
 	_ok(SaveGame.decode("{not json").is_empty() and SaveGame.decode('{"version": 99, "meta": {}}').is_empty(), "bad / newer saves refused")
+	# Huge numbers (DECISIONS O1-O3): a save with 1e25 Bone (and huge paid / reserve / ring values) encodes and
+	# decodes exactly, keeps both checksums, and a version-3 save's overflowed (negative) Bone is repaired to 0.
+	var hm := MetaState.from_dict(m.to_dict())
+	hm.auto_reserve = 3.0e22
+	hm.farm_ring.append([900, 7.77e40, 1])
+	var hr := RunState.from_dict(n.to_dict())
+	hr.bone = 1e25
+	hr.bone_earned = 1.2345678901234567e30
+	hr.add_unit("warrior", 1, 4.4e19, 0)
+	var hd := SaveGame.decode(SaveGame.encode(hm, hr, 1))
+	_ok(not hd.is_empty() and (hd["run"] as RunState).bone == 1e25 and (hd["run"] as RunState).checksum() == hr.checksum()
+			and (hd["meta"] as MetaState).checksum() == hm.checksum() and (hd["meta"] as MetaState).auto_reserve == 3.0e22, "1e25 Bone save round trip")
+	var v3 := SaveGame.decode('{"version": 3, "saved_at": 5, "meta": {}, "run": %s}' % JSON.stringify(n.to_dict()).replace('"bone":10,', '"bone":-9223372036854775808,'))
+	_ok(not v3.is_empty() and (v3["run"] as RunState).bone == 0.0, "version 3 -> 4 repairs an overflowed Bone")
 	_files(m, n)
 	_fails.append_array(Part1Check.meta_checks())  # Reliquary pin, Commander auras, relics.
 	_fails.append_array(EndgameCheck.run())  # Lichdom, automation, masteries, farm skip, Last Claim, trials, achievements.

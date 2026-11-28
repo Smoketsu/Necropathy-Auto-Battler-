@@ -156,12 +156,12 @@ func use_slot(i: int) -> String:
 
 
 ## The value after `now` in `steps` going `dir` (clamped to the list; a value between steps snaps to the nearest one that way).
-static func _step(steps: Array[int], now: int, dir: int) -> int:
+static func _step(steps: Array[int], now: float, dir: int) -> int:
 	var i := 0  # Index of the largest step <= now.
 	for k in steps.size():
-		if steps[k] <= now:
+		if float(steps[k]) <= now:
 			i = k
-	if dir < 0 and steps[i] < now:
+	if dir < 0 and float(steps[i]) < now:
 		return steps[i]  # Between two steps: down snaps to the lower one.
 	return steps[clampi(i + dir, 0, steps.size() - 1)]
 

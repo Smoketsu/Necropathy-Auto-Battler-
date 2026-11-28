@@ -128,7 +128,7 @@ static func after_win(s: RunState, w: int, first_boss: bool) -> Array:
 
 
 ## Bone price of the shop's sigil offer now (3 tier-5 copies x the act scale).
-static func offer_price(s: RunState) -> int:
+static func offer_price(s: RunState) -> float:
 	return Economy.act_price(float(ShopData.TIER_COST[5]) * SigilData.SHOP_PRICE_TIERS, s.act())
 
 

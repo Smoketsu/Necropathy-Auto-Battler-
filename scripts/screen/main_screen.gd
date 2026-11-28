@@ -144,8 +144,8 @@ var unit_card_hooks: Array[Callable] = []
 var _skip: FarmSkip = null
 ## Skip animations: farm waves resolved and Bone they paid since skipping began (the readout).
 var _skip_waves: int = 0
-## See _skip_waves.
-var _skip_bone: int = 0
+## See _skip_waves (Bone, a whole float; DECISIONS O1).
+var _skip_bone: float = 0.0
 ## Skip animations: real-time stamps (ms) of the recent resolved waves (the waves-per-second readout; UI only).
 var _skip_times: PackedInt64Array = PackedInt64Array()
 ## Skip animations: real time (ms) of the last save / panel refresh while skipping.
@@ -1005,7 +1005,7 @@ func _on_fight_done() -> void:
 	var won := bool(res["won"])
 	if bot and not won:
 		_bot_ups = 0
-	var pay := "  +%s Bone" % NumFmt.short(int(res["bone"])) if int(res["bone"]) > 0 else ""
+	var pay := "  +%s Bone" % NumFmt.short(float(res["bone"])) if float(res["bone"]) > 0.0 else ""
 	if won and bool(res["first_boss"]):
 		var b := String(Campaign.stage(int(res["wave"]))["boss"])
 		top.banner("%s falls%s" % [String(EnemyData.KINDS[b]["name"]), pay], ScreenData.GOLD, ScreenData.BANNER_S * 1.5)
@@ -1119,7 +1119,7 @@ func _skip_frame(budget_ms: float) -> void:
 	if _skip == null:
 		_skip = FarmSkip.of(s)
 		_skip_waves = 0
-		_skip_bone = 0
+		_skip_bone = 0.0
 		_skip_times.clear()
 		_countdown = -1.0
 		if _preview != null:
@@ -1152,7 +1152,7 @@ func _skip_frame(budget_ms: float) -> void:
 ## One farm wave resolved while skipping: the readout counters; a sigil drop still gets its banner.
 func _skip_result(res: Dictionary) -> void:
 	_skip_waves += 1
-	_skip_bone += int(res["bone"])
+	_skip_bone = Economy.cap(_skip_bone + float(res["bone"]))
 	_skip_times.append(Time.get_ticks_msec())
 	for g: String in res.get("sigils", []):
 		top.banner("%s: %s" % [String(ScreenData.WORDS["sigil"]), String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g], ScreenData.GOLD)
@@ -1676,7 +1676,7 @@ func _finish_check() -> void:
 	var ref := RunBot.play(_flag_seed, _check_target, false)
 	for f: String in _fails:
 		print("screen: FAIL " + f)
-	print("screen: fights=%d best_wave=%d wave=%d farm=%s bone=%d necro_level=%d bosses=%s" % [s.fights, s.best_wave,
+	print("screen: fights=%d best_wave=%d wave=%d farm=%s bone=%.0f necro_level=%d bosses=%s" % [s.fights, s.best_wave,
 			s.wave, s.farm, s.bone, s.necro_level, str(s.bosses_cleared)])
 	print("screen: checksum=%d bot_checksum=%d matches_bot=%s" % [sum, ref, "yes" if sum == ref else "NO"])
 	print("AUTOTEST DONE")

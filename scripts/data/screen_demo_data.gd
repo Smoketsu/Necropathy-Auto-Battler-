@@ -242,6 +242,26 @@ const SCRIPTS: Dictionary = {
 		["idle"], ["wait", 0.5],
 		["quit"],
 	],
+	# Late-game QA (DECISIONS O1-O4): huge numbers on the panels (class levels past 320, 1e25 Bone), then the act-rule
+	# banners of Acts XI-XIV and the Green Mother's Last Claim, levels set so each fight lasts past its rule's first event.
+	"late_qa": [
+		["march", false], ["wait", 1.0],
+		["jump", 460, "acts1314", 330], ["bone", 1e25], ["wait", 0.8], ["shot", "late_numbers"],
+		["jump", 306, "acts1112", 237], ["wait", 0.8], ["click", "fight"], ["fighting"],
+		["wait", 2.0], ["shot", "rule11_a"], ["wait", 1.0], ["shot", "rule11_b"], ["wait", 1.0], ["shot", "rule11_c"], ["wait", 1.0], ["shot", "rule11_d"],
+		["wait", 1.0], ["shot", "rule11_e"], ["wait", 1.0], ["shot", "rule11_f"], ["wait", 1.0], ["shot", "rule11_g"], ["wait", 1.0], ["shot", "rule11_h"],
+		["idle"], ["wait", 0.5],
+		["jump", 336, "acts1112", 265], ["wait", 0.8], ["click", "fight"], ["fighting"],
+		["wait", 4.2], ["shot", "rule12_a"], ["wait", 1.5], ["shot", "rule12_b"], ["idle"], ["wait", 0.5],
+		["jump", 366, "acts1314", 290], ["wait", 0.8], ["click", "fight"], ["fighting"],
+		["wait", 5.5], ["shot", "rule13_a"], ["wait", 1.5], ["shot", "rule13_b"], ["idle"], ["wait", 0.5],
+		["jump", 396, "acts1314", 316], ["wait", 0.8], ["click", "fight"], ["fighting"],
+		["wait", 6.5], ["shot", "rule14_a"], ["wait", 1.5], ["shot", "rule14_b"], ["idle"], ["wait", 0.5],
+		["jump", 450, "act15", 384], ["wait", 0.8], ["click", "fight"], ["fighting"],
+		["wait", 12.5], ["shot", "claim_a"], ["wait", 1.5], ["shot", "claim_b"], ["wait", 1.5], ["shot", "claim_c"], ["wait", 2.0], ["shot", "claim_d"],
+		["idle"], ["wait", 0.5],
+		["quit"],
+	],
 	# QA pass: the menus with the full content (Codex tabs scrolled, Loadout, Ossuary, Vault, Settings).
 	"menus_qa": [
 		["march", false], ["wait", 1.0],

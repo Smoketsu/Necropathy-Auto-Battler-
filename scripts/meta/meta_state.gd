@@ -42,7 +42,7 @@ var owned: Array = []
 var evolutions: Array = []
 ## Sigil id pinned by the Reliquary: carried into the next descent if the run holds it ("" = none).
 var pinned_sigil: String = ""
-## The last MetaData.FARM_RING farm fights, oldest first: [sim ticks incl. the pause, Bone paid, won 0|1] (ints keep JSON exact).
+## The last MetaData.FARM_RING farm fights, oldest first: [sim ticks incl. the pause (int), Bone paid (whole float, DECISIONS O1), won 0|1] (JSON writes whole numbers exactly).
 var farm_ring: Array = []
 
 # --- Prestige II and the endgame (GDD §7.4, §9.3-§9.5; saved in to_dict()'s "p2" block) ---
@@ -56,8 +56,8 @@ var lichdoms: int = 0
 var cycle_best_wave: int = 0
 ## Automation id (LichdomData.AUTOMATION) -> switched on (bool); a missing id = not bought.
 var automation: Dictionary = {}
-## Bone auto-level and auto-shop always leave in hand (>= 0).
-var auto_reserve: int = 0
+## Bone auto-level and auto-shop always leave in hand (whole float, >= 0; DECISIONS O1).
+var auto_reserve: float = 0.0
 ## Auto-Reckon's wave: Reckon once the descent's best wave reaches it (0 = at the Soul Ash per hour peak). Range 0-10000.
 var auto_reckon_wave: int = 0
 ## Auto-Reckon's tracking of the current descent: {"seed": run seed, "ticks": sim ticks, "peak": best Soul Ash per sim hour} ({} = none).
@@ -90,7 +90,7 @@ func cycle_best() -> int:
 func _p2() -> Dictionary:
 	return {
 		"phylacteries": phylacteries, "phylacteries_total": phylacteries_total, "lichdoms": lichdoms,
-		"cycle_best_wave": cycle_best_wave, "automation": automation.duplicate(), "auto_reserve": auto_reserve,
+		"cycle_best_wave": cycle_best_wave, "automation": automation.duplicate(), "auto_reserve": Economy.to_save(auto_reserve),
 		"auto_reckon_wave": auto_reckon_wave, "auto_track": auto_track.duplicate(), "formations": formations.duplicate(true),
 		"formation_slot": formation_slot, "masteries": masteries.duplicate(), "last_claim_best": last_claim_best,
 		"trials_won": trials_won.duplicate(), "cosmetics": cosmetics.duplicate(),
@@ -114,7 +114,7 @@ func _base_dict() -> Dictionary:
 		"soul_ash": soul_ash, "soul_ash_total": soul_ash_total, "ossuary": ossuary.duplicate(),
 		"oath": oath, "difficulty": difficulty, "best_wave_ever": best_wave_ever,
 		"bosses_cleared": bosses_cleared.duplicate(), "reckonings": reckonings,
-		"kills": kills.duplicate(), "farm_ring": farm_ring.duplicate(true),
+		"kills": kills.duplicate(), "farm_ring": farm_ring.map(func(r: Array) -> Array: return [r[0], Economy.to_save(float(r[1])), r[2]]),
 		"commander": commander, "ultimate": ultimate, "relics": relics.duplicate(), "owned": owned.duplicate(),
 		"evolutions": evolutions.duplicate(), "pinned_sigil": pinned_sigil,
 	}
@@ -139,7 +139,7 @@ static func from_dict(d: Dictionary) -> MetaState:
 	for b in d.get("bosses_cleared", []):
 		m.bosses_cleared.append(String(b))
 	for r in d.get("farm_ring", []):
-		m.farm_ring.append([int(r[0]), int(r[1]), int(r[2])])
+		m.farm_ring.append([int(r[0]), Economy.from_save(r[1]), int(r[2])])
 	m.commander = String(d.get("commander", ""))
 	if not CommanderData.COMMANDERS.has(m.commander):
 		m.commander = ""
@@ -151,9 +151,10 @@ static func from_dict(d: Dictionary) -> MetaState:
 			(m.get(k) as Array).append(String(v))
 	m.pinned_sigil = String(d.get("pinned_sigil", ""))
 	var p: Dictionary = d.get("p2", {})
-	for k: String in ["phylacteries", "phylacteries_total", "lichdoms", "cycle_best_wave", "auto_reserve",
+	for k: String in ["phylacteries", "phylacteries_total", "lichdoms", "cycle_best_wave",
 			"auto_reckon_wave", "last_claim_best"]:
 		m.set(k, int(p.get(k, 0)))
+	m.auto_reserve = Economy.from_save(p.get("auto_reserve", 0.0))
 	m.formation_slot = int(p.get("formation_slot", -1))
 	var au: Dictionary = p.get("automation", {})
 	for k: String in au:

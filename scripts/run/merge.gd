@@ -31,7 +31,7 @@ static func resolve(s: RunState) -> Array:
 				var three := _pick_three(g)
 				var keep: Dictionary = three[0]
 				for i in range(1, three.size()):
-					keep["paid"] = int(keep["paid"]) + int(three[i]["paid"])
+					keep["paid"] = Economy.cap(float(keep["paid"]) + float(three[i]["paid"]))
 					Sigils.release(s, three[i])  # Its sigils back to the inventory.
 					s.units.erase(three[i])
 				keep["stars"] = stars + 1

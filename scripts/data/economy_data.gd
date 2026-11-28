@@ -5,6 +5,16 @@
 class_name EconomyData
 extends RefCounted
 
+## THE one clamp of every economy number (Bone, costs, the enemy and class-level
+## growth curves; Economy.cap()): values saturate here, far below the double's
+## 1.8e308, so the few multipliers stacked on top (stars, Phylacteries, masteries,
+## difficulty: a few powers of ten) stay finite and no sum or fight reaches
+## infinity / NaN. Units: Bone (or a unitless multiplier). Range 1e100-1e305.
+const NUM_CAP: float = 1e300  # TUNING (not in GDD) DECISIONS O2
+## 2^53: the largest whole number a double holds exactly (and every whole number
+## below it). Bone below it is saved as a plain number, from it on as exact
+## mantissa / exponent bits (Economy.to_save()). Units: Bone. Fixed by IEEE 754.
+const EXACT_MAX: float = 9007199254740992.0  # TUNING (not in GDD) DECISIONS O3
 ## Bone paid for winning wave 1, before any multiplier. Units: Bone. Range 1-20.
 const BONE_BASE: float = 4.0  # TUNING (not in GDD)
 

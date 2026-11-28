@@ -109,7 +109,7 @@ static func _evolve(s: RunState, u: Dictionary, id: String, partner: Dictionary)
 	u["evo"] = id
 	if not partner.is_empty():
 		Sigils.release(s, partner)
-		u["paid"] = int(u["paid"]) + int(partner["paid"])
+		u["paid"] = Economy.cap(float(u["paid"]) + float(partner["paid"]))
 		s.units.erase(partner)
 	s.evolved.append("%s@%d" % [id, s.fights + 1])
 	var m := s.meta.state

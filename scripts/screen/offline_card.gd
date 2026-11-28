@@ -39,7 +39,7 @@ func _build(b: VBoxContainer) -> void:
 		if bool(card["capped"]):
 			b.add_child(_line(MenuData.OFFLINE_CAPPED % duration(int(card["counted_s"])), ScreenData.CRIMSON, UiTheme.Tier.BODY))
 		b.add_child(_line(MenuData.OFFLINE_WAVES % NumFmt.short(int(card["waves"])), UiTheme.TEXT, UiTheme.Tier.NAME))
-		b.add_child(_line(MenuData.OFFLINE_BONE % NumFmt.short(int(card["bone"])), ScreenData.GOLD, UiTheme.Tier.HEADER))
+		b.add_child(_line(MenuData.OFFLINE_BONE % NumFmt.short(float(card["bone"])), ScreenData.GOLD, UiTheme.Tier.HEADER))
 		b.add_child(_line(MenuData.OFFLINE_RATE % roundi(float(card["win_rate"]) * 100.0), UiTheme.TEXT_DIM, UiTheme.Tier.BODY))
 
 

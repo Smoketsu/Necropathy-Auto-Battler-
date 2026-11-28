@@ -322,13 +322,14 @@ s.offers (Array of class ids, "" = bought), s.locked, s.free_rolls, s.units
 s.board_units() / s.bench_units() -> Array; s.unit(uid) / s.unit_at(cell) / s.unit_in_slot(slot) -> Dictionary
 s.place(uid, cell: Vector2i) -> bool             # to the board; swaps; refused past Army Cap
 s.to_bench(uid, slot := -1) -> bool              # to the bench; swaps; -1 = first free slot
-s.class_level(kind) -> int; s.class_level_cost(kind) -> int; s.level_class(kind) -> bool
-s.necro_level_cost() -> int (-1 at the top); s.level_necro() -> bool
+s.class_level(kind) -> int; s.class_level_cost(kind) -> float; s.level_class(kind) -> bool
+s.necro_level_cost() -> float (-1.0 at the top); s.level_necro() -> bool
+s.spend(amount: float) -> bool; s.gain(amount: float, earned := true)   # the one way Bone comes in (capped)
 s.class_preview(kind, stars := 1) -> {level, cost, hp: [now, next], damage: [..], heal: [..], ward: [..]}
 Shop.buy(s, offer_index) -> bool                 # to the bench, then merges; full bench / no Bone = false
-Shop.sell(s, uid) -> int (Bone refunded); Shop.sell_value(s, uid) -> int
-Shop.reroll(s) -> bool; Shop.reroll_cost(s) -> int; Shop.toggle_lock(s)
-Shop.price(s, kind) -> int; Shop.odds(s) -> [t1..t5 %]; Shop.pool_left(s, kind) -> int; Shop.unlocked(s, kind) -> bool
+Shop.sell(s, uid) -> float (Bone refunded); Shop.sell_value(s, uid) -> float
+Shop.reroll(s) -> bool; Shop.reroll_cost(s) -> float; Shop.toggle_lock(s)
+Shop.price(s, kind) -> float; Shop.odds(s) -> [t1..t5 %]; Shop.pool_left(s, kind) -> int; Shop.unlocked(s, kind) -> bool
 Merge.resolve(s) -> Array (uids that gained a star; Shop.buy calls it)
 Descent.begin(s) -> BattleSim                    # stepped: the view sets record_events and steps it
 Descent.finish(s, sim) -> {wave, won, bone, first_boss, farm}   # apply the result, roll the shop
@@ -338,7 +339,15 @@ Descent.unit_mult(s, u) -> float                 # THE one composition of a unit
 Descent.sim_board(s) -> Array                    # {kind, cell, mult, stars} board entries for BattleSim
 Economy.bone_for_win(w), bone_reward(w, first_boss), loss_reward(w, best), class_level_cost(tier, l),
 class_level_mult(l), necro_level_cost(level, act), act_of_wave(w), is_boss_wave(w), act_price(base, act)
+Economy.cap(x) -> float (THE clamp, EconomyData.NUM_CAP = 1e300); Economy.to_save(x) -> Variant / from_save(v) -> float
 ```
+**Bone is a float holding a whole number** (DECISIONS O1-O3; R2 amended): every Bone
+amount, cost, price, refund, reserve and pay is `float` (exact below 2^53, approximate
+above), rounded with `roundf` / `ceilf` / `floorf`; affordability is `bone >= cost`;
+Bone comes in only through `RunState.gain()` and every curve and sum passes through
+`Economy.cap()`. Saves write Bone with `Economy.to_save()` (a number below 2^53, else
+exact `[m, e]` bits) and read it with `from_save()`; print it with `NumFmt.short()`
+on screen and `%.0f` in logs (never `%d` / `int()`). Soul Ash, Phylacteries and counts stay ints.
 Evolution hooks into `Merge._on_star_up()` (see "Part I systems API"). Autotest: `--bot[=fights]` (RunBot),
 `--run-check` (RunCheck, the money rules and the campaign seams; in CI).
 
@@ -375,7 +384,7 @@ run.meta.watch_8x() -> bool            # offer 8x watch speed
 run.meta.oath_tier(), run.meta.enemy_mult(), run.meta.ash_mult()
 # Lifetime (Codex / stats screens)
 meta.best_wave_ever, meta.reckonings, meta.soul_ash_total, meta.bosses_cleared, meta.kills {class: n}
-Offline.rate(meta) -> {s_per_wave, bone_per_wave, win_rate, samples}
+Offline.rate(meta) -> {s_per_wave, bone_per_wave, win_rate, samples}   # card["bone"] is a float
 ```
 Autotest: `--bot --descents=N` (MetaBot: Reckons, buys Ossuary rows, prints
 per-descent best wave / hours / Soul Ash / wall / curve; see docs/BALANCE.md)
@@ -492,7 +501,7 @@ ultimate or sigil everything is neutral (the seed-1 checksum is unchanged).
 SigilData.ORDER / SIGILS[id] {name, icon, desc, global, stats}; Sigils.slots(u) -> int (1; 3-star 2)
 Sigils.equip(s, uid, id) -> String       # "" or the reason; evolves on the spot when 3-star + its sigil
 Sigils.unequip(s, uid, id) -> String     # back to the inventory (an evolution is permanent)
-Sigils.offer_price(s) -> int; Sigils.buy_offer(s) -> String     # the shop's sigil (Act IV on; "" = none offered)
+Sigils.offer_price(s) -> float; Sigils.buy_offer(s) -> String     # the shop's sigil (Act IV on; "" = none offered)
 Sigils.all_held(s) -> Array; Sigils.pin(s, id) -> String (needs the Reliquary; "" unpins); s.meta.state.pinned_sigil
 Descent.finish(s, sim)["sigils"]          # ids dropped by that fight (boss first clear, miniboss 25%)
 # Evolutions (never hint a recipe before it is known)
@@ -558,7 +567,7 @@ meta.phylacteries (in hand), meta.phylacteries_total (power), meta.lichdoms, met
 # Automation shop and settings (Phylacteries; kept through Lichdom)
 Automation.shop_rows(meta) -> [{id, name, desc, cost, owned, on, affordable}]   # LichdomData.AUTOMATION_ORDER
 Automation.buy(meta, id) -> String ("" or reason); Automation.set_on(meta, id, bool) -> String
-Automation.set_reserve(meta, bone); meta.auto_reserve      # auto-level / auto-shop leave this Bone
+Automation.set_reserve(meta, bone: float); meta.auto_reserve (float)      # auto-level / auto-shop leave this Bone
 Automation.set_reckon_wave(meta, wave); meta.auto_reckon_wave   # 0 = at the Soul Ash per hour peak
 Automation.wants_reckon(run) -> bool   # after each fight: true -> the screen Reckons (Prestige.reckon)
 Automation.save_formation(meta, run, slot) -> String; Automation.pick_formation(meta, slot) -> String (-1 = none)

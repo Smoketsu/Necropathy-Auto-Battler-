@@ -49,8 +49,8 @@ static func set_on(m: MetaState, id: String, value: bool) -> String:
 
 
 ## Sets the Bone reserve of auto-level / auto-shop (>= 0).
-static func set_reserve(m: MetaState, bone: int) -> void:
-	m.auto_reserve = maxi(0, bone)
+static func set_reserve(m: MetaState, bone: float) -> void:
+	m.auto_reserve = maxf(0.0, bone)
 
 
 ## Sets Auto-Reckon's wave (0 = at the Soul Ash per hour peak).

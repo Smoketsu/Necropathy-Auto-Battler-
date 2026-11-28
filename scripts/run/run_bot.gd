@@ -121,7 +121,7 @@ static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}
 			lv.append("%s=%d" % [k, s.class_levels[k]])
 		print("bot: best_wave=%d wave=%d farm=%s fights=%d wins=%d losses=%d pushes=%d" % [s.best_wave, s.wave,
 				s.farm, s.fights, s.wins, s.losses, pushes])
-		print("bot: bone_earned=%d bone_spent=%d bone=%d necro_level=%d army_cap=%d rolls=%d bosses=%s" % [
+		print("bot: bone_earned=%.0f bone_spent=%.0f bone=%.0f necro_level=%d army_cap=%d rolls=%d bosses=%s" % [
 				s.bone_earned, s.bone_spent, s.bone, s.necro_level, s.army_cap(), s.rolls, str(s.bosses_cleared)])
 		print("bot: board=%s" % ",".join(stars))
 		print("bot: class_levels=%s" % ",".join(lv))

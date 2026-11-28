@@ -11,26 +11,46 @@ extends RefCounted
 static var scientific: bool = false
 
 
-## `v` as short text (see the header). Negative values keep their sign.
+## `v` as short text (see the header), at any size: a float past int64 is fine,
+## infinity reads as the one clamp (EconomyData.NUM_CAP, "1.0e300"), NaN as "0",
+## and a mantissa that rounds up to 10 / 1000 moves to the next power (never
+## "10.0e15" or "1000K"). Negative values keep their sign.
 static func short(v: float) -> String:
-	var a := absf(v)  # Magnitude.
+	if is_nan(v):
+		return "0"
+	var a := minf(absf(v), EconomyData.NUM_CAP)  # Magnitude (saturates like the economy).
 	var sign := "-" if v < 0.0 else ""
-	if a < 1000.0:
+	if a < 999.5:
 		return sign + str(roundi(a))
-	var p := int(floor(log(a) / log(1000.0) + 1e-9))  # Power of 1000 (epsilon: log rounding at exact powers).
+	var e := int(floor(log(a) / log(10.0) + 1e-9))  # Power of ten.
 	if scientific:
-		var se := int(floor(log(a) / log(10.0) + 1e-9))  # Power of ten.
-		return sign + "%.2fe%d" % [a / pow(10.0, se), se]
+		return sign + _sci(a, e, 2)
+	var p := floori(float(e) / 3.0)  # Power of 1000.
 	if p >= ScreenData.NUM_SUFFIXES.size():
-		var e := int(floor(log(a) / log(10.0) + 1e-9))  # Power of ten.
-		return sign + "%.1fe%d" % [a / pow(10.0, e), e]
+		return sign + _sci(a, e, 1)
 	var m := a / pow(1000.0, p)  # Mantissa 1..999.
-	return sign + ("%.1f" % m if m < 10.0 else "%.0f" % m) + ScreenData.NUM_SUFFIXES[p]
+	var txt := "%.1f" % m if m < 9.95 else "%.0f" % m  # Rounded mantissa.
+	if txt == "1000":  # 999.6K reads 1.0M.
+		return sign + (_sci(a, e, 1) if p + 1 >= ScreenData.NUM_SUFFIXES.size() else "1.0" + ScreenData.NUM_SUFFIXES[p + 1])
+	return sign + txt + ScreenData.NUM_SUFFIXES[p]
+
+
+## `a` (>= 1000) as mantissa e exponent with `digits` decimals, the exponent
+## moved up when the mantissa rounds to 10 (9.96e15 -> 1.0e16).
+static func _sci(a: float, e: int, digits: int) -> String:
+	var fmt := "%." + str(digits) + "f"  # Mantissa format.
+	var m := a / pow(10.0, e)
+	if float(fmt % m) >= 10.0:
+		e += 1
+		m = a / pow(10.0, e)
+	return (fmt % m) + "e" + str(e)
 
 
 ## Self-check (run by --screen-check): returns "" or the first mismatch.
 static func check() -> String:
-	var cases := {0.0: "0", 412.4: "412", 1234.0: "1.2K", 34567.0: "35K", 3400000.0: "3.4M", 5.6e9: "5.6B", 1.2e12: "1.2e12"}
+	var cases := {0.0: "0", 412.4: "412", 1234.0: "1.2K", 34567.0: "35K", 3400000.0: "3.4M", 5.6e9: "5.6B", 1.2e12: "1.2e12",
+			999.7: "1.0K", 9960.0: "10K", 999600.0: "1.0M", 9.996e11: "1.0e12", 9.96e15: "1.0e16", 9.2e18: "9.2e18", 1e25: "1.0e25",
+			1e300: "1.0e300", INF: "1.0e300", -2.5e20: "-2.5e20"}
 	for k: float in cases:
 		if short(k) != String(cases[k]):
 			return "%s -> %s (want %s)" % [k, short(k), cases[k]]
