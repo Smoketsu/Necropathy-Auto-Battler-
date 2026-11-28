@@ -320,6 +320,148 @@ const HEIGHTS: Dictionary = {
 	"host/voice_strike": 94.0,  # TUNING (not in GDD) strike pose (BossPoseData 3): wings flung forward in a blasting burst
 	"summons/bound_ophan": 30.0,  # TUNING (not in GDD) Act X class: a wheel of bone with soul-teal eyes (roll strip)
 	"summons/throne_of_bones": 44.0,  # TUNING (not in GDD) its evolution: a double wheel of bone in soul-teal fire (roll strip)
+	# Acts XI-XII (the Ancient Eye, the Electronic Empire): Gravewatch art pass sizes (DECISIONS A11-3, A12-3).
+	"eye/eye_initiate": 46.0,  # TUNING (not in GDD) Gravewatch: a hunched cultist
+	"eye/eye_chanter": 64.0,  # TUNING (not in GDD) Gravewatch: squad leader with the eye staff
+	"eye/deep_kin": 56.0,  # TUNING (not in GDD) Gravewatch: a bruiser of the deep
+	"eye/tide_caller": 54.0,  # TUNING (not in GDD) Gravewatch: the conch staff above
+	"eye/netcaster": 50.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"eye/harbourmaster": 124.0,  # TUNING (not in GDD) Gravewatch miniboss tier
+	"eye/scribe": 48.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"eye/ink_wraith": 44.0,  # TUNING (not in GDD) Gravewatch floating flanker
+	"eye/spore_pilgrim": 50.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"eye/gibbering_mass": 60.0,  # TUNING (not in GDD) Gravewatch heavy tier
+	"eye/gibbering_lesser": 44.0,  # TUNING (not in GDD) the first split
+	"eye/gibbering_least": 32.0,  # TUNING (not in GDD) the last split
+	"eye/librarian": 110.0,  # TUNING (not in GDD) Gravewatch miniboss tier
+	"eye/eye_siren": 56.0,  # TUNING (not in GDD) Gravewatch elite caster
+	"eye/eye_spawn": 66.0,  # TUNING (not in GDD) Gravewatch heavy tier
+	"eye/eye_hierophant": 64.0,  # TUNING (not in GDD) Gravewatch elite leader
+	"eye/grand_hierophant": 128.0,  # TUNING (not in GDD) Gravewatch miniboss tier
+	"eye/vhalneth_arm": 124.0,  # TUNING (not in GDD) Gravewatch: an arm rearing out of the surf
+	"bosses/merrow": 130.0,  # TUNING (not in GDD) Gravewatch: Abbot Merrow, robed
+	"bosses/merrow_sermon": 150.0,  # TUNING (not in GDD) boss attack pose (arms raised)
+	"bosses/merrow_changed": 136.0,  # TUNING (not in GDD) after the Change
+	"bosses/merrow_changed_strike": 120.0,  # TUNING (not in GDD) boss attack pose (lunging lash)
+	"bosses/archivist": 130.0,  # TUNING (not in GDD) Gravewatch boss tier
+	"bosses/archivist_cast": 152.0,  # TUNING (not in GDD) boss attack pose (Recitation)
+	"bosses/archivist_split": 134.0,  # TUNING (not in GDD) boss attack pose (Footnotes)
+	"bosses/archivist_strike": 124.0,  # TUNING (not in GDD) boss attack pose (the tome slammed)
+	"bosses/vhalneth": 150.0,  # TUNING (not in GDD) Gravewatch: her face, eyes open
+	"bosses/vhalneth_strike": 142.0,  # TUNING (not in GDD) boss attack pose (the head lunging)
+	"bosses/vhalneth_waking": 156.0,  # TUNING (not in GDD) her face risen, roaring
+	"summons/spawn_of_the_deep": 60.0,  # TUNING (not in GDD) Gravewatch heavy summon
+	"summons/leviathan": 76.0,  # TUNING (not in GDD) its evolution, bigger
+	"summons/drowned_thrall_ally": 44.0,  # TUNING (not in GDD) a Drowned Thrall (the Claims' fallback look)
+	"empire/scout_drone": 32.0,  # TUNING (not in GDD) Gravewatch: a small flying drone
+	"empire/kill_drone": 32.0,  # TUNING (not in GDD) Gravewatch: the armoured drone
+	"empire/line_trooper": 50.0,  # TUNING (not in GDD) Gravewatch soldier tier
+	"empire/spotter": 56.0,  # TUNING (not in GDD) Gravewatch elite marksman
+	"empire/aegis_bot": 48.0,  # TUNING (not in GDD) Gravewatch: a squat walker behind its shield
+	"empire/mortar_walker": 48.0,  # TUNING (not in GDD) Gravewatch: a low four-legged walker
+	"empire/arc_engineer": 50.0,  # TUNING (not in GDD) Gravewatch support tier
+	"empire/juggernaut": 62.0,  # TUNING (not in GDD) Gravewatch heavy elite
+	"empire/fabricator": 54.0,  # TUNING (not in GDD) Gravewatch: the build bay
+	"empire/valkyrie_duelist": 52.0,  # TUNING (not in GDD) Gravewatch elite (figure redesign)
+	"empire/sentry_turret": 44.0,  # TUNING (not in GDD) Gravewatch: a domed emplacement
+	"empire/motherboard_turret": 32.0,  # TUNING (not in GDD) the Motherboard's tripod turret
+	"empire/deus_shield_drone": 24.0,  # TUNING (not in GDD) a Siege Core shield drone
+	"empire/trojan_horse": 104.0,  # TUNING (not in GDD) Gravewatch miniboss
+	"empire/beta_build": 104.0,  # TUNING (not in GDD) Gravewatch miniboss
+	"empire/valkyrie_prime": 104.0,  # TUNING (not in GDD) Gravewatch miniboss (Valkyrie 2.0)
+	"bosses/kestrel": 124.0,  # TUNING (not in GDD) Gravewatch boss tier
+	"bosses/kestrel_aim": 108.0,  # TUNING (not in GDD) boss attack pose (kneeling, rifle raised)
+	"bosses/kestrel_blades": 124.0,  # TUNING (not in GDD) her last phase, arm blade raised
+	"bosses/motherboard": 150.0,  # TUNING (not in GDD) Gravewatch boss tier
+	"bosses/motherboard_windup": 150.0,  # TUNING (not in GDD) boss attack pose (crane arms raised)
+	"bosses/motherboard_strike": 150.0,  # TUNING (not in GDD) boss attack pose (claws slammed down)
+	"bosses/deus_ex_machina": 156.0,  # TUNING (not in GDD) Gravewatch: the Walker
+	"bosses/deus_ex_machina_fire": 156.0,  # TUNING (not in GDD) boss attack pose (cannons blazing)
+	"bosses/deus_ex_machina_siege": 140.0,  # TUNING (not in GDD) the Siege Core, knelt
+	"bosses/deus_ex_machina_founder": 156.0,  # TUNING (not in GDD) the Founder, Varn's face in the light
+	"summons/grave_drone": 28.0,  # TUNING (not in GDD) Gravewatch: a small flying skull drone
+	"summons/wraith_drone": 32.0,  # TUNING (not in GDD) its evolution
+	"summons/iron_revenant": 58.0,  # TUNING (not in GDD) Gravewatch heavy summon
+	"summons/deus_revenant": 70.0,  # TUNING (not in GDD) its evolution
+	# Acts XIII-XIV (the Concord of Stars, the Age of Titans) and their act units, copied from Gravewatch / Necropathy: grid art, height = the PNG's.
+	"bosses/harvester": 96.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/harvester_strike": 79.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/harvester_true": 112.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/hive_mother": 96.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/hive_mother_cast": 96.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/hive_mother_flight": 100.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/hive_mother_strike": 96.0,  # TUNING (not in GDD) boss attack / form art
+	"bosses/vrask_tal": 84.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"bosses/vrask_tal_strike": 73.0,  # TUNING (not in GDD) boss attack / form art
+	"concord/acid_spitter": 32.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/brood_matriarch": 64.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/broodling": 22.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/burrower": 34.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/grey_drone": 28.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/grey_overseer": 38.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/lumen_sentinel": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/luminous_archon": 64.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/prism": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/vault_beast": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/vrask_hunter": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"concord/saucer": 36.0,  # TUNING (not in GDD) Act XIII Abduction: the saucer that hangs over a lifted unit (a view effect, not a unit)
+	"concord/warbeast": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/bog_croc": 30.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/clubtail": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/duckbill": 56.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/frill_spitter": 32.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/gravejaw": 104.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/gravejaw_roar": 104.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/horncharger": 48.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/ironbrow": 80.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/ironbrow_broken": 80.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/ironbrow_strike": 75.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/ironjaw": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/longneck": 80.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/mother_clubtail": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/primeval_nest": 32.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/razorclaw": 34.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/razorclaw_alpha": 38.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/scarmaw": 60.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/scarmaw_guard": 40.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/scarmaw_leap": 60.0,  # TUNING (not in GDD) boss attack / form art
+	"primeval/scuttler": 12.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/skyraider": 36.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/stormwing": 44.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/thunderwing": 64.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"primeval/tyrant": 72.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"structures/reap_emitter": 46.0,  # TUNING (not in GDD) Gravewatch art pass size
+	"summons/black_mothership": 40.0,  # TUNING (not in GDD) a summon
+	"summons/bonehorn": 34.0,  # TUNING (not in GDD) a summon
+	"summons/fossil_tyrant": 44.0,  # TUNING (not in GDD) a summon
+	"summons/ghost_saucer": 34.0,  # TUNING (not in GDD) a summon
+	# Act XV, the Turning Year (assets/sprites/wild/, copied from Gravewatch; heights as there).
+	"wild/thornling": 20.0,  # TUNING (not in GDD) fodder: a twig creature (walk strip)
+	"wild/hunt_hound": 28.0,  # TUNING (not in GDD) a spectral hound of the Wild Hunt (walk strip)
+	"wild/fae_knight": 52.0,  # TUNING (not in GDD) leaf-plate armour and a thorn sword (walk strip)
+	"wild/dryad": 52.0,  # TUNING (not in GDD) a tree spirit in a leaf gown (walk, idle strips)
+	"wild/treant": 80.0,  # TUNING (not in GDD) a walking oak (walk strip)
+	"wild/corpse_bloom": 48.0,  # TUNING (not in GDD) a huge pink flower on bones (no strip)
+	"wild/winter_fae": 52.0,  # TUNING (not in GDD) frost-lace gown, frost wings (walk, idle strips)
+	"wild/great_stag": 64.0,  # TUNING (not in GDD) a huge stag with moss antlers (walk strip)
+	"wild/wild_rider": 64.0,  # TUNING (not in GDD) a spectral horseman of the Wild Hunt (walk strip)
+	"wild/will_o_wisp": 30.0,  # TUNING (not in GDD) a drifting cold light; 2 empty rows on top for the glide (glide strip)
+	"wild/spore_mother": 52.0,  # TUNING (not in GDD) a mushroom matron (walk, idle strips)
+	"wild/masked_courtier": 52.0,  # TUNING (not in GDD) a gown of roses and a thorn rapier, the Queen's face (walk, idle strips)
+	"wild/huntsman": 68.0,  # TUNING (not in GDD) Greenwood miniboss on a great antlered mount (walk strip)
+	"wild/winter_prince": 56.0,  # TUNING (not in GDD) Fae Court miniboss: frost armour, a cloak of snow (walk strip)
+	"wild/gardener_of_roots": 88.0,  # TUNING (not in GDD) World-Tree miniboss: a great treant with root-hands (walk strip)
+	"wild/stag_king": 88.0,  # TUNING (not in GDD) Greenwood boss: stag-headed lord of the forest (walk strip)
+	"wild/stag_king_horn": 88.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): the horn raised
+	"wild/stag_king_strike": 83.0,  # TUNING (not in GDD) strike pose (BossPoseData 3): antlers lowered, goring forward
+	"wild/summer_queen": 80.0,  # TUNING (not in GDD) Fae Court boss: butterfly wings, a gown of roses (glide, idle strips)
+	"wild/summer_queen_mask": 80.0,  # TUNING (not in GDD) attack pose (BossPoseData 1): behind her mask (the Masque)
+	"wild/summer_queen_strike": 76.0,  # TUNING (not in GDD) strike pose (BossPoseData 3): an arm swept forward in petals
+	"wild/green_mother": 144.0,  # TUNING (not in GDD) World-Tree boss, the campaign's last: a goddess grown from the tree (walk, idle strips)
+	"wild/green_mother_cast": 144.0,  # TUNING (not in GDD) attack pose (BossPoseData 1 / 3): arms raised (the Turning, every blow)
+	"wild/green_mother_burial": 144.0,  # TUNING (not in GDD) attack pose (BossPoseData 2): hands to the earth (the Burial)
+	"summons/ossuary_oak": 56.0,  # TUNING (not in GDD) Act XV class: a slow tree of bone, thorn lashes, soul-teal knots (walk strip)
+	"summons/world_root_warden": 64.0,  # TUNING (not in GDD) its evolution: a warden of the world's roots in bone (walk strip)
 }
 
 ## Height (world px) used for a key missing from HEIGHTS.
@@ -363,6 +505,13 @@ const FLAT_SIZES: Dictionary = {
 	"corsair/grapple_hook": 16.0,  # TUNING (not in GDD) a GRAPPLING HOOK, an object
 	"corsair/cursed_coin": 12.0,  # TUNING (not in GDD) Marrec's cursed coin, 12 x 12 (Pillow, the act's brass ramp)
 	"projectiles/iron_shell": 20.0,  # TUNING (not in GDD) Acts IV-V bullets, teppo balls and tank shells (Gravewatch art)
+	"projectiles/archive_page": 12.0,  # TUNING (not in GDD) Gravewatch: a Recitation page (Act XI)
+	"projectiles/harbour_anchor": 28.0,  # TUNING (not in GDD) Gravewatch: the Harbourmaster's anchor (Act XI)
+	"projectiles/soul_round": 12.0,  # TUNING (not in GDD) Gravewatch: a soul-teal rifle round (Act XII troopers)
+	"projectiles/scrap_bolt": 14.0,  # TUNING (not in GDD) Gravewatch: a scrap bolt (Act XII drones; the Grave Drone's dart)
+	"projectiles/trojan_rocket": 24.0,  # TUNING (not in GDD) Gravewatch: the Trojan Horse's rocket (Act XII)
+	"projectiles/empire_rail": 46.0,  # TUNING (not in GDD) Gravewatch: the Lock-On rail slug (Act XII)
+	"projectiles/empire_missile": 26.0,  # TUNING (not in GDD) Gravewatch: a missile (Act XII; the Iron Revenant's salvo)
 }
 ## Longest side (px) for a flat sprite key missing from FLAT_SIZES.
 const DEFAULT_FLAT_SIZE: float = 20.0  # TUNING (not in GDD)

@@ -73,9 +73,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10 / acts1112 / acts1314 / act15), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
-court / city / shogunate / norse / dynasty / pantheon / inferno / host; "" = campaign order), `--repeat=R` (play the set R
+court / city / shogunate / norse / dynasty / pantheon / inferno / host / eye / empire / concord / primeval / wild; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
 --view-wave=N --view-seed=N --view-speed=0..2 --view-act=ID --view-mult=X` and
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
@@ -252,7 +252,7 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## The campaign: Acts I-X (waves 1-300; DECISIONS C1-C15, A2-A9, J1-J5)
+## The campaign: Acts I-XV (waves 1-450, then it wraps to Act I; DECISIONS C1-C15, A2-A15, J1-J5)
 
 | Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
 |---|---|---|---|---|
@@ -266,6 +266,11 @@ the seed-1 checksum must not move.
 | VIII the Olympian Republic (`pantheon`, 211-240) | `acts/pantheon_act_data.gd`; `rules/wrath.gd` **Wrath of the Gods**: every 9 s (6 s in waves 6-9) two telegraphed circles (the densest knot of the field, the densest undead knot) deal 15% max HP to BOTH armies + the stage's status (stage key `wrath`) | ilion, olympus, underworld | Polyphemus (Shuten-doji's kit), Ares (the General's kit), Cerberus / Achilles (shield and heel, rage), Zeus (colossus), Hades (Reclaiming) | Myrmidon Shade (Hades; `phalanx_thrust`) |
 | IX the Inferno (`inferno`, 241-270) | `acts/inferno_act_data.gd`; `rules/temptation.gd` **Temptation**: every 10 s the strongest undead (two in waves 6-9) are kissed and charmed 4 s through `CombatResolver.charm()` | burning_gate, silk_palace, pandemonium | the Gatekeeper, Naamah (and Agrat), the Fallen Seraph General / Moloch, Lilith (demon form), the Morning Star (the Beast) | Succubus (Lilith; `allure`), Archfiend (the Morning Star; `hellfire_cleave`) |
 | X the Celestial Host (`host`, 271-300) | `acts/host_act_data.gd`; `rules/hallowed_light.gd` **Hallowed Light**: every 7 s (5 s in waves 6-9) a shaft 80 px wide warns 1.2 s, then sweeps the arena at 50 px/s; an undead inside deals x0.6; waves 6-9 add bands along the front (columns) to the bands across the depth (rows) | silver_stair, wheel_of_thrones, empyrean | the Cherub of the Gate, the Dominion of the Spheres, the Herald of the Seventh Trumpet / Seraiel, the Throne, the Voice | Bound Ophan (the Voice; `orbit_roll`) -> Throne of Bones (Turning Bones) |
+| XI the Ancient Eye (`eye`, 301-330) | `acts/eye_act_data.gd` (row key `claimer`); `rules/claims.gd` **Claims**: an undead that falls within 3.5 tiles of a claimer (every enemy in waves 6-9) lies drowned 1 s, then rises as a hostile Drowned Thrall (`eye_thrall`, x0.6 growth, 15 s) wearing its sprite with a teal tint; a slain thrall gives +20 Soul meter; at most 4 (6) a fight | harbour, archive, spire | the Harbourmaster, the Librarian, the Grand Hierophant / Abbot Merrow (the Change), the Archivist (Footnotes), Vhal'Neth (arms; Dreaming x0.85 while one stands; Waking) | Spawn of the Deep (Vhal'Neth; `grasp`) -> Leviathan (Crushing Depths) |
+| XII the Electronic Empire (`empire`, 331-360) | `acts/empire_act_data.gd`; `rules/line_of_fire.gd` **Line of Fire**: every enemy shot that is not a blast stops on the first undead body in its line (the front shields the back); enemy shooters' hits x1.15 (x1.35 in waves 6-9) | wastes, assembly, citadel | the Trojan Horse, the Beta Build, Valkyrie 2.0 / Kestrel (Lock-On, decoys, blades), the Motherboard, Deus Ex Machina (Siege Core drones, the Founder) | Grave Drone (the Motherboard; `volley`) -> Wraith Drone (Overclock); Iron Revenant (Deus Ex Machina; `missile_salvo`) -> Deus Revenant (Recoil Frame) |
+| XIII the Concord of Stars (`concord`, 361-390) | `acts/concord_act_data.gd`; `rules/abduction.gd` **Abduction**: every 11 s a saucer hangs over the undead deepest in their lines (two in waves 6-9), its beam shows 1.5 s, then the unit is lifted out of the fight for 6 s and comes back where it stood (`CombatResolver.lift()`) | crash_site, proving_moon, ark | the Brood Matriarch, the Warbeast, the Luminous Archon / the Hive Mother (flight form), Vrask'Tal (cloak, skulls, the Last Trophy), the Harvester (Reaping emitters, true form) | Ghost Saucer (the Harvester; `saucer_lift`) -> Black Mothership (Crop Circles) |
+| XIV the Age of Titans (`primeval`, 391-420) | `acts/primeval_act_data.gd`; `rules/stampedes.gd` **Stampedes**: every 12 s (9 s in waves 6-9, two herds) a lane along one grid column warns 1.6 s, then a herd runs in from the enemy edge trampling both armies (12% max HP, a stun); every undead it tramples hurts it and a hurt herd turns back over the enemy line (stage key `herd`) | fern_basin, great_plain, last_day | Ironjaw (and her nest), Mother Clubtail, Thunderwing / Scarmaw, Old Ironbrow (his herd, the Break), Old Gravejaw (the swallowing Bite) | Bonehorn (Old Gravejaw; `trample_charge`) -> Fossil Tyrant (Petrified Horns) |
+| XV the Turning Year (`wild`, 421-450) | `acts/wild_act_data.gd`; `rules/turning_year.gd` **the Turning Year**: the season turns every 10 s (7 s in waves 6-9; stage key `season`: the Fae Court holds Summer, the World-Tree turns twice as fast): Spring thickets root an undead (`rooted`) until allies cut it free, Summer hastes the enemy (`rally`), Autumn raises every 3rd fallen foe as a Sprout, Winter chills the undead; `force_season()` / `claim()` for the kits | greenwood, fae_court, world_tree | the Huntsman, the Winter Prince, the Gardener of Roots / the Stag King, the Summer Queen, the Green Mother (the Turning, the Burial `buried`, the Last Claim: real act rules borrowed 7 s each) | Ossuary Oak (the Green Mother; `root_lash`) -> World-Root Warden (Heartwood) |
 
 Also Bone Golem (t4 frontline, `bone_bulwark`; `"unlock": {"kills": {"class":
 "warrior", "n": 10000}}`). Every unlock condition (wave / boss / kills / ash)
@@ -275,7 +280,21 @@ hook), `court/` (ghoul, werewolf, drain, blood_pool), `city/` (vehicle, super),
 `shogunate/` (ambush, grapple, smash, cavalry, kitsune, fox_fire), `norse/` (einherjar;
 Act VII reuses shared traits), `pantheon/`
 (glory), `inferno/` (burn, cultist, kiss: `kiss()` is shared with Naamah), `host/` (lunge, cherub, herald;
-`HostMoves.lane()` / `band()`, a still shaft drawn through the `shaft` event).
+`HostMoves.lane()` / `band()`, a still shaft drawn through the `shaft` event), `eye/` (split),
+`empire/` (lock_on: `paint()` is shared with Kestrel), `concord/` (cloak, emitter), `primeval/` (pack,
+nest); Act XV reuses shared traits (statuses `rooted`, `buried`). Act XI-XII kit helpers:
+`Harbourmaster.throw_line()`, `BetaBuild.burst()` (enemy shots through `sim.fire()`, so Line of Fire
+applies) / `swing()` (a cone). `sim.spawn()` returns the id the unit will have (Claims dresses its
+thrall by it). A kit reaches its own act's rule with `ActRule.find(sim, method)` (alone or inside a
+Last Claim pair: the Turning Year's `force_season` / `claim`). **Lift** (Acts XIII-XIV, DECISIONS
+A13-1): `CombatResolver.lift(sim, src, dst, seconds) -> bool` is the one path (the
+unit leaves every loop with `alive = false` and no death, a lifted enemy counts in
+`sim.pending`, it comes back where it stood; never a boss / miniboss, a charmed unit
+or a side's last unit; `revive()` skips it; events `lift` / `drop`); Abduction's
+`back_row()` / `beam()`, Stampedes' `herd()` (also Old Ironbrow's), Vrask'Tal's
+static `leap()` (also Scarmaw's); view event `run` {from, to, ticks, sprite, one}.
+**A side is never emptied by a unit that is only away** (DECISIONS L11): the fight's end test
+(`BattleSim._check_end()`) counts a lifted unit and a charmed one for its home side.
 **Charm** (Acts VIII-IX, DECISIONS A9-1): `CombatResolver.charm(sim, src, dst,
 seconds) -> bool` is the one path (the unit's `side` flips and flips back via
 `sim.later()`; never a boss / miniboss or a side's last unit; status
@@ -547,7 +566,7 @@ Masteries.row(meta, kind) -> {level 0..3, next (class level, -1 at 3), bonus}; M
 # Skip animations (Farm mode; the screen owns the time budget)
 var fs := FarmSkip.of(run); each frame: fs.advance(max_ticks) -> Array (finish() results of fights done)
 fs.stopped: "" | "pushed" | "reckon" (Auto-Reckon asks) | "stopped"; fs.stop() -> Array (plays the current fight out, applies it)
-# Last Claim (opens after the last BUILT wave: LastClaim.last_wave() = built stages x 10: 300 with Acts I-X, it moves by itself as acts are added)
+# Last Claim (opens after the last BUILT wave: LastClaim.last_wave() = built stages x 10: 450 with all 15 acts)
 LastClaim.info(run) -> {open, last_wave, best, depth, ash_mult}; LastClaim.enter_reason(run) -> String
 LastClaim.enter(run) -> String ("" = in: next fight = best + 1, two acts per wave); LastClaim.acts(seed, wave) -> [a, b]
 run.claim_from (0 = not in it); meta.last_claim_best
@@ -559,7 +578,7 @@ Achievements.rows(meta) -> [{id, name, desc, value, n, earned}]; Achievements.ea
 Achievements.newly(meta, before: Array) -> Array   # earned() diffed around a fight: the banners
 ```
 Act rules for two acts: `BattleSim.new(..., act = "a+b")` -> `rules/claim_pair.gd`
-(each act's own rule; every ActRule hook chained, `on_kill` included: a new hook must be forwarded there too). Autotest: `--bot --descents=N --lichdom`
+(each act's own rule; every ActRule hook chained, `on_kill` included: a new hook must be forwarded there too; a kit finds its own act's rule inside a pair with `ActRule.find(sim, method)`). Autotest: `--bot --descents=N --lichdom`
 (MetaBot takes a Lichdom after `LichdomData.BOT_LICH_STALL` descents without a
 new cycle best, buys automation in `BOT_AUTOMATION` order, uses Auto-Reckon;
 prints a `lichdom N:` line per cycle: descents, sim hours, best wave,
@@ -567,7 +586,7 @@ Phylacteries, automation bought, then achievements); `--meta-check` runs
 `EndgameCheck` (scripts/meta/endgame_check.gd). A never-stepped or half-run
 BattleSim must be `release()`d (or run out) or it leaks.
 
-## Status (Acts I-X integrated, Part II complete, Nov 2026)
+## Status (Acts I-XV integrated: the campaign is complete, waves 1-450, Nov 2026)
 
 Built:
 - M1: the battle sim (20 ticks/s, 45 s Dawn, targeting with preferences /
@@ -580,11 +599,17 @@ Built:
   and 15 bosses on BossKit (telegraphs, phases, strike poses), the four act
   rules on one `ActRule` mechanism, the 12 base classes and 6 act-unlocked
   classes with their Rites, 7 kinships and 14 Bonds (Synergies).
-- Part II (A6-A10): Acts VI-X, waves 151-300 (then the
-  campaign wraps; Act X, the Celestial Host, adds Hallowed Light, the Bound Ophan and Throne of Bones), with Berserkergang, Rebirth, Wrath of the Gods and
+- Part II (A6-A10): Acts VI-X, waves 151-300 (Act X, the Celestial Host, adds Hallowed Light, the Bound Ophan and Throne of Bones), with Berserkergang, Rebirth, Wrath of the Gods and
   Temptation (`CombatResolver.charm()`), twelve minibosses and twelve bosses,
   the Draugr Thane, Ushabti Sentinel, Myrmidon Shade, Succubus and Archfiend,
   and an evolution for every act class (Acts II-IX).
+- Part III (A11-A15, integrated L10-L12): Acts XI-XV, waves 301-450 (then the
+  campaign wraps; past 450 the Last Claim), with Claims, Line of Fire,
+  Abduction (`CombatResolver.lift()`), Stampedes and the Turning Year (the
+  Green Mother borrows six other acts' rules, also inside Last Claim pairs),
+  fifteen minibosses and fifteen bosses, the Spawn of the Deep, Grave Drone,
+  Iron Revenant, Ghost Saucer, Bonehorn and Ossuary Oak with their evolutions
+  and sigils: 30 classes, 45 bosses.
 - The run layer (DECISIONS R1-R11, I1-I4): RunState, Shop, Merge, Descent,
   Bone, class and Necromancer levels, Farm mode / push, the bot and the money
   self-check.
@@ -605,6 +630,7 @@ Built:
 - Part I on the main screen (W1-W8): the Commander box, sigils, Loadout,
   Codex, act-rule banners; checked in Chromium at 1280 x 720 and 844 x 390.
 
-Next: Part II's acts (one data file + rule each); balance (docs/BALANCE.md
-"Part I integrated": the bot's first descent stalls at 49-59, below the GDD's
-60-80; wave 150 first falls in descent 12-16).
+Next: owner playtests; the final balance pass (docs/BALANCE.md "The full
+curve": the `--lichdom` bot first clears wave 450 in Lichdom cycle 7 after
+~45-50 sim hours; late cycles take ~3 h each, faster than GDD §9.1's 2-5 days;
+the first descent walls at 49-50, below the GDD's 60-80).

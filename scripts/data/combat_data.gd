@@ -128,6 +128,8 @@ const STATUSES: Dictionary = {
 	"berserk": {"dmg_out": 1.35, "move": 1.2, "attack": 0.9, "buff": true},  # TUNING (not in GDD) Act VI Berserkergang (Gravewatch berserk damage x1.35, speed x1.25)
 	"holmgang": {"dmg_out": 1.3, "buff": true},  # TUNING (not in GDD) Sigrun's duel: her blows on the chosen foe (she takes x duel_mult from the rest)
 	"charmed": {},  # TUNING (not in GDD) a MARK: the unit fights for the other side while it lasts (CombatResolver.charm(): Temptation, the Succubus, Lilith, Moloch)
+	"rooted": {"move": 0.0, "boss_half": true},  # TUNING (not in GDD) Act XV thickets and roots (the Turning Year's Spring, the Treant, the World-Root Warden): no walking, blows still land
+	"buried": {"stops": true, "boss_half": true},  # TUNING (not in GDD) Act XV the Green Mother's Burial: held fast in the earth (Gravewatch burial_time 3 s)
 }
 
 # --- DoTs (bleed) ------------------------------------------------------------------------------

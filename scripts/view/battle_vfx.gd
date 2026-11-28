@@ -10,7 +10,7 @@ class_name BattleVfx
 extends Node2D
 
 ## Effect kinds.
-enum Kind { ANIM, SLASH, RING, THREAD, TELE, LOB, STREAK, SHAFT }
+enum Kind { ANIM, SLASH, RING, THREAD, TELE, LOB, STREAK, SHAFT, RUN }
 
 ## One live effect.
 class Fx:
@@ -40,7 +40,7 @@ class Fx:
 	var flip: bool = false
 	## True: drawn on the additive glow layer.
 	var glow: bool = false
-	## TELE: "circle" | "line" | "cone"; LOB: the flat sprite key flown.
+	## TELE: "circle" | "line" | "cone"; LOB: the flat sprite key flown; RUN: the unit sprite key running.
 	var shape: String = ""
 	## TELE cone: half-angle (rad).
 	var half: float = 0.0
@@ -190,6 +190,19 @@ func dash(from: Vector2, to: Vector2, side: int) -> void:
 	f.glow = true
 
 
+## A stampede (Act XIV's herd) running from `from` to `to` over `dur` s: a few
+## beasts of unit sprite `sprite` side by side across the lane, facing the run
+## (`one`: a single sprite, e.g. Abduction's saucer; upright, never rotated).
+func run(from: Vector2, to: Vector2, dur: float, sprite: String, one: bool = false) -> void:
+	var offs: Array[Vector2] = BattleVfxData.HERD_OFFSETS  # Places in the group (px).
+	if one:
+		offs = [Vector2.ZERO]
+	for o: Vector2 in offs:
+		var f := add(Kind.RUN, from + o, BattleVfxData.HERD_SCALE, dur, Color.WHITE)
+		f.to = to + o
+		f.shape = sprite
+
+
 ## An iai cut (Act V's Draw, the Shogun's iai) from `from` to `to`: a thin white
 ## line running on past both ends and a white slash on the far end.
 func draw_cut(from: Vector2, to: Vector2) -> void:
@@ -278,6 +291,16 @@ func _draw_list(ci: CanvasItem, glow: bool) -> void:
 					var d := f.to - f.pos  # Streak vector.
 					ci.draw_set_transform(f.to, d.angle(), Vector2.ONE)
 					ci.draw_texture_rect(streak, Rect2(-d.length(), -f.size * 0.5, d.length(), f.size), false, Color(f.tint, f.tint.a * (1.0 - p)))
+					ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			Kind.RUN:
+				var tex := SpriteBank.texture(f.shape)  # The beast's still.
+				if tex != null:
+					var at := f.pos.lerp(f.to, p) + Vector2(0, -absf(sin(p * TAU * BattleVfxData.HERD_BOUNDS)) * BattleVfxData.HERD_BOB)  # Galloping.
+					var sz := Vector2(tex.get_width(), tex.get_height()) * f.size  # Drawn size (px).
+					if SpriteBank.is_grid(f.shape):
+						SpriteBank.apply_sharp(ci)
+					ci.draw_set_transform(at, 0.0, Vector2(-1.0 if f.to.x < f.pos.x else 1.0, 1.0))  # Faces its run (the art faces right).
+					ci.draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false)
 					ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			Kind.RING:
 				if ring != null:

@@ -397,4 +397,85 @@ const UNITS: Dictionary = {
 			"roll_w_px": 8.0, "damage_mult": 2.0, "stun_s": 0.3, "roll_back": 0},  # TUNING (not in GDD) Necropathy roll_orbit 0.8 s, roll_damage 22 (x2.2 a rim blow)
 		"sound": "enemy_hit",
 	},
+	# ------------------------------------------------ Act-unlocked classes of Acts XI-XII (GDD §3.1, §7.3; DECISIONS A11-2, A12-2)
+	# Necropathy Spawn of the Deep (Act XI finale class, Vhal'Neth): tentacled spawn that seize foes and hold them fast.
+	"spawn_of_the_deep": {
+		"name": "Spawn of the Deep", "sprite": "summons/spawn_of_the_deep", "role": "frontline", "kinship": "flesh", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "vhalneth"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Vhal'Neth)
+		"hp": 300.0,  # TUNING (not in GDD) tier 4 heavy (Necropathy 210 vs the Abomination's 260; Bound Oni 320)
+		"damage": 18.0,  # TUNING (not in GDD) a tentacle lash (Necropathy 14)
+		"interval": 1.4,  # TUNING (not in GDD) Necropathy attack_interval 1.4 s
+		"range": 1.1, "speed": 66.0, "radius": 15.0, "mass": 6.0, "armour": 0.2,  # TUNING (not in GDD) Necropathy move_speed 66, radius 15, block_mass 6
+		"attack": "melee",
+		"rite": "grasp",
+		"rite_args": {"grasp_n": 1, "reach_tiles": 1.6, "hold_s": 2.0, "damage_mult": 1.5, "sweep_tiles": 0.0, "sweep_mult": 2.0, "stagger_s": 1.5},  # TUNING (not in GDD) Necropathy grasp (one foe held)
+		"sound": "enemy_hit",
+	},
+	# Necropathy Grave Drone (Act XII class, the Motherboard): skull drones hovering over the army, firing bone darts.
+	"grave_drone": {
+		"name": "Grave Drone", "sprite": "summons/grave_drone", "role": "ranged", "kinship": "constructs", "tier": 3,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "motherboard"},  # GDD §3.1 "Drone (Motherboard)"
+		"hp": 70.0,  # TUNING (not in GDD) tier 3, frail (Necropathy 30 = an archer's)
+		"damage": 11.0,  # TUNING (not in GDD) a bone dart (Necropathy 6 vs the archer's 8)
+		"interval": 1.1,  # TUNING (not in GDD) Necropathy attack_interval 1.2 s
+		"range": 4.5, "speed": 100.0, "radius": 8.0, "mass": 0.6, "armour": 0.0,  # TUNING (not in GDD) Necropathy 190 px reach, 100 px/s, radius 7
+		"attack": "shot", "shot": "projectiles/scrap_bolt", "shot_speed": 460.0,  # TUNING (not in GDD) Necropathy projectile_speed 460
+		"rite": "volley",
+		"rite_args": {"arrows": 3, "damage_mult": 1.2},  # TUNING (not in GDD) a fan of darts at three foes
+		"sound": "spear_cast",
+	},
+	# Necropathy Iron Revenant (Act XII finale class, Deus Ex Machina): an undead war-frame; arcing shells, missile salvos.
+	"iron_revenant": {
+		"name": "Iron Revenant", "sprite": "summons/iron_revenant", "role": "ranged", "kinship": "constructs", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "deus_ex_machina"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Deus Ex Machina)
+		"hp": 380.0,  # TUNING (not in GDD) tier 5 ranged heavy (Archfiend t5 500: a frame, not a wall)
+		"damage": 30.0,  # TUNING (not in GDD) a cannon shell
+		"interval": 1.8,  # TUNING (not in GDD)
+		"range": 5.0, "speed": 55.0, "radius": 15.0, "mass": 6.0, "armour": 0.25,  # TUNING (not in GDD) Necropathy radius 15
+		"attack": "blast", "shot": "projectiles/iron_shell", "shot_speed": 380.0, "splash": 0.8,  # TUNING (not in GDD) arcing shells
+		"rite": "missile_salvo",
+		"rite_args": {"missiles": 2, "range_tiles": 6.0, "radius_tiles": 1.0, "damage_mult": 2.0, "flight_s": 0.9},  # TUNING (not in GDD) Necropathy salvo_radius 40 px
+		"sound": "mage_burst",
+	},
+	# ------------------------------------------------ Act-unlocked classes of Acts XIII-XIV (GDD §3.1, §7.3; DECISIONS A13-2, A14-2)
+	# Necropathy Ghost Saucer (Act XIII finale class, the Harvester): a raised saucer that hovers over the army, beams and lifts foes.
+	"ghost_saucer": {
+		"name": "Ghost Saucer", "sprite": "summons/ghost_saucer", "role": "ranged", "kinship": "constructs", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "concord_harvester"},  # GDD §3.1 "Each by the same boss as in Necropathy" (the Harvester)
+		"hp": 200.0,  # TUNING (not in GDD) tier 5 ranged, a hull (Fallen Seraph t5 caster 220)
+		"damage": 26.0,  # TUNING (not in GDD) a beam (Fallen Seraph 30)
+		"interval": 1.3,  # TUNING (not in GDD) Necropathy attack_interval 1.3
+		"range": 4.5, "speed": 96.0, "radius": 10.0, "mass": 1.0, "armour": 0.1,  # TUNING (not in GDD) Necropathy attack_range 170 px, move 96, radius 10
+		"attack": "shot", "shot": "projectiles/frost_bolt", "shot_speed": 420.0,  # TUNING (not in GDD) a short cold beam (Necropathy "saucer_beam")
+		"rite": "saucer_lift",
+		"rite_args": {"range_tiles": 5.3, "telegraph_s": 0.5, "lift_s": 1.5, "lifts": 1, "drop_mult": 2.0, "drop_r_tiles": 1.1},  # TUNING (not in GDD) Necropathy lift_range 170 px, lift_duration 1.2 s, lift_radius 36 px
+		"sound": "spear_cast",
+	},
+	# Necropathy Bonehorn (Act XIV finale class, Old Gravejaw): a skeletal horned charger that tramples through packs.
+	"bonehorn": {
+		"name": "Bonehorn", "sprite": "summons/bonehorn", "role": "skirmisher", "kinship": "bone", "tier": 4,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "prim_gravejaw"},  # GDD §3.1 "Each by the same boss as in Necropathy" (Old Gravejaw)
+		"hp": 230.0,  # TUNING (not in GDD) tier 4 skirmisher (Fallen Hero 210): a bone charger
+		"damage": 22.0,  # TUNING (not in GDD) a horn blow (Fallen Hero 26)
+		"interval": 1.1,  # TUNING (not in GDD) Necropathy attack_interval 1.1
+		"range": 1.0, "speed": 96.0, "radius": 12.0, "mass": 4.0, "armour": 0.15,  # TUNING (not in GDD) Necropathy move 96, radius 12
+		"attack": "melee",
+		"rite": "trample_charge",
+		"rite_args": {"range_tiles": 8.0, "pack_r_tiles": 1.5, "min_foes": 3, "past_tiles": 1.9, "telegraph_s": 0.45, "run_s": 0.6,
+			"w_px": 8.0, "damage_mult": 2.0, "stun_s": 0.4, "roar_r_tiles": 0.0, "roar_stun_s": 0.0},  # TUNING (not in GDD) Necropathy charge_range 260 px, charge_past 60 px, windup 0.45, rim 8, min_enemies 3
+		"sound": "enemy_hit",
+	},
+	# Necropathy Ossuary Oak (Act XV finale class, the campaign's): a slow tree of bone that roots in place and lashes every foe around it.
+	"ossuary_oak": {
+		"name": "Ossuary Oak", "sprite": "summons/ossuary_oak", "role": "frontline", "kinship": "bone", "tier": 5,  # GDD §3.1, §3.2, §4.1
+		"unlock": {"boss": "wild_green_mother"},  # GDD §3.1 "Each by the same boss as in Necropathy" (the Green Mother)
+		"hp": 320.0,  # Necropathy max_hp 320 (a blocker of bone; Bone Golem 420)
+		"damage": 18.0,  # TUNING (not in GDD) a branch blow (Necropathy 14, x tier budget)
+		"interval": 1.6,  # Necropathy attack_interval 1.6 s
+		"range": 1.3, "speed": 44.0, "radius": 16.0, "mass": 8.0, "armour": 0.3,  # Necropathy move_speed 44 ("slow"), radius 16, block_mass 8; armour TUNING
+		"attack": "melee",
+		"rite": "root_lash",
+		"rite_args": {"r_tiles": 2.0, "trigger": 2, "damage_mult": 1.4, "barrier_frac": 0.15, "root_s": 0.0},  # TUNING (not in GDD) Necropathy lash_radius 70 px, lash_trigger 2, root_mass (here a barrier: it holds)
+		"sound": "enemy_hit",
+	},
 }

@@ -189,8 +189,10 @@ func later(seconds: float, fn: Callable) -> void:
 ## side `side` at arena px `pos` with HP / damage multiplier `mult`, at the end of
 ## this tick (so no loop over `units` changes under it). Emits "spawn".
 ## `life_s` > 0: it crumbles after that many seconds (Grave Tide's Risen).
-func spawn(side: int, kind: String, pos: Vector2, mult: float, life_s: float = 0.0) -> void:
+## Returns the id (index in `units`) the unit will have once it joins.
+func spawn(side: int, kind: String, pos: Vector2, mult: float, life_s: float = 0.0) -> int:
 	_spawns.append([side, kind, pos, mult, life_s])
+	return units.size() + _spawns.size() - 1
 
 
 ## Runs the delayed effects due by now (see later()).
@@ -360,12 +362,15 @@ func cast_ultimate() -> bool:
 	return true
 
 
-## Ends the fight when a side has no living unit, or at Dawn (a loss).
+## Ends the fight when a side has no living unit, or at Dawn (a loss). A unit
+## counts for its HOME side (a charmed one for the side it returns to) and a
+## lifted one (CombatResolver.lift()) still counts, so no rule empties a side
+## with a unit that is only away for a moment.
 func _check_end() -> void:
-	var alive := [0, 0]  # Living units per side.
+	var alive := [0, 0]  # Living units per home side.
 	for u: BattleUnit in units:
-		if u.alive:
-			alive[u.side] += 1
+		if u.alive or u.vars.has("lifted"):
+			alive[int(u.vars.get("charm_home", u.side))] += 1
 	if alive[BattleUnit.ENEMY] == 0 and pending <= 0:
 		done = true
 		winner = BattleUnit.UNDEAD

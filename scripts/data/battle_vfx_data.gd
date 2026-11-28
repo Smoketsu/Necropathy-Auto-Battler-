@@ -154,7 +154,7 @@ const DEATH_TIME: float = 0.5  # TUNING (not in GDD)
 # --- Act I content: statuses, bosses, telegraphs (DECISIONS C11) ---------------------------
 
 ## Status marks in priority order: the first active one tints the body and shows its icon.
-const STATUS_ORDER: Array[String] = ["charmed", "freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally", "berserk", "holmgang"]  # TUNING (not in GDD)
+const STATUS_ORDER: Array[String] = ["charmed", "freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally", "berserk", "holmgang", "buried", "rooted"]  # TUNING (not in GDD)
 ## Status -> body tint (components above 1 brighten; Gravewatch TdVfxData.STATUS_TINT).
 const STATUS_TINT: Dictionary = {
 	"charmed": Color(1.45, 0.7, 1.15),  # TUNING (not in GDD) charm pink: turned against its own side (Acts VIII-IX)
@@ -172,6 +172,8 @@ const STATUS_TINT: Dictionary = {
 	"rally": Color(1.15, 1.0, 0.9),  # TUNING (not in GDD)
 	"berserk": Color(1.45, 0.7, 0.6),  # TUNING (not in GDD) Act VI Berserkergang: blood-red rage
 	"holmgang": Color(1.3, 1.15, 0.75),  # TUNING (not in GDD) Sigrun in the duel: gold
+	"buried": Color(0.8, 0.62, 0.42),  # TUNING (not in GDD) Act XV the Green Mother's Burial: earth brown (Gravewatch burial_tint)
+	"rooted": Color(0.85, 1.15, 0.6),  # TUNING (not in GDD) Act XV thickets and roots: moss green (Gravewatch root_tint / warn_tint)
 }
 ## Status -> icon index in td/vfx_status.png (Gravewatch's 7 icons: burning, rot,
 ## cursed, slowed, frozen, weakened, charmed). A status missing here shows no icon.
@@ -257,3 +259,17 @@ const SHAFT_WARN_W: float = 4.0  # TUNING (not in GDD)
 const SHAFT_WARN_HZ: float = 4.0  # TUNING (not in GDD)
 ## Seconds a still shaft (a boss's Gate / Gaze, event ticks 0) shows after it burns.
 const SHAFT_FLASH_S: float = 0.6  # TUNING (not in GDD)
+
+# --- Acts XIII-XIV: Abduction's lift and the Stampedes' herd (DECISIONS A13-1, A14-1) --------
+## Height (px) of the streak a lifted unit leaves going up the tractor beam (CombatResolver.lift()).
+const LIFT_PX: float = 120.0  # TUNING (not in GDD)
+## Diameter (px) of the beam flash when a unit is lifted or dropped back.
+const LIFT_FX_D: float = 56.0  # TUNING (not in GDD)
+## Beasts drawn in one herd: offset (px) of each from the lane's centre point (x along the run, y across the lane).
+const HERD_OFFSETS: Array[Vector2] = [Vector2(0, -14), Vector2(26, 6), Vector2(-22, 12)]  # TUNING (not in GDD) three abreast, staggered
+## Scale of a herd beast's sprite (x its art size). Range 0.4-1.5.
+const HERD_SCALE: float = 0.75  # TUNING (not in GDD) a 48 x 56 duckbill drawn 36 x 42 px
+## Height (px) of a galloping beast's hop.
+const HERD_BOB: float = 4.0  # TUNING (not in GDD)
+## Hops per herd segment (one segment is a few ticks of the run).
+const HERD_BOUNDS: float = 1.0  # TUNING (not in GDD)

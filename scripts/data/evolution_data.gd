@@ -114,6 +114,33 @@ const EVOLUTIONS: Dictionary = {
 		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy throne_of_bones mult (max_hp 1.5, damage 1.3)
 		"set": {"radius": 15.0},  # Necropathy radius 15
 		"rite_args": {"damage_mult": 2.8, "roll_w_px": 12.0, "roll_back": 1}},  # Necropathy roll_damage x1.4, roll_rim x1.5, roll_back 1
+	# Act units of Acts XI-XII (Necropathy summon_evolution_data.gd pairings; DECISIONS A11-2, A12-2).
+	"leviathan": {"from": "spawn_of_the_deep", "name": "Leviathan", "sprite": "summons/leviathan", "sigil": "crushing_depths",
+		"mult": {"hp": 1.4, "damage": 1.25},  # Necropathy leviathan mult (max_hp 1.4, damage 1.25)
+		"set": {"radius": 18.0},  # Necropathy radius 18
+		"rite_args": {"grasp_n": 2, "sweep_tiles": 2.4, "sweep_mult": 2.0}},  # Necropathy grasp_targets 2, sweep_radius 80 px, sweep_fraction 2.0
+	"wraith_drone": {"from": "grave_drone", "name": "Wraith Drone", "sprite": "summons/wraith_drone", "sigil": "overclock",
+		"mult": {"hp": 1.35, "damage": 1.2},  # Necropathy wraith_drone mult (max_hp 1.35, damage 1.2)
+		"set": {"radius": 9.0},  # Necropathy radius 8 (+1 for its flame)
+		"rite_args": {"arrows": 5}},  # TUNING (not in GDD) Necropathy dart_count 3, piercing: a wider fan
+	"deus_revenant": {"from": "iron_revenant", "name": "Deus Revenant", "sprite": "summons/deus_revenant", "sigil": "recoil_frame",
+		"mult": {"hp": 1.35, "damage": 1.2},  # Necropathy deus_revenant mult (max_hp 1.35, damage 1.2)
+		"set": {"radius": 17.0},  # Necropathy radius 17
+		"rite_args": {"missiles": 4, "damage_mult": 2.5}},  # Necropathy salvo_missiles 4, salvo_fraction 2.5
+	# Act units of Acts XIII-XIV (Necropathy summon_evolution_data.gd pairings; DECISIONS A13-2, A14-2).
+	"black_mothership": {"from": "ghost_saucer", "name": "Black Mothership", "sprite": "summons/black_mothership", "sigil": "crop_circles",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy black_mothership mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 12.0},  # Necropathy radius 12
+		"rite_args": {"lifts": 2, "drop_r_tiles": 1.4}},  # Necropathy lifts 2, lift_radius x1.3
+	"fossil_tyrant": {"from": "bonehorn", "name": "Fossil Tyrant", "sprite": "summons/fossil_tyrant", "sigil": "petrified_horns",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy fossil_tyrant mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 16.0, "mass": 6.0},  # Necropathy radius 16; mass TUNING (a tyrant's bulk)
+		"rite_args": {"damage_mult": 2.8, "w_px": 12.0, "roar_r_tiles": 2.5, "roar_stun_s": 0.8}},  # Necropathy charge_damage x1.4, charge_rim x1.5, roar_radius 80 px, roar_stun 0.8
+	# Act XV: Necropathy's World-Root Warden (Ossuary Oak + Heartwood, "Deep Roots" there): lashes harder and wider, and roots.
+	"world_root_warden": {"from": "ossuary_oak", "name": "World-Root Warden", "sprite": "summons/world_root_warden", "sigil": "heartwood",
+		"mult": {"hp": 1.5, "damage": 1.3},  # Necropathy world_root_warden mult (max_hp 1.5, damage 1.3)
+		"set": {"radius": 18.0},  # Necropathy radius 18
+		"rite_args": {"damage_mult": 1.96, "r_tiles": 2.6, "root_s": 1.2}},  # Necropathy lash_damage x1.4, lash_radius x1.3, root_time 1.2 s
 }
 
 ## Army Cap an evolved unit takes on the board (GDD §3.3 "2 board slots' worth").

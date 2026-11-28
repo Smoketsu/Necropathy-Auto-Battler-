@@ -83,8 +83,13 @@ jobs:
           timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts89 --wave-from=211 --waves=30 --board-mult=1500000 2>&1 | tee act8.log
           timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts89 --wave-from=241 --waves=30 --board-mult=11000000 2>&1 | tee act9.log
           timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=act10 --wave-from=271 --waves=30 --board-mult=80000000 2>&1 | tee act10.log
-          for f in act2.log act3.log act4.log act5.log act6.log act7.log act8.log act9.log act10.log; do grep -qF "AUTOTEST DONE" "$f"; done
-          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" act2.log act3.log act4.log act5.log act6.log act7.log act8.log act9.log act10.log; then
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts1112 --wave-from=301 --waves=30 --board-mult=660000000 2>&1 | tee act11.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts1112 --wave-from=331 --waves=30 --board-mult=5000000000 2>&1 | tee act12.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts1314 --wave-from=361 --waves=30 --board-mult=38000000000 2>&1 | tee act13.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=acts1314 --wave-from=391 --waves=30 --board-mult=290000000000 2>&1 | tee act14.log
+          timeout 300 "$GODOT" --headless -- --autotest --seed=1 --board=act15 --act=wild --wave-from=421 --waves=30 --board-mult=1500000000000 2>&1 | tee act15.log
+          for f in act2.log act3.log act4.log act5.log act6.log act7.log act8.log act9.log act10.log act11.log act12.log act13.log act14.log act15.log; do grep -qF "AUTOTEST DONE" "$f"; done
+          if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" act2.log act3.log act4.log act5.log act6.log act7.log act8.log act9.log act10.log act11.log act12.log act13.log act14.log act15.log; then
             echo "::error::Errors in the act autotests"; exit 1
           fi
 

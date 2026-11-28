@@ -112,7 +112,7 @@ static func on_kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 static func _risen_alive(sim: BattleSim) -> int:
 	var n := 0
 	for u: BattleUnit in sim.units:
-		if u.alive and u.expires > 0:
+		if u.alive and u.expires > 0 and u.side == BattleUnit.UNDEAD:  # Not the Eye's thralls / footnotes (Act XI).
 			n += 1
 	return n
 

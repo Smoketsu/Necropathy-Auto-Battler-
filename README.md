@@ -1,11 +1,10 @@
 # Necropathy: Ossuary Tactics
 
 An incremental auto battler set in Necropathy's universe: place the undead
-horde on a 7 x 4 grid, watch it fight the factions of Part I (the Crimson
-Covenant, the Black Tide, the Sanguine Court, the Last Line, the Shogunate;
-the other ten acts later) on its own, and push a wave counter that never
-stops climbing. Godot 4.3, GDScript, GL Compatibility. Design: `docs/GDD.md`;
-decisions it does not cover: `docs/DECISIONS.md`; agent guide: `CLAUDE.md`.
+horde on a 7 x 4 grid, watch it fight the fifteen acts' factions (waves 1-450)
+on its own, and push a wave counter that never stops climbing. Godot 4.3,
+GDScript, GL Compatibility. Design: `docs/GDD.md`; decisions it does not cover:
+`docs/DECISIONS.md`; agent guide: `CLAUDE.md`.
 
 ## How to play (milestone 2: the main screen)
 
@@ -36,32 +35,51 @@ Open the project and press Play: a fresh descent starts on the main screen.
   arrows + Enter and a gamepad (D-pad + A, X reroll, Y lock, hold B sell, Start
   pause, RB speed, LB fight).
 
-The campaign (Part I, waves 1-150, and Part II's first two acts, waves 151-210;
-then it wraps to Act I with the growth curve still climbing): Act I the Crimson Covenant (waves 1-30: the Desecrated
-Graveyard, the Crimson March, the Sanctum; Sir Alaric, Marshal Vael,
-Seraphine), Act II the Black Tide (31-60; **Boarding**: part of each wave lands
-on your flank after 5 s; Captain Crow, Admiral Marrec, Captain Vandermere),
-Act III the Sanguine Court (61-90; **Bloodfeast**: enemies heal on hit; Vargr,
-Isolde Vane, Queen Carmilla and the Elder), Act IV the Last Line (91-120; **the
-escalation clock**: the city calls reinforcements by tier; Don Marrow, General
-Harrow, Paragon), Act V the Shogunate (121-150; **The Draw**: the first enemy
-hit of a fight is an iai cut x3; Kage, Shogun Kurogane, Amaterasu), Act VI the
-Hall of the Slain (151-180; **Berserkergang**: wounded enemies rage and hit
-harder; Hrimgar, Sigrun, Odin with Fenrir, who swallows the wounded), Act VII
-the Necropolis Dynasty (181-210; **Rebirth**: the fallen rise once unless an
-area blow burns their Name; Anubis, Sekhmet, Osiris and Ammit), Act VIII the Olympian Republic (211-240; **Wrath of the Gods**:
-telegraphed strikes hit both armies; Achilles, Zeus, Hades) and Act IX the
-Inferno (241-270; **Temptation**: hell's kiss charms your strongest undead to
-fight for it for a few seconds; Moloch, Lilith, the Morning Star). Each stage
-has its own floor, enemy table and miniboss. Act-unlocked classes: Powder
-Wraith (Vandermere), Blood Spawn (Carmilla), Fallen Seraph (Seraphine),
-Fallen Hero (Paragon), Bound Oni (Amaterasu), Draugr Thane (Odin), Ushabti
-Sentinel (Osiris), Myrmidon Shade (Hades), Succubus (Lilith), Archfiend (the
-Morning Star), Bone Golem (Warriors' 10,000 kills); every act class evolves
-(Magazine Lord, Nosferatu, Ossuary Titan, Seraph of Ruin, Black Paragon, Oni
-Lord, Barrow King, Eternal Guard, Legion of Tartarus, Lilim Matriarch, Prince of Hell). Part I systems: a 3-star unit holding its paired sigil evolves (gold
-ring, costs 2 Army Cap); bosses drop sigils; Commanders, ultimates and relics
-are chosen between descents (logic; their panels come next).
+The campaign: fifteen acts of 30 waves, waves 1-450, then it wraps to Act I
+with the growth curve still climbing (past wave 450 the **Last Claim** opens:
+two acts' rules in every wave). Part I: Act I the Crimson Covenant (waves 1-30:
+the Desecrated Graveyard, the Crimson March, the Sanctum; Sir Alaric, Marshal
+Vael, Seraphine), Act II the Black Tide (31-60; **Boarding**: part of each wave
+lands on your flank after 5 s; Captain Crow, Admiral Marrec, Captain
+Vandermere), Act III the Sanguine Court (61-90; **Bloodfeast**: enemies heal on
+hit; Vargr, Isolde Vane, Queen Carmilla and the Elder), Act IV the Last Line
+(91-120; **the escalation clock**: the city calls reinforcements by tier; Don
+Marrow, General Harrow, Paragon), Act V the Shogunate (121-150; **The Draw**:
+the first enemy hit of a fight is an iai cut x3; Kage, Shogun Kurogane,
+Amaterasu). Part II: Act VI the Hall of the Slain (151-180; **Berserkergang**:
+wounded enemies rage; Hrimgar, Sigrun, Odin with Fenrir), Act VII the
+Necropolis Dynasty (181-210; **Rebirth**: the fallen rise once unless an area
+blow burns their Name; Anubis, Sekhmet, Osiris and Ammit), Act VIII the
+Olympian Republic (211-240; **Wrath of the Gods**: telegraphed strikes hit both
+armies; Achilles, Zeus, Hades), Act IX the Inferno (241-270; **Temptation**:
+hell's kiss charms your strongest undead for a few seconds; Moloch, Lilith, the
+Morning Star), Act X the Celestial Host (271-300; **Hallowed Light**: sweeping
+shafts dim the undead inside; Seraiel, the Throne, the Voice). Part III: Act XI
+the Ancient Eye (301-330; **Claims**: an undead that falls near a claimer rises
+as a hostile Drowned Thrall wearing its body; Abbot Merrow, the Archivist,
+Vhal'Neth), Act XII the Electronic Empire (331-360; **Line of Fire**: Empire
+shots stop on the first undead in their line; Kestrel, the Motherboard, Deus Ex
+Machina), Act XIII the Concord of Stars (361-390; **Abduction**: saucers lift
+your back-row undead out of the fight for 6 s; the Hive Mother, Vrask'Tal, the
+Harvester), Act XIV the Age of Titans (391-420; **Stampedes**: telegraphed herds
+trample a lane of both armies and turn back when hurt; Scarmaw, Old Ironbrow,
+Old Gravejaw) and Act XV the Turning Year (421-450; **the Turning Year**: the
+seasons turn inside the fight; the Stag King, the Summer Queen, the Green
+Mother, who borrows the other acts' rules). Each stage has its own floor, enemy
+table and miniboss. Act-unlocked classes: Powder Wraith (Vandermere), Blood
+Spawn (Carmilla), Fallen Seraph (Seraphine), Fallen Hero (Paragon), Bound Oni
+(Amaterasu), Draugr Thane (Odin), Ushabti Sentinel (Osiris), Myrmidon Shade
+(Hades), Succubus (Lilith), Archfiend (the Morning Star), Bound Ophan (the
+Voice), Spawn of the Deep (Vhal'Neth), Grave Drone (the Motherboard), Iron
+Revenant (Deus Ex Machina), Ghost Saucer (the Harvester), Bonehorn (Old
+Gravejaw), Ossuary Oak (the Green Mother), Bone Golem (Warriors' 10,000 kills);
+every act class evolves (Magazine Lord, Nosferatu, Ossuary Titan, Seraph of
+Ruin, Black Paragon, Oni Lord, Barrow King, Eternal Guard, Legion of Tartarus,
+Lilim Matriarch, Prince of Hell, Throne of Bones, Leviathan, Wraith Drone, Deus
+Revenant, Black Mothership, Fossil Tyrant, World-Root Warden). Part I systems: a
+3-star unit holding its paired sigil evolves (gold ring, costs 2 Army Cap);
+bosses drop sigils; Commanders, ultimates and relics are chosen between
+descents.
 
 The M1 battle view prototype is still there: `-- --view-board=bonds
 --view-wave=10 --view-seed=1 --view-speed=1 [--view-act=ID] [--view-mult=X]`
@@ -78,8 +96,7 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno] [--repeat=R]
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|act10] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|host] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|act10|acts1112|acts1314|act15] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|host|eye|empire|concord|primeval|wild] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
@@ -88,25 +105,23 @@ damage dealt by each side, Rites cast), a summary, a checksum of every
 wave's final state, the board's kinships and bonds, Rites by class and one
 line per miniboss / boss (phases reached, specials cast, result) and the act
 rules' counters (`act rules: boarders=N blood_healed=X escalation_calls=N
-reinforcements=N draw_cuts=N berserk=N reborn=N names_burned=N wrath_strikes=N wrath_hit_undead=N wrath_hit_enemy=N
-tempted=N`, "none" in Act I). It never touches `user://`.
-reinforcements=N draw_cuts=N shafts=N undead_hits=N light_hits=N`, "none" in Act I). It never touches `user://`.
+reinforcements=N draw_cuts=N berserk=N reborn=N wrath_strikes=N tempted=N
+shafts=N claimed=N shielded=N abducted=N stampedes=N turns=N ...`, "none" in
+Act I). It never touches `user://`.
 Late bosses (campaign order): `--wave-from=40 --waves=1 --board=bonds
 --board-mult=4` (Crow), `--wave-from=90 --waves=1 --seed=2 --board=bonds
 --board-mult=150` (Carmilla and the Elder), `--wave-from=110 --waves=1
 --board=bonds --board-mult=1500` (Harrow), `--wave-from=150 --waves=1
 --board=bonds --board-mult=15000` (Amaterasu), `--wave-from=180 --waves=1
 --board=bonds --board-mult=120000` (Odin and Fenrir), `--wave-from=210 --waves=1
---board=bonds --board-mult=700000` (Osiris and Ammit), `--act=pantheon --wave-from=211
---waves=10 --board=bonds --board-mult=1100000` (the Shores of Ilion and Achilles;
-docs/BALANCE.md "Acts VIII-IX" for every stage); the `unlocks`, `acts45`, `acts67`
-and `acts89` boards field the act-unlocked classes (`acts89` with their evolutions).
---board=bonds --board-mult=15000` (Amaterasu); the `unlocks` and `acts45`
-boards field the act-unlocked classes. Act X (the Celestial Host, DECISIONS
-A10): `--act=host --wave-from=291 --waves=10 --board=act10 --board-mult=5e8`
-(the Empyrean and the Voice; the `act10` board fields a Bound Ophan and a
-Throne of Bones); watch it with `--view-act=host --view-wave=300
---view-board=act10 --view-mult=5e8`.
+--board=bonds --board-mult=700000` (Osiris and Ammit); a whole act at its real
+waves: `--act=<id> --wave-from=W --waves=10 --board=bonds
+--board-mult=1.07^(W-1) x k` (docs/BALANCE.md, one section per act). The
+`unlocks`, `acts45`, `acts67`, `acts89`, `act10`, `acts1112`, `acts1314` and
+`act15` boards field the act-unlocked classes (with evolutions from `acts89`
+on); e.g. `--act=wild --wave-from=441 --waves=10 --board=act15
+--board-mult=5.6e12` (the World-Tree and the Green Mother's Last Claim), watched
+with `--view-act=wild --view-wave=450 --view-board=act15 --view-mult=8e12`.
 
 ### Baseline (seed 1, default board, 10 waves)
 
@@ -130,7 +145,7 @@ The screen check runs the real screen headless: scripted actions (buy, drag,
 tap, swap, merge, levels, reroll, lock, sell, every refusal, the board lock in
 a fight; `screen: actions ok (N checks)`), then N fights played by RunBot
 THROUGH the screen, whose checksum must equal `--bot=N`'s (`matches_bot=yes`).
-Baseline seed 1, 45 fights: `best_wave=9 bosses=[] checksum=2063600073` (re-recorded with Act X; before `best_wave=15 bosses=[10] checksum=336415610`)
+Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=3371753483` (re-recorded with Acts XI-XV, DECISIONS L10: their sigils shift the seeded picks; before `best_wave=9 bosses=[] checksum=2063600073` with Act X)
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
 `acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
@@ -174,10 +189,10 @@ the best wave every 50 fights, the Part I line (evolutions, sigils) and a
 checksum. Baselines, 300 fights (campaign order, Part I systems on):
 
 ```
-seed 1: best_wave=59 boss_first_clears=10@56 20@66 30@124 40@152 50@243 wall=wave 50 checksum=1202049607
-seed 2: best_wave=69 boss_first_clears=10@41 20@59 30@93 40@122 50@189 60@256 wall=wave 60 checksum=1272041802
+seed 1: best_wave=69 boss_first_clears=10@40 20@62 30@107 40@126 50@211 60@268 wall=wave 50 checksum=2398346331
+seed 2: best_wave=69 boss_first_clears=10@45 20@58 30@90 40@119 50@205 60@262 wall=wave 49 checksum=24614429
 ```
-(Re-recorded with Act X (Turning Bones shifts the seeded sigil picks), DECISIONS A10; before: 936750402 / 2733045692 with Acts VI-IX, A6-A9 / J5: new sigils shift every
+(Re-recorded with Acts XI-XV (their sigils shift the seeded picks), DECISIONS L10; before: 1202049607 / 1272041802 with Act X; re-recorded with Act X (Turning Bones shifts the seeded sigil picks), DECISIONS A10; before: 936750402 / 2733045692 with Acts VI-IX, A6-A9 / J5: new sigils shift every
 seeded sigil pick; before: 3794910779 / 1624666051 at Acts VI-VII's merge.)
 
 ### Meta layer (logic only, milestone 3)
@@ -190,7 +205,8 @@ Saves (`user://ossuary_save.json` + a backup), the offline estimate from the
 last 10 farm fights, the Reckoning (Soul Ash), the Ossuary, difficulty and the
 Profane Oath. The multi-descent bot's table and the tuning are in
 `docs/BALANCE.md` ("Part I integrated"). Baselines (integration, DECISIONS
-J1-J4): 2 descents seed 1 49 / 77 checksum=3124640388 (the CI run, re-recorded at the
+J1-J4): 2 descents seed 1 69 / 89 checksum=3874049272 (the CI run, re-recorded with
+Acts XI-XV, L10; before 49 / 77 checksum=3124640388, re-recorded at the
 Prestige II merge: masteries, DECISIONS L8, lift a class past level 25 into a +5%
 mastery; before 470462448 with Acts VIII-IX's sigils, A8-3); 20 descents (before
 Acts VIII-IX and masteries; not re-run since) seed 1 checksum=194584430, seed 2
@@ -206,10 +222,11 @@ godot --headless -- --autotest --bot --descents=40 --seed=1 --lichdom   # Lichdo
 Lichdom (Phylacteries), automation, masteries, skip-farm (`FarmSkip`), the
 Last Claim, Oath trials and achievements; checked by `--meta-check`
 (EndgameCheck). API in CLAUDE.md "Prestige II and endgame API"; the bot's
-cycle table in `docs/BALANCE.md` ("Prestige II"). Baseline with Acts I-X (re-recorded at the
-merge, identical on `--repeat=2`): 40 descents seed 1 checksum=1754208707,
-four Lichdoms (best waves 159 / 209 / 239 / 297, +3 / +4 / +4 / +5 Phylacteries;
-before 3271053968 on the Acts I-V branch).
+cycle table in `docs/BALANCE.md` ("Prestige II", and "The full curve" over the
+fifteen acts: wave 450 first falls in Lichdom cycle 7 after ~45-50 sim hours).
+Baseline `--bot --descents=11 --seed=1 --lichdom --repeat=2`: first Lichdom
+after 10 descents, 16.2 sim h, best wave 159, +3 Phylacteries, checksum
+3646119702 (identical on repeat).
 
 ### Part I systems (logic only, milestone 4)
 

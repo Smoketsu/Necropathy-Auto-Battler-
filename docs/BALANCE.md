@@ -143,6 +143,50 @@ The rule dims about 8-9% of undead hits (`act rules: light_hits / undead_hits`
 The `act10` board (a Throne of Bones and a Bound Ophan in the bonds board)
 clears the Empyrean at k 0.7 on seeds 1-2 (Bound Ophan ~2 rolls a fight).
 
+## Acts XIII-XIV: stage gates (DECISIONS A13-4, A14-3)
+
+Same probe as Acts VIII-IX, at the waves these acts take once Acts X-XII sit
+before them (361-420): `--act=concord|primeval --wave-from=W --waves=10
+--board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3. "reg" = regular waves won
+(of 8); then the miniboss and the boss (boss HP left when lost). The Ark row is
+after the Harvester fix (k 0.5 measured before it).
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Crash Site (361) | reg 7-8, mb W, Hive Mother L 68% / 80% / 22% | reg 8, mb W, Hive Mother W / L 33% / W | all W |
+| Proving Moon (371) | reg 8, mb W, Vrask'Tal L 8% / 78% / 44% | reg 8, mb W, Vrask'Tal W / L 3% / W | all W |
+| Ark of the Concord (381) | reg 8, mb W, Harvester L 71-85% | reg 8, mb W, Harvester L 38-57% | reg 8, mb W, Harvester W / L 1% / L 2% |
+| Fern Basin (391) | reg 6-8, mb W, Scarmaw L 66-92% | reg 7-8, mb W, Scarmaw L 0% / L 29% / W | all W |
+| Great Plain (401) | reg 8, mb W, Ironbrow L 63-75% | reg 8, mb W, Ironbrow W / W / L 20% | all W |
+| Last Day (411) | reg 6, Thunderwing L 2% / 15% / 83%, Gravejaw L 15-95% | reg 6-7, mb W, Gravejaw L 90% / 74% / W | reg 8, mb W, Gravejaw L 45% / W / W |
+
+Reading: every miniboss falls where its stage's regulars fall; every boss is a
+gate above its regulars, the act finales (the Harvester, Old Gravejaw) hardest.
+Abduction lifts 8-25 undead a stage set (more as the fights drag); Stampedes
+trample about twice as many undead as enemies (the herd enters from the enemy
+edge but the undead stand in its lane longer) and turn back 1-6 times a set.
+## Act XV: stage gates (DECISIONS A15-1 .. A15-4)
+
+Same probe at the act's real waves (`--act=wild --wave-from=421 / 431 / 441
+--waves=10 --board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3; mb / boss =
+result and the boss's HP left):
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Greenwood (421) | reg 7-8, mb W, Stag King L 86-94% | reg 8, Stag King L 0% / 33% / 22% | all W |
+| Fae Court (431) | reg 8, mb W, Summer Queen L 51-63% | reg 8, Queen W / L 13% / W | all W |
+| World-Tree (441) | reg 4-6, mb W, Green Mother L 78-94% | reg 7-8, Green Mother L 34-85% | reg 8, Green Mother W / W / L 17% (1150 HP; at 1250 HP W on one seed) |
+
+At k 1.2 the Green Mother falls on all three seeds. Reading: the Act X shape
+(minibosses fall where their regulars fall; each boss is a gate a little above
+them; the Green Mother, the campaign's last boss, is the hardest, two seeds of
+three at k 1, as the Voice). The Fae Court's endless Summer (one turn a fight,
+two with the Winter Prince) is gentler than the turning stages. Rule counters
+at the World-Tree k 1 seed 1: turns 40, thickets 17 (12 cut free), sprouts 15,
+claims 2. The `act15` board (a World-Root Warden and an Ossuary Oak in the
+bonds board) reaches the Green Mother at k 0.7 and times out at 37% / 6%
+(seeds 1-2; Ossuary Oak 8-13 lashes over the stage).
+
 ## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
 
 All three branches merged (Acts II-III, Acts IV-V, the Part I systems): the
@@ -237,9 +281,82 @@ Unholy 8/10 (both lost: hard), Vengeful Dead, Blunted Bones, Tide and Blade
 Seed 2 (`--descents=16 --seed=2 --lichdom --repeat=2`, identical on repeat,
 checksum 2949398029): first Lichdom after 16 descents, 22.3 sim hours, best
 wave 179, +3 Phylacteries. Seed 1, 40 descents: checksum 3271053968.
+## Acts XI-XII: stage gates (DECISIONS A11-4, A12-3)
 
-Re-run after the merge onto Acts I-X (waves 1-300, `--repeat=2` identical,
-checksum 1754208707): cycle 1 12 descents / 17.3 h / best 159 / +3; cycle 2
-8 / 12.2 h / 209 / +4 (auto-shop, Auto-Reckon); cycle 3 10 / 5.0 h / 239 / +4;
-cycle 4 10 / 5.1 h / 297 / +5; 69 mastery levels; the Last Claim (wave 300)
-not reached in 40 descents.
+Same probe as Acts VIII-IX, at the waves these acts take once Act X sits
+before them (301-360): `--act=eye|empire --wave-from=W --waves=10
+--board=bonds --board-mult=1.07^(W-1) x k`, seeds 1-3. "reg" = regular waves
+won (of 8); then the miniboss and the boss (boss HP left when lost). After the
+Vhal'Neth fixes (A11-4).
+
+| stage (first wave) | k 0.5 | k 0.7 | k 1 |
+|---|---|---|---|
+| Gullhaven Harbour (301) | reg 8, Harbourmaster W, Merrow L 62-77% | reg 8, mb W, Merrow W / L 34% / L 3% | all W |
+| the Hollow Archive (311) | reg 8, Librarian W, Archivist L 70-82% | all W | all W |
+| Ul-Thalos (321) | reg 6-7, Grand Hierophant W, Vhal'Neth L 74-87% | reg 7, mb W, Vhal'Neth W / L 76% / L 60% | reg 8, mb W, Vhal'Neth W / L 8% / W |
+| the Scrap Wastes (331) | reg 8, Trojan Horse W, Kestrel L 73% / W / L 46% | all W | all W |
+| the Assembly Halls (341) | reg 6, Beta Build W, Motherboard L 45-97% | reg 7-8, mb W, Motherboard L 61% / L 14% / W | all W |
+| the Iron Citadel (351) | reg 6-8, Valkyrie 2.0 W, Deus Ex Machina L 63-80% | reg 8, mb W, Deus L 6-43% | reg 8, mb W, Deus W / W / Dawn at 0% |
+
+Reading: every miniboss falls where its stage's regulars fall; every boss is a
+gate above its regulars and falls by k 1, the act finales (Ul-Thalos, the
+Citadel) hardest. Line of Fire stopped 13-65 shots a stage on the front row
+(seed 1, k 0.7); Claims raised 4-14 thralls a stage. Before A11-4 Vhal'Neth
+stood at k 1 on two seeds with 66-77% left (her arms and blasts on a clump that
+could not get round her). The `acts1112` board (the three new classes, each also
+evolved) wins 25-28 of the 30 waves of each act at x0.8 on seeds 1-2.
+
+## The full curve: Lichdom cycles over the fifteen acts (DECISIONS L10)
+
+`--autotest --bot --descents=200 --seed=S --lichdom` with all fifteen acts in
+campaign order (waves 1-450, then Act I laps with the growth still climbing;
+the bot never enters the Last Claim). No balance data changed: nothing walls
+for good.
+
+Seed 1 (stopped after cycle 9, descent 63):
+
+| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
+|---|---|---|---|---|---|---|
+| 1 | 10 | 16.2 | 159 | 3 | 3 | auto-level, auto-equip, formation memory |
+| 2 | 7 | 8.3 | 179 | 3 | 6 | auto-shop |
+| 3 | 8 | 10.2 | 239 | 4 | 10 | Auto-Reckon |
+| 4 | 10 | 5.1 | 279 | 5 | 15 | - |
+| 5 | 10 | 5.3 | 348 | 6 | 21 | - |
+| 6 | 5 | 3.1 | 419 | 8 | 29 | - |
+| 7 | 4 | 2.8 | 479 | 9 | 38 | - |
+| 8 | 4 | 2.8 | 509 | 10 | 48 | - |
+| 9 | 4 | 2.7 | 536 | 10 | 58 | - |
+
+Wave 450 first falls in cycle 7's second descent (descent 52), after 49.8 sim
+hours of continuous 1x play in all.
+
+Seed 2 (stopped after cycle 8, descent 54):
+
+| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
+|---|---|---|---|---|---|---|
+| 1 | 10 | 14.3 | 159 | 3 | 3 | auto-level, auto-equip, formation memory |
+| 2 | 10 | 15.9 | 209 | 4 | 7 | auto-shop, Auto-Reckon |
+| 3 | 8 | 4.0 | 229 | 4 | 11 | - |
+| 4 | 6 | 3.0 | 269 | 5 | 16 | - |
+| 5 | 7 | 3.8 | 349 | 6 | 22 | - |
+| 6 | 4 | 2.5 | 418 | 8 | 30 | - |
+| 7 | 4 | 2.7 | 478 | 9 | 39 | - |
+| 8 | 5 | 3.5 | 519 | 10 | 49 | - |
+
+Wave 450 first falls in cycle 7's second descent (descent 47), after 45.0 sim
+hours in all.
+
+Reading: the first Lichdom keeps its pace (wave 150 in descent ~9-10, 14-16
+sim h; the first descent walls at 49-50, Alaric / Vael / Seraphine first clear
+in descent 1 as before). No act walls the bot for good: it passes the Act XI-XV
+finales (waves 330, 360, 390, 420, 450) in cycles 5-7 on both seeds. Cycles 1-3 are walls of the
+enemy curve (lost pushes 13-24 at the best wave); from cycle 4 the Phylacteries
+(x1.25 each, 15+) outgrow E(w) = 1.07^(w-1), and from cycle 6 the descents win
+every fight up to their best and end on Auto-Reckon's 0.5 h minimum (the
+pace, not the enemy, sets the depth: about +30-70 waves a cycle). The first
+clear of wave 450 needs 7 Lichdom cycles and ~45-50 sim hours of continuous
+1x play (2-3 weeks at a few hours a day; offline time pays Bone only). Left
+for the final balance pass: whether the late cycles (3 h each, shorter than
+GDD §9.1's 2-5 days) should be slowed (e.g. Auto-Reckon's minimum or a
+steeper E(w) past 300); no change made here because nothing stalls and the
+early game is untouched.
