@@ -154,7 +154,7 @@ const DEATH_TIME: float = 0.5  # TUNING (not in GDD)
 # --- Act I content: statuses, bosses, telegraphs (DECISIONS C11) ---------------------------
 
 ## Status marks in priority order: the first active one tints the body and shows its icon.
-const STATUS_ORDER: Array[String] = ["charmed", "freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "mark", "shieldwall", "sun_ward", "frenzy", "rally", "berserk", "holmgang", "buried", "rooted"]  # TUNING (not in GDD)
+const STATUS_ORDER: Array[String] = ["charmed", "freeze", "stun", "chill", "stagger", "weaken", "bleed", "swooped", "pinned", "held", "bleeding", "mark", "shieldwall", "sun_ward", "frenzy", "rally", "berserk", "holmgang", "buried", "rooted"]  # TUNING (not in GDD)
 ## Status -> body tint (components above 1 brighten; Gravewatch TdVfxData.STATUS_TINT).
 const STATUS_TINT: Dictionary = {
 	"charmed": Color(1.45, 0.7, 1.15),  # TUNING (not in GDD) charm pink: turned against its own side (Acts VIII-IX)
@@ -165,6 +165,9 @@ const STATUS_TINT: Dictionary = {
 	"weaken": Color(1.0, 0.82, 1.15),  # TUNING (not in GDD) Dirge violet
 	"bleed": Color(1.3, 0.75, 0.75),  # TUNING (not in GDD)
 	"swooped": Color(1.1, 1.0, 1.2),  # TUNING (not in GDD)
+	"pinned": Color(1.25, 1.05, 0.7),  # TUNING (not in GDD) Pinned Down: shell-scorched amber
+	"held": Color(0.75, 1.2, 1.1),  # TUNING (not in GDD) Anchor and Stone / Broken Guard: sea-teal grip
+	"bleeding": Color(1.4, 0.6, 0.65),  # TUNING (not in GDD) Blood in the Water: deep red
 	"mark": Color(1.05, 0.75, 1.25),  # TUNING (not in GDD) marked for the archers
 	"shieldwall": Color(1.3, 1.2, 0.8),  # TUNING (not in GDD) gold rim of the raised shield
 	"sun_ward": Color(1.2, 1.15, 0.9),  # TUNING (not in GDD)
@@ -177,7 +180,7 @@ const STATUS_TINT: Dictionary = {
 }
 ## Status -> icon index in td/vfx_status.png (Gravewatch's 7 icons: burning, rot,
 ## cursed, slowed, frozen, weakened, charmed). A status missing here shows no icon.
-const STATUS_ICON: Dictionary = {"bleed": 0, "mark": 2, "chill": 3, "freeze": 4, "weaken": 5, "charmed": 6}  # TUNING (not in GDD)
+const STATUS_ICON: Dictionary = {"bleed": 0, "bleeding": 0, "pinned": 2, "held": 3, "mark": 2, "chill": 3, "freeze": 4, "weaken": 5, "charmed": 6}  # TUNING (not in GDD)
 ## Status icon art size (texels) and drawn scale.
 const STATUS_ICON_PX: int = 9  # TUNING (not in GDD) art size
 ## See STATUS_ICON_PX.

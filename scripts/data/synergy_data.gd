@@ -1,4 +1,5 @@
-## SynergyData: the seven Kinships (GDD §4.1) and the fourteen Bonds (GDD §4.2).
+## SynergyData: the seven Kinships (GDD §4.1) and the twenty-five Bonds (GDD §4.2:
+## fourteen, plus the eleven later-class Bonds of DECISIONS B1-B6).
 ## Synergies (scripts/combat/synergies.gd) evaluates a board against these rows
 ## and applies them inside the sim, each effect key through ONE hook. Every
 ## class id of the full roster is listed, so classes added later (act units)
@@ -95,20 +96,29 @@ const KINSHIP_ORDER: Array[String] = ["bone", "constructs", "flesh", "spirit", "
 ##   hit     — optional per-hit mark bonuses: Array of {cls (attacker class), vs
 ##             (status on the target), mult}. One per hit, the highest, half on bosses.
 ##   aim     — optional targeting bonuses: Array of {cls, vs, bonus (score, 0..1)}.
-##   rate    — optional: basic action interval x this for `rate_who` ("all" or a class id).
+##   rate    — optional: basic action interval x this for `rate_who` ("all", a class id, or
+##             "classes" = the row's `classes`, the Rain of Ruin).
 ##   rate_who — see rate.
 ##   guard   — optional: damage taken x this for every undead unit.
 ##   regen   — optional: every unit heals this fraction of max HP per second.
 ##   dmg     — optional: damage x (1 + this) for the classes of `classes` (the Menagerie).
 ##   ward_mult — optional: [warder class, warded class, multiplier] on ward / barrier amounts.
 ##   start_barrier — optional: [class, fraction of max HP]: that class starts warded.
+##   rite_gain — optional: Rite charge x (1 + this) for the classes of `classes` (the
+##             Unhallowed Legion: "specials sooner").
 ##   mark    — optional: [attacker class, status, seconds]: its area hits apply the status.
+##   status_mark — optional: [setter class, status it applies, mark status, extra seconds]:
+##             whenever that class applies that status, the mark status follows for the
+##             same seconds + the extra (Synergies.on_status(): "held" after a stun,
+##             "bleeding" after a Rogue's bleed).
 ##   extend  — optional: [attacker class, status, seconds]: its hits stretch that status.
 ##   reset   — optional: [attacker class, status]: its first hit on a foe with the
 ##             status refills its Rite (once per wave).
 ##   aura_guard — optional: [class, radius tiles, multiplier]: allies within the radius
 ##             of that class take x multiplier damage.
 ##   desc    — one line for the tracker.
+## Marks only these Bonds write (CombatData pure marks): "pinned", "held", "bleeding";
+## no Bond active, no mark ever written (boards without them replay byte for byte).
 ## Flags read by Rites through Synergies.on(): "the_wild_hunt" (swoop -> prey),
 ## "baying_of_the_damned" (Dirge -> frenzy), "killing_field" (Bone Barrage aims at staggered).
 const BONDS: Dictionary = {
@@ -157,13 +167,13 @@ const BONDS: Dictionary = {
 		"desc": "A swooped foe becomes the pack's prey",
 	},
 	"cold_blood": {
-		"name": "Cold Blood", "rule": "all", "classes": ["frost_wraith", "rogue"],  # GDD §4.2
+		"name": "Cold Blood", "rule": "all", "classes": [["frost_wraith", "draugr_thane"], "rogue"],  # GDD §4.2; Winter's Edge (DECISIONS B3): the Thane is a second setter
 		"hit": [{"cls": "rogue", "vs": "chill", "mult": 1.3}, {"cls": "rogue", "vs": "freeze", "mult": 1.5}],  # TUNING (not in GDD)
 		"aim": [{"cls": "rogue", "vs": "chill", "bonus": 0.5}, {"cls": "rogue", "vs": "freeze", "bonus": 0.7}],  # TUNING (not in GDD)
 		"desc": "Rogues target and punish chilled or frozen foes",
 	},
 	"shatterfall": {
-		"name": "Shatterfall", "rule": "all", "classes": ["frost_wraith", "corpse_catapult"],  # GDD §4.2
+		"name": "Shatterfall", "rule": "all", "classes": [["frost_wraith", "draugr_thane"], "corpse_catapult"],  # GDD §4.2; Winter's Edge (DECISIONS B3)
 		"hit": [{"cls": "corpse_catapult", "vs": "freeze", "mult": 1.8}],  # TUNING (not in GDD) "much harder"
 		"desc": "Boulders hit frozen foes much harder",
 	},
@@ -188,6 +198,77 @@ const BONDS: Dictionary = {
 		"aura_guard": ["bone_golem", 1.5, 0.85],  # TUNING (not in GDD)
 		"desc": "Units next to the Golem take less damage",
 	},
+	# --- The later-class Bonds (DECISIONS B1-B6; Necropathy "Synergies for the later classes").
+	# Each mark bonus was measured as the finisher's damage lift with the Bond on vs
+	# off (docs/BALANCE.md "Later-class Bonds"); target lift 5-15%.
+	"pinned_down": {
+		"name": "Pinned Down", "rule": "all", "classes": ["iron_revenant", "archer"],  # GDD §4.2 (B1)
+		"mark": ["iron_revenant", "pinned", 6.0],  # TUNING (not in GDD) Necropathy pin 6 s; shells and salvos are area hits
+		"hit": [{"cls": "archer", "vs": "pinned", "mult": 1.75}],  # TUNING (not in GDD) Necropathy +75%
+		"desc": "Revenant shells pin; Archers punish pinned foes",
+	},
+	"anchor_and_stone": {
+		"name": "Anchor and Stone", "rule": "all", "classes": ["spawn_of_the_deep", "corpse_catapult"],  # GDD §4.2 (B1)
+		"status_mark": ["spawn_of_the_deep", "stun", "held", 3.0],  # TUNING (not in GDD) Necropathy held + 3 s linger
+		"hit": [{"cls": "corpse_catapult", "vs": "held", "mult": 1.75}],  # TUNING (not in GDD) Necropathy +75%
+		"aim": [{"cls": "corpse_catapult", "vs": "held", "bonus": 0.8}],  # TUNING (not in GDD) as Killing Field
+		"desc": "Boulders aim at foes the Spawn holds and hit them harder",
+	},
+	"broken_guard": {
+		"name": "Broken Guard", "rule": "all", "classes": ["bound_oni", "warrior"],  # GDD §4.2 (B1)
+		"status_mark": ["bound_oni", "stun", "held", 8.0],  # TUNING (not in GDD) Necropathy held + 3 s linger
+		"hit": [{"cls": "warrior", "vs": "held", "mult": 2.5}],
+		"aim": [{"cls": "warrior", "vs": "held", "bonus": 0.8}],  # TUNING (not in GDD)  # TUNING (not in GDD) Necropathy +75%
+		"desc": "Warriors hit foes the Oni stunned harder",
+	},
+	"searchlight": {
+		"name": "Searchlight", "rule": "all", "classes": ["gargoyle", "ghost_saucer"],  # GDD §4.2 (B1)
+		"hit": [{"cls": "ghost_saucer", "vs": "swooped", "mult": 2.0}],  # TUNING (not in GDD) Necropathy +75%
+		"aim": [{"cls": "ghost_saucer", "vs": "swooped", "bonus": 0.6}],  # TUNING (not in GDD) as Death from Above
+		"desc": "Saucers seek swooped foes and beam them harder",
+	},
+	"carrion_swarm": {
+		"name": "Carrion Swarm", "rule": "all", "classes": ["abomination", "grave_drone"],  # GDD §4.2 (B1)
+		"hit": [{"cls": "grave_drone", "vs": "stagger", "mult": 2.5}],  # TUNING (not in GDD) Necropathy +75%
+		"aim": [{"cls": "grave_drone", "vs": "stagger", "bonus": 0.8}],  # TUNING (not in GDD)
+		"desc": "Drones seek staggered foes and dart them harder",
+	},
+	"fallen_choir": {
+		"name": "Fallen Choir", "rule": "all", "classes": ["banshee", "fallen_seraph"],  # GDD §4.2 (B1)
+		"hit": [{"cls": "fallen_seraph", "vs": "weaken", "mult": 2.5}],  # TUNING (not in GDD) Necropathy +60%
+		"aim": [{"cls": "fallen_seraph", "vs": "weaken", "bonus": 1.0}],  # TUNING (not in GDD)
+		"desc": "Seraphs seek weakened foes and hit them harder",
+	},
+	"black_ice": {
+		"name": "Black Ice", "rule": "all", "classes": ["frost_wraith", "powder_wraith"],  # GDD §4.2 (B1)
+		"hit": [{"cls": "powder_wraith", "vs": "freeze", "mult": 1.75}, {"cls": "powder_wraith", "vs": "chill", "mult": 1.4}],  # TUNING (not in GDD) Necropathy +75% / +40%
+		"desc": "Kegs burst harder on chilled and frozen foes",
+	},
+	"blood_in_the_water": {
+		"name": "Blood in the Water", "rule": "all", "classes": ["rogue", "blood_spawn"],  # GDD §4.2 (B1)
+		"status_mark": ["rogue", "bleed", "bleeding", 10.0],  # TUNING (not in GDD) Necropathy bleed + 3 s
+		"hit": [{"cls": "blood_spawn", "vs": "bleeding", "mult": 3.0}],  # TUNING (not in GDD) Necropathy +75%
+		"aim": [{"cls": "blood_spawn", "vs": "bleeding", "bonus": 0.9}],  # TUNING (not in GDD)
+		"desc": "Rogue bleeds draw the Blood Spawn; they hit bleeding foes harder",
+	},
+	"aegis_of_tartarus": {
+		"name": "Aegis of Tartarus", "rule": "all", "classes": ["warder", "myrmidon_shade"],  # GDD §4.2 (B1)
+		"ward_mult": ["warder", "myrmidon_shade", 1.5], "start_barrier": ["myrmidon_shade", 0.25],  # TUNING (not in GDD) Shieldwall's shape; Necropathy 25% max HP
+		"desc": "Warders raise bone barriers on Myrmidons",
+	},
+	"the_unhallowed_legion": {
+		"name": "The Unhallowed Legion", "rule": "any_of", "count": 4,  # GDD §4.2 (B5) "any 4 of the 12 front-line later classes"
+		"classes": ["spawn_of_the_deep", "myrmidon_shade", "bound_oni", "archfiend", "blood_spawn", "fallen_hero",
+			"powder_wraith", "draugr_thane", "ushabti_sentinel", "bound_ophan", "bonehorn", "ossuary_oak"],  # GDD §4.2 (B5)
+		"dmg": 0.1, "rite_gain": 0.15,  # TUNING (not in GDD) Necropathy +10% damage, specials 15% sooner
+		"desc": "The later front line deals more damage; Rites come sooner",
+	},
+	"the_rain_of_ruin": {
+		"name": "The Rain of Ruin", "rule": "any_of", "count": 3,  # GDD §4.2 (B5) "any 3 of the 5 ranged later classes"
+		"classes": ["fallen_seraph", "grave_drone", "iron_revenant", "succubus", "ghost_saucer"],  # GDD §4.2 (B5)
+		"dmg": 0.06, "rate": 0.943, "rate_who": "classes",  # TUNING (not in GDD) Necropathy +10% damage, +10% attack speed (1 / 1.1)
+		"desc": "The later ranged classes hit harder and faster",
+	},
 }
 
 ## Bond ids in tracker order.
@@ -195,4 +276,6 @@ const BOND_ORDER: Array[String] = [
 	"shieldwall_of_the_damned", "volley_of_the_fallen", "march_of_the_deathless", "the_unholy_host",
 	"flesh_rampart", "killing_field", "death_from_above", "the_wild_hunt", "cold_blood", "shatterfall",
 	"requiem", "baying_of_the_damned", "the_charnel_menagerie", "bone_bastion",
-]  # GDD §4.2
+	"pinned_down", "anchor_and_stone", "broken_guard", "searchlight", "carrion_swarm", "fallen_choir",
+	"black_ice", "blood_in_the_water", "aegis_of_tartarus", "the_unhallowed_legion", "the_rain_of_ruin",
+]  # GDD §4.2 (+ DECISIONS B1)

@@ -10,6 +10,8 @@
 ##                  shogunate; "" = the campaign's own order, default).
 ##   --board-mult=X multiply every board entry's mult by X (default 1; stands in
 ##                  for the levels a run would have, to test the late bosses).
+##   --bonds-off=L  Bond ids switched off (comma list, or "all"; Synergies.disabled):
+##                  the on / off measure of docs/BALANCE.md "Later-class Bonds".
 ##   --repeat=R     play the whole set R times in this process and fail (exit 1)
 ##                  unless every repeat gives the same checksum (default 1).
 ## Each wave is played on its own (a loss does not stop the set), so a run
@@ -47,6 +49,8 @@ static func run() -> int:
 		push_error("autotest: unknown --board=%s or --act=%s" % [board_id, act])
 		return 2
 	var board: Array = BoardData.TEST_BOARDS[board_id]
+	if String(opt.get("bonds-off", "")) != "":
+		Synergies.disabled.assign(String(opt["bonds-off"]).split(","))
 	var bm := float(opt.get("board-mult", "1"))  # Extra board HP / damage multiplier (boss testing).
 	if bm != 1.0:
 		var scaled: Array = []  # The board with every mult x bm.
@@ -62,6 +66,9 @@ static func run() -> int:
 	var rites := {}  # Class -> Rites cast (first repeat).
 	var bosses := PackedStringArray()  # One line per miniboss / boss fight (first repeat).
 	var rule_stats := {}  # Act rule counter -> total over the set (first repeat; ActRule.report()).
+	var by_class := {}  # Undead class -> damage dealt over the set (first repeat; the Bond lift measure).
+	var by_mark := {}  # Undead class -> the part of it from Bond mark bonuses (BattleUnit.mark_dealt).
+	var fallen := {}  # Undead class -> board units of it dead at the end of their fights (Aegis's measure).
 	for rep in maxi(1, int(opt["repeat"])):
 		var sums := PackedStringArray()  # Per-wave checksums.
 		var wins := 0
@@ -87,6 +94,10 @@ static func run() -> int:
 					for k: String in rep_d:
 						rule_stats[k] = float(rule_stats.get(k, 0.0)) + float(rep_d[k])
 				for u: BattleUnit in sim.units:
+					if u.side == BattleUnit.UNDEAD and u.cell.x >= 0:
+						by_class[u.kind] = float(by_class.get(u.kind, 0.0)) + u.dealt
+						by_mark[u.kind] = float(by_mark.get(u.kind, 0.0)) + u.mark_dealt
+						fallen[u.kind] = int(fallen.get(u.kind, 0)) + (0 if u.alive else 1)
 					if u.side == BattleUnit.UNDEAD and u.rites_cast > 0:
 						rites[u.kind] = int(rites.get(u.kind, 0)) + u.rites_cast
 					if u.kit is BossKit:
@@ -110,6 +121,22 @@ static func run() -> int:
 	rkeys.sort()
 	for k: String in rkeys:
 		rparts.append("%s=%d" % [k, int(rites[k])])
+	var dparts := PackedStringArray()  # "class=damage" of the board's classes.
+	var dkeys := by_class.keys()
+	dkeys.sort()
+	for k: String in dkeys:
+		dparts.append("%s=%.0f" % [k, float(by_class[k])])
+	print("dealt by class: %s" % " ".join(dparts))
+	var mparts := PackedStringArray()  # "class=+lift%" of the classes a mark bonus helped.
+	for k: String in dkeys:
+		var md := float(by_mark[k])  # Damage from mark bonuses.
+		if md > 0.0:
+			mparts.append("%s=+%.1f%%" % [k, 100.0 * md / maxf(1.0, float(by_class[k]) - md)])
+	var fparts := PackedStringArray()  # "class=n" of the board units that fell.
+	for k: String in dkeys:
+		fparts.append("%s=%d" % [k, int(fallen[k])])
+	print("fallen by class: %s" % " ".join(fparts))
+	print("mark bonus lift: %s" % (" ".join(mparts) if not mparts.is_empty() else "none"))
 	print("rites by class: %s" % (" ".join(rparts) if not rparts.is_empty() else "none"))
 	var aparts := PackedStringArray()  # "counter=n" of the act rules met.
 	var akeys := rule_stats.keys()

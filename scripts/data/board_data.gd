@@ -200,6 +200,54 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
 	],  # TUNING (not in GDD)
 	# Five base classes, eight units: a three-Warrior front, casters behind.
+	# The later-class Bonds (DECISIONS B1-B6), three boards so the autotest's synergy
+	# line shows all eleven and the on / off lift can be measured (--bonds-off=).
+	# later_a: Pinned Down, Anchor and Stone, Broken Guard, Carrion Swarm (+ Killing Field, Flesh Rampart).
+	"later_a": [
+		{"kind": "spawn_of_the_deep", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warrior", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "bound_oni", "cell": Vector2i(3, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warrior", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "abomination", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "grave_drone", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "archer", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "grave_drone", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "iron_revenant", "cell": Vector2i(1, 3), "stars": 2, "mult": 1.8},
+		{"kind": "corpse_catapult", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "mender", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
+	],  # TUNING (not in GDD)
+	# later_b: Searchlight, Fallen Choir, Black Ice, Blood in the Water, Aegis of Tartarus, the Rain of Ruin.
+	"later_b": [
+		{"kind": "myrmidon_shade", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "gargoyle", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "blood_spawn", "cell": Vector2i(3, 0), "stars": 2, "mult": 1.8},
+		{"kind": "rogue", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "myrmidon_shade", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "frost_wraith", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "banshee", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "powder_wraith", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "ghost_saucer", "cell": Vector2i(1, 3), "stars": 2, "mult": 1.8},
+		{"kind": "fallen_seraph", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "grave_drone", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
+	],  # TUNING (not in GDD)
+	# later_c: the Unhallowed Legion, Winter's Edge (Cold Blood and Shatterfall with a Draugr
+	# Thane and no Frost Wraith), the Rain of Ruin.
+	"later_c": [
+		{"kind": "spawn_of_the_deep", "cell": Vector2i(1, 0), "stars": 2, "mult": 1.8},
+		{"kind": "archfiend", "cell": Vector2i(2, 0), "stars": 2, "mult": 1.8},
+		{"kind": "draugr_thane", "cell": Vector2i(3, 0), "stars": 2, "mult": 1.8},
+		{"kind": "bound_oni", "cell": Vector2i(4, 0), "stars": 2, "mult": 1.8},
+		{"kind": "myrmidon_shade", "cell": Vector2i(5, 0), "stars": 2, "mult": 1.8},
+		{"kind": "rogue", "cell": Vector2i(3, 1), "stars": 2, "mult": 1.8},
+		{"kind": "succubus", "cell": Vector2i(2, 2), "stars": 2, "mult": 1.8},
+		{"kind": "mender", "cell": Vector2i(3, 2), "stars": 2, "mult": 1.8},
+		{"kind": "corpse_catapult", "cell": Vector2i(4, 2), "stars": 2, "mult": 1.8},
+		{"kind": "iron_revenant", "cell": Vector2i(1, 3), "stars": 2, "mult": 1.8},
+		{"kind": "ghost_saucer", "cell": Vector2i(3, 3), "stars": 2, "mult": 1.8},
+		{"kind": "warder", "cell": Vector2i(5, 3), "stars": 2, "mult": 1.8},
+	],  # TUNING (not in GDD)
 	"default": [
 		{"kind": "warrior", "cell": Vector2i(2, 0)},
 		{"kind": "warrior", "cell": Vector2i(3, 0)},

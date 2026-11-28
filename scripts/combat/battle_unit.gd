@@ -126,6 +126,9 @@ var rite_gain: float = 1.0
 
 ## Damage dealt to enemy units (after armour and barriers).
 var dealt: float = 0.0
+## The share of `dealt` that came from Bond mark bonuses (Synergies.hit_mult()); reporting
+## only (the autotest's lift measure), never read by the fight.
+var mark_dealt: float = 0.0
 ## Damage taken (after armour and barriers).
 var taken: float = 0.0
 ## HP restored to allies.

@@ -5,7 +5,8 @@
 ## to_dict -> JSON -> from_dict with the same checksum, and the campaign seams
 ## (act prices, boss waves, wave unlocks, stars on the sim board), and the
 ## late-game numbers (DECISIONS O1-O3: costs and Bone positive, finite and
-## increasing past int64, saturating at the one clamp). Prints
+## increasing past int64, saturating at the one clamp), and the later-class
+## Bonds (SynergyCheck). Prints
 ## "RUN CHECK OK" or each failure; exit code 0 = ok. Headless, no user://.
 class_name RunCheck
 extends RefCounted
@@ -79,6 +80,7 @@ static func run() -> int:
 	_ok(not b.is_empty() and int(b[0]["stars"]) == int(s.board_units()[0]["stars"]), "stars on sim board entries")
 	_big_numbers()
 	_fails.append_array(Part1Check.run_checks())  # Evolutions, sigils, the ultimate cast.
+	_fails.append_array(SynergyCheck.run_checks())  # The later-class Bonds (DECISIONS B1-B6).
 	for f: String in _fails:
 		print("RUN CHECK FAIL: " + f)
 	print("RUN CHECK OK" if _fails.is_empty() else "RUN CHECK FAILED (%d)" % _fails.size())

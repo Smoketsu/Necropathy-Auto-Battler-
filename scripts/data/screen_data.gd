@@ -137,6 +137,10 @@ const BOND_ICONS: Dictionary = {
 	"death_from_above": "syn_death_from_above", "the_wild_hunt": "syn_wild_hunt", "cold_blood": "syn_cold_blood",
 	"shatterfall": "syn_shatterfall", "requiem": "syn_requiem", "baying_of_the_damned": "syn_baying",
 	"the_charnel_menagerie": "syn_charnel_menagerie", "bone_bastion": "syn_bone_bastion",
+	"pinned_down": "syn_pinned_down", "anchor_and_stone": "syn_anchor_and_stone", "broken_guard": "syn_broken_guard",
+	"searchlight": "syn_searchlight", "carrion_swarm": "syn_carrion_swarm", "fallen_choir": "syn_fallen_choir",
+	"black_ice": "syn_black_ice", "blood_in_the_water": "syn_blood_in_the_water", "aegis_of_tartarus": "syn_aegis_of_tartarus",
+	"the_unhallowed_legion": "syn_unhallowed_legion", "the_rain_of_ruin": "syn_rain_of_ruin",  # DECISIONS B4 (tools/ot_bond_badges.py)
 }  # GDD §11.1
 ## Icon of the Bone currency.
 const BONE_ICON: String = "bone_reserve"  # GDD §11.1

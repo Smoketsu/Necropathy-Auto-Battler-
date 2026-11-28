@@ -113,6 +113,9 @@ const STATUSES: Dictionary = {
 	"stagger": {"move": 0.5, "attack": 1.25, "boss_half": true},  # TUNING (not in GDD) Abomination stomp (Flesh Rampart / Killing Field mark)
 	"mark": {},  # TUNING (not in GDD) Volley of the Fallen: mage blasts mark, archers punish (Synergies.hit_mult)
 	"swooped": {},  # TUNING (not in GDD) Gargoyle dive mark (Death from Above / The Wild Hunt)
+	"pinned": {},  # TUNING (not in GDD) a MARK: Pinned Down (Iron Revenant shells; Archers punish)
+	"held": {},  # TUNING (not in GDD) a MARK: Anchor and Stone / Broken Guard (a stun by the Spawn / Oni + 3 s)
+	"bleeding": {},  # TUNING (not in GDD) a MARK: Blood in the Water (a Rogue's bleed + 3 s; Blood Spawn punish)
 	"bleed": {},  # TUNING (not in GDD) the look of a bleed DoT (CombatResolver.bleed() owns the damage)
 	"frenzy": {"attack": 0.7, "move": 1.25, "buff": true},  # TUNING (not in GDD) Pack Hunt / Baying of the Damned
 	"rally": {"attack": 0.85, "move": 1.3, "buff": true},  # TUNING (not in GDD) Banner Bearer aura (Necropathy speed_mult 1.3)

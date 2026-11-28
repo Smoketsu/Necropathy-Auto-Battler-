@@ -34,11 +34,13 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		return 0.0
 	var dmg := amount  # Running damage (HP).
 	var crit := false  # Rolled a crit.
+	var mark := 1.0  # The Bond mark bonus of this hit.
 	if src != null and not dot:
 		dmg *= status_mult(sim, src, "dmg_out") * src.syn_dmg * Auras.dmg_mult(sim, src, dst)
 		if dst.undead:
 			dmg *= float(src.row.get("undead_mult", 1.0))
-		dmg *= Synergies.hit_mult(sim, src, dst)
+		mark = Synergies.hit_mult(sim, src, dst)
+		dmg *= mark
 		crit = sim.rng.randf() < CombatData.BASE_CRIT + float(src.row.get("crit", 0.0)) + src.crit_add
 		if crit:
 			dmg *= CombatData.CRIT_MULT
@@ -59,6 +61,7 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 	Rites.charge(dst, lost / dst.max_hp * 100.0 * CombatData.RITE_PER_PCT_LOST)
 	if src != null:
 		src.dealt += absorbed + lost
+		src.mark_dealt += (absorbed + lost) * (1.0 - 1.0 / mark)
 	if sim.record_events:
 		sim.emit({"type": "hit", "src": src.id if src != null else -1, "dst": dst.id, "amount": absorbed + lost, "crit": crit, "area": area, "dot": dot})
 	if sim.rule != null:  # The act's rule (Bloodfeast heals the attacker).
@@ -132,6 +135,7 @@ static func ward(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float
 ## `seconds`, at `power` 0..1. A longer remaining time or a stronger power is
 ## kept (no stacking). Bosses take half the duration of "boss_half" statuses.
 ## A harmful status may be ignored by a Constructs guard (Synergies.status_guard()).
+## A Bond's setter status then lays its mark (Synergies.on_status()).
 static func apply_status(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: String, seconds: float, power: float = 1.0) -> void:
 	if dst == null or not dst.alive or not CombatData.STATUSES.has(id):
 		return
@@ -146,6 +150,7 @@ static func apply_status(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: S
 	if sim.record_events:
 		sim.emit({"type": "status", "src": src.id if src != null else -1, "dst": dst.id, "status": id})
 	Auras.on_status(sim, src, dst, id, seconds, power)
+	Synergies.on_status(sim, src, dst, id, seconds)
 
 
 ## Product of row key `key` ("move", "attack", "dmg_out", "dmg_in") over

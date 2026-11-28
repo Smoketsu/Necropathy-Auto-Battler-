@@ -5,7 +5,8 @@
 ## the AI and the sim:
 ##   hit_mult()      per-hit mark bonus (CombatResolver.damage(): one per hit, the highest, half on bosses)
 ##   guard_mult()    damage-taken factor (the Unholy Host, Bone Bastion)
-##   ward_mult()     barrier amounts (Shieldwall of the Damned)
+##   ward_mult()     barrier amounts (Shieldwall of the Damned, Aegis of Tartarus)
+##   on_status()     a status applied by a setter brings its mark (Bond "status_mark": held, bleeding)
 ##   aim_bonus()     targeting score (Killing Field, Cold Blood, Death from Above)
 ##   on_hit()        Volley's mark, Requiem's stretch, the dash reset, Bound stuns
 ##   prevent_death() Bone reassembly         on_death()  Flesh growth, Champions' kills
@@ -20,6 +21,10 @@
 ## dealt), "guard" (statuses left to ignore), "reset_used" (bool).
 class_name Synergies
 extends RefCounted
+
+## Bond ids switched off for measuring (autotest `--bonds-off=a,b|all` only; empty in
+## the game). evaluate() leaves them out, so the sim and the tracker never see them.
+static var disabled: Array[String] = []
 
 
 ## The synergies of `board` (an Array of board entries {kind, cell, mult?, stars?};
@@ -50,7 +55,7 @@ static func evaluate(board: Array) -> Dictionary:
 		kin[id] = {"count": n, "tier": tier, "next": int(th[tier]) if tier < th.size() else -1, "thresholds": th}
 	var bonds: Array[String] = []
 	for id: String in SynergyData.BOND_ORDER:
-		if _bond_on(SynergyData.BONDS[id], classes):
+		if _bond_on(SynergyData.BONDS[id], classes) and not disabled.has(id) and not disabled.has("all"):
 			bonds.append(id)
 	return {"classes": classes, "kinships": kin, "bonds": bonds}
 
@@ -112,8 +117,11 @@ static func setup(sim: BattleSim, board: Array) -> void:
 		for u: BattleUnit in sim.units:
 			if u.side != BattleUnit.UNDEAD:
 				continue
-			if b.has("rate") and (String(b["rate_who"]) == "all" or String(b["rate_who"]) == u.kind):
+			var who := String(b.get("rate_who", ""))  # Who the rate applies to.
+			if b.has("rate") and (who == "all" or who == u.kind or (who == "classes" and (b["classes"] as Array).has(u.kind))):
 				u.syn_rate *= float(b["rate"])
+			if b.has("rite_gain") and (b["classes"] as Array).has(u.kind):
+				u.rite_gain *= 1.0 + float(b["rite_gain"])
 			u.syn_guard *= float(b.get("guard", 1.0))
 			if b.has("dmg") and (b["classes"] as Array).has(u.kind):
 				u.syn_dmg *= 1.0 + float(b["dmg"])
@@ -152,12 +160,17 @@ static func guard_mult(sim: BattleSim, dst: BattleUnit) -> float:
 	return g
 
 
-## Barrier multiplier for `src` warding `dst` (Shieldwall of the Damned).
+## Barrier multiplier for `src` warding `dst` (Bond "ward_mult": Shieldwall of the
+## Damned, Aegis of Tartarus; the highest matching row).
 static func ward_mult(sim: BattleSim, src: BattleUnit, dst: BattleUnit) -> float:
-	if src == null or dst == null or not sim.bonds.has("shieldwall_of_the_damned"):
+	if src == null or dst == null or sim.bonds.is_empty():
 		return 1.0
-	var w: Array = sim.bonds["shieldwall_of_the_damned"]["ward_mult"]  # [warder, warded, mult].
-	return float(w[2]) if src.kind == String(w[0]) and dst.kind == String(w[1]) else 1.0
+	var best := 1.0  # Highest multiplier found.
+	for id: String in sim.bonds:
+		var w: Array = sim.bonds[id].get("ward_mult", [])  # [warder, warded, mult].
+		if not w.is_empty() and src.kind == String(w[0]) and dst.kind == String(w[1]):
+			best = maxf(best, float(w[2]))
+	return best
 
 
 ## Extra targeting score for `u` choosing `e` (Bond "aim" rows). 0.0 without one.
@@ -194,6 +207,19 @@ static func on_hit(sim: BattleSim, src: BattleUnit, dst: BattleUnit, area: bool)
 				and CombatResolver.has_status(sim, dst, String(b["reset"][1])):
 			src.vars["reset_used"] = true
 			Rites.charge(src, CombatData.RITE_MAX)
+
+
+## After `src` applied status `id` for `seconds` to `dst` (CombatResolver.apply_status()):
+## a Bond "status_mark" row of that setter class and status lays its mark for the
+## same seconds + its extra (held after the Spawn's / Oni's stuns, bleeding after a
+## Rogue's bleed). Nothing without such a Bond, so no mark is ever written then.
+static func on_status(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: String, seconds: float) -> void:
+	if sim.bonds.is_empty() or src == null or src.side != BattleUnit.UNDEAD:
+		return
+	for bid: String in sim.bonds:
+		var m: Array = sim.bonds[bid].get("status_mark", [])  # [setter class, status, mark, extra s].
+		if not m.is_empty() and String(m[0]) == src.kind and String(m[1]) == id:
+			CombatResolver.apply_status(sim, src, dst, String(m[2]), seconds + float(m[3]))
 
 
 ## Bone reassembly: true (and `dst` stands again at its fraction of max HP, once
