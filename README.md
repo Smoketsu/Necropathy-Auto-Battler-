@@ -225,6 +225,8 @@ with masteries (no MetaState there). None of these moved with the float Bone
 screen check 45, 2 descents): small Bone hashes exactly as the old int did, and
 the old code never overflowed there. The `--lichdom` curve changed only from
 cycle 7 on (where Bone per win had overflowed): docs/BALANCE.md "The full curve".
+New baseline: `--bot --descents=62 --seed=1 --lichdom` checksum=3880071435 (into
+cycle 9, Bone far past 2^53; identical on a repeat, line for line).
 
 ### Prestige II and endgame (logic only, milestone 5 systems)
 
