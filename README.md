@@ -254,8 +254,9 @@ with masteries (no MetaState there). None of these moved with the float Bone
 screen check 45, 2 descents): small Bone hashes exactly as the old int did, and
 the old code never overflowed there. The `--lichdom` curve changed only from
 cycle 7 on (where Bone per win had overflowed): docs/BALANCE.md "The full curve".
-New baseline: `--bot --descents=62 --seed=1 --lichdom` checksum=3880071435 (into
-cycle 9, Bone far past 2^53; identical on a repeat, line for line).
+New baseline: `--bot --descents=62 --seed=1 --lichdom` checksum=1276108360 (into
+cycle 9, Bone far past 2^53; re-recorded with the later-class Bonds, DECISIONS
+B6: before 3880071435; docs/BALANCE.md "Later-class Bonds").
 
 ### Prestige II and endgame (logic only, milestone 5 systems)
 
@@ -267,9 +268,10 @@ Last Claim, Oath trials and achievements; checked by `--meta-check`
 (EndgameCheck). API in CLAUDE.md "Prestige II and endgame API"; the bot's
 cycle table in `docs/BALANCE.md` ("Prestige II", and "The full curve" over the
 fifteen acts: wave 450 first falls in Lichdom cycle 7 after ~45-50 sim hours).
-Baseline `--bot --descents=11 --seed=1 --lichdom --repeat=2`: first Lichdom
-after 10 descents, 16.2 sim h, best wave 159, +3 Phylacteries, checksum
-3646119702 (identical on repeat).
+Baseline `--bot --descents=11 --seed=1 --lichdom`: first Lichdom after 11
+descents, 17.2 sim h, best wave 159, +3 Phylacteries, checksum 2426276294
+(with the later-class Bonds; `--bonds-off=` the eleven of them gives the old
+3646119702: 10 descents, 16.2 sim h).
 
 ### Part I systems (logic only, milestone 4)
 
