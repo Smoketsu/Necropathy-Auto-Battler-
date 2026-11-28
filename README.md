@@ -220,7 +220,11 @@ mastery; before 470462448 with Acts VIII-IX's sigils, A8-3); 20 descents (before
 Acts VIII-IX and masteries; not re-run since) seed 1 checksum=194584430, seed 2
 3951360043, seed 3 1575725106 (wave 150 first cleared in descent 13 / 16 / 12).
 Single-descent (`--bot=N`), screen-check and fixed-board baselines do not move
-with masteries (no MetaState there).
+with masteries (no MetaState there). None of these moved with the float Bone
+(DECISIONS O1-O3; checked: fixed board 1259972472, `--bot=300` seeds 1 / 2,
+screen check 45, 2 descents): small Bone hashes exactly as the old int did, and
+the old code never overflowed there. The `--lichdom` curve changed only from
+cycle 7 on (where Bone per win had overflowed): docs/BALANCE.md "The full curve".
 
 ### Prestige II and endgame (logic only, milestone 5 systems)
 

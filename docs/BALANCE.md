@@ -306,14 +306,16 @@ stood at k 1 on two seeds with 66-77% left (her arms and blasts on a clump that
 could not get round her). The `acts1112` board (the three new classes, each also
 evolved) wins 25-28 of the 30 waves of each act at x0.8 on seeds 1-2.
 
-## The full curve: Lichdom cycles over the fifteen acts (DECISIONS L10)
+## The full curve: Lichdom cycles over the fifteen acts (DECISIONS L10, re-run after O1)
 
 `--autotest --bot --descents=200 --seed=S --lichdom` with all fifteen acts in
 campaign order (waves 1-450, then Act I laps with the growth still climbing;
-the bot never enters the Last Claim). No balance data changed: nothing walls
-for good.
+the bot never enters the Last Claim), re-run after the overflow fix (DECISIONS
+O1-O3: Bone and costs are floats; before, Bone per win overflowed int64 from
+about wave 470 once ~29 Phylacteries multiplied it, and paid 1 Bone a win). No
+balance data changed. Both runs stopped after 24 cycles (~103 descents).
 
-Seed 1 (stopped after cycle 9, descent 63):
+Seed 1:
 
 | cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
 |---|---|---|---|---|---|---|
@@ -323,14 +325,12 @@ Seed 1 (stopped after cycle 9, descent 63):
 | 4 | 10 | 5.1 | 279 | 5 | 15 | - |
 | 5 | 10 | 5.3 | 348 | 6 | 21 | - |
 | 6 | 5 | 3.1 | 419 | 8 | 29 | - |
-| 7 | 4 | 2.8 | 479 | 9 | 38 | - |
-| 8 | 4 | 2.8 | 509 | 10 | 48 | - |
-| 9 | 4 | 2.7 | 536 | 10 | 58 | - |
+| 7 | 5 | 3.7 | 550 | 11 | 40 | - |
+| 8 | 4 | 3.2 | 699 | 13 | 53 | - |
+| 9 | 4 | 3.4 | 800 (bot cap) | 16 | 69 | - |
+| 10-24 | 3 each | 2.6-2.8 each | 800 (bot cap) | 16 each | 85 ... 309 | - |
 
-Wave 450 first falls in cycle 7's second descent (descent 52), after 49.8 sim
-hours of continuous 1x play in all.
-
-Seed 2 (stopped after cycle 8, descent 54):
+Seed 2:
 
 | cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
 |---|---|---|---|---|---|---|
@@ -340,23 +340,40 @@ Seed 2 (stopped after cycle 8, descent 54):
 | 4 | 6 | 3.0 | 269 | 5 | 16 | - |
 | 5 | 7 | 3.8 | 349 | 6 | 22 | - |
 | 6 | 4 | 2.5 | 418 | 8 | 30 | - |
-| 7 | 4 | 2.7 | 478 | 9 | 39 | - |
-| 8 | 5 | 3.5 | 519 | 10 | 49 | - |
+| 7 | 4 | 3.1 | 549 | 10 | 40 | - |
+| 8 | 4 | 3.2 | 690 | 13 | 53 | - |
+| 9 | 4 | 3.4 | 800 (bot cap) | 16 | 69 | - |
+| 10-24 | 3 each | 2.6-2.8 each | 800 (bot cap) | 16 each | 85 ... 309 | - |
 
-Wave 450 first falls in cycle 7's second descent (descent 47), after 45.0 sim
-hours in all.
+Wave 450 first falls in cycle 7's second descent on both seeds: descent 52
+after 50.0 sim hours of continuous 1x play (seed 1, best 539 in that descent),
+descent 47 after 45.2 sim hours (seed 2, best 549).
 
-Reading: the first Lichdom keeps its pace (wave 150 in descent ~9-10, 14-16
-sim h; the first descent walls at 49-50, Alaric / Vael / Seraphine first clear
-in descent 1 as before). No act walls the bot for good: it passes the Act XI-XV
-finales (waves 330, 360, 390, 420, 450) in cycles 5-7 on both seeds. Cycles 1-3 are walls of the
-enemy curve (lost pushes 13-24 at the best wave); from cycle 4 the Phylacteries
-(x1.25 each, 15+) outgrow E(w) = 1.07^(w-1), and from cycle 6 the descents win
-every fight up to their best and end on Auto-Reckon's 0.5 h minimum (the
-pace, not the enemy, sets the depth: about +30-70 waves a cycle). The first
-clear of wave 450 needs 7 Lichdom cycles and ~45-50 sim hours of continuous
-1x play (2-3 weeks at a few hours a day; offline time pays Bone only). Left
-for the final balance pass: whether the late cycles (3 h each, shorter than
-GDD §9.1's 2-5 days) should be slowed (e.g. Auto-Reckon's minimum or a
-steeper E(w) past 300); no change made here because nothing stalls and the
-early game is untouched.
+What the fix changed: cycles 1-6 are identical to the pre-fix run (same
+descents, hours, waves, Phylacteries: nothing overflowed there), and so is the
+descent and the hour of the first wave-450 clear. From cycle 7 the old numbers
+(479 / 509 / 536 on seed 1, 478 / 519 on seed 2: "+30-70 waves a cycle") were
+the overflow's wall, not the game's: Bone per win had collapsed to 1, so class
+levels stopped. Corrected, cycle 7 reaches ~550, cycle 8 ~700, and from cycle 9
+every descent that starts from wave 1 wins every fight up to the bot's
+`MetaData.BOT_MAX_FIGHTS` = 800 cap (best wave 800 at fight 800, no lost push);
+the 0.5 h Auto-Reckon descents in between (Head Start 50) end at ~430-445.
+So nothing walls past wave 450: the late game runs away from the enemy curve
+(E(w) = 1.07^(w-1)) once ~40+ Phylacteries (x1.25 each) and uncapped Bone
+compound, and the true depth past 800 is not measured (the bot's cap, not the
+game's). Phylacteries per cycle top out at +16 because the bot's best is
+pinned at 800.
+
+Reading for the owner's open question on late-cycle pace: the early game is
+untouched (first descent walls at 49-50, Alaric / Vael / Seraphine first clear
+in descent 1, wave 150 in descent ~9-10, 14-16 sim h). The first clear of wave
+450 still needs 7 Lichdom cycles and ~45-50 sim hours (2-3 weeks at a few hours
+a day). After it, the corrected curve is steeper than recorded before: each
+cycle takes ~3 sim hours and from cycle 9 (~60 sim h) the bot is effectively
+unbounded. If the late game should stay a climb (GDD §9.1's 2-5 days a cycle),
+candidates for the final balance pass: a steeper E(w) past wave 450 (or past
+300), a Phylactery curve that flattens (diminishing x1.25), or Bone growth
+below enemy growth also counting the Phylactery factor. No change made here:
+the corrected curve does not stall before 450, so the brief's rule was "do not
+tune".
+

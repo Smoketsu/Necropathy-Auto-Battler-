@@ -644,5 +644,7 @@ Built:
 
 Next: owner playtests; the final balance pass (docs/BALANCE.md "The full
 curve": the `--lichdom` bot first clears wave 450 in Lichdom cycle 7 after
-~45-50 sim hours; late cycles take ~3 h each, faster than GDD §9.1's 2-5 days;
-the first descent walls at 49-50, below the GDD's 60-80).
+~45-50 sim hours; late cycles take ~3 h each, faster than GDD §9.1's 2-5 days,
+and after the overflow fix (DECISIONS O1) the bot runs away from cycle 9 on:
+every fresh descent wins to its 800-fight cap; the first descent walls at 49-50,
+below the GDD's 60-80).
