@@ -9,6 +9,11 @@
 ## stage's song (SoundData.SONG_DIR, looped from SongData.LOOPS) on a "Music"
 ## bus, also made with set_bus_count(); Settings sets its volume. Nothing is
 ## loaded or played headless or under --autotest.
+## Songs on demand (DECISIONS Q1, Gravewatch's P1): the Web build has no songs in index.pck;
+## _songs_fetched() is the one switch, and a stage's song is fetched from SoundData.SONG_WEB_DIR
+## beside the page (HTTPRequest -> AudioStreamOggVorbis.load_from_buffer()) while the previous
+## song keeps playing (silence before the first); the last SONG_WEB_CACHE songs stay in memory, a
+## failed fetch keeps the previous song and is tried again on the next stage change.
 extends Node
 
 ## Name of the effects bus.
@@ -36,6 +41,16 @@ var _gains: Array[float] = [0.0, 0.0]
 var _cur: int = 0
 ## Stage id of the current song ("" = none).
 var music_id: String = ""
+## Web (DECISIONS Q1): the request that fetches a song beside the page (null off the Web / headless).
+var _http: HTTPRequest = null
+## Web: stage id whose song _http is fetching ("" = none in flight).
+var _fetching: String = ""
+## Web: stage id whose last fetch failed ("" = none); not asked again until another stage is.
+var _failed: String = ""
+## Web: stage ids of the fetched songs kept in memory, oldest first (at most SoundData.SONG_WEB_CACHE).
+var _cache_order: Array[String] = []
+## Web: stage id -> its fetched AudioStreamOggVorbis (the songs in _cache_order).
+var _cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -56,6 +71,11 @@ func _ready() -> void:
 		sp.volume_db = -80.0
 		add_child(sp)
 		_songs.append(sp)
+	if _songs_fetched() and not _no_music:
+		_http = HTTPRequest.new()
+		_http.timeout = SoundData.SONG_WEB_TIMEOUT
+		_http.request_completed.connect(_on_song_fetched)
+		add_child(_http)
 	for id: String in SoundData.SOUNDS:
 		var list: Array = []  # This sound's takes.
 		var path := SoundData.SFX_DIR + id + ".ogg"  # Next take's file.
@@ -98,16 +118,65 @@ func play(id: String) -> void:
 
 
 ## Crossfades to stage `stage_id`'s song (a SongData.LOOPS key with a file in
-## SoundData.SONG_DIR); the same id again, an unknown one, headless or under
-## --autotest does nothing. The one music entry point (the top bar's wave label).
+## SoundData.SONG_DIR, or beside the page on the Web); the same id again, an unknown one, headless
+## or under --autotest does nothing. The one music entry point (the top bar's wave label).
 func play_music(stage_id: String) -> void:
-	if _no_music or stage_id == music_id:
+	if _no_music or not SongData.LOOPS.has(stage_id):
 		return
-	var path := SoundData.SONG_DIR + stage_id + ".ogg"  # Its song file.
-	if not SongData.LOOPS.has(stage_id) or not ResourceLoader.exists(path):
+	if stage_id == music_id:
+		if _http != null and _fetching != "":
+			_http.cancel_request()  # Back on the playing stage: drop the other stage's fetch.
+			_fetching = ""
+		return
+	if not _songs_fetched():
+		var path := SoundData.SONG_DIR + stage_id + ".ogg"  # Its song file.
+		if ResourceLoader.exists(path):
+			_put_song(stage_id, load(path) as AudioStreamOggVorbis)
+		return
+	if stage_id == _fetching or stage_id == _failed:
+		return
+	_failed = ""
+	if _cache.has(stage_id):
+		_put_song(stage_id, _cache[stage_id])
+		return
+	_http.cancel_request()
+	var url := String(JavaScriptBridge.eval("new URL('%s', document.baseURI).href" % (SoundData.SONG_WEB_DIR + stage_id + ".ogg"), true))  # Absolute URL of the file.
+	_fetching = stage_id if _http.request(url) == OK else ""
+
+
+## THE one place that decides where the songs come from (DECISIONS Q1): the Web build fetches
+## them from SoundData.SONG_WEB_DIR beside the page (they are not in index.pck, so a phone never
+## holds all 45); every other build loads them from SONG_DIR.
+static func _songs_fetched() -> bool:
+	return OS.has_feature("web")
+
+
+## Web: a song fetch finished. A good file is cached and crossfaded in; anything else keeps the
+## previous song (one line) and is not asked again until the stage changes.
+func _on_song_fetched(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var stage_id := _fetching  # The stage the file belongs to.
+	_fetching = ""
+	var stream: AudioStreamOggVorbis = null  # The decoded song (null = bad answer).
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and not body.is_empty():
+		stream = AudioStreamOggVorbis.load_from_buffer(body)
+	if stream == null:
+		_failed = stage_id
+		print("[audio] song %s: not fetched (result %d, HTTP %d); the previous song plays" % [stage_id, result, code])
+		return
+	_cache[stage_id] = stream
+	_cache_order.append(stage_id)
+	if _cache_order.size() > SoundData.SONG_WEB_CACHE:
+		_cache.erase(_cache_order.pop_front())
+	print("[audio] song %s: %d KB fetched" % [stage_id, body.size() / 1024])
+	_put_song(stage_id, stream)
+
+
+## Puts `stream` (stage `stage_id`'s song; null = nothing happens) on the other player and
+## crossfades to it; its intro plays once, then it loops from SongData.LOOPS (DECISIONS N2).
+func _put_song(stage_id: String, stream: AudioStreamOggVorbis) -> void:
+	if stream == null:
 		return
 	music_id = stage_id
-	var stream := load(path) as AudioStreamOggVorbis
 	stream.loop = true
 	stream.loop_offset = float(SongData.LOOPS[stage_id])
 	_cur = 1 - _cur

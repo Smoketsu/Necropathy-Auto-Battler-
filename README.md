@@ -198,9 +198,14 @@ rebuilt when the device turns.
 mkdir -p build/web && touch build/.gdignore
 godot --headless --export-release "Web" build/web/index.html   # templates: web_nothreads_*.zip
 python3 tools/patch_web_audio.py build/web/index.js            # always (also runs the GL patch)
+sh tools/web_music.sh build/web                                # always: the songs beside the page (music/<stage>.ogg)
 cd build/web && python3 -m http.server 8765                    # open http://localhost:8765
 ```
-CI exports it on every push (artifact `OssuaryTactics-web`); nothing is published.
+CI exports it on every push (artifact `OssuaryTactics-web`, `music/` included); nothing is published.
+**To publish, copy the whole of `build/web/` recursively** (`index.*` AND the `music/` folder): the
+45 songs are not in `index.pck` on the Web; a stage's song is fetched from `music/` beside the page
+when the board reaches it (DECISIONS Q1-Q2; without the folder the game plays on silently).
+`tools/ot_music_check.js` checks that in Chromium (song requests, a blocked `music/`, output level).
 `tools/ot_web_shot.js` drives it in headless Chromium: viewport px taps, plus
 `ltap:x,y` / `ldrag:x1,y1,x2,y2` in layout px (a real CDP touch drag on a touch
 viewport) and `resize:WxH` (a rotation); `?ot_flags=--layout=portrait` forces a layout.
@@ -371,7 +376,6 @@ screenshots the Loadout's scrolling list and the Codex tab.
   bots and checks only); the main screen shows evolved units, sigil drops and
   the cost-based Army Cap.
 - Balance numbers are first-pass TUNING values.
-- No music yet; sound effects only.
 - The Web build was checked in headless Chromium (desktop, 844 x 390 touch,
   and portrait 390 x 844, 412 x 915 and 820 x 1180 touch), not on a real phone.
   On a tablet in portrait the 720-wide column is centred (side bands stay empty).
