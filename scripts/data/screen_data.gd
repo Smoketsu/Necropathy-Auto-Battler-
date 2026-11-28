@@ -236,6 +236,9 @@ const NUM_SUFFIXES: Array[String] = ["", "K", "M", "B"]  # GDD §10.3 "1.2K, 3.4
 
 ## Boss portrait height in the right rail once the Commander box shares it (layout px; width from BOSS_BOX).
 const BOSS_BOX_SHORT: float = 80.0  # TUNING (not in GDD) DECISIONS W1
+## Boss portrait height (layout px) while the endgame row (Lichdom / Claim and their lines) shows: a two-line
+## boss name plus that row overflowed the 432 px rail and cut the Commander hint (QA, Acts XI-XV).
+const BOSS_BOX_ENDGAME: float = 40.0  # TUNING (not in GDD)
 ## Lines a long boss name may wrap to in the right rail before it is cut (its full name is the tooltip). Range 1-3.
 const BOSS_NAME_LINES: int = 2  # TUNING (not in GDD) DECISIONS W1
 ## Commander portrait box in the right rail (layout px).

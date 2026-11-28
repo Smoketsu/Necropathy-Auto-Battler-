@@ -122,7 +122,8 @@ func _tile(grid: GridContainer, sprite: String, nm: String, line: String, dark: 
 	v.add_child(p)
 	var n := UiTheme.tier_label(nm, UiTheme.Tier.BODY, ScreenData.DIM if dark else ScreenData.GOLD)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	n.clip_text = true
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # "Corpse Abomination" / "Spawn of the Deep" wrap, not clip (QA).
+	n.custom_minimum_size.x = MenuData.CODEX_TILE.x - 20.0
 	n.tooltip_text = nm
 	v.add_child(n)
 	var l := UiTheme.tier_label(line, UiTheme.Tier.BODY, ScreenData.CRIMSON if dark and line != "" else UiTheme.TEXT_DIM)

@@ -163,6 +163,7 @@ func _refresh_endgame() -> void:
 	var ci := LastClaim.info(screen.s)
 	var show := m != null and (bool(lp["open"]) or m.lichdoms > 0 or bool(ci["open"]))
 	endgame_row.visible = show
+	_portrait.custom_minimum_size.y = ScreenData.BOSS_BOX_ENDGAME if show else ScreenData.BOSS_BOX_SHORT  # Room for the row.
 	_lich_line.visible = show
 	_claim_line.visible = show and bool(ci["open"])
 	claim_button.visible = bool(ci["open"])

@@ -116,6 +116,16 @@ func _step(st: Array, delta: float) -> bool:
 		"best_wave":
 			screen.s.best_wave = maxi(screen.s.best_wave, int(st[1]))  # Screenshot shortcut only (opens the Reckoning).
 			screen.refresh_all()
+		"wheel":  # Menus: `st[1]` wheel notches down (negative = up) over the middle of the screen.
+			_motion(Vector2(640, 380), false)
+			for _k in absi(int(st[1])):
+				for pressed: bool in [true, false]:
+					var wev := InputEventMouseButton.new()
+					wev.position = _mouse
+					wev.global_position = _mouse
+					wev.button_index = MOUSE_BUTTON_WHEEL_DOWN if int(st[1]) > 0 else MOUSE_BUTTON_WHEEL_UP
+					wev.pressed = pressed
+					Input.parse_input_event(wev)
 		"jump":
 			_jump(int(st[1]), String(st[2]), int(st[3]))
 		"loadout", "grant", "know", "unevolve", "bone", "relic", "meta_ash":
