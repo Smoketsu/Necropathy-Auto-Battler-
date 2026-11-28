@@ -35,7 +35,7 @@ static func make(p_shell: Shell) -> CodexScreen:
 func _build(b: VBoxContainer) -> void:
 	_tabs = tab_row(b, MenuData.CODEX_TABS, _show, MenuData.OSSUARY_TAB)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(MenuData.CODEX_TILE.x * MenuData.CODEX_COLS + 8.0 * MenuData.CODEX_COLS + 16.0, MenuData.CODEX_LIST_H)
+	scroll.custom_minimum_size = Vector2(MenuData.CODEX_TILE.x * int(MenuScreen.lay("CODEX_COLS")) + 8.0 * int(MenuScreen.lay("CODEX_COLS")) + 16.0, float(MenuScreen.lay("CODEX_LIST_H")))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	b.add_child(scroll)
 	_list = VBoxContainer.new()
@@ -66,7 +66,7 @@ func _refresh() -> void:
 		_feats()
 		return
 	var grid := GridContainer.new()
-	grid.columns = MenuData.CODEX_COLS
+	grid.columns = int(MenuScreen.lay("CODEX_COLS"))
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	_list.add_child(grid)
@@ -146,7 +146,7 @@ func _records() -> void:
 	for i in names.size():
 		var h := HBoxContainer.new()
 		var a := UiTheme.tier_label(String(names[i]), UiTheme.Tier.NAME)
-		a.custom_minimum_size.x = MenuData.SETTINGS_LABEL_W
+		a.custom_minimum_size.x = float(MenuScreen.lay("SETTINGS_LABEL_W"))
 		h.add_child(a)
 		h.add_child(UiTheme.tier_label(vals[i] if vals[i] is String else NumFmt.short(int(vals[i])), UiTheme.Tier.NAME, ScreenData.GOLD))
 		_list.add_child(h)
@@ -166,7 +166,7 @@ func _feats() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 12)
 		var a := UiTheme.tier_label(String(r["name"]), UiTheme.Tier.NAME, ScreenData.GOLD if on else UiTheme.TEXT)
-		a.custom_minimum_size.x = MenuData.SETTINGS_LABEL_W
+		a.custom_minimum_size.x = float(MenuScreen.lay("SETTINGS_LABEL_W"))
 		h.add_child(a)
 		var d := UiTheme.tier_label(String(r["desc"]), UiTheme.Tier.BODY, UiTheme.TEXT if on else UiTheme.TEXT_DIM)
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL

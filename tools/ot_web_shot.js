@@ -27,6 +27,14 @@ const server = http.createServer((q, r) => {
     const [name, flags, steps] = j.split('|');
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1 });
     const page = await ctx.newPage();
+    let vw = w, vh = h;  // Viewport now (resize: changes it).
+    const css = (x, y) => {  // Layout px -> viewport px (canvas_items / expand; the design size follows the orientation).
+      const [dw, dh] = vh > vw ? [720, 1280] : [1280, 720];
+      const k = Math.min(vw / dw, vh / dh);
+      return [x * k, y * k];
+    };
+    const cdp = touch ? await ctx.newCDPSession(page) : null;
+    const touchAt = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
     const lines = [];
     page.on('console', async (m) => {
       const t = m.text();
@@ -49,6 +57,21 @@ const server = http.createServer((q, r) => {
       const i = s.indexOf(':');
       const [op, arg] = i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)];
       if (op === 'tap') { const [x, y] = arg.split(',').map(Number); if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await page.waitForTimeout(700); }
+      else if (op === 'ltap') { const [x, y] = css(...arg.split(',').map(Number)); if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await page.waitForTimeout(700); }
+      else if (op === 'ldrag') {
+        const v = arg.split(',').map(Number); const [x1, y1] = css(v[0], v[1]); const [x2, y2] = css(v[2], v[3]);
+        if (touch) {
+          await touchAt('touchStart', x1, y1);
+          for (let i = 1; i <= 16; i++) { await touchAt('touchMove', x1 + (x2 - x1) * i / 16, y1 + (y2 - y1) * i / 16); await page.waitForTimeout(30); }
+          await touchAt('touchEnd', x2, y2);
+        } else {
+          await page.mouse.move(x1, y1); await page.mouse.down();
+          for (let i = 1; i <= 16; i++) { await page.mouse.move(x1 + (x2 - x1) * i / 16, y1 + (y2 - y1) * i / 16); await page.waitForTimeout(30); }
+          await page.mouse.up();
+        }
+        await page.waitForTimeout(700);
+      }
+      else if (op === 'resize') { [vw, vh] = arg.split('x').map(Number); await page.setViewportSize({ width: vw, height: vh }); await page.waitForTimeout(1500); }
       else if (op === 'key') { await page.keyboard.press(arg); await page.waitForTimeout(300); }
       else if (op === 'wait') await page.waitForTimeout(Number(arg));
       else if (op === 'shot') await page.screenshot({ path: path.join(outDir, `${name}_${arg}.png`) });
@@ -59,7 +82,7 @@ const server = http.createServer((q, r) => {
       }
     }
     await page.screenshot({ path: path.join(outDir, `${name}.png`) });
-    console.log('saved', name);
+    console.log('saved', name, 'console errors:', lines.filter((l) => /ERROR|SCRIPT/.test(l)).length);
     await ctx.close();
   }
   await browser.close(); server.close();

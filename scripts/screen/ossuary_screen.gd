@@ -42,7 +42,7 @@ static func make(p_shell: Shell) -> OssuaryScreen:
 
 
 func _build(b: VBoxContainer) -> void:
-	b.custom_minimum_size.x = MenuData.OSSUARY_W
+	b.custom_minimum_size.x = float(MenuScreen.lay("OSSUARY_W"))
 	var tabs: Array = []
 	for t: String in OssuaryData.TREES:
 		tabs.append([t, String(OssuaryData.TREE_NAMES[t])])
@@ -101,7 +101,7 @@ func _row(id: String) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	var nm := UiTheme.tier_label(String(row["name"]), UiTheme.Tier.NAME, ScreenData.GOLD if lv > 0 else UiTheme.TEXT)
-	nm.custom_minimum_size.x = MenuData.OSSUARY_NAME_W
+	nm.custom_minimum_size.x = float(MenuScreen.lay("OSSUARY_NAME_W"))
 	h.add_child(nm)
 	var lvl := UiTheme.tier_label("%d/%d" % [lv, int(row["max_level"])], UiTheme.Tier.BODY, UiTheme.TEXT_DIM)
 	lvl.custom_minimum_size.x = MenuData.OSSUARY_LEVEL_W

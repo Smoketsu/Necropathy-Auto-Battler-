@@ -27,7 +27,7 @@ func _build(b: VBoxContainer) -> void:
 	vol.max_value = 1.0
 	vol.step = 0.05
 	vol.value = Settings.volume
-	vol.custom_minimum_size = Vector2(MenuData.SLIDER_W, MenuData.BACK_BUTTON.y)
+	vol.custom_minimum_size = Vector2(float(MenuScreen.lay("SLIDER_W")), MenuData.BACK_BUTTON.y)
 	vol.value_changed.connect(func(v: float) -> void: Settings.set_option("volume", v))
 	_row(b, "volume", vol)
 	var mus := HSlider.new()  # Music volume (DECISIONS N2).
@@ -63,7 +63,7 @@ func _row(b: VBoxContainer, key: String, c: Control) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	var l := UiTheme.tier_label(String(MenuData.SETTINGS_ROWS[key]), UiTheme.Tier.NAME)
-	l.custom_minimum_size.x = MenuData.SETTINGS_LABEL_W
+	l.custom_minimum_size.x = float(MenuScreen.lay("SETTINGS_LABEL_W"))
 	h.add_child(l)
 	h.add_child(c)
 	b.add_child(h)

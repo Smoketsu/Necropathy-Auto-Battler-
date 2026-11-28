@@ -10,7 +10,8 @@ row when you make one.**
 An incremental auto battler in Necropathy's universe: you place Necropathy's
 undead on a 7 x 4 grid, they fight the 15 acts' factions on their own, the
 wave counter climbs, and Reckoning (prestige) resets it for Soul Ash. Godot
-4.3, statically typed GDScript, GL Compatibility, 1280 x 720 landscape.
+4.3, statically typed GDScript, GL Compatibility, 1280 x 720 landscape and a
+720 x 1280 portrait layout (DECISIONS P1-P8).
 
 Sister repos, both **read only** (copy files out with `cp`; never edit them,
 never run Godot or git in them):
@@ -114,7 +115,7 @@ scripts/run/      evolutions.gd, sigils.gd, part1_check.gd (Part I checks, in --
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
                   class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo),
-                  touch_rail, commander_panel, sigil_panel, sprite_portrait; shell.gd (Shell: save, menus),
+                  touch_rail, portrait_tabs, commander_panel, sigil_panel, sprite_portrait; shell.gd (Shell: save, menus),
                   title_menu, ossuary_screen, loadout_screen, codex_screen, vault_screen, settings_screen, offline_card
 scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), unit_sprite.gd, battle_vfx.gd
 scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS), campaign_data,
@@ -123,7 +124,7 @@ scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS)
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt), menu_screen.gd, confirm_dialog.gd,
-                  ui_motion.gd, touch_support.gd, touch_button.gd   scripts/audio/ sfx.gd (autoload: effects + stage songs,
+                  ui_motion.gd, touch_support.gd, touch_button.gd, orientation.gd   scripts/audio/ sfx.gd (autoload: effects + stage songs,
                   `Sfx.play_music(stage_id)`, Music bus, `Settings.music`; data song_data.gd, DECISIONS N2)
 scripts/core/     settings.gd (autoload Settings), save_backup.gd   scripts/data/ menu_data, confirm_data, ui_motion_data,
                   touch_data, save_backup_data
@@ -428,6 +429,15 @@ plays the evolution moment), act-rule banners from `BattleView.announce`,
 `save_requested` (the Shell saves after sigil changes), `SpritePortrait` (a
 still or a silhouette). Layout numbers / words in `ScreenData` ("Part I
 panels", `PART1_WORDS`) and `MenuData` (Loadout, Codex).
+
+**Portrait** (GDD §10.1; DECISIONS P1-P8): `Orientation` (scripts/ui/orientation.gd) picks the
+layout (window taller than wide, or `--layout=`) and swaps the stretch design size to
+`ScreenData.P_LAYOUT`; `MainScreen._fit_portrait()` lays the SAME panels out from the `P_*` set
+(top bar `set_portrait()`, the turned board `BoardPanel.layout()` / `BattleView.place()`, the bench,
+`PortraitTabs` and the drawers via `act_tab(id)`); `_fit_layout()` restores the landscape rects.
+A new panel needs a place in both sets (a drawer = a `P_TABS` id + a `P_DRAWER_H` row + an entry in
+`_fit_portrait()`'s drawer map). Menus reflow through `MenuScreen.lay(key)` (`MenuData.PORTRAIT`) and
+recompose on a rotation. Checks: `_check_layouts()`; demos `portrait`, `rotate`, `rects`.
 
 **Add a panel:** a new script in `scripts/screen/` with `build(screen)` and
 `refresh()` (read `screen.s`, call `screen.act_*()`), its rect in `ScreenData`,

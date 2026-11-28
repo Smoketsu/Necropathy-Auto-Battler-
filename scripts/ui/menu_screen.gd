@@ -51,12 +51,41 @@ var phyl_label: Label = null
 var panel: PanelContainer = null
 ## The area the panel is centred in.
 var _area: Control = null
+## Orientation the screen was composed for (true = portrait); a rotation recomposes it (DECISIONS P7).
+var _built_portrait: bool = false
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_compose()
+	get_tree().root.size_changed.connect(_on_resized)
+	UiMotion.open(self)
+
+
+## A rotation (portrait <-> landscape): the screen is built again for the new layout (MenuScreen.lay()),
+## its state kept in the subclass's own variables.
+func _on_resized() -> void:
+	if Orientation.is_portrait() == _built_portrait or UiMotion.is_closing(self):
+		return
+	for c: Node in get_children():
+		remove_child(c)
+		c.queue_free()
+	_compose()
+
+
+## The layout number `key` (a MenuData constant name) for the current orientation: MenuData.PORTRAIT[key]
+## in portrait, else the constant.
+static func lay(key: String) -> Variant:
+	if Orientation.is_portrait() and MenuData.PORTRAIT.has(key):
+		return MenuData.PORTRAIT[key]
+	return (MenuData as Script).get_script_constant_map()[key]
+
+
+## Builds the frame and calls _build() / _after_nav() (from _ready(), and again on a rotation).
+func _compose() -> void:
+	_built_portrait = Orientation.is_portrait()
 	add_child(UiTheme.backdrop(MenuData.BACKDROP_OVERLAY if overlay else MenuData.BACKDROP))
 	var frame := MarginContainer.new()  # Screen margins (moved as a whole by UiMotion.open()).
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -94,7 +123,6 @@ func _ready() -> void:
 	_area.resized.connect(_fit_panel)
 	panel.minimum_size_changed.connect(_fit_panel.call_deferred)
 	_focus_first.call_deferred()
-	UiMotion.open(self)
 
 
 ## Keys / pad need a focus to move from: unless the screen focused something
@@ -121,8 +149,9 @@ static func _first_button(n: Node) -> Button:
 	return null
 
 
-## The header row: Back | title band | Soul Ash pill (equal side columns keep the title centred).
-func _header() -> HBoxContainer:
+## The header row: Back | title band | Soul Ash pill (equal side columns keep the title centred); in
+## portrait two rows (Back and the pills, then the title band).
+func _header() -> Container:
 	var row := HBoxContainer.new()  # The header.
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 12)
@@ -164,6 +193,20 @@ func _header() -> HBoxContainer:
 		phyl_label = pp.get_meta("label") as Label
 		right.add_child(pp)
 	left.custom_minimum_size.x = maxf(left.custom_minimum_size.x, right.get_combined_minimum_size().x)  # Title stays centred.
+	if _built_portrait:  # Portrait: Back and the pills on one row, the title band on its own row under them.
+		var two := VBoxContainer.new()
+		two.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		two.add_theme_constant_override("separation", MenuData.ROW_GAP)
+		left.custom_minimum_size.x = MenuData.BACK_BUTTON.x
+		row.remove_child(mid)
+		var gap := Control.new()  # Pushes the pills to the right edge.
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(gap)
+		row.move_child(gap, 1)
+		two.add_child(row)
+		two.add_child(mid)
+		return two
 	return row
 
 
@@ -241,9 +284,18 @@ func button(parent: Control, text: String, cb: Callable, p_accent: String = "") 
 ## A row of tab buttons in `parent` from `tabs` ([[id, word], ...]), each calling
 ## `cb(id)`; returns id -> Button. Mark the current one with mark_tabs().
 func tab_row(parent: Control, tabs: Array, cb: Callable, px: Vector2 = MenuData.TAB_BUTTON) -> Dictionary:
-	var row := HBoxContainer.new()  # The tabs.
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", MenuData.TAB_GAP)
+	var row: Container = null  # The tabs: one row, or in portrait rows that wrap (DECISIONS P7).
+	if Orientation.is_portrait():
+		var flow := HFlowContainer.new()
+		flow.alignment = FlowContainer.ALIGNMENT_CENTER
+		flow.add_theme_constant_override("h_separation", MenuData.TAB_GAP)
+		flow.add_theme_constant_override("v_separation", MenuData.TAB_GAP)
+		row = flow
+	else:
+		var line := HBoxContainer.new()
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_theme_constant_override("separation", MenuData.TAB_GAP)
+		row = line
 	parent.add_child(row)
 	var out := {}  # id -> button.
 	for t: Array in tabs:

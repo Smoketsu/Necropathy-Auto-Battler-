@@ -30,10 +30,9 @@
       Godot's AudioContext keeps the hardware sample rate;
     * saves: the page asks for persistent storage (navigator.storage.persist), so the
       browser does not evict the IndexedDB that holds user:// under storage pressure;
-    * landscape: a browser can lock the screen orientation only in fullscreen, so
-      when the page enters fullscreen on a touch device it asks for landscape
-      (screen.orientation.lock; refused quietly where unsupported, e.g. iOS). The
-      game shows its own "turn your device" overlay otherwise (RotateOverlay).
+    * orientation: the game plays in both (DECISIONS P1: a portrait layout while the
+      canvas is taller than wide), so the page never locks the orientation; fitCanvas()
+      follows every rotation and the game switches its layout live.
     * start gate (GDD 15.0 "GitHub Pages is the web home"): the engine downloads at once,
       but the game starts only on a click / tap / key on the Play button. Godot creates
       its AudioContext while it starts, so it is created inside that gesture and starts
@@ -285,16 +284,6 @@ body {
 	for (const type of ['touchend', 'pointerup', 'click', 'keydown']) {
 		window.addEventListener(type, unlockAudio, { capture: true, passive: true });
 	}
-	// Landscape lock: only possible in fullscreen, and only asked on touch devices.
-	function lockLandscape() {
-		const fs = document.fullscreenElement || document.webkitFullscreenElement;
-		const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-		if (fs && touch && screen.orientation && screen.orientation.lock) {
-			screen.orientation.lock('landscape').catch(() => {});
-		}
-	}
-	document.addEventListener('fullscreenchange', lockLandscape);
-	document.addEventListener('webkitfullscreenchange', lockLandscape);
 	// Saves: ask the browser to keep this site's storage (IndexedDB, where Godot keeps
 	// user://) instead of evicting it under storage pressure; quietly refused where unsupported.
 	if (navigator.storage && navigator.storage.persist) {

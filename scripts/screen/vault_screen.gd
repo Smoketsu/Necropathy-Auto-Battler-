@@ -43,7 +43,7 @@ static func make(p_shell: Shell, p_tab: String = "automation") -> VaultScreen:
 
 
 func _build(b: VBoxContainer) -> void:
-	b.custom_minimum_size.x = MenuData.VAULT_W
+	b.custom_minimum_size.x = float(MenuScreen.lay("VAULT_W"))
 	_tabs = tab_row(b, MenuData.VAULT_TABS, _show, MenuData.OSSUARY_TAB)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 6)
@@ -109,7 +109,7 @@ func _automation() -> void:
 			var h := HBoxContainer.new()
 			h.add_theme_constant_override("separation", 10)
 			var nm := UiTheme.tier_label(String(w["slot"]) % (i + 1), UiTheme.Tier.NAME, ScreenData.GOLD if m.formation_slot == i else UiTheme.TEXT)
-			nm.custom_minimum_size.x = MenuData.VAULT_NAME_W
+			nm.custom_minimum_size.x = float(MenuScreen.lay("VAULT_NAME_W"))
 			h.add_child(nm)
 			var d := UiTheme.tier_label(info, UiTheme.Tier.BODY, UiTheme.TEXT_DIM)
 			d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -218,7 +218,7 @@ func _row(nm: String, on: bool, text: String, bt: Button) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	var n := UiTheme.tier_label(nm, UiTheme.Tier.NAME, ScreenData.GOLD if on else UiTheme.TEXT)
-	n.custom_minimum_size.x = MenuData.VAULT_NAME_W
+	n.custom_minimum_size.x = float(MenuScreen.lay("VAULT_NAME_W"))
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h.add_child(n)
 	var d := UiTheme.tier_label(text, UiTheme.Tier.BODY, UiTheme.TEXT)
@@ -235,7 +235,7 @@ func _stepper(label: String, value: String, fn: Callable) -> HBoxContainer:
 	h.add_theme_constant_override("separation", 10)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	var l := UiTheme.tier_label(label, UiTheme.Tier.NAME)
-	l.custom_minimum_size.x = MenuData.VAULT_NAME_W
+	l.custom_minimum_size.x = float(MenuScreen.lay("VAULT_NAME_W"))
 	h.add_child(l)
 	var dn := _button("-", func() -> void: fn.call(-1))
 	dn.custom_minimum_size = MenuData.STEP_BUTTON

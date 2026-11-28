@@ -46,12 +46,12 @@ static func make(p_shell: Shell, p_from_ossuary: bool = false) -> LoadoutScreen:
 func _build(b: VBoxContainer) -> void:
 	_tabs = tab_row(b, MenuData.LOADOUT_TABS, _show, MenuData.OSSUARY_TAB)
 	_grid = GridContainer.new()
-	_grid.columns = MenuData.LOADOUT_COLS
+	_grid.columns = int(MenuScreen.lay("LOADOUT_COLS"))
 	_grid.add_theme_constant_override("h_separation", 8)
 	_grid.add_theme_constant_override("v_separation", 8)
 	var scroll := ScrollContainer.new()  # 54 Commanders do not fit: the grid scrolls (DECISIONS N1).
 	_scroll = scroll
-	scroll.custom_minimum_size = Vector2((MenuData.LOADOUT_CARD.x + 8.0) * MenuData.LOADOUT_COLS + 16.0, MenuData.LOADOUT_LIST_H)
+	scroll.custom_minimum_size = Vector2((MenuData.LOADOUT_CARD.x + 8.0) * int(MenuScreen.lay("LOADOUT_COLS")) + 16.0, float(MenuScreen.lay("LOADOUT_LIST_H")))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	b.add_child(scroll)

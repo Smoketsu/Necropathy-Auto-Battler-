@@ -48,6 +48,25 @@ const SCRIPTS: Dictionary = {
 	# merge, fight, level a class, reroll, sell by drag, lose and farm, push, the boss.
 	# The portrait screen (run with a tall window, e.g. --resolution 720x1560, or --layout=portrait): the shop
 	# drawer, tap-tap and drag placement, the tab bar as the sell zone, every tab, a fight, Sir Alaric.
+	# Rotation only (quick look at the live layout switch, a menu open across it).
+	"rotate": [
+		["march", false], ["wait", 1.0],
+		["resize", 1280, 720], ["wait", 0.8], ["shot", "pr_landscape"],
+		["resize", 720, 1560], ["wait", 0.8], ["shot", "pr_portrait"],
+		["open", "ossuary"], ["wait", 0.4], ["resize", 1280, 720], ["wait", 0.8], ["shot", "pr_menu_landscape"],
+		["resize", 720, 1560], ["wait", 0.8], ["shot", "pr_menu_portrait"], ["close"], ["wait", 0.4],
+		["quit"],
+	],
+	# Prints the portrait targets' rects (layout px), drawers closed then each open (for browser drivers).
+	"rects": [
+		["march", false], ["wait", 0.5],
+		["rects", "fight", "speed", "pause", "march", "menu", "ptab:shop", "ptab:kin", "ptab:boss", "ptab:classes",
+				"slot:0", "slot:1", "slot:2", "slot:8", "cell:0,0", "cell:3,0", "cell:2,0", "cell:6,3", "cell:3,3"],
+		["click", "ptab:shop"], ["wait", 0.3], ["rects", "offer:0", "offer:1", "offer:2", "offer:3", "offer:4", "reroll", "lock", "level"],
+		["click", "ptab:boss"], ["wait", 0.3], ["rects", "reckon", "ossuary", "cast", "auto"],
+		["click", "ptab:classes"], ["wait", 0.3], ["rects", "tab:levels", "tab:sigils"],
+		["quit"],
+	],
 	"portrait": [
 		["march", false], ["wait", 1.0],
 		["shot", "p1_fresh"],
@@ -73,6 +92,20 @@ const SCRIPTS: Dictionary = {
 		["bot", true], ["fast_to", 10],
 		["fighting"], ["wait", 2.5],
 		["shot", "p9_alaric"],
+		["fast", true], ["until_wave", 11], ["fast", false], ["idle"], ["bot", false], ["wait", 0.4],
+		["open", "title"], ["wait", 0.6], ["shot", "pm_title"],
+		["open", "ossuary"], ["wait", 0.6], ["shot", "pm_ossuary"],
+		["open", "loadout"], ["wait", 0.6], ["shot", "pm_loadout"],
+		["open", "vault"], ["wait", 0.6], ["shot", "pm_vault"],
+		["open", "codex"], ["wait", 0.6], ["shot", "pm_codex"],
+		["open", "settings"], ["wait", 0.6], ["shot", "pm_settings"],
+		["open", "offline"], ["wait", 0.6], ["shot", "pm_offline"],
+		["close"], ["open", "confirm"], ["wait", 0.6], ["shot", "pm_confirm"],
+		["press", KEY_ESCAPE], ["wait", 0.3],
+		["resize", 1280, 720], ["wait", 0.8], ["shot", "pr_landscape"],
+		["resize", 720, 1560], ["wait", 0.8], ["shot", "pr_portrait"],
+		["open", "ossuary"], ["wait", 0.4], ["resize", 1280, 720], ["wait", 0.8], ["shot", "pr_menu_landscape"],
+		["resize", 720, 1560], ["wait", 0.8], ["shot", "pr_menu_portrait"], ["close"], ["wait", 0.4],
 		["quit"],
 	],
 	"tour": [

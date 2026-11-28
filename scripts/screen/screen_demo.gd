@@ -136,6 +136,12 @@ func _step(st: Array, delta: float) -> bool:
 			screen.act_trial(String(st[1]))
 		"no_trial":
 			return screen.trial_label() == ""
+		"open", "close", "resize":
+			_menus(op, st)
+		"rects":  # Prints the rects (layout px) of the named targets: browser drivers tap there.
+			for t: Variant in st.slice(1):
+				var r := screen.target_rect(String(t))
+				print("DEMO rect %s %d %d %d %d" % [String(t), int(r.position.x), int(r.position.y), int(r.size.x), int(r.size.y)])
 		"bot":
 			screen.bot = bool(st[1])
 		"fast":
@@ -276,3 +282,37 @@ func _button(p: Vector2, pressed: bool) -> void:
 	ev.pressed = pressed
 	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
 	Input.parse_input_event(ev)
+
+
+## Menu and window steps (the portrait demo): ["open", id] opens a menu through the Shell (title, ossuary,
+## loadout, vault, codex, settings, offline: an offline card, confirm: a confirm dialog), ["close"] closes
+## it, ["resize", w, h] resizes the window (a rotation: the layout follows, Orientation).
+func _menus(op: String, st: Array) -> void:
+	var sh := screen.get_parent() as Shell
+	if op == "resize":
+		screen.get_tree().root.size = Vector2i(int(st[1]), int(st[2]))
+		return
+	if sh == null:
+		return
+	if op == "close":
+		sh.close_menu()
+		return
+	match String(st[1]):
+		"title":
+			sh.open_title(false)
+		"ossuary":
+			sh.open_ossuary()
+		"loadout":
+			sh.open_loadout()
+		"vault":
+			sh.open_vault()
+		"codex":
+			sh.open_codex()
+		"settings":
+			sh.open_settings()
+		"offline":
+			sh.close_menu()
+			sh._open(OfflineCard.make(sh, {"away_s": 7200, "counted_s": 7200, "capped": false, "waves": 120, "bone": 4.5e4, "win_rate": 0.8}))
+		"confirm":
+			ConfirmDialog.ask(sh.host, MenuData.RECKON, "A demo confirm dialog: Cancel is focused.", MenuData.RECKON, func() -> void: pass)
+

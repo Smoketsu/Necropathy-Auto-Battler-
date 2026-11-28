@@ -6,6 +6,24 @@
 class_name MenuData
 extends RefCounted
 
+# --- Portrait (GDD §10.1; DECISIONS P7) -------------------------------------------------------
+
+## Portrait replacements of the layout constants below, read through MenuScreen.lay(key) while the
+## window is taller than wide (Orientation): narrower panels and fewer grid columns, so a menu reflows
+## to the 720-wide portrait column instead of shrinking its text. Keys: constant name -> value (same type).
+const PORTRAIT: Dictionary = {
+	"OSSUARY_W": 620.0,  # Ossuary content width (layout px).
+	"OSSUARY_NAME_W": 170.0,  # Ossuary row name column (layout px).
+	"VAULT_W": 620.0,  # Vault content width (layout px).
+	"VAULT_NAME_W": 160.0,  # Vault row name column (layout px).
+	"LOADOUT_COLS": 2,  # Loadout card columns.
+	"LOADOUT_LIST_H": 760.0,  # Loadout list height (layout px; portrait has the height).
+	"CODEX_COLS": 4,  # Codex tile columns.
+	"CODEX_LIST_H": 820.0,  # Codex list height (layout px).
+	"SETTINGS_LABEL_W": 200.0,  # Settings / Codex record label column (layout px).
+	"SLIDER_W": 260.0,  # Settings slider width (layout px).
+}  # TUNING (not in GDD)
+
 # --- Shared frame (MenuScreen) ------------------------------------------------------------
 
 ## Margin (layout px) between the screen edge and the header / content / hints.

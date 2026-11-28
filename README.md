@@ -28,6 +28,14 @@ Open the project and press Play: a fresh descent starts on the main screen.
   the real change ("HP 108->117") and its cost.
 - **Sell** by dragging a unit onto the shop (the cards show "Sell +N") or with S
   on the selected unit. **Reroll** (R) and **Lock** (L) the offers.
+- **Portrait** (a phone held upright, any window taller than wide; DECISIONS
+  P1-P8): the enemy grid sits above yours, the bench under the board, and a
+  tab bar at the bottom (Shop, Kin, Boss, Army) opens one drawer at a time
+  above the bench: the shop (offers, Reroll, Lock, Level), the kinships and
+  Bonds, the boss rail (Reckon, Ossuary, Lichdom, Claim, the Commander, Soul
+  meter and Cast), the class levels and sigils. Tap the open tab to close it.
+  Drag a unit onto the tab bar to sell it. The layout switches live when the
+  device turns.
 - The left rail tracks kinships (counts and thresholds, gold when on) and the
   Bonds you are close to; hover or focus a row for its hint. The right rail
   shows the next boss. Hover any unit or offer for its card.
@@ -149,7 +157,15 @@ Baseline seed 1, 45 fights: `best_wave=15 bosses=[10] checksum=3371753483` (re-r
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`tour`; `reckon` opens the Reckon dialog;
 `acts` jumps to Acts II, IV and V with the act-unlocked classes and an evolved
-unit, a demo-only shortcut). With `--meta-save` the check also runs the Shell's
+unit, a demo-only shortcut; `portrait` plays the portrait screen: the shop
+drawer, tap-tap and drag placement, selling on the tab bar, every tab, a
+fight, Sir Alaric, every menu, then a rotation; `rotate` only the rotation;
+`rects` prints the targets' layout rects for browser drivers). The check runs
+its actions in landscape, then the portrait layout's checks (`screen: layouts
+ok`: the column, every drawer, a round trip to landscape) and the actions
+again in portrait, and the bot descent goes through the portrait screen
+(`--layout=portrait|landscape` forces a layout anywhere; a tall window or
+`xvfb-run ... --resolution 720x1560` shows the portrait demo). With `--meta-save` the check also runs the Shell's
 meta actions (Reckon, an Ossuary buy and refund, the pickers, save then load,
 the save code; `screen: meta actions ok`).
 
@@ -164,7 +180,10 @@ with the Soul Ash it pays now and what the next stage adds) and the Ossuary
 descents). Settings: volume, Reduce motion, scientific numbers, 8x watch speed
 (after Grim Haste), save code backup / restore, New game. On a phone in
 landscape a thumb column (Fight, speed, Pause, Reroll, Lock, Level, Menu)
-fills the spare width.
+fills the spare width. In portrait every menu reflows to the 720-wide column
+(the header on two rows, tab rows that wrap, narrower panels and fewer grid
+columns: `MenuData.PORTRAIT` through `MenuScreen.lay()`), and an open menu is
+rebuilt when the device turns.
 
 ### Web build
 
@@ -175,6 +194,9 @@ python3 tools/patch_web_audio.py build/web/index.js            # always (also ru
 cd build/web && python3 -m http.server 8765                    # open http://localhost:8765
 ```
 CI exports it on every push (artifact `OssuaryTactics-web`); nothing is published.
+`tools/ot_web_shot.js` drives it in headless Chromium: viewport px taps, plus
+`ltap:x,y` / `ldrag:x1,y1,x2,y2` in layout px (a real CDP touch drag on a touch
+viewport) and `resize:WxH` (a rotation); `?ot_flags=--layout=portrait` forces a layout.
 
 ### Run layer (milestone 2)
 
@@ -322,13 +344,13 @@ screenshots the Loadout's scrolling list and the Codex tab.
   Ossuary, Prestige, Offline, Unlocks, Loadout, LoadoutModifiers, MetaBot,
   MetaCheck) and the save file.
 - `scripts/screen/`: the main screen (MainScreen and its panels, the scripted
-  demo, the phone TouchRail) and the Shell with its menus (TitleMenu,
+  demo, the phone TouchRail, the portrait PortraitTabs) and the Shell with its menus (TitleMenu,
   OssuaryScreen, SettingsScreen, OfflineCard).
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from
   Gravewatch (SpriteBank and the sharp-pixel shader, the UI kit and type
-  tiers, a lean sampled-sound player).
+  tiers, the portrait / landscape pick `Orientation`, a lean sampled-sound player).
 - `assets/`: only the art and sounds in use (the undead and their evolutions,
   Commanders, the seven acts' enemies and bosses, projectiles and effects, a
   floor per stage, icons, the UI kit, fonts).
@@ -336,14 +358,14 @@ screenshots the Loadout's scrolling list and the Codex tab.
 ## Known limits
 
 - Acts I-IX (waves 1-270) exist; past 270 the campaign wraps to Act I.
-  The portrait (phone) layout is not built.
 - Sigils, Commanders, ultimates and relics have no screen panels yet (logic,
   bots and checks only); the main screen shows evolved units, sigil drops and
   the cost-based Army Cap.
 - Balance numbers are first-pass TUNING values.
 - No music yet; sound effects only.
-- The Web build was checked in headless Chromium (desktop and an 844 x 390
-  touch viewport), not on a real phone.
+- The Web build was checked in headless Chromium (desktop, 844 x 390 touch,
+  and portrait 390 x 844, 412 x 915 and 820 x 1180 touch), not on a real phone.
+  On a tablet in portrait the 720-wide column is centred (side bands stay empty).
 
 ## Credits
 
