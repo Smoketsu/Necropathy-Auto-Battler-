@@ -30,6 +30,10 @@ var embedded: bool = false
 var zoom: float = BattleVfxData.WORLD_ZOOM
 ## Local px where BoardData.ARENA_CENTRE is drawn (standalone: the arena centre itself).
 var screen_centre: Vector2 = BoardData.ARENA_CENTRE
+## True: the arena is turned a quarter left on screen (the portrait main screen, DECISIONS P2): the enemy
+## grid on top, the undead grid below, the sim's column axis across. Visual only: the sim's coordinates never
+## change; sprites, bars and the Commander stay upright (counter-turned) and keep their left / right facing.
+var turned: bool = false
 ## Embedded: true while the sim is stepped (false = preview, paused or finished).
 var running: bool = false
 ## Embedded: watch speed multiplier (BattleVfxData.WATCH_SPEEDS value).
@@ -110,14 +114,14 @@ func _ready() -> void:
 		elif a.begins_with("--view-speed="):
 			speed_index = clampi(int(a.get_slice("=", 1)), 0, BattleVfxData.WATCH_SPEEDS.size() - 1)
 	_world = Node2D.new()
-	_world.scale = Vector2(zoom, zoom)
-	_world.position = screen_centre - BoardData.ARENA_CENTRE * zoom  # ARENA_CENTRE lands on screen_centre.
 	add_child(_world)
+	_place_world()
 	_floor = UnitLayer.new()  # Static: redrawn only when the stage changes.
 	_floor.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_floor.draw_fn = _draw_floor
 	_world.add_child(_floor)
 	_cmd = UnitLayer.new()
+	_cmd.position = BattleSim.cell_pos(BattleUnit.UNDEAD, CommanderData.STAND_CELL)  # His stand (px); drawn about it.
 	_cmd.draw_fn = _draw_commander
 	_world.add_child(_cmd)
 	_units = Node2D.new()
@@ -138,7 +142,42 @@ func _ready() -> void:
 
 ## Local px of arena point `p` (where the view draws it).
 func to_view(p: Vector2) -> Vector2:
-	return _world.position + p * zoom
+	return _world.transform * p
+
+
+## Places the arena: `z` screen px per arena px, ARENA_CENTRE at local `centre`, `turn` = turned (see
+## `turned`). The main screen calls it on every layout change; nothing in the sim moves.
+func place(z: float, centre: Vector2, turn: bool) -> void:
+	var redraw := turn != turned or z != zoom
+	zoom = z
+	screen_centre = centre
+	turned = turn
+	_place_world()
+	if redraw:
+		_floor.queue_redraw()
+
+
+## Applies zoom / screen_centre / turned to the arena node and keeps the sprites and the Commander upright.
+func _place_world() -> void:
+	_world.scale = Vector2(zoom, zoom)
+	_world.rotation = -PI * 0.5 if turned else 0.0
+	_world.position = screen_centre - (BoardData.ARENA_CENTRE * zoom).rotated(_world.rotation)  # ARENA_CENTRE lands on screen_centre.
+	if _units != null:
+		_units.y_sort_enabled = not turned  # Turned: screen depth is the sim's x, sorted by _depth_sort().
+		for sp: UnitSprite in _sprites:
+			sp.rotation = -_world.rotation
+	if _cmd != null:
+		_cmd.rotation = -_world.rotation
+
+
+## Turned only: draws the sprites far side first (the sim's larger x is higher on screen), as the
+## unturned view's y-sort does by y. Reorders only the children out of place.
+func _depth_sort() -> void:
+	var order := _sprites.duplicate()
+	order.sort_custom(func(a: UnitSprite, b: UnitSprite) -> bool: return a.position.x > b.position.x or (a.position.x == b.position.x and a.unit.id < b.unit.id))
+	for i in order.size():
+		if (order[i] as UnitSprite).get_index() != i:
+			_units.move_child(order[i], i)
 
 
 ## Embedded: shows `s` (its sprites at their current positions; a fresh sim is
@@ -292,7 +331,11 @@ func _process_embedded(delta: float) -> void:
 	var alpha := 1.0 if (sim.done or not running) else clampf(_acc / CombatData.DT, 0.0, 1.0)  # Fraction of the tick elapsed.
 	for s: UnitSprite in _sprites:
 		s.sync(alpha, _time, sim.tick)
+	if turned:
+		_depth_sort()
 	_shots.queue_redraw()
+
+
 ## The undead board of the fight: the test board x board_mult (--view-mult),
 ## evolved at 3 stars with --view-evolve.
 func _board() -> Array:
@@ -312,7 +355,7 @@ func _board() -> Array:
 func _draw_commander(ci: CanvasItem) -> void:
 	if sim == null or sim.commander == "":
 		return
-	var p := BattleSim.cell_pos(BattleUnit.UNDEAD, CommanderData.STAND_CELL)  # His stand (px).
+	var p := Vector2.ZERO  # His stand (the layer sits on it, upright).
 	SpriteBank.draw_disc(ci, p + Vector2(0, 10), 22.0, BattleVfxData.COMMANDER_DISC)
 	SpriteBank.draw(ci, String(CommanderData.COMMANDERS[sim.commander]["sprite"]), p, false, Color(1, 1, 1, BattleVfxData.COMMANDER_ALPHA))
 
@@ -335,6 +378,7 @@ func _add_sprites() -> void:
 	for i in range(_sprites.size(), sim.units.size()):
 		var s := UnitSprite.new()
 		s.setup(sim.units[i])
+		s.rotation = -_world.rotation  # Upright in a turned view.
 		_units.add_child(s)
 		_sprites.append(s)
 
@@ -445,6 +489,8 @@ func _play_events() -> void:
 ## and both grids' cells (drawn once; the layer never redraws).
 func _draw_floor(ci: CanvasItem) -> void:
 	var vp := get_viewport_rect().size / zoom  # Viewport size in arena px.
+	if turned:
+		vp = Vector2.ONE * maxf(vp.x, vp.y)  # The turned arena's screen height runs along its x.
 	var view := Rect2(BoardData.ARENA_CENTRE - vp, vp * 2.0)  # Covers the visible arena wherever it is placed (px).
 	var tex := SpriteBank.texture(_floor_key)
 	if tex != null:

@@ -110,7 +110,7 @@ func sync(alpha: float, t: float, tick: int) -> void:
 	var nf := (t - nudge_at) / BattleVfxData.NUDGE_TIME  # 0..1 through the nudge.
 	if nf >= 0.0 and nf < 1.0:
 		off += nudge_dir * BattleVfxData.NUDGE_PX * sin(nf * PI)
-	body.position = off.round()
+	body.position = off.rotated(-rotation).round()  # Offsets are in arena px; a turned view counter-turns the sprite.
 	var fl := t < flash_until  # Flashing now.
 	var pz := unit.pose if tick < unit.pose_until else 0  # Boss pose now.
 	var tint := Color.WHITE  # Body tint of the first active status in STATUS_ORDER.

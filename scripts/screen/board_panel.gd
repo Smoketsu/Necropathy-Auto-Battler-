@@ -18,6 +18,26 @@ var _army: Label = null
 var _phase: Label = null
 
 
+## Places the panel at `r` (layout px). `portrait`: the battle view turned (enemy grid on top) at the largest
+## zoom that shows ScreenData.P_VIEW_SHOW; otherwise the landscape zoom and centre. The cell slots follow.
+func layout(r: Rect2, portrait: bool) -> void:
+	position = r.position
+	custom_minimum_size = r.size
+	size = r.size
+	var z := ScreenData.VIEW_ZOOM  # Screen px per arena px.
+	var c := ScreenData.VIEW_CENTRE  # Where ARENA_CENTRE lands (panel px).
+	if portrait:
+		z = minf(ScreenData.P_VIEW_ZOOM_MAX, minf(r.size.x / ScreenData.P_VIEW_SHOW.x, r.size.y / ScreenData.P_VIEW_SHOW.y))
+		c = r.size * 0.5
+	view.place(z, c, portrait)
+	var px := BoardData.CELL_PX * z  # Cell size on screen.
+	for cell: Vector2i in cells:
+		var u: UnitSlot = cells[cell]
+		u.custom_minimum_size = Vector2(px, px)
+		u.size = Vector2(px, px)
+		u.position = view.to_view(BattleSim.cell_pos(BattleUnit.UNDEAD, cell)) - Vector2(px, px) * 0.5
+
+
 ## Builds the panel for `scr`.
 func build(scr: MainScreen) -> void:
 	screen = scr

@@ -34,6 +34,18 @@ var _push: Button = null
 var _menu: Button = null
 ## See _fight (Skip animations; shown while farming).
 var _skip: Button = null
+## The Bone icon beside the value.
+var _bone_icon: Control = null
+## The landscape row (one line) and its children in order.
+var _row: HBoxContainer = null
+## See _row.
+var _order: Array[Control] = []
+## The portrait column (DECISIONS P3): wave label + Bone + Menu, the banner line, the flow buttons.
+var _pcol: VBoxContainer = null
+## True while laid out for portrait (set_portrait()).
+var _portrait: bool = false
+## Landscape minimum size of each flow button (restored when portrait ends).
+var _min_w: Dictionary = {}
 ## Queued banners: [text, colour, seconds].
 var _queue: Array = []
 ## Seconds the current banner has left (<= 0 = none showing).
@@ -53,6 +65,7 @@ func build(scr: MainScreen) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", int(ScreenData.TOP_GAP))
 	add_child(row)
+	_row = row
 	_wave = UiTheme.tier_label("", UiTheme.Tier.NAME, ScreenData.GOLD)
 	_wave.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_wave.mouse_filter = Control.MOUSE_FILTER_STOP  # Hover / tap: the act and its rule (DECISIONS W5).
@@ -71,7 +84,8 @@ func build(scr: MainScreen) -> void:
 	_push = _button(row, String(ScreenData.WORDS["push"]), "", scr.act_push)
 	UiTheme.style_button(_push, "button", "crimson")
 	_skip = _button(row, String(ScreenData.WORDS["skip"]), "", scr.act_skip)
-	row.add_child(IconArt.make(ScreenData.BONE_ICON, ScreenData.CLASS_ICON_PX))
+	_bone_icon = IconArt.make(ScreenData.BONE_ICON, ScreenData.CLASS_ICON_PX)
+	row.add_child(_bone_icon)
 	_bone = UiTheme.tier_label("0", UiTheme.Tier.HEADER, ScreenData.GOLD)
 	_bone.custom_minimum_size.x = ScreenData.BONE_LABEL_W
 	_bone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -82,7 +96,54 @@ func build(scr: MainScreen) -> void:
 	_pause = _button(row, String(ScreenData.WORDS["pause"]), "ot_pause", scr.act_pause)
 	fit_chip_button(_pause, [String(ScreenData.WORDS["pause"]), String(ScreenData.WORDS["resume"])], "ot_pause")
 	_menu = _button(row, MenuData.MENU, "ot_menu", scr.act_menu)
+	for c: Node in row.get_children():
+		_order.append(c as Control)
+	_pcol = VBoxContainer.new()
+	_pcol.add_theme_constant_override("separation", int(ScreenData.TOP_GAP))
+	for i in 3:
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", int(ScreenData.TOP_GAP))
+		r.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_pcol.add_child(r)
 	_shown_bone = float(scr.s.bone) if scr.s != null else 0.0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:  # The layout not in use is detached: free it with the bar.
+		for c: Control in [_row, _pcol]:
+			if is_instance_valid(c) and c.get_parent() == null:
+				c.free()
+
+
+## Lays the bar out for portrait (three rows, touch-sized flow buttons) or back for landscape (one row).
+func set_portrait(on: bool) -> void:
+	if on == _portrait:
+		return
+	_portrait = on
+	for c: Control in _order:
+		c.get_parent().remove_child(c)
+	remove_child(_pcol if not on else _row)
+	add_child(_pcol if on else _row)
+	var flow: Array[Button] = [_fight, _speed, _march, _pause, _push, _skip]  # Third portrait row.
+	if on:
+		for c: Control in [_wave, _bone_icon, _bone, _menu]:
+			_pcol.get_child(0).add_child(c)
+		_pcol.get_child(1).add_child(_banner)
+		for b: Button in flow:
+			_pcol.get_child(2).add_child(b)
+	else:
+		for c: Control in _order:
+			_row.add_child(c)
+	_wave.size_flags_horizontal = Control.SIZE_EXPAND_FILL if on else Control.SIZE_FILL
+	_wave.visible = true
+	for b: Button in flow + [_menu]:
+		if on:
+			_min_w[b] = b.custom_minimum_size
+			b.custom_minimum_size = Vector2(0.0 if b != _menu else b.custom_minimum_size.x, ScreenData.P_BUTTON_H)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if b != _menu else Control.SIZE_FILL
+		elif _min_w.has(b):
+			b.custom_minimum_size = _min_w[b]
+			b.size_flags_horizontal = Control.SIZE_FILL
 
 
 ## A button with `text` (and the chip of `action` inside its right edge) calling `fn`.
@@ -179,7 +240,7 @@ func _next() -> void:
 		_idle_text()
 		return
 	var b: Array = _queue.pop_front()
-	_wave.visible = false  # A banner takes the wave label's room while it shows.
+	_wave.visible = _portrait  # A banner takes the wave label's room while it shows (portrait: its own line).
 	_banner.text = String(b[0])
 	_banner.add_theme_color_override("font_color", b[1])
 	_left = float(b[2])

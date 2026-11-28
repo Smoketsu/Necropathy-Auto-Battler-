@@ -321,3 +321,43 @@ const AUTO_WORDS: Dictionary = {
 const AUTO_COLOUR: Color = Color(0.35, 1.0, 0.65)  # TUNING (not in GDD)
 ## Screen check: farm fights the FarmSkip comparison plays. Range 1-20.
 const CHECK_SKIP_FIGHTS: int = 4  # TUNING (not in GDD)
+
+## --- Portrait (GDD §10.1 "In portrait the enemy grid sits above yours, the rails collapse into tabs,
+## and the shop opens as a drawer"; DECISIONS P1-P8) ------------------------------------------------
+## The second set of rects: MainScreen lays the same panels out in a 720-wide column (centred when the
+## visible area is wider) whose height is the visible height (at least P_LAYOUT.y): top bar, the board
+## (the battle view turned so the enemy grid is on top), the bench, the tab bar at the bottom, and a
+## drawer above the bench showing one of the shop row / kinships / boss rail / class panel.
+
+## Portrait design size (layout px): the root's stretch size while the window is taller than wide
+## (Orientation). 720 layout px across is about 390 CSS px on a 390 x 844 phone (1 layout px = 0.54 CSS px,
+## the phone-landscape scale).
+const P_LAYOUT: Vector2 = Vector2(720, 1280)  # TUNING (not in GDD) DECISIONS P1
+## Side gutter and the gap between portrait areas (layout px).
+const P_MARGIN: float = 8.0  # TUNING (not in GDD)
+## See P_MARGIN.
+const P_GAP: float = 6.0  # TUNING (not in GDD)
+## Top bar height in portrait (three rows: wave + Bone + Menu, the banner line, the flow buttons; layout px).
+const P_TOP_H: float = 200.0  # TUNING (not in GDD)
+## Bench row height in portrait (layout px; the 9 slots fit the 704 px width).
+const P_BENCH_H: float = 92.0  # TUNING (not in GDD)
+## Tab bar height at the bottom (layout px).
+const P_TABS_H: float = 86.0  # TUNING (not in GDD)
+## Touch-sized button height in portrait (layout px; 72 is about 39-44 CSS px on 390-430 px wide phones).
+const P_BUTTON_H: float = 72.0  # TUNING (not in GDD) about 44 CSS px
+## Arena px the turned board must show: across the screen (the sim's y: both grids' 7 cells and a margin)
+## and down it (the sim's x: both grids, no man's land and a margin). The zoom is the largest that fits.
+const P_VIEW_SHOW: Vector2 = Vector2(380, 610)  # TUNING (not in GDD)
+## Most screen px per arena px of the turned board (a tablet's tall board stops growing here). Range 1-4.
+const P_VIEW_ZOOM_MAX: float = 2.4  # TUNING (not in GDD)
+## Tab ids left to right: the shop row, the kinship / Bond tracker, the boss rail (Reckon, Lichdom, Claim,
+## Commander, Soul meter, Cast), the class levels and sigils.
+const P_TABS: Array[String] = ["shop", "kin", "boss", "classes"]  # GDD §10.1 "the rails collapse into tabs"
+## Drawer height per tab (layout px; the drawer sits above the bench and covers the lower board).
+const P_DRAWER_H: Dictionary = {"shop": 214.0, "kin": 620.0, "boss": 520.0, "classes": 460.0}  # TUNING (not in GDD)
+## z_index of an open portrait drawer: above the board's raised bars and effects (z 2-4), under the detail card (DETAIL_Z).
+const P_DRAWER_Z: int = 10  # TUNING (not in GDD)
+## Class-panel tab height in portrait (Levels / Sigils; layout px, touch-sized).
+const P_PANEL_TAB_H: float = 56.0  # TUNING (not in GDD)
+## Portrait words: tab labels (one word each) and the tab bar's line while a unit is dragged (it is the sell zone).
+const P_WORDS: Dictionary = {"shop": "Shop", "kin": "Kin", "boss": "Boss", "classes": "Army", "sell": "Drop to sell"}  # TUNING (not in GDD)

@@ -50,6 +50,7 @@ func _ready() -> void:
 	theme = UiTheme.get_theme()
 	UiMotion.install()
 	TouchSupport.install(self)
+	Orientation.install(get_tree())  # Portrait or landscape design size, live on rotation (DECISIONS P1).
 	var args := MainScreen.launch_flags()  # The Web page's ?ot_flags= demos count too.
 	for a: String in args:
 		if a.begins_with("--screen-"):

@@ -18,6 +18,13 @@ var reroll: Button = null
 var lock: Button = null
 ## See reroll.
 var level: Button = null
+## The shop row (offers + Reroll / Lock / Level; the sell zone). In portrait MainScreen moves it into the
+## drawer and this dock keeps only the bench (DECISIONS P4).
+var shop_row: PanelContainer = null
+## The landscape column of Reroll / Lock / Level (right of the offers).
+var _col: VBoxContainer = null
+## The portrait row of Reroll / Lock / Level under the offers (touch-sized; hidden in landscape).
+var _btn_row: HBoxContainer = null
 
 
 ## The sell zone: the shop row's panel accepts a dragged unit.
@@ -54,9 +61,17 @@ func build(scr: MainScreen) -> void:
 	shop.add_theme_stylebox_override("panel", UiTheme.style("panel"))
 	shop.custom_minimum_size = ScreenData.SHOP.size
 	add_child(shop)
+	shop_row = shop
+	var stack := VBoxContainer.new()  # The offers row, then (portrait only) the button row.
+	stack.add_theme_constant_override("separation", int(ScreenData.OFFER_GAP))
+	shop.add_child(stack)
 	var sh := HBoxContainer.new()
 	sh.add_theme_constant_override("separation", int(ScreenData.OFFER_GAP))
-	shop.add_child(sh)
+	stack.add_child(sh)
+	_btn_row = HBoxContainer.new()
+	_btn_row.add_theme_constant_override("separation", int(ScreenData.OFFER_GAP))
+	_btn_row.visible = false
+	stack.add_child(_btn_row)
 	for i in ShopData.OFFERS:
 		var c := OfferCard.make(scr, i)
 		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -67,6 +82,7 @@ func build(scr: MainScreen) -> void:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 2)
 	sh.add_child(col)
+	_col = col
 	reroll = _button(col, "ot_reroll", scr.act_reroll)
 	lock = _button(col, "ot_lock", scr.act_lock)
 	level = _button(col, "", scr.act_level_necro)
@@ -74,6 +90,20 @@ func build(scr: MainScreen) -> void:
 	level.focus_entered.connect(func() -> void: scr.show_level_detail(level.get_global_rect()))
 	level.mouse_exited.connect(scr.hide_detail)
 	level.focus_exited.connect(scr.hide_detail)
+
+
+## Portrait (`on`): Reroll / Lock / Level move to a touch-sized row under the offers (the drawer is only
+## P_LAYOUT.x wide); landscape: back to the column right of the offers.
+func set_portrait(on: bool) -> void:
+	if on == _btn_row.visible:
+		return
+	_btn_row.visible = on
+	_col.visible = not on
+	for b: Button in [reroll, lock, level]:
+		b.get_parent().remove_child(b)
+		(_btn_row if on else _col).add_child(b)
+		b.custom_minimum_size.y = ScreenData.P_BUTTON_H if on else ScreenData.SHOP_BUTTON_H
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if on else Control.SIZE_FILL
 
 
 ## A shop-column button calling `fn`, with `action`'s chip inside its right edge.

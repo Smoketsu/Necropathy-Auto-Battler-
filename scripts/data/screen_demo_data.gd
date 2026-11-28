@@ -46,6 +46,35 @@ const PROGRESS_S: float = 5.0  # TUNING (not in GDD)
 const SCRIPTS: Dictionary = {
 	# The whole loop by hand, then the bot to Sir Alaric: buy, place by drag and by tap,
 	# merge, fight, level a class, reroll, sell by drag, lose and farm, push, the boss.
+	# The portrait screen (run with a tall window, e.g. --resolution 720x1560, or --layout=portrait): the shop
+	# drawer, tap-tap and drag placement, the tab bar as the sell zone, every tab, a fight, Sir Alaric.
+	"portrait": [
+		["march", false], ["wait", 1.0],
+		["shot", "p1_fresh"],
+		["click", "ptab:shop"], ["wait", 0.4],
+		["click", "offer:0"], ["wait", 0.3], ["click", "offer:1"], ["wait", 0.3], ["click", "offer:2"], ["wait", 0.3],
+		["shot", "p2_shop"],
+		["click", "ptab:shop"], ["wait", 0.3],
+		["drag", "slot:0", "cell:3,0"], ["wait", 0.3],
+		["click", "slot:1"], ["wait", 0.2], ["click", "cell:2,0"], ["wait", 0.3],
+		["drag", "slot:2", "ptab:shop"], ["wait", 0.3],
+		["click", "cell:3,0"], ["wait", 0.3],
+		["shot", "p3_placed"],
+		["click", "cell:3,0"], ["wait", 0.2],
+		["click", "fight"], ["fighting"], ["wait", 2.5],
+		["shot", "p4_fight"],
+		["idle"], ["wait", 0.5],
+		["click", "ptab:kin"], ["wait", 0.4], ["shot", "p5_kin"],
+		["click", "ptab:boss"], ["wait", 0.4], ["shot", "p6_boss"],
+		["click", "ptab:classes"], ["wait", 0.4], ["shot", "p7_army"],
+		["click", "tab:sigils"], ["wait", 0.3], ["shot", "p8_sigils"],
+		["click", "ptab:classes"], ["wait", 0.3],
+		["march", true],
+		["bot", true], ["fast_to", 10],
+		["fighting"], ["wait", 2.5],
+		["shot", "p9_alaric"],
+		["quit"],
+	],
 	"tour": [
 		["march", false],
 		["wait", 1.0],

@@ -63,6 +63,12 @@ func build(scr: MainScreen) -> void:
 	sigils.build(scr)
 
 
+## Touch-sized Levels / Sigils tabs in the portrait drawer (ScreenData.P_PANEL_TAB_H), the landscape size otherwise.
+func set_portrait(on: bool) -> void:
+	for tb: Button in tabs.values():
+		tb.custom_minimum_size.y = ScreenData.P_PANEL_TAB_H if on else ScreenData.PANEL_TAB_H
+
+
 ## Shows tab `id` ("levels" / "sigils").
 func show_tab(id: String) -> void:
 	tab = id

@@ -103,8 +103,14 @@ var _rule_seen: Dictionary = {}
 var autoplay_to: int = 0
 ## Announcements received from the battle view (the screen check counts them).
 var _announced: int = 0
-## The phone's thumb column (null off a phone; hidden when the spare width is too small).
+## The phone's thumb column (null off a phone; hidden when the spare width is too small, and in portrait).
 var rail: TouchRail = null
+## True while laid out for portrait (Orientation.is_portrait(); DECISIONS P1-P8).
+var portrait: bool = false
+## The portrait bottom tab bar (hidden in landscape).
+var tabs: PortraitTabs = null
+## Portrait: the open drawer's tab id (ScreenData.P_TABS; "" = closed).
+var drawer_tab: String = ""
 ## The fight being stepped (null between fights).
 var _sim: BattleSim = null
 ## The preview sim shown between fights (never stepped; released when replaced).
@@ -163,13 +169,13 @@ var _feats_meta: MetaState = null
 
 
 ## The launch flags: the command line, plus on the Web build the page's ?ot_flags=a,b (only --autoplay=N,
-## --screen-demo=ID and --seed=N are read from it: browser test hooks).
+## --screen-demo=ID, --seed=N and --layout=portrait|landscape are read from it: browser test hooks).
 static func launch_flags() -> PackedStringArray:
 	var out := OS.get_cmdline_user_args()
 	if OS.has_feature("web"):
 		var q := String(JavaScriptBridge.eval("new URLSearchParams(location.search).get('ot_flags') || ''", true))
 		for f: String in q.split(",", false):
-			if f.begins_with("--autoplay=") or f.begins_with("--screen-demo=") or f.begins_with("--seed="):
+			if f.begins_with("--autoplay=") or f.begins_with("--screen-demo=") or f.begins_with("--seed=") or f.begins_with("--layout="):
 				out.append(f)
 	return out
 
@@ -201,6 +207,8 @@ func _ready() -> void:
 			bot = true
 		elif a.begins_with("--screen-speed="):
 			speed_index = clampi(int(a.get_slice("=", 1)), 0, BattleVfxData.WATCH_SPEEDS.size() - 1)
+		elif a.begins_with("--layout="):
+			Orientation.forced = a.get_slice("=", 1)
 		elif a.begins_with("--seed="):
 			_flag_seed = int(a.get_slice("=", 1))
 		elif a.begins_with("--screen-demo="):
@@ -225,26 +233,56 @@ func _ready() -> void:
 	commander.build(self, boss.commander_box)
 	sigils = classes.sigils
 	board.view.announce.connect(_on_announce)
-	panels = [top, kin, boss, board, shop, classes, commander]
+	tabs = PortraitTabs.new()
+	tabs.visible = false
+	add_child(tabs)
+	tabs.build(self)
+	panels = [top, kin, boss, board, shop, classes, commander, tabs]
 	if TouchSupport.is_mobile():
 		rail = TouchRail.new()
 		rail.build(self)
 		add_child(rail)
 		panels.append(rail)
-	get_viewport().size_changed.connect(_fit_layout)
-	_fit_layout()
 	detail = DetailCard.new()
 	detail.z_index = ScreenData.DETAIL_Z  # Above the battle view's raised bars and effects.
 	add_child(detail)
+	get_viewport().size_changed.connect(_fit_layout)
+	_fit_layout()
 	if check:
 		_run_check.call_deferred()
 
 
-## Centres the fixed 1280 x 720 layout in the visible area (a phone or a wide
-## window is wider than 16:9); on a phone the TouchRail takes the spare width
-## on the right when it fits (it hides otherwise).
+## Lays the screen out for the window: portrait (Orientation.is_portrait()) is
+## _fit_portrait(); landscape centres the fixed 1280 x 720 layout in the
+## visible area (a phone or a wide window is wider than 16:9); on a phone the
+## TouchRail takes the spare width on the right when it fits (it hides otherwise).
 func _fit_layout() -> void:
 	var vp := get_viewport_rect().size  # Visible layout area.
+	var was := portrait
+	portrait = Orientation.is_portrait()
+	top.set_portrait(portrait)
+	tabs.visible = portrait
+	if portrait:
+		_fit_portrait(vp)
+		return
+	if was or shop.shop_row.get_parent() != shop:  # Back from portrait: the landscape rects and parents.
+		_unplace(shop.shop_row)
+		shop.add_child(shop.shop_row)
+		shop.shop_row.custom_minimum_size = ScreenData.SHOP.size
+		_rect(top, ScreenData.TOP)
+		_rect(kin, ScreenData.LEFT)
+		_rect(boss, ScreenData.RIGHT)
+		_rect(shop, Rect2(ScreenData.BENCH.position, Vector2(ScreenData.BENCH.size.x, ScreenData.SHOP.end.y - ScreenData.BENCH.position.y)))
+		_rect(classes, ScreenData.CLASSES)
+		classes.set_portrait(false)
+		shop.set_portrait(false)
+		detail.prefer_vertical = false
+		for c: Control in [kin, boss, classes, shop.shop_row]:
+			c.visible = true
+			c.z_index = 0
+			_land_size(c)
+		board.layout(ScreenData.CENTRE, false)
+	size = ScreenData.LAYOUT
 	var want := ScreenData.LAYOUT.x  # Width to centre.
 	if rail != null:
 		rail.visible = vp.x - ScreenData.LAYOUT.x >= ScreenData.TOUCH_RAIL_W + ScreenData.TOUCH_RAIL_GAP
@@ -253,6 +291,93 @@ func _fit_layout() -> void:
 			rail.position = Vector2(ScreenData.LAYOUT.x + ScreenData.TOUCH_RAIL_GAP, ScreenData.TOP.position.y)
 			rail.size = Vector2(ScreenData.TOUCH_RAIL_W, ScreenData.SHOP.end.y - ScreenData.TOP.position.y)
 	position = Vector2(floorf(maxf(0.0, vp.x - want) * 0.5), 0.0)
+
+
+## The portrait layout (GDD §10.1; DECISIONS P1-P8) in visible area `vp`: a ScreenData.P_LAYOUT.x column,
+## centred, as tall as the screen: top bar, the turned board, the bench, the tab bar; the open drawer
+## (shop row, kinships, boss rail or class panel) above the bench, over the lower board.
+func _fit_portrait(vp: Vector2) -> void:
+	if rail != null:
+		rail.visible = false
+	var w := ScreenData.P_LAYOUT.x  # Column width.
+	var h := maxf(ScreenData.P_LAYOUT.y, vp.y)  # Column height.
+	size = Vector2(w, h)
+	position = Vector2(floorf(maxf(0.0, vp.x - w) * 0.5), 0.0)
+	var m := ScreenData.P_MARGIN
+	var g := ScreenData.P_GAP
+	var iw := w - 2.0 * m  # Inner width.
+	var top_r := Rect2(m, m, iw, ScreenData.P_TOP_H)
+	var tabs_r := Rect2(m, h - m - ScreenData.P_TABS_H, iw, ScreenData.P_TABS_H)
+	var bench_r := Rect2(m, tabs_r.position.y - g - ScreenData.P_BENCH_H, iw, ScreenData.P_BENCH_H)
+	var board_r := Rect2(m, top_r.end.y + g, iw, bench_r.position.y - g - top_r.end.y - g)
+	_rect(top, top_r)
+	_rect(tabs, tabs_r)
+	if shop.shop_row.get_parent() == shop:
+		shop.remove_child(shop.shop_row)
+		add_child(shop.shop_row)
+		move_child(shop.shop_row, tabs.get_index())  # Under the tab bar and the detail card, over the board.
+	_rect(shop, bench_r)
+	board.layout(board_r, true)
+	for p: Control in [kin, boss, classes]:
+		_touch_size(p)
+	classes.set_portrait(true)
+	shop.set_portrait(true)
+	detail.prefer_vertical = true
+	var drawers := {"shop": shop.shop_row, "kin": kin, "boss": boss, "classes": classes}  # Tab id -> its panel.
+	for id: String in drawers:
+		var dh := minf(float(ScreenData.P_DRAWER_H[id]), board_r.size.y)  # Drawer height.
+		var c: Control = drawers[id]
+		_rect(c, Rect2(m, bench_r.position.y - g - dh, iw, dh))
+		c.visible = id == drawer_tab
+		c.z_index = ScreenData.P_DRAWER_Z  # Over the board's raised bars and effects.
+
+
+## Opens portrait drawer `id` (ScreenData.P_TABS), or closes it when it is the open one ("" closes). A
+## layout action only: it never touches the run. Returns "" (the act_* convention).
+func act_tab(id: String) -> String:
+	drawer_tab = "" if id == drawer_tab else id
+	if id == "classes" and drawer_tab == "classes" and classes.tab == "sigils":
+		classes.show_tab("sigils")  # Seen: clears the sigil news.
+	if portrait:
+		_fit_portrait(get_viewport_rect().size)
+	Sfx.play("ui_tick")
+	tabs.refresh()
+	return ""
+
+
+## Portrait drawers: every framed (non-flat) Button under `n` at least ScreenData.P_BUTTON_H tall (touch
+## targets of about 44 CSS px); its landscape height is kept in meta "land_h" and restored by _land_size().
+## Rows rebuilt on refresh are caught by the next call (from _changed()).
+static func _touch_size(n: Node) -> void:
+	for c: Node in n.get_children():
+		if c is Button and not (c as Button).flat and not (c is UnitSlot):
+			var b := c as Button
+			if not b.has_meta("land_h"):
+				b.set_meta("land_h", b.custom_minimum_size.y)
+			b.custom_minimum_size.y = maxf(float(b.get_meta("land_h")), ScreenData.P_BUTTON_H)
+		_touch_size(c)
+
+
+## Undoes _touch_size() under `n` (back to landscape).
+static func _land_size(n: Node) -> void:
+	for c: Node in n.get_children():
+		if c is Button and c.has_meta("land_h"):
+			(c as Button).custom_minimum_size.y = float(c.get_meta("land_h"))
+			c.remove_meta("land_h")
+		_land_size(c)
+
+
+## Sets `c`'s position, minimum size and size to `r` (layout px).
+static func _rect(c: Control, r: Rect2) -> void:
+	c.position = r.position
+	c.custom_minimum_size = r.size
+	c.size = r.size
+
+
+## Detaches `c` from its parent (no-op when it has none).
+static func _unplace(c: Control) -> void:
+	if c.get_parent() != null:
+		c.get_parent().remove_child(c)
 
 
 ## Adds `c` at `r` (layout px) and returns it.
@@ -291,7 +416,7 @@ func start(state: RunState) -> void:
 ## Global rect of a named control, for scripted input (ScreenDemo): "offer:N",
 ## "slot:N" (bench), "cell:C,R" (board), "class:N" (Nth class Level button),
 ## "reroll", "lock", "level", "fight", "speed", "march", "pause", "push",
-## "menu", "reckon", "ossuary", "lichdom", "claim", "skip", "cast", "auto", "tab:levels" / "tab:sigils", "sigil:N" (Nth inventory
+## "menu", "reckon", "ossuary", "lichdom", "claim", "skip", "cast", "auto", "tab:levels" / "tab:sigils", "ptab:ID" (portrait tab bar), "sigil:N" (Nth inventory
 ## chip), "held:N" (Nth slot of the selected unit), "sigil_buy", "pin", "unit:KIND" (first unit of a class).
 ## Rect2() when unknown.
 func target_rect(t: String) -> Rect2:
@@ -317,6 +442,8 @@ func target_rect(t: String) -> Rect2:
 			c = top.get("_skip")
 		"cast", "auto":
 			c = commander.get(k + "_button")
+		"ptab":  # A portrait tab button (Shop / Kin / Boss / Army).
+			c = tabs.buttons.get(arg)
 		"tab":
 			c = classes.tabs.get(arg)
 		"sigil", "held":
@@ -351,6 +478,9 @@ func _changed(rebuild: bool = true) -> void:
 	_toast_feats()
 	for p: Control in panels:
 		p.call("refresh")
+	if portrait:
+		for p: Control in [kin, boss, classes]:
+			_touch_size(p)
 
 
 ## Shows the next fight, unstepped, on the board (both formations).
@@ -871,6 +1001,8 @@ func drag_started(uid: int) -> void:
 	dragging = uid
 	selected = -1
 	hide_detail()
+	if portrait and drawer_tab != "":
+		act_tab("")  # The drawer covers the lower board: a drag needs it (the tab bar is the sell zone).
 	_changed(false)
 
 
@@ -1389,6 +1521,10 @@ func _run_check() -> void:
 	var nf := NumFmt.check()
 	_expect(nf == "", "number format " + nf)
 	bot = false
+	_check_actions()  # Landscape (the window's layout headless).
+	Orientation.forced = "portrait"  # The same actions and the bot descent through the portrait screen (DECISIONS P8).
+	_fit_layout()
+	_check_layouts()
 	_check_actions()
 	bot = true
 	_sums.clear()
@@ -1396,6 +1532,58 @@ func _run_check() -> void:
 	_check_played = 0
 	_bot_ups = 0
 	start(RunState.new_run(_flag_seed))
+
+
+## The portrait layout's invariants, every drawer, a round trip to landscape and back (DECISIONS P1-P8).
+func _check_layouts() -> void:
+	start(RunState.new_run(_flag_seed + 3000))
+	var col := Rect2(Vector2.ZERO, size)  # The portrait column (screen-local).
+	_expect(portrait and tabs.visible and size.x == ScreenData.P_LAYOUT.x and size.y >= ScreenData.P_LAYOUT.y, "portrait column")
+	for c: Control in [top, board, shop, tabs]:
+		_expect(col.encloses(Rect2(c.position, c.size)), "portrait: %s inside the column" % c.name)
+		_expect(c.get_combined_minimum_size().x <= c.size.x + 0.5, "portrait: %s fits its width" % c.name)
+	_expect(top.position.y + top.size.y <= board.position.y and board.position.y + board.size.y <= shop.position.y
+			and shop.position.y + shop.size.y <= tabs.position.y, "portrait: top bar, board, bench, tabs in order %s %s %s %s" % [Rect2(top.position, top.size), Rect2(board.position, board.size), Rect2(shop.position, shop.size), Rect2(tabs.position, tabs.size)])
+	_expect(shop.slots[ShopData.BENCH_SLOTS - 1].get_combined_minimum_size().x > 0.0 and shop.get_combined_minimum_size().x <= shop.size.x + 0.5, "portrait: the bench fits")
+	var front: UnitSlot = board.cells[Vector2i(0, 0)]
+	var back: UnitSlot = board.cells[Vector2i(BoardData.COLS - 1, BoardData.ROWS - 1)]
+	_expect(front.position.y < back.position.y and front.position.x < back.position.x, "portrait: front row above the back row, columns left to right")
+	_expect(board.view.to_view(BattleSim.cell_pos(BattleUnit.ENEMY, Vector2i(0, 0))).y < front.position.y, "portrait: the enemy grid above yours")
+	for cell: Vector2i in board.cells:
+		var u: UnitSlot = board.cells[cell]
+		_expect(Rect2(Vector2.ZERO, board.size).encloses(Rect2(u.position, u.size)), "portrait: cell %s on the board" % str(cell))
+	_expect(top._fight.custom_minimum_size.y >= ScreenData.P_BUTTON_H and (tabs.buttons["shop"] as Button).custom_minimum_size.y >= ScreenData.P_BUTTON_H, "portrait: touch-sized buttons")
+	var panels_of := {"shop": shop.shop_row, "kin": kin, "boss": boss, "classes": classes}  # Tab id -> drawer panel.
+	_expect(drawer_tab == "" and not kin.visible and not boss.visible and not classes.visible and not shop.shop_row.visible, "portrait: drawers closed")
+	for id: String in ScreenData.P_TABS:
+		act_tab(id)
+		var p: Control = panels_of[id]
+		_expect(drawer_tab == id and p.visible and col.encloses(Rect2(p.position, p.size)) and p.position.y + p.size.y <= shop.position.y, "portrait: %s drawer" % id)
+		_expect(p.get_combined_minimum_size().x <= p.size.x + 0.5, "portrait: %s drawer fits its width" % id)
+		for other: String in panels_of:
+			_expect(other == id or not (panels_of[other] as Control).visible, "portrait: one drawer at a time (%s)" % id)
+	_expect(target_rect("cast").size.y >= ScreenData.P_BUTTON_H or commander.get("cast_button") == null or not (commander.get("cast_button") as Control).is_visible_in_tree(), "portrait: Cast touch-sized")
+	act_tab("classes")
+	_expect(drawer_tab == "" and not classes.visible, "portrait: the open tab closes its drawer")
+	act_tab("shop")
+	_expect(act_buy(0) == "" and s.bench_units().size() == 1, "portrait: buy from the drawer")
+	drag_started(int(s.bench_units()[0]["uid"]))
+	_expect(drawer_tab == "", "portrait: a drag closes the drawer")
+	tabs._drop_data(Vector2.ZERO, {"uid": dragging})
+	dragging = -1
+	_expect(s.units.is_empty(), "portrait: the tab bar sells a dropped unit")
+	act_tab("kin")
+	Orientation.forced = "landscape"
+	_fit_layout()
+	_expect(not portrait and not tabs.visible and shop.shop_row.get_parent() == shop and kin.visible and boss.visible and classes.visible
+			and board.size == ScreenData.CENTRE.size and size == ScreenData.LAYOUT and kin.position == ScreenData.LEFT.position, "back to landscape")
+	_expect(board.cells[Vector2i(0, 0)].position == board.view.to_view(BattleSim.cell_pos(BattleUnit.UNDEAD, Vector2i(0, 0))) - board.cells[Vector2i(0, 0)].size * 0.5
+			and not board.view.turned, "landscape board unturned")
+	Orientation.forced = "portrait"
+	_fit_layout()
+	_expect(portrait and kin.visible and not boss.visible, "portrait again keeps the open drawer")
+	act_tab("kin")
+	print("screen: layouts %s (portrait column %dx%d, board zoom %.2f)" % ["ok" if _fails.is_empty() else "FAIL", int(size.x), int(size.y), board.view.zoom])
 
 
 ## The scripted actions (every act_*, taps, refusals, the board lock).
@@ -1527,7 +1715,7 @@ func _check_part1() -> void:
 		while String(Campaign.stage(r.wave)["boss"]) != String(CampaignData.STAGES[st]["boss"]) and r.wave < 1000:
 			r.wave += FormationData.WAVES_PER_STAGE
 		boss.refresh()
-		_expect(boss.get_combined_minimum_size().x <= ScreenData.RIGHT.size.x + 0.5, "boss rail fits: " + String(CampaignData.STAGES[st]["boss"]))
+		_expect(boss.get_combined_minimum_size().x <= boss.size.x + 0.5, "boss rail fits: " + String(CampaignData.STAGES[st]["boss"]))
 	# The manual Cast: the screen's path at a fixed tick == a headless cast at the same tick.
 	var m := MetaState.new()
 	m.ultimate = "dread_rally"
