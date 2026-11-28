@@ -128,7 +128,8 @@ scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS)
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt), menu_screen.gd, confirm_dialog.gd,
                   ui_motion.gd, touch_support.gd, touch_button.gd, orientation.gd   scripts/audio/ sfx.gd (autoload: effects + stage songs,
-                  `Sfx.play_music(stage_id)`, Music bus, `Settings.music`; data song_data.gd, DECISIONS N2)
+                  `Sfx.play_music(stage_id)`, Music bus, `Settings.music`; data song_data.gd, DECISIONS N2;
+                  Web: songs fetched from music/ beside the page, `Sfx._songs_fetched()`, DECISIONS Q1-Q2)
 scripts/core/     settings.gd (autoload Settings), save_backup.gd   scripts/data/ menu_data, confirm_data, ui_motion_data,
                   touch_data, save_backup_data
 scripts/autotest.gd, scripts/main.gd (scenes/main.tscn)   tools/determinism_check.sh
@@ -480,7 +481,8 @@ autoload (`set_option(key, value)`; `auto_ult`). Screens: TitleMenu, OssuaryScre
 (Loadout button; `before_descent_box` shows the picks), LoadoutScreen (Commander /
 ultimate / relics through `Loadout`), CodexScreen (read from the data tables),
 SettingsScreen, OfflineCard. Hook still free: `MainScreen.unit_card_hooks`. Web build:
-README "Web build"; Playwright drives it (taps map layout px through the
+README "Web build" (export, `tools/patch_web_audio.py`, then `sh tools/web_music.sh build/web`; publish
+all of `build/web/` including `music/`); Playwright drives it (taps map layout px through the
 centred layout; the phone TouchRail adds 140 px).
 ## Prestige II on screen (DECISIONS X1-X9)
 
