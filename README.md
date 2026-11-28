@@ -333,5 +333,9 @@ screenshots the Loadout's scrolling list and the Codex tab.
 
 ## Credits
 
-Art, sound effects and fonts come from Necropathy and Gravewatch (see
-`assets/audio/LICENSES.md` and the OFL texts in `assets/fonts/`).
+Art, sound effects, music and fonts come from Necropathy and Gravewatch (see
+`assets/audio/LICENSES.md` and the OFL texts in `assets/fonts/`). The 45 stage songs
+are Necropathy's original music (`tools/audio/compose.py` there), rendered with the
+GeneralUser GS v1.471 soundfont by S. Christian Collins (free for any music use; the
+soundfont itself is not shipped). The board's stage picks the song (`Sfx.play_music()`,
+DECISIONS N2); Settings has a Music slider.

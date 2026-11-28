@@ -123,7 +123,8 @@ scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS)
                   battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt), menu_screen.gd, confirm_dialog.gd,
-                  ui_motion.gd, touch_support.gd, touch_button.gd   scripts/audio/ sfx.gd (autoload)
+                  ui_motion.gd, touch_support.gd, touch_button.gd   scripts/audio/ sfx.gd (autoload: effects + stage songs,
+                  `Sfx.play_music(stage_id)`, Music bus, `Settings.music`; data song_data.gd, DECISIONS N2)
 scripts/core/     settings.gd (autoload Settings), save_backup.gd   scripts/data/ menu_data, confirm_data, ui_motion_data,
                   touch_data, save_backup_data
 scripts/autotest.gd, scripts/main.gd (scenes/main.tscn)   tools/determinism_check.sh

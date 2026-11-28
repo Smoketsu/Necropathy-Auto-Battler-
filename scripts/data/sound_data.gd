@@ -7,6 +7,13 @@ extends RefCounted
 
 ## Folder of the sampled takes.
 const SFX_DIR: String = "res://assets/audio/sfx/"
+## Folder of the stage songs (GDD §11.1; Necropathy's sampled songs, copied unchanged): <stage id>.ogg,
+## looped from SongData.LOOPS (the intro plays once). DECISIONS N2.
+const SONG_DIR: String = "res://assets/audio/music/"
+## Volume (dB) of the song players on the Music bus (Gravewatch's value). Range -30..0.
+const SONG_DB: float = -9.0  # TUNING (not in GDD)
+## Seconds of the crossfade between two songs (the old fades out while the new fades in). Range 0.2-5.
+const SONG_FADE_S: float = 1.5  # TUNING (not in GDD)
 ## Voices (AudioStreamPlayers) shared by all sounds. Range 4-32.
 const MAX_VOICES: int = 12  # TUNING (not in GDD)
 

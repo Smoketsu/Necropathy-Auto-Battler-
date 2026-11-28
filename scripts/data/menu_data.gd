@@ -148,6 +148,8 @@ const NO_ASH: String = "Not enough Soul Ash"  # TUNING (not in GDD)
 const SETTINGS_PATH: String = "user://settings.cfg"  # TUNING (not in GDD)
 ## Default master volume, linear 0..1.
 const DEFAULT_VOLUME: float = 0.8  # TUNING (not in GDD)
+## Default music volume (linear 0..1, under the master volume; DECISIONS N2).
+const DEFAULT_MUSIC: float = 0.7  # TUNING (not in GDD)
 ## Screen title.
 const SETTINGS_TITLE: String = "Settings"  # TUNING (not in GDD)
 ## Width (layout px) of a row's label column / of the volume slider.
@@ -156,7 +158,7 @@ const SETTINGS_LABEL_W: float = 260.0  # TUNING (not in GDD)
 const SLIDER_W: float = 320.0  # TUNING (not in GDD)
 ## Row labels.
 const SETTINGS_ROWS: Dictionary = {
-	"volume": "Volume", "reduce_motion": "Reduce motion", "scientific": "Scientific numbers",
+	"volume": "Volume", "music": "Music", "reduce_motion": "Reduce motion", "scientific": "Scientific numbers",
 	"watch_8x": "8x watch speed", "auto_ult": "Auto ultimate", "save": "Save code", "new_game": "New game",
 }  # GDD §10.3 (scientific notation), §5.4 (8x)
 ## New game button word / confirm dialog (title, body, confirm word).
