@@ -15,8 +15,8 @@ Build: export, `python3 tools/patch_web_audio.py build/web/index.js`, then
 | | before (songs packed) | after (songs fetched) |
 |---|---|---|
 | `index.pck` | 36.6 MB | 7.3 MB |
-| `build/web/` total | 72.4 MB | 71.1 MB (43.3 MB before Play + `music/` 27.8 MB, fetched one song at a time) |
-| Download before the first stage plays | 72.4 MB | 43.3 MB + 0.7 MB (the Graveyard song) |
+| `build/web/` total | 72.4 MB | 71.1 MB (43.0 MB of page files + `music/` 28.1 MB, fetched one song at a time) |
+| Download before the first stage plays | 72.4 MB | 43.0 MB + 0.7 MB (the Graveyard song) |
 
 ## Request log (`tools/ot_music_check.js`, headless Chromium, software GL, local HTTP)
 
