@@ -204,69 +204,69 @@ const BONDS: Dictionary = {
 	"pinned_down": {
 		"name": "Pinned Down", "rule": "all", "classes": ["iron_revenant", "archer"],  # GDD §4.2 (B1)
 		"mark": ["iron_revenant", "pinned", 6.0],  # TUNING (not in GDD) Necropathy pin 6 s; shells and salvos are area hits
-		"hit": [{"cls": "archer", "vs": "pinned", "mult": 1.75}],  # TUNING (not in GDD) Necropathy +75%
+		"hit": [{"cls": "archer", "vs": "pinned", "mult": 1.75}],  # TUNING (not in GDD) Necropathy +75%; measured archer lift +11.0%
 		"desc": "Revenant shells pin; Archers punish pinned foes",
 	},
 	"anchor_and_stone": {
 		"name": "Anchor and Stone", "rule": "all", "classes": ["spawn_of_the_deep", "corpse_catapult"],  # GDD §4.2 (B1)
 		"status_mark": ["spawn_of_the_deep", "stun", "held", 3.0],  # TUNING (not in GDD) Necropathy held + 3 s linger
-		"hit": [{"cls": "corpse_catapult", "vs": "held", "mult": 1.75}],  # TUNING (not in GDD) Necropathy +75%
+		"hit": [{"cls": "corpse_catapult", "vs": "held", "mult": 1.75}],  # TUNING (not in GDD) Necropathy +75%; measured catapult lift +7.6%
 		"aim": [{"cls": "corpse_catapult", "vs": "held", "bonus": 0.8}],  # TUNING (not in GDD) as Killing Field
 		"desc": "Boulders aim at foes the Spawn holds and hit them harder",
 	},
 	"broken_guard": {
 		"name": "Broken Guard", "rule": "all", "classes": ["bound_oni", "warrior"],  # GDD §4.2 (B1)
-		"status_mark": ["bound_oni", "stun", "held", 8.0],  # TUNING (not in GDD) Necropathy held + 3 s linger
-		"hit": [{"cls": "warrior", "vs": "held", "mult": 2.5}],
+		"status_mark": ["bound_oni", "stun", "held", 8.0],  # TUNING (not in GDD) Necropathy 3 s; 8 s: Kanabo comes once or twice a fight
+		"hit": [{"cls": "warrior", "vs": "held", "mult": 2.5}],  # TUNING (not in GDD) Necropathy +75%; x1.75 lifted +1.5%, x2.5 + aim +7.5%
 		"aim": [{"cls": "warrior", "vs": "held", "bonus": 0.8}],  # TUNING (not in GDD)  # TUNING (not in GDD) Necropathy +75%
 		"desc": "Warriors hit foes the Oni stunned harder",
 	},
 	"searchlight": {
 		"name": "Searchlight", "rule": "all", "classes": ["gargoyle", "ghost_saucer"],  # GDD §4.2 (B1)
-		"hit": [{"cls": "ghost_saucer", "vs": "swooped", "mult": 2.0}],  # TUNING (not in GDD) Necropathy +75%
+		"hit": [{"cls": "ghost_saucer", "vs": "swooped", "mult": 2.0}],  # TUNING (not in GDD) Necropathy +75%; x1.75 lifted +4%, x2.0 +8.0%
 		"aim": [{"cls": "ghost_saucer", "vs": "swooped", "bonus": 0.6}],  # TUNING (not in GDD) as Death from Above
 		"desc": "Saucers seek swooped foes and beam them harder",
 	},
 	"carrion_swarm": {
 		"name": "Carrion Swarm", "rule": "all", "classes": ["abomination", "grave_drone"],  # GDD §4.2 (B1)
-		"hit": [{"cls": "grave_drone", "vs": "stagger", "mult": 2.5}],  # TUNING (not in GDD) Necropathy +75%
+		"hit": [{"cls": "grave_drone", "vs": "stagger", "mult": 2.5}],  # TUNING (not in GDD) Necropathy +75%; x1.75 lifted +2.5%, x2.5 +7.1%
 		"aim": [{"cls": "grave_drone", "vs": "stagger", "bonus": 0.8}],  # TUNING (not in GDD)
 		"desc": "Drones seek staggered foes and dart them harder",
 	},
 	"fallen_choir": {
 		"name": "Fallen Choir", "rule": "all", "classes": ["banshee", "fallen_seraph"],  # GDD §4.2 (B1)
-		"hit": [{"cls": "fallen_seraph", "vs": "weaken", "mult": 2.5}],  # TUNING (not in GDD) Necropathy +60%
+		"hit": [{"cls": "fallen_seraph", "vs": "weaken", "mult": 2.5}],  # TUNING (not in GDD) Necropathy +60%; x1.6 lifted +1.6%, x2.5 + aim +11.7%
 		"aim": [{"cls": "fallen_seraph", "vs": "weaken", "bonus": 1.0}],  # TUNING (not in GDD)
 		"desc": "Seraphs seek weakened foes and hit them harder",
 	},
 	"black_ice": {
 		"name": "Black Ice", "rule": "all", "classes": ["frost_wraith", "powder_wraith"],  # GDD §4.2 (B1)
-		"hit": [{"cls": "powder_wraith", "vs": "freeze", "mult": 1.75}, {"cls": "powder_wraith", "vs": "chill", "mult": 1.4}],  # TUNING (not in GDD) Necropathy +75% / +40%
+		"hit": [{"cls": "powder_wraith", "vs": "freeze", "mult": 1.75}, {"cls": "powder_wraith", "vs": "chill", "mult": 1.4}],  # TUNING (not in GDD) Necropathy +75% / +40%; measured +7.2%
 		"desc": "Kegs burst harder on chilled and frozen foes",
 	},
 	"blood_in_the_water": {
 		"name": "Blood in the Water", "rule": "all", "classes": ["rogue", "blood_spawn"],  # GDD §4.2 (B1)
-		"status_mark": ["rogue", "bleed", "bleeding", 10.0],  # TUNING (not in GDD) Necropathy bleed + 3 s
-		"hit": [{"cls": "blood_spawn", "vs": "bleeding", "mult": 3.0}],  # TUNING (not in GDD) Necropathy +75%
+		"status_mark": ["rogue", "bleed", "bleeding", 10.0],  # TUNING (not in GDD) Necropathy 3 s; 10 s: Dash Strike is the only Rogue bleed
+		"hit": [{"cls": "blood_spawn", "vs": "bleeding", "mult": 3.0}],  # TUNING (not in GDD) Necropathy +75%; x1.75 lifted +2.8%, x3.0 + aim +7.2%
 		"aim": [{"cls": "blood_spawn", "vs": "bleeding", "bonus": 0.9}],  # TUNING (not in GDD)
 		"desc": "Rogue bleeds draw the Blood Spawn; they hit bleeding foes harder",
 	},
 	"aegis_of_tartarus": {
 		"name": "Aegis of Tartarus", "rule": "all", "classes": ["warder", "myrmidon_shade"],  # GDD §4.2 (B1)
-		"ward_mult": ["warder", "myrmidon_shade", 1.5], "start_barrier": ["myrmidon_shade", 0.25],  # TUNING (not in GDD) Shieldwall's shape; Necropathy 25% max HP
+		"ward_mult": ["warder", "myrmidon_shade", 1.5], "start_barrier": ["myrmidon_shade", 0.25],  # TUNING (not in GDD) Shieldwall's shape; Necropathy 25% max HP; measured Myrmidon deaths -19%
 		"desc": "Warders raise bone barriers on Myrmidons",
 	},
 	"the_unhallowed_legion": {
 		"name": "The Unhallowed Legion", "rule": "any_of", "count": 4,  # GDD §4.2 (B5) "any 4 of the 12 front-line later classes"
 		"classes": ["spawn_of_the_deep", "myrmidon_shade", "bound_oni", "archfiend", "blood_spawn", "fallen_hero",
 			"powder_wraith", "draugr_thane", "ushabti_sentinel", "bound_ophan", "bonehorn", "ossuary_oak"],  # GDD §4.2 (B5)
-		"dmg": 0.1, "rite_gain": 0.15,  # TUNING (not in GDD) Necropathy +10% damage, specials 15% sooner
+		"dmg": 0.1, "rite_gain": 0.15,  # TUNING (not in GDD) Necropathy +10% damage, specials 15% sooner; measured +5.2%
 		"desc": "The later front line deals more damage; Rites come sooner",
 	},
 	"the_rain_of_ruin": {
 		"name": "The Rain of Ruin", "rule": "any_of", "count": 3,  # GDD §4.2 (B5) "any 3 of the 5 ranged later classes"
 		"classes": ["fallen_seraph", "grave_drone", "iron_revenant", "succubus", "ghost_saucer"],  # GDD §4.2 (B5)
-		"dmg": 0.06, "rate": 0.943, "rate_who": "classes",  # TUNING (not in GDD) Necropathy +10% damage, +10% attack speed (1 / 1.1)
+		"dmg": 0.06, "rate": 0.943, "rate_who": "classes",  # TUNING (not in GDD) Necropathy +10% / +10% lifted +21%; +6% / +6% (1 / 1.06) +10.8%
 		"desc": "The later ranged classes hit harder and faster",
 	},
 }

@@ -209,10 +209,24 @@ for grid fights.
 | Baying of the Damned     | Banshee + Bone Hound                 | Each Dirge sends the hounds into a frenzy                  |
 | The Charnel Menagerie    | Any 4 of the 7 newer base classes    | Those classes deal more damage                             |
 | Bone Bastion             | Bone Golem + Warrior or Abomination  | Units next to the Golem take less damage                   |
+| Pinned Down              | Iron Revenant + Archer               | Revenant shells pin; Archers hit pinned foes harder        |
+| Anchor and Stone         | Spawn of the Deep + Catapult         | Boulders aim at foes the Spawn holds and hit them harder   |
+| Broken Guard             | Bound Oni + Warrior                  | Warriors hit foes the Oni stunned harder                   |
+| Searchlight              | Gargoyle + Ghost Saucer              | Saucers seek swooped foes and beam them harder             |
+| Carrion Swarm            | Abomination + Grave Drone            | Drones seek staggered foes and dart them harder            |
+| Fallen Choir             | Banshee + Fallen Seraph              | Seraphs seek weakened foes and hit them harder             |
+| Black Ice                | Frost Wraith + Powder Wraith         | Kegs burst harder on chilled and frozen foes               |
+| Blood in the Water       | Rogue + Blood Spawn                  | Rogue bleeds draw the Blood Spawn, who hit them harder     |
+| Aegis of Tartarus        | Warder + Myrmidon Shade              | Warders raise bone barriers on Myrmidons                   |
+| The Unhallowed Legion    | Any 4 of the 12 front-line later classes | More damage; Rites come sooner                         |
+| The Rain of Ruin         | Any 3 of the 5 ranged later classes  | More damage and attack speed                               |
 
 One mark bonus per hit (the highest), half against bosses: the same
-stacking rule as Necropathy (GDD §6.3). The act-unlocked units have no
-Bonds yet; adding one per act is a post-launch content lever (§13).
+stacking rule as Necropathy (GDD §6.3). The act-unlocked units joined the
+Bonds with Necropathy's "Synergies for the later classes" (the last eleven
+rows; DECISIONS B1-B6). **Winter's Edge**: the Draugr Thane is a second
+setter of Cold Blood and Shatterfall (Frost Wraith or Draugr Thane + the
+finisher).
 
 ## 5. Combat simulation
 
@@ -714,7 +728,7 @@ cost is mostly data entry and boss-kit trimming.
 
 2.  **Act I slice.** Shop, bench, merge, Bone, class levels, waves 1–30,
     Sir Alaric, Marshal Vael and Seraphine bosses, 12 base units,
-    kinships and the 14 Bonds. *Exit: playtesters choose to push past
+    kinships and the 14 Bonds (25 since DECISIONS B1). *Exit: playtesters choose to push past
     wave 20 without being asked.*
 
 3.  **Incremental layer.** Farm mode, offline progress, Reckoning, Soul
@@ -751,8 +765,9 @@ cost is mostly data entry and boss-kit trimming.
 
 - [ ] Grid size: 7 × 4 (TFT-like) or 5 × 3 (simpler on phones)?
 
-- [ ] Do the act-unlocked units each need a Bond (15 new Bonds), or are
-  kinships enough?
+- [x] Do the act-unlocked units each need a Bond (15 new Bonds), or are
+  kinships enough? *Resolved (owner, Nov 2026; DECISIONS B1): yes, as in
+  Necropathy: nine pairs, Winter's Edge and two capstones (§4.2).*
 
 - [ ] Which signature rule do Acts IV, VI, VIII, IX, X, XII, XIV and XV
   keep (§5.2)?

@@ -21,11 +21,13 @@ never run Godot or git in them):
   (the model for this repo's structure; SpriteBank, the UI kit and the attack
   effects were copied from it).
 
-## Owner decisions (override the GDD; DECISIONS D1-D6)
+## Owner decisions (override the GDD; DECISIONS D1-D6, B1)
 
 - Grid 7 x 4; placement-only (continuous movement after the start).
 - Offline cap 12 h; no link to the Necropathy save (own `user://`).
-- Kinships only for the act-unlocked units (no new Bonds); the name stays
+- The act-unlocked units have Bonds too (DECISIONS B1, superseding D5: the main
+  game's "Synergies for the later classes": nine pairs, Winter's Edge, the
+  Unhallowed Legion and the Rain of Ruin; 25 Bonds); the name stays
   "Necropathy: Ossuary Tactics".
 
 ## Non-negotiable conventions
@@ -74,7 +76,8 @@ xvfb-run -a -s "-screen 0 1280x720x24" $G --rendering-driver opengl3 --fixed-fps
 Autotest flags: `--seed=N` (1), `--waves=N` (10), `--wave-from=N` (1; e.g.
 `--wave-from=10 --waves=1` plays Sir Alaric, `--wave-from=150` Amaterasu, `--wave-from=180` Odin and Fenrir, `--wave-from=210` Osiris),
 `--board=ID` (`BoardData.TEST_BOARDS`: default / weak / full / starter /
-menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10 / acts1112 / acts1314 / act15), `--board-mult=X` (1; board HP / damage x
+menagerie / bonds / unlocks / acts45 / acts67 / acts89 / act10 / acts1112 / acts1314 / act15 /
+later_a / later_b / later_c), `--bonds-off=a,b|all` (Bonds switched off: the on / off measure), `--board-mult=X` (1; board HP / damage x
 X, for late bosses), `--act=ID` (`CampaignData.ACTS` id: covenant / corsair /
 court / city / shogunate / norse / dynasty / pantheon / inferno / host / eye / empire / concord / primeval / wild; "" = campaign order), `--repeat=R` (play the set R
 times, exit 1 unless identical). The battle view takes `--view-board=ID
@@ -232,11 +235,17 @@ effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |
 "distinct" | "any_of", classes, effect keys; ids in `KINSHIP_ORDER` /
 `BOND_ORDER`). Every effect key is documented in synergy_data.gd and applied
 by ONE Synergies hook (`setup`, `hit_mult`, `guard_mult`, `ward_mult`,
-`aim_bonus`, `on_hit`, `prevent_death`, `on_death`, `status_guard`, `step`);
+`aim_bonus`, `on_hit`, `on_status`, `prevent_death`, `on_death`, `status_guard`, `step`);
 a new kind of effect is a new key read in one of them. A Rite reads a Bond
 flag with `Synergies.on(sim, id)`. `Synergies.evaluate(board) -> {classes,
 kinships {id: {count, tier, next, thresholds}}, bonds}` is the UI tracker's
-source. Board entries may carry `stars` (default 1; Bonds need 2).
+source. Board entries may carry `stars` (default 1; Bonds need 2). A setter
+mark is either `mark` (the class's area hits apply it) or `status_mark` (a
+status the class applies brings the mark: "held" after a stun, "bleeding"
+after a Rogue's bleed); a mark is written only while its Bond is active. The
+25 Bonds are asserted by `SynergyCheck` (in `--run-check`); measure a new
+one with `--bonds-off=<id>` and the autotest's `mark bonus lift:` line
+(docs/BALANCE.md "Later-class Bonds"); badges by `tools/ot_bond_badges.py`.
 
 **Formation template** — a row in `FormationData.TEMPLATES`
 (`[[col, row, role], ...]` in fill order, at least `COUNT_MAX` slots, no repeated
@@ -620,7 +629,8 @@ Built:
   the campaign wraps), 15 stages with their floors and tables, 15 minibosses
   and 15 bosses on BossKit (telegraphs, phases, strike poses), the four act
   rules on one `ActRule` mechanism, the 12 base classes and 6 act-unlocked
-  classes with their Rites, 7 kinships and 14 Bonds (Synergies).
+  classes with their Rites, 7 kinships and 25 Bonds (Synergies; the eleven
+  later-class Bonds in DECISIONS B1-B6).
 - Part II (A6-A10): Acts VI-X, waves 151-300 (Act X, the Celestial Host, adds Hallowed Light, the Bound Ophan and Throne of Bones), with Berserkergang, Rebirth, Wrath of the Gods and
   Temptation (`CombatResolver.charm()`), twelve minibosses and twelve bosses,
   the Draugr Thane, Ushabti Sentinel, Myrmidon Shade, Succubus and Archfiend,

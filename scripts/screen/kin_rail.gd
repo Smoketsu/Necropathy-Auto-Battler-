@@ -3,7 +3,7 @@
 ## (Descent.sim_board()). Every kinship row shows its icon, name and
 ## "count / next threshold" (gold when a tier is on, greyed when off); the
 ## Bond list shows every Bond with at least one of its classes on the board
-## (gold when on). Rows are flat focusable buttons: hover or focus shows the
+## (gold when on; the active ones first, then the rest in BOND_ORDER). Rows are flat focusable buttons: hover or focus shows the
 ## hint (what it does, its thresholds or classes) in the detail card.
 class_name KinRail
 extends PanelContainer
@@ -94,7 +94,11 @@ func refresh() -> void:
 		c.queue_free()
 	var classes: Dictionary = _eval["classes"]
 	var active: Array = _eval["bonds"]
+	var order: Array = active.duplicate()  # Active Bonds first (25 Bonds: the lit ones stay above the fold).
 	for id: String in SynergyData.BOND_ORDER:
+		if not active.has(id):
+			order.append(id)
+	for id: String in order:
 		var bond: Dictionary = SynergyData.BONDS[id]
 		var present := false  # One of its classes is on the board.
 		for k: String in _flat(bond):

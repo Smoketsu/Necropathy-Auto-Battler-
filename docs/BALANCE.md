@@ -377,3 +377,41 @@ below enemy growth also counting the Phylactery factor. No change made here:
 the corrected curve does not stall before 450, so the brief's rule was "do not
 tune".
 
+
+## Later-class Bonds (DECISIONS B1-B6)
+
+Measured on the test boards `later_a` (Pinned Down, Anchor and Stone, Broken
+Guard, Carrion Swarm) and `later_b` (Searchlight, Fallen Choir, Black Ice,
+Blood in the Water, Aegis of Tartarus), waves 301-310, seeds 1-8, board-mult
+4e8 / 3e8 / 2.5e8 (fights of 10-25 s the board mostly wins), the older Bonds
+switched off (`--bonds-off=flesh_rampart,killing_field,death_from_above,cold_blood,shatterfall`)
+so each finisher's bonus is its new Bond's alone. **Lift** = the finisher's
+damage from the mark bonus over the rest of its damage (`BattleUnit.mark_dealt`,
+the autotest's `mark bonus lift:` line), pooled over the 24 runs (median in
+brackets). The capstones and Aegis: `later_c` / `later_b` with the Bond on vs
+`--bonds-off=<id>`, seeds 1-8 x board-mult 4e8 / 2.5e8. Target 5-15%
+(Necropathy's pass aimed at 8-12% for a pair's finisher).
+
+| Bond | Setter (here) -> finisher | Final numbers | Lift |
+|---|---|---|---|
+| Pinned Down | Iron Revenant area hits (shells, Missile Salvo) pin 6 s -> Archer | x1.75 | +11.0% (10.9) |
+| Anchor and Stone | Spawn's Grasp stun + 3 s "held" -> Catapult boulder | x1.75, aim 0.8 | +7.6% (7.6) |
+| Broken Guard | Oni's Kanabo / Bound stun + 8 s "held" -> Warrior | x2.5, aim 0.8 | +7.5% (7.7) (x1.75 + 3 s: +1.5%) |
+| Searchlight | Gargoyle's Swoop mark -> Saucer beam | x2.0, aim 0.6 | +8.0% (8.0) (x1.75: +4%) |
+| Carrion Swarm | Abomination's Stomp stagger -> Drone darts | x2.5, aim 0.8 | +7.1% (5.3) (x1.75: +2.5%) |
+| Fallen Choir | Banshee's Dirge weaken -> Seraph feathers / dive | x2.5, aim 1.0 | +11.7% (10.9) (x1.6: +1.6%) |
+| Black Ice | Frost Wraith (or any) chill / freeze -> Powder Wraith kegs and blade | x1.75 frozen / x1.4 chilled, no aim | +7.2% (6.9) (with aim: -17%) |
+| Blood in the Water | Rogue's Dash Strike bleed + 10 s "bleeding" -> Blood Spawn | x3.0, aim 0.9 | +7.2% (4.2; no bleeding hit at all in 13 of 24 runs) (x1.75 + 3 s: +2.8%) |
+| Aegis of Tartarus | Warder barriers x1.5 on Myrmidons; Myrmidons start warded 25% | (Shieldwall's shape) | Myrmidons fallen 42 -> 34 in 320 unit-fights (-19%); their damage +0.5%; wins 147 / 146 of 160 |
+| The Unhallowed Legion | any 4 of the 12 front-line later classes | +10% damage, Rites +15% | those classes' damage +5.2%; wins 154 / 152 of 160 |
+| The Rain of Ruin | any 3 of the 5 ranged later classes | +6% damage, +6% attack speed | those classes' damage +10.8% (Necropathy's +10% / +10%: +21-22%) |
+
+Weakest: Blood in the Water (the Rogue bleeds only through Dash Strike, one or
+two a fight, and dashes to the back line while the Blood Spawn holds the
+front) and the "held" pair Broken Guard (the main game found "held" weak too):
+both carry bigger bonuses and longer lingers than Necropathy's. Every
+single-descent baseline is unchanged (the bots field no 2-star later-class
+pair early). The act test boards that already held such classes gained Bonds:
+`acts67`, `acts1314` the Unhallowed Legion, `acts89` the Legion and Aegis of
+Tartarus (their checksums moved), `acts1112` Carrion Swarm; `acts45` and
+`act10` are unchanged.

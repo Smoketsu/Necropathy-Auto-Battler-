@@ -37,7 +37,8 @@ Open the project and press Play: a fresh descent starts on the main screen.
   Drag a unit onto the tab bar to sell it. The layout switches live when the
   device turns.
 - The left rail tracks kinships (counts and thresholds, gold when on) and the
-  Bonds you are close to; hover or focus a row for its hint. The right rail
+  Bonds you are close to (25 Bonds, the active ones first); hover or focus a
+  row for its hint. The right rail
   shows the next boss. Hover any unit or offer for its card.
 - Space pauses, Tab cycles the watch speed 1x / 2x / 4x. Everything works with
   arrows + Enter and a gamepad (D-pad + A, X reroll, Y lock, hold B sell, Start
@@ -104,13 +105,15 @@ battle view only reads it.
 
 ```bash
 godot --headless --import
-godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|act10|acts1112|acts1314|act15] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|host|eye|empire|concord|primeval|wild] [--repeat=R]
+godot --headless -- --autotest --seed=1 [--waves=10] [--wave-from=1] [--board=default|weak|full|starter|menagerie|bonds|unlocks|acts45|acts67|acts89|act10|acts1112|acts1314|act15|later_a|later_b|later_c] [--bonds-off=a,b|all] [--board-mult=1] [--act=covenant|corsair|court|city|shogunate|norse|dynasty|pantheon|inferno|host|eye|empire|concord|primeval|wild] [--repeat=R]
 tools/determinism_check.sh      # the M1 exit check: 100 runs of one board + seed, one checksum
 ```
 
 The autotest prints one line per wave (result, ticks, survivors, enemy count,
 damage dealt by each side, Rites cast), a summary, a checksum of every
-wave's final state, the board's kinships and bonds, Rites by class and one
+wave's final state, the board's kinships and bonds, damage dealt and units
+fallen by class, the share of each class's damage from Bond mark bonuses
+(`mark bonus lift: archer=+11.0% ...`), Rites by class and one
 line per miniboss / boss (phases reached, specials cast, result) and the act
 rules' counters (`act rules: boarders=N blood_healed=X escalation_calls=N
 reinforcements=N draw_cuts=N berserk=N reborn=N wrath_strikes=N tempted=N
@@ -130,6 +133,10 @@ waves: `--act=<id> --wave-from=W --waves=10 --board=bonds
 on); e.g. `--act=wild --wave-from=441 --waves=10 --board=act15
 --board-mult=5.6e12` (the World-Tree and the Green Mother's Last Claim), watched
 with `--view-act=wild --view-wave=450 --view-board=act15 --view-mult=8e12`.
+The `later_a` / `later_b` / `later_c` boards carry the eleven later-class Bonds
+(DECISIONS B1-B6): `--wave-from=301 --waves=10 --board-mult=4e8`, and
+`--bonds-off=<id>` for the same run without one (docs/BALANCE.md "Later-class
+Bonds"; `--screen-demo=bonds` / `bonds_portrait` show them on the screen).
 
 ### Baseline (seed 1, default board, 10 waves)
 

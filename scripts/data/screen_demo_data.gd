@@ -346,6 +346,24 @@ const SCRIPTS: Dictionary = {
 		["click", "button:Ultimate"], ["wait", 0.5], ["shot", "loadout_ultimate"],
 		["quit"],
 	],
+	# The later-class Bonds (DECISIONS B1-B6): the rail with the new Bonds lit and their badges,
+	# and fights where the marks (pinned, held, bleeding) are cashed in. "bonds_portrait": the same
+	# board in the portrait Kin drawer (run with --resolution 720x1560).
+	"bonds": [
+		["march", false], ["wait", 1.0],
+		["jump", 303, "later_a", 279], ["wait", 0.8], ["shot", "bonds_a_rail"], ["jump", 303, "later_a", 200], ["wait", 0.5],
+		["click", "fight"], ["fighting"], ["wait", 3.0], ["shot", "bonds_a_fight"], ["wait", 2.0], ["shot", "bonds_a_fight2"],
+		["idle"], ["wait", 0.5],
+		["jump", 303, "later_b", 279], ["wait", 0.8], ["shot", "bonds_b_rail"], ["jump", 303, "later_b", 200], ["wait", 0.5],
+		["click", "fight"], ["fighting"], ["wait", 3.0], ["shot", "bonds_b_fight"],
+		["quit"],
+	],
+	"bonds_portrait": [
+		["march", false], ["wait", 1.0],
+		["jump", 303, "later_c", 279], ["wait", 0.8],
+		["click", "ptab:kin"], ["wait", 0.5], ["shot", "bonds_c_kin_portrait"],
+		["quit"],
+	],
 	# QA: the right rail with the endgame row and a two-line boss name.
 	"rail_qa": [
 		["march", false], ["wait", 1.0],
