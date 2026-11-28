@@ -14,6 +14,13 @@ const SONG_DIR: String = "res://assets/audio/music/"
 const SONG_DB: float = -9.0  # TUNING (not in GDD)
 ## Seconds of the crossfade between two songs (the old fades out while the new fades in). Range 0.2-5.
 const SONG_FADE_S: float = 1.5  # TUNING (not in GDD)
+## Web build (DECISIONS Q1): the songs are left out of index.pck and fetched one at a time from
+## this folder, relative to the page (build/web/music/<stage id>.ogg, copied by tools/web_music.sh).
+const SONG_WEB_DIR: String = "music/"  # TUNING (not in GDD)
+## Web: fetched songs kept in memory (the newest; ~0.6 MB each, so ~2 MB). Range 1-5.
+const SONG_WEB_CACHE: int = 3  # TUNING (not in GDD)
+## Web: seconds before a song fetch gives up (the previous song keeps playing). Range 5-120.
+const SONG_WEB_TIMEOUT: float = 30.0  # TUNING (not in GDD)
 ## Voices (AudioStreamPlayers) shared by all sounds. Range 4-32.
 const MAX_VOICES: int = 12  # TUNING (not in GDD)
 
