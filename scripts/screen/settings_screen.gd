@@ -30,6 +30,14 @@ func _build(b: VBoxContainer) -> void:
 	vol.custom_minimum_size = Vector2(MenuData.SLIDER_W, MenuData.BACK_BUTTON.y)
 	vol.value_changed.connect(func(v: float) -> void: Settings.set_option("volume", v))
 	_row(b, "volume", vol)
+	var mus := HSlider.new()  # Music volume (DECISIONS N2).
+	mus.min_value = 0.0
+	mus.max_value = 1.0
+	mus.step = 0.05
+	mus.value = Settings.music
+	mus.custom_minimum_size = vol.custom_minimum_size
+	mus.value_changed.connect(func(v: float) -> void: Settings.set_option("music", v))
+	_row(b, "music", mus)
 	_toggle(b, "reduce_motion")
 	_toggle(b, "scientific")
 	if shell.screen.s.meta != null and shell.screen.s.meta.watch_8x():

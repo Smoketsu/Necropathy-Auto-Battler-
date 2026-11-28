@@ -236,6 +236,8 @@ CLAUDE.md "Part I systems API", decisions S1-S14). `--bot [--commander=ID]
 line; `--run-check` / `--meta-check` cover them; the battle view previews them
 with `--view-evolve --view-commander=ID --view-ultimate=ID`. The fixed-board
 autotest checksum is unchanged (no Commander, ultimate or sigil by default).
+All 54 Necropathy characters are Commanders (DECISIONS N1); `--screen-demo=commanders`
+screenshots the Loadout's scrolling list and the Codex tab.
 
 ### Part I on the main screen (DECISIONS W1-W8)
 
@@ -331,5 +333,9 @@ autotest checksum is unchanged (no Commander, ultimate or sigil by default).
 
 ## Credits
 
-Art, sound effects and fonts come from Necropathy and Gravewatch (see
-`assets/audio/LICENSES.md` and the OFL texts in `assets/fonts/`).
+Art, sound effects, music and fonts come from Necropathy and Gravewatch (see
+`assets/audio/LICENSES.md` and the OFL texts in `assets/fonts/`). The 45 stage songs
+are Necropathy's original music (`tools/audio/compose.py` there), rendered with the
+GeneralUser GS v1.471 soundfont by S. Christian Collins (free for any music use; the
+soundfont itself is not shipped). The board's stage picks the song (`Sfx.play_music()`,
+DECISIONS N2); Settings has a Music slider.

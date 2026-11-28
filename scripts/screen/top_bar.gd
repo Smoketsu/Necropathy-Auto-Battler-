@@ -128,6 +128,7 @@ func _rule_hint() -> void:
 func refresh() -> void:
 	var s := screen.s
 	_wave.text = Campaign.label(s.wave) + (" · " + String(ScreenData.WORDS["farm"]) if s.farm else "")
+	Sfx.play_music(String(Campaign.locate(s.wave)["stage"]))  # The stage's song (DECISIONS N2; same stage = no-op).
 	if LastClaim.active(s):
 		var ab := LastClaim.acts(s.run_seed, s.wave)
 		_wave.text = String(ScreenData.WORDS["claim_label"]) % [String(Campaign.act_row(ab[0])["numeral"]), String(Campaign.act_row(ab[1])["numeral"]), s.wave]

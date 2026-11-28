@@ -1,6 +1,6 @@
 # Audio sources and licences
 
-Gravewatch copies these files unchanged from Necropathy (DECISIONS N1); the build tools
+Ossuary Tactics (like Gravewatch) copies these files unchanged from Necropathy (DECISIONS N2); the build tools
 (`tools/audio/build_sfx.py`, `compose.py`, `songs.py`) live in the Necropathy repository.
 
 Audio overhaul, Nov 2026 (GDD §15.0 "Audio overhaul: sampled sound effects and per-stage songs").

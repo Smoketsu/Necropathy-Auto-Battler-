@@ -8,7 +8,7 @@
 ##
 ## Damage order (damage()): base amount
 ##   x attacker's "dmg_out" statuses x attacker's synergy damage (syn_dmg)
-##   x the Commander's aura (Auras.dmg_mult(): the Carrion Lord's Grave Harvest)
+##   x the Commander's aura (Auras.dmg_mult(): Grave Harvest, boss_dmg auras)
 ##   x row "undead_mult" (undead targets)
 ##   x the Bond mark bonus (Synergies.hit_mult(): one per hit, the highest, half on bosses)
 ##   x crit (sim.rng; CombatData.BASE_CRIT + row "crit"; not on DoTs)
@@ -35,7 +35,7 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 	var dmg := amount  # Running damage (HP).
 	var crit := false  # Rolled a crit.
 	if src != null and not dot:
-		dmg *= status_mult(sim, src, "dmg_out") * src.syn_dmg * Auras.dmg_mult(sim, src)
+		dmg *= status_mult(sim, src, "dmg_out") * src.syn_dmg * Auras.dmg_mult(sim, src, dst)
 		if dst.undead:
 			dmg *= float(src.row.get("undead_mult", 1.0))
 		dmg *= Synergies.hit_mult(sim, src, dst)
@@ -137,7 +137,7 @@ static func apply_status(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: S
 		return
 	if not bool(CombatData.STATUSES[id].get("buff", false)) and Synergies.status_guard(dst):
 		return
-	var s := seconds  # Duration after the boss rule (s).
+	var s := seconds * Auras.status_time(sim, src, dst, id)  # Duration after the Commander aura and the boss rule (s).
 	if bool(CombatData.STATUSES[id].get("boss_half", false)) and String(dst.row.get("rank", "")) == "boss":
 		s *= 0.5
 	var until := sim.tick + maxi(1, roundi(s * float(CombatData.TICK_RATE)))  # Exclusive end tick.

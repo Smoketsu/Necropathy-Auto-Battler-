@@ -322,6 +322,27 @@ const SCRIPTS: Dictionary = {
 		["shot", "p1_codex_evolutions"],
 		["quit"],
 	],
+	# The 54 Commanders (DECISIONS N1) and the Music slider (N2): the Loadout's scrolling Commander list (top, then keyed down to the
+	# end), the Codex's Commanders tab and the Settings screen.
+	"commanders": [
+		["march", false], ["wait", 1.0],
+		["meta_ash", 120], ["click", "ossuary"], ["wait", 1.0],
+		["click", "button:Loadout"], ["wait", 1.0],
+		["shot", "cmd_loadout_top"],
+		["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN],
+		["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN],
+		["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN],
+		["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN], ["press", KEY_DOWN],
+		["wait", 0.6], ["shot", "cmd_loadout_end"],
+		["press", KEY_ESCAPE], ["wait", 0.8], ["press", KEY_ESCAPE], ["wait", 0.8],
+		["click", "menu"], ["wait", 0.8], ["click", "button:Codex"], ["wait", 0.8],
+		["click", "button:Commanders"], ["wait", 0.6],
+		["shot", "cmd_codex"],
+		["press", KEY_ESCAPE], ["wait", 0.8],
+		["click", "menu"], ["wait", 0.8], ["click", "button:Settings"], ["wait", 0.8],
+		["shot", "music_settings"],  # The Music slider row (DECISIONS N2).
+		["quit"],
+	],
 	# Prestige II (DECISIONS X1-X8): the rail's Lichdom button and its dialog, the Vault (buy automation, the
 	# trials list), an Oath trial on the board and its claim, the Last Claim's entry and a two-act wave, Skip
 	# animations' readout, the Codex's Masteries and Feats.
