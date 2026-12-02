@@ -6,7 +6,8 @@
 // --autoplay=N, --screen-demo=ID, --seed=N). Every "DEMO at <shot>" console line (a demo's shot step on the Web)
 // saves <name>_<shot>.png at once. <steps> (";"-separated) run after Play:
 //   tap:x,y (viewport px) / key:Name (Playwright key) / wait:ms / shot:name / reload (same page, saves kept: it
-//   taps Play again) / until:<console text> (waits up to 15 min for a console line containing it).
+//   taps Play again) / goto:<ot_flags> (the same page reopened with other flags, saves kept) /
+//   until:<console text> (waits up to 15 min for a console line containing it).
 // Console lines with ERROR / SCRIPT / WARNING and page errors are printed. Playwright comes from NODE_PATH.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -76,6 +77,7 @@ const server = http.createServer((q, r) => {
       else if (op === 'wait') await page.waitForTimeout(Number(arg));
       else if (op === 'shot') await page.screenshot({ path: path.join(outDir, `${name}_${arg}.png`) });
       else if (op === 'reload') { await page.reload(); await play(); }
+      else if (op === 'goto') { await page.goto(`http://127.0.0.1:${server.address().port}/index.html?ot_flags=${arg}`); await play(); }
       else if (op === 'until') {
         const t0 = Date.now();
         while (!lines.some((l) => l.includes(arg)) && Date.now() - t0 < 900000) await page.waitForTimeout(500);

@@ -475,6 +475,7 @@ func _process(delta: float) -> void:
 	v.running = fighting() and not paused
 	if autoplay_to > 0 and (s.wave >= autoplay_to or s.over) and not fighting():
 		autoplay_to = 0  # Hand the screen back: the player plays on from here.
+		print("AUTOPLAY done wave=%d lives=%d over=%s" % [s.wave, s.lives, s.over])  # Browser tests wait for this line.
 		bot = false
 		fast = false
 		s.march_on = false

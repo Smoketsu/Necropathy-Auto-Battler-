@@ -82,6 +82,8 @@ func _ready() -> void:
 		run = Prestige.next_run(meta, null, meta.start_act, MainScreen.launch_seed())
 	between = run.fights == 0 and not run.over
 	screen.start(run)
+	if not d.is_empty():
+		print("RUN loaded wave=%d lives=%d fights=%d over=%s" % [run.wave, run.lives, run.fights, run.over])  # Browser tests read it.
 	_watch_page()
 	if _scripted:
 		return

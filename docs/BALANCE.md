@@ -291,24 +291,5 @@ pair early). The act test boards that already held such classes gained Bonds:
 Tartarus (their checksums moved), `acts1112` Carrion Swarm; `acts45` and
 `act10` are unchanged.
 
-**The Lichdom curve with them** (`--bot --descents=62 --seed=1 --lichdom`,
-checksum 3880071435 -> 1276108360; zero errors). The run splits from the old one
-in descent 5 (Act V waves, where the bot first fields 2-star later-class pairs);
-with the eleven Bonds switched off (`--bonds-off=...`) the 11-descent baseline
-reproduces 3646119702 exactly, so the change is theirs alone:
-
-| cycle | descents | sim hours | best wave | Phylacteries (+) | total |
-|---|---|---|---|---|---|
-| 1 | 11 | 17.2 | 159 | 3 | 3 |
-| 2 | 11 | 17.8 | 209 | 4 | 7 |
-| 3 | 11 | 5.5 | 249 | 4 | 11 |
-| 4 | 5 | 2.6 | 269 | 5 | 16 |
-| 5 | 7 | 3.8 | 349 | 6 | 22 |
-| 6 | 5 | 3.2 | 430 | 8 | 30 |
-| 7 | 5 | 3.9 | 559 | 11 | 41 |
-| 8 | 4 | 3.2 | 706 | 14 | 55 |
-| 9 (open) | 3 | 3.0 | 800 (bot cap) | 16 | 55 |
-
-The same shape as "The full curve" above: the early cycles slightly slower (the
-seeded picks moved), cycles 6-8 a few waves further, the run-away to the bot cap
-still from cycle 9; nothing new runs away.
+**The Lichdom curve with them** was measured on the idle loop (superseded,
+see above; in git history before commit "Core loop rework").
