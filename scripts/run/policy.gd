@@ -1,44 +1,8 @@
-## Policy: the between-fight player policies shared by RunBot (the bot's turn)
-## and Automation (the Phylactery automation, GDD §9.3), so both act through
-## the same run-layer calls a player uses (Sigils.equip, Shop.buy,
-## RunState.level_class, RunState.place) and no rule has a second path.
+## Policy: the bot's between-fight helpers (RunBot's turn, the screen bot):
+## sigils and the unit score, acting through the same run-layer calls a
+## player uses (Sigils.equip), so no rule has a second path.
 class_name Policy
 extends RefCounted
-
-
-## Raises the cheapest board class level (ties: class id order) while it leaves
-## at least `reserve` Bone in hand; returns the levels bought.
-static func level_cheapest(s: RunState, reserve: float = 0.0) -> int:
-	var ups := 0
-	while true:
-		var best := ""  # Cheapest board class to level.
-		for u: Dictionary in s.board_units():
-			var k := String(u["kind"])
-			if best == "" or s.class_level_cost(k) < s.class_level_cost(best) or (s.class_level_cost(k) == s.class_level_cost(best) and k < best):
-				best = k
-		if best == "" or s.bone - s.class_level_cost(best) < reserve or not s.level_class(best):
-			break
-		ups += 1
-	return ups
-
-
-## Buys every shop offer of a class already on the board while it leaves at
-## least `reserve` Bone in hand (Shop.buy merges); returns the units bought.
-static func buy_board_copies(s: RunState, reserve: float = 0.0) -> int:
-	var n := 0
-	var on_board: Dictionary = {}  # Classes on the board.
-	for u: Dictionary in s.board_units():
-		on_board[String(u["kind"])] = true
-	var bought := true
-	while bought:
-		bought = false
-		for i in s.offers.size():
-			var k := String(s.offers[i])
-			if k != "" and on_board.has(k) and s.bone - Shop.price(s, k) >= reserve and Shop.buy(s, i):
-				n += 1
-				bought = true
-				break
-	return n
 
 
 ## Equips the inventory's sigils: an evolution sigil on a 3-star of its class

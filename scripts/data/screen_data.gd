@@ -174,12 +174,12 @@ const SELL_HOLD_S: float = 0.5  # TUNING (not in GDD)
 const CHECK_TICKS_PER_FRAME: int = 4000  # TUNING (not in GDD)
 ## Ticks after the Soul meter fills at which the screen check's manual Cast fires. Range 0-200.
 const CHECK_CAST_DELAY: int = 5  # TUNING (not in GDD)
-## Waves and class levels the screen check probes for a fight whose Soul meter fills mid-fight (the manual Cast).
-const CHECK_CAST_WAVES: Array[int] = [5, 8, 12, 15, 20]  # TUNING (not in GDD)
-## See CHECK_CAST_WAVES.
-const CHECK_CAST_LEVELS: Array[int] = [3, 8, 15, 30]  # TUNING (not in GDD)
-## Default fights of --screen-check (enough to reach and fight Sir Alaric on seed 1). Range 1-1000.
-const CHECK_FIGHTS: int = 45  # TUNING (not in GDD)
+## Waves and board star counts the screen check probes for a fight whose Soul meter fills mid-fight (the manual Cast).
+const CHECK_CAST_WAVES: Array[int] = [2, 5, 8, 12, 15, 20]  # TUNING (not in GDD)
+## See CHECK_CAST_WAVES (1-3 stars).
+const CHECK_CAST_STARS: Array[int] = [1, 2, 3]  # TUNING (not in GDD)
+## Default fights of --screen-check (a whole run ends long before: it plays to its results card). Range 1-1000.
+const CHECK_FIGHTS: int = 200  # TUNING (not in GDD)
 
 ## --- Controls (GDD §10.2) -------------------------------------------------------
 
@@ -202,18 +202,21 @@ const ACTIONS: Dictionary = {
 
 ## Button and banner words.
 const WORDS: Dictionary = {
-	"fight": "Fight", "pause": "Pause", "resume": "Resume", "march": "March", "push": "Push", "farm": "Farm",
+	"fight": "Fight", "pause": "Pause", "resume": "Resume", "march": "March",
 	"reroll": "Reroll", "lock": "Lock", "unlock": "Locked", "level": "Level", "sold": "Sold", "sell": "Sell",
 	"victory": "Victory", "defeat": "Defeat", "dawn": "Dawn breaks",
 	"no_bone": "Not enough Bone", "bench_full": "Bench full", "cap": "Army Cap full: raise the Level",
 	"locked_board": "Board locked until the wave ends", "empty_board": "Place a unit first", "top": "Top level",
-	"sold_out": "None left", "place_hint": "Place, then Fight", "pushing": "Pushing next wave",
-	"wait": "After this wave",
+	"sold_out": "None left", "place_hint": "Place, then Fight",
 	"sits_out": "Sits out: over the Army Cap", "sigil": "Sigil",
-	"skip": "Skip", "skipping": "Skipping · %s waves/s · +%s Bone", "skip_on": "Skipping farm waves",
-	"skip_off": "Watching farm waves", "trial": "Trial", "trial_busy": "A trial is playing",
-	"feat": "Feat: %s", "claim_label": "Last Claim · %s + %s · Wave %d", "claim_in": "Into the Last Claim",
+	"trial": "Trial", "trial_busy": "A trial is playing",
+	"feat": "Feat: %s", "claim_label": "Last Claim · %s + %s · Wave %d",
 	"trial_label": "Trial · %s · %d/%d",
+	"lives": "Lives %d/%d", "life_lost": "-%d life", "lives_lost": "-%d lives", "life_back": "+1 life",
+	"run_over": "Run over", "over_hint": "Run over: see the results",
+	"income_title": "Next round", "income_base": "Base %d", "income_interest": "Interest %d (1 per %d held, max %d)",
+	"income_win": "Win +%d", "income_bonus": "Grave Tithe +%d", "income_total": "+%d, or +%d with a win",
+	"plan_hint": "Plan, then Fight",
 }
 
 ## Stat key (RunState.class_preview()) -> its short name in the class panel.
@@ -244,9 +247,6 @@ const NUM_SUFFIXES: Array[String] = ["", "K", "M", "B"]  # GDD §10.3 "1.2K, 3.4
 
 ## Boss portrait height in the right rail once the Commander box shares it (layout px; width from BOSS_BOX).
 const BOSS_BOX_SHORT: float = 80.0  # TUNING (not in GDD) DECISIONS W1
-## Boss portrait height (layout px) while the endgame row (Lichdom / Claim and their lines) shows: a two-line
-## boss name plus that row overflowed the 432 px rail and cut the Commander hint (QA, Acts XI-XV).
-const BOSS_BOX_ENDGAME: float = 40.0  # TUNING (not in GDD)
 ## Lines a long boss name may wrap to in the right rail before it is cut (its full name is the tooltip). Range 1-3.
 const BOSS_NAME_LINES: int = 2  # TUNING (not in GDD) DECISIONS W1
 ## Commander portrait box in the right rail (layout px).
@@ -289,7 +289,7 @@ const RULE_COLOUR: Color = Color(0.78, 0.66, 1.0)  # TUNING (not in GDD)
 
 ## Part I words (one-word buttons, short lines).
 const PART1_WORDS: Dictionary = {
-	"levels": "Levels", "sigils": "Sigils", "buy": "Buy", "pin": "Pin", "unpin": "Unpin", "cast": "Cast", "auto": "Auto",
+	"army": "Army", "top_star": "Max", "copies": "Copies owned / copies of the next star", "sigils": "Sigils", "buy": "Buy", "pin": "Pin", "unpin": "Unpin", "cast": "Cast", "auto": "Auto",
 	"no_commander": "No Commander", "pick_hint": "Pick one in the Ossuary", "no_ultimate": "No ultimate",
 	"pick_unit": "Select a unit for its slots", "no_sigils": "Inventory empty: bosses drop sigils",
 	"offer": "Shop sigil", "evolved": "Evolved: %s", "equipped": "%s on %s", "unequipped": "%s back",
@@ -305,26 +305,6 @@ const DETAIL_Z: int = 20  # TUNING (not in GDD)
 const RAIL_PAD: float = 20.0  # TUNING (not in GDD)
 ## Share of a wrapped line's width a word-wrapped name may fill (word breaks waste the rest). Range 0.5-1.
 const WRAP_SLACK: float = 0.8  # TUNING (not in GDD)
-
-## --- Prestige II on the main screen (GDD §5.4, §7.4, §9.3; DECISIONS X1-X8) -------------
-
-## Skip animations: wall time (ms) the screen lets FarmSkip use per frame (measured by the screen). Range 1-30.
-const SKIP_BUDGET_MS: float = 6.0  # TUNING (not in GDD) GDD §5.4
-## Skip animations: sim ticks per FarmSkip.advance() call inside the budget. Range 20-2000.
-const SKIP_SLICE_TICKS: int = 120  # TUNING (not in GDD)
-## Skip animations: save at most this often (s, real time) while skipping. Range 0.5-30.
-const SKIP_SAVE_S: float = 2.0  # TUNING (not in GDD)
-## Skip animations: seconds (real time) over which the waves-per-second readout is averaged. Range 0.5-10.
-const SKIP_RATE_S: float = 2.0  # TUNING (not in GDD)
-## Automation action id (Descent.finish()["auto"] "id:n") -> its banner ("%d" = n).
-const AUTO_WORDS: Dictionary = {
-	"auto_level": "Auto-level x%d", "auto_shop": "Auto-shop x%d", "auto_equip": "Auto-equip x%d",
-	"formation_memory": "Formation restored (%d)",
-}  # TUNING (not in GDD)
-## Banner colour of automation actions (soul-teal: done for you; colour rule).
-const AUTO_COLOUR: Color = Color(0.35, 1.0, 0.65)  # TUNING (not in GDD)
-## Screen check: farm fights the FarmSkip comparison plays. Range 1-20.
-const CHECK_SKIP_FIGHTS: int = 4  # TUNING (not in GDD)
 
 ## --- Portrait (GDD §10.1 "In portrait the enemy grid sits above yours, the rails collapse into tabs,
 ## and the shop opens as a drawer"; DECISIONS P1-P8) ------------------------------------------------

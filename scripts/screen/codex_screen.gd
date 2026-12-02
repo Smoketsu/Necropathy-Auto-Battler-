@@ -2,11 +2,11 @@
 ## tables, so new content appears by itself. Tabs: Units (every UnitData row:
 ## portrait, name, tier, lifetime kills; a locked class is a dark silhouette
 ## with its unlock reason, Unlocks.met()), Evolutions (every EvolutionData
-## row: once made in any descent, Evolutions.known(), its portrait and
+## row: once made in any run, Evolutions.known(), its portrait and
 ## recipe; before that a silhouette marked "Undiscovered": recipes are never
 ## hinted, GDD §8.2), Commanders (CommanderData: portrait, aura, unlock
-## reason), Masteries (every open class: its mastery level, the class level
-## the next one needs and the bonus; Masteries.row(), GDD §9.4), Feats (every
+## reason), Masteries (every open class: its mastery level, the lifetime
+## kills the next one needs and the bonus; Masteries.row(), GDD §9.4), Feats (every
 ## achievement, earned in gold with its count; Achievements.rows()) and
 ## Records (the MetaState's lifetime numbers, Lichdoms and the Last Claim
 ## record included). Read only.
@@ -94,11 +94,11 @@ func _refresh() -> void:
 					continue
 				var mr := Masteries.row(m, k)
 				var lv := int(mr["level"])
-				var line := String(w["mastery"]) % [lv, LichdomData.MASTERY_LEVELS.size()] + "\n"
+				var line := String(w["mastery"]) % [lv, LichdomData.MASTERY_KILLS.size()] + "\n"
 				if int(mr["next"]) < 0:
 					line += String(w["mastery_top"]) % roundi(float(mr["bonus"]) * 100.0)
 				else:
-					line += String(w["mastery_next"]) % [int(mr["next"]), roundi((float(mr["bonus"]) + LichdomData.MASTERY_BONUS) * 100.0)]
+					line += String(w["mastery_next"]) % ["%s/%s" % [NumFmt.short(int(mr["kills"])), NumFmt.short(int(mr["next"]))], roundi((float(mr["bonus"]) + LichdomData.MASTERY_BONUS) * 100.0)]
 				_tile(grid, String(r["sprite"]), String(r["name"]), line, false, lv > 0)
 		"commanders":
 			for id: String in CommanderData.ORDER:
@@ -140,7 +140,7 @@ func _records() -> void:
 	var total := 0
 	for k: String in m.kills:
 		total += int(m.kills[k])
-	var vals: Array = [maxi(m.best_wave_ever, shell.screen.s.best_wave), m.reckonings, m.soul_ash_total, m.soul_ash,
+	var vals: Array = [maxi(m.best_wave_ever, shell.screen.s.best_wave), m.runs, m.soul_ash_total, m.soul_ash,
 			m.bosses_cleared.size(), "%d/%d" % [m.evolutions.size(), EvolutionData.EVOLUTIONS.size()], total,
 			m.lichdoms, m.phylacteries_total, m.last_claim_best, "%d/%d" % [m.trials_won.size(), TrialData.ORDER.size()]]
 	for i in names.size():

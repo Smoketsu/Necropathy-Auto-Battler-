@@ -19,9 +19,9 @@
 ## kinships and bonds, Rites by class, and one line per miniboss / boss fought
 ## (phases reached, specials cast, result), and the act rules' counters
 ## ("act rules: boarders=N blood_healed=X draw_cuts=N ..."; ActRule.report()). Exit code 0 = ok.
-## Run layer: `--bot[=N]` plays a descent with RunBot instead, `--run-check`
-## runs the money-rule self-check (RunCheck), `--bot --descents=N` the
-## multi-descent bot (MetaBot), `--meta-check` the meta layer's self-check
+## Run layer: `--bot[=N]` plays a run with RunBot instead, `--run-check`
+## runs the money-rule self-check (RunCheck), `--bot --runs=N` the
+## multi-run bot (MetaBot), `--meta-check` the meta layer's self-check
 ## (MetaCheck; its file checks need `--meta-save`).
 class_name Autotest
 extends RefCounted

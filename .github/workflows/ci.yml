@@ -93,7 +93,7 @@ jobs:
             echo "::error::Errors in the act autotests"; exit 1
           fi
 
-      - name: Run layer (money self-check, bot descent twice in one process)
+      - name: Run layer (money self-check, a bot run twice in one process)
         run: |
           set -euo pipefail
           timeout 120 "$GODOT" --headless -- --autotest --run-check 2>&1 | tee runcheck.log
@@ -104,11 +104,11 @@ jobs:
             echo "::error::Errors in the run layer checks"; exit 1
           fi
 
-      - name: Meta layer (self-check, multi-descent bot twice in one process)
+      - name: Meta layer (self-check, the multi-run bot twice in one process)
         run: |
           set -euo pipefail
           timeout 120 "$GODOT" --headless -- --autotest --meta-check --meta-save 2>&1 | tee metacheck.log
-          timeout 400 "$GODOT" --headless -- --autotest --bot --seed=1 --descents=2 --repeat=2 2>&1 | tee metabot.log
+          timeout 400 "$GODOT" --headless -- --autotest --bot --seed=1 --runs=4 --repeat=2 2>&1 | tee metabot.log
           grep -qF "META CHECK OK" metacheck.log
           grep -qF "identical=yes" metabot.log
           if grep -qE "SCRIPT ERROR|ERROR:|WARNING:" metacheck.log metabot.log; then

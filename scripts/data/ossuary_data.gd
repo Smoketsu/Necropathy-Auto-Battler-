@@ -43,23 +43,19 @@ const ROWS: Dictionary = {
 	# Survival
 	"bone_mail": {"tree": "survival", "name": "Bone Mail", "desc": "+%d%% unit armour",
 		"stat": "armour", "per_level": 0.03, "max_level": 5, "cost": 6, "cost_growth": 1.6, "built": true},  # TUNING (not in GDD) armour fraction added
+	"grave_wards": {"tree": "survival", "name": "Grave Wards", "desc": "+%d life every run",
+		"stat": "lives", "per_level": 1.0, "max_level": 2, "cost": 40, "cost_growth": 3.0, "built": true},  # TUNING (not in GDD) DECISIONS Z9
 	"last_rites": {"tree": "survival", "name": "Last Rites", "desc": "The first unit to fall each wave survives at 1 HP",
 		"stat": "last_rites", "per_level": 1.0, "max_level": 1, "cost": 30, "cost_growth": 1.0, "built": true},  # GDD §9.2; cost TUNING
 	# Fortune
 	"ash_harvest": {"tree": "fortune", "name": "Ash Harvest", "desc": "+%d%% Soul Ash",
 		"stat": "ash_gain", "per_level": 0.1, "max_level": 10, "cost": 8, "cost_growth": 1.45, "built": true},  # TUNING (not in GDD)
-	"grave_tithe": {"tree": "fortune", "name": "Grave Tithe", "desc": "+%d%% Bone",
-		"stat": "bone_gain", "per_level": 0.1, "max_level": 20, "cost": 3, "cost_growth": 1.3, "built": true},  # TUNING (not in GDD)
-	"fates_thread": {"tree": "fortune", "name": "Fate's Thread", "desc": "+%d free rerolls at the start of each descent",
-		"stat": "free_rolls", "per_level": 1.0, "max_level": 3, "cost": 6, "cost_growth": 2.0, "built": true},  # TUNING (not in GDD) DECISIONS M6
-	"long_vigil": {"tree": "fortune", "name": "Long Vigil", "desc": "+%d h offline cap",
-		"stat": "offline_cap_s", "per_level": 7200.0, "max_level": 6, "cost": 6, "cost_growth": 1.5, "built": true},  # GDD §5.4 / §9.2 "+2 h per level"; cost TUNING
+	"grave_tithe": {"tree": "fortune", "name": "Grave Tithe", "desc": "+%d Bone every round",
+		"stat": "round_bone", "per_level": 1.0, "max_level": 3, "cost": 20, "cost_growth": 3.0, "built": true},  # TUNING (not in GDD) DECISIONS Z9: flat, the economy is small now
 	# Dominion
-	"head_start": {"tree": "dominion", "name": "Head Start", "desc": "Start each descent at wave 10 / 25 / 50",
-		"stat": "head_start", "per_level": 1.0, "max_level": 3, "cost": 15, "cost_growth": 3.0, "built": true},  # GDD §9.2; cost TUNING; waves in MetaData.HEAD_START_WAVES
 	"chosen_vanguard": {"tree": "dominion", "name": "Chosen Vanguard", "desc": "Start with a 2-star tier-1 unit",
 		"stat": "vanguard", "per_level": 1.0, "max_level": 1, "cost": 10, "cost_growth": 1.0, "built": true},  # GDD §9.2; cost TUNING
-	"reliquary": {"tree": "dominion", "name": "Reliquary", "desc": "Pin 1 sigil through Reckoning",
+	"reliquary": {"tree": "dominion", "name": "Reliquary", "desc": "Pin 1 sigil into the next run",
 		"stat": "reliquary", "per_level": 1.0, "max_level": 1, "cost": 40, "cost_growth": 1.0, "built": true},  # GDD §9.2; cost TUNING; MetaState.pinned_sigil (Sigils.pin())
 	"relic_altar": {"tree": "dominion", "name": "Relic Altar", "desc": "+%d relic slots",
 		"stat": "relic_slots", "per_level": 1.0, "max_level": 2, "cost": 40, "cost_growth": 2.5, "built": true},  # GDD §8.3 "1 slot, up to 3 with upgrades"; cost TUNING

@@ -1,25 +1,24 @@
-## RunBot: a simple player for the run layer and its autotest
-## (`-- --autotest --bot[=N]`, N = fights to play, default ShopData.BOT_FIGHTS).
-## Plays one descent headless (no nodes, never touches user://) and prints a
-## summary block: best wave, fights, Bone earned / spent, stars and levels,
-## where it walled, the first fight's result, the fight of each first boss
-## clear (wave@fight), a checksum. Policy per turn (between fights): raise the
-## Necromancer Level when the army fills the cap, buy copies of classes it
-## owns (or anything while the board has room), sell the weakest bench unit
-## when the bench is full, reroll when rich and nothing helps, arrange the
-## board (front roles in rows 0-1, the rest in rows 3-2, strongest centre
-## out), spend what is left on the cheapest class level of the board, and
-## push again once farming has paid for ShopData.BOT_PUSH_UPGRADES upgrades.
+## RunBot: a simple auto battler player for the run layer and its autotest
+## (`-- --autotest --bot[=N]`, N = a fight budget, default ShopData.BOT_FIGHTS;
+## a run ends at 0 lives long before it). Plays one run headless (no nodes,
+## never touches user://) and prints a summary block: start / best wave,
+## rounds, wins / losses, lives left after each loss (wave:lives), boss first
+## clears (wave@round), Bone earned / spent, the board, minutes at 1x (each
+## fight's sim time + MetaData.ROUND_PLAN_S), the Soul Ash the run's end pays
+## (no meta save: neutral), a checksum.
+## Policy per round (turn()): from round ShopData.BOT_RESERVE_FROM it banks
+## BOT_RESERVE Bone for interest and spends only above it (filling the board
+## may dip below it); raises the Necromancer Level when the units fill the
+## Army Cap; buys copies of classes it owns, anything while the units are under
+## the cap, and offers of a higher tier than the weakest fielded unit; sells the
+## weakest bench unit when the bench is full; rerolls (at most BOT_MAX_REROLLS)
+## while nothing helps and the Bone is above the reserve; buys the shop's sigil
+## when rich; equips sigils (Policy); arranges the board (front roles in rows
+## 0-1, the rest in rows 3-2, strongest centre out) by Army Cap cost.
 ## `--seed=N` sets the run seed, `--repeat=R` replays and fails unless identical.
-## `--descents=N` plays N descents with Reckonings and the Ossuary instead (MetaBot).
-## Part I systems: the bot equips every sigil it finds (an evolution sigil on
-## its matching 3-star class first, kept while it owns a 2-star of that class, otherwise
-## on the strongest board unit with a free slot), buys the shop's sigil offer
-## when rich with an empty inventory and a free board slot, and fields units by Army Cap cost (an evolved unit takes 2). It
-## picks no Commander, ultimate or relic unless told: `--commander=ID`,
-## `--ultimate=ID`, `--relics=a,b` (locks bypassed; the ultimate auto-casts).
-## Extra summary line: evolutions made (evo@fight), sigils found and held,
-## ultimates cast, Soul meter fills.
+## `--runs=N` plays N runs with the Ossuary in between instead (MetaBot).
+## Loadout flags (locks bypassed; the ultimate auto-casts): `--commander=ID`,
+## `--ultimate=ID`, `--relics=a,b`. `--start-act=N` starts at act N (kit).
 class_name RunBot
 extends RefCounted
 
@@ -31,13 +30,13 @@ static func run() -> int:
 		if a.begins_with("--") and a.contains("="):
 			opt[a.substr(2, a.find("=") - 2)] = a.substr(a.find("=") + 1)
 	var run_seed := int(opt["seed"])
-	var budget := maxi(1, int(opt["bot"]))  # Fights to play.
+	var budget := maxi(1, int(opt["bot"]))  # Fights at most.
 	var started := Time.get_ticks_msec()  # Wall clock: reporting only, never gameplay.
-	print("AUTOTEST BOT seed=%d fights=%d" % [run_seed, budget])
+	print("AUTOTEST BOT seed=%d" % run_seed)
 	var first := 0  # Checksum of the first repeat.
 	var ok := true
 	for rep in maxi(1, int(opt["repeat"])):
-		var sum := play(run_seed, budget, rep == 0, opt) if not opt.has("descents") else MetaBot.play(run_seed, maxi(1, int(opt["descents"])), rep == 0, opt)
+		var sum := play(run_seed, budget, rep == 0, opt) if not opt.has("runs") else MetaBot.play(run_seed, maxi(1, int(opt["runs"])), rep == 0, opt)
 		if rep == 0:
 			first = sum
 		elif sum != first:
@@ -68,68 +67,65 @@ static func loadout_flags(m: MetaState, opt: Dictionary) -> bool:
 	return any
 
 
-## Plays one descent of `budget` fights; prints the summary when `verbose`;
+## Plays one run (at most `budget` fights); prints the summary when `verbose`;
 ## returns its checksum. `opt` = the parsed flags (loadout flags read here).
 static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}) -> int:
 	var m := MetaState.new()  # Only used with loadout flags (the baselines play without a meta save).
-	var s := RunState.new_run(run_seed, MetaModifiers.of(m)) if loadout_flags(m, opt) else RunState.new_run(run_seed)
-	var ults := 0  # Ultimates cast.
-	var fills := 0  # Soul meter fills.
-	var upgrades := 0  # Upgrades bought since Farm mode began.
-	var lost_at: Dictionary = {}  # Wave -> pushes lost there.
+	var act := int(opt.get("start-act", "1"))
+	var s := RunState.new_run(run_seed, MetaModifiers.of(m) if loadout_flags(m, opt) else null, act)
+	var rl := play_run(s, budget)
+	var sum := int(rl["checksum"])
+	if verbose:
+		print("bot: start=%d best_wave=%d wave=%d rounds=%d wins=%d losses=%d lives=%d over=%s minutes=%.1f" % [s.start_wave,
+				s.best_wave, s.wave, s.fights, s.wins, s.losses, s.lives, s.over, float(rl["seconds"]) / 60.0])
+		print("bot: losses_at=%s" % " ".join(rl["losses_at"]))
+		print("bot: bone_earned=%.0f bone_spent=%.0f bone=%.0f necro_level=%d army_cap=%d rolls=%d boss_first_clears=%s" % [
+				s.bone_earned, s.bone_spent, s.bone, s.necro_level, s.army_cap(), s.rolls, " ".join(rl["bosses"])])
+		print("bot: board=%s" % board_text(s))
+		print("bot: first_fight=%s soul_ash=%d" % [rl["first"], Prestige.ash_for(s.best_wave, s.meta)])
+		print(part1_line(s, int(rl["ults"]), int(rl["fills"])))
+		print("checksum=%d" % sum)
+	return sum
+
+
+## Plays run `s` to its end (or `budget` fights) with turn() before every fight. Returns
+## {"checksum", "seconds" (sim s + ROUND_PLAN_S per round), "losses_at" (["wave:lives"]),
+## "bosses" (["wave@round"]), "first" ("WIN" / "LOSS"), "ults", "fills", "sums" (per-fight checksums)}.
+static func play_run(s: RunState, budget: int) -> Dictionary:
+	var out := {"seconds": 0.0, "first": "", "ults": 0, "fills": 0}
 	var sums := PackedStringArray()  # Per-fight sim checksums.
-	var curve := PackedStringArray()  # Best wave every 50 fights.
-	var pushes := 0  # Times the bot left Farm mode.
-	var boss_at := PackedStringArray()  # "wave@fight" of each stage boss's first clear.
-	var first_fight := ""  # Result of the descent's first fight ("WIN" / "LOSS").
-	for f in budget:
-		upgrades += turn(s)
-		if s.farm and upgrades >= ShopData.BOT_PUSH_UPGRADES:
-			Descent.push(s)
-			upgrades = 0
-			pushes += 1
-		var was_farm := s.farm  # Fighting a farmed wave.
+	var lost := PackedStringArray()  # "wave:lives left" of each loss.
+	var bosses := PackedStringArray()  # "wave@round" of each boss first clear.
+	var f := 0
+	while not s.over and f < budget:
+		turn(s)
 		var sim := Descent.begin(s)
 		sim.run()
 		sums.append(str(sim.checksum()))
+		out["seconds"] = float(out["seconds"]) + float(sim.tick) / float(CombatData.TICK_RATE) + MetaData.ROUND_PLAN_S
 		var res := Descent.finish(s, sim)
-		ults += int(res["ults"])
-		fills += int(res["soul_fills"])
-		if f == 0:
-			first_fight = "WIN" if bool(res["won"]) else "LOSS"
+		f += 1
+		out["ults"] = int(out["ults"]) + int(res["ults"])
+		out["fills"] = int(out["fills"]) + int(res["soul_fills"])
+		if f == 1:
+			out["first"] = "WIN" if bool(res["won"]) else "LOSS"
 		if bool(res["first_boss"]):
-			boss_at.append("%d@%d" % [int(res["wave"]), f + 1])
+			bosses.append("%d@%d" % [int(res["wave"]), f])
 		if not bool(res["won"]):
-			if not was_farm:
-				lost_at[int(res["wave"])] = int(lost_at.get(int(res["wave"]), 0)) + 1
-			upgrades = 0
-		if (f + 1) % 50 == 0:
-			curve.append("%d:%d" % [f + 1, s.best_wave])
-	var sum := ("|".join(sums) + str(s.checksum())).hash()
-	if verbose:
-		var wall := 0  # Wave with the most lost pushes.
-		for w: int in lost_at:
-			if int(lost_at[w]) > int(lost_at.get(wall, 0)) or (int(lost_at[w]) == int(lost_at.get(wall, 0)) and w > wall):
-				wall = w
-		var stars := PackedStringArray()  # "kind*stars" of the board.
-		for u: Dictionary in s.board_units():
-			stars.append("%s*%d" % [u["kind"], u["stars"]])
-		var lv := PackedStringArray()  # Class levels bought.
-		var ks: Array = s.class_levels.keys()
-		ks.sort()
-		for k: String in ks:
-			lv.append("%s=%d" % [k, s.class_levels[k]])
-		print("bot: best_wave=%d wave=%d farm=%s fights=%d wins=%d losses=%d pushes=%d" % [s.best_wave, s.wave,
-				s.farm, s.fights, s.wins, s.losses, pushes])
-		print("bot: bone_earned=%.0f bone_spent=%.0f bone=%.0f necro_level=%d army_cap=%d rolls=%d bosses=%s" % [
-				s.bone_earned, s.bone_spent, s.bone, s.necro_level, s.army_cap(), s.rolls, str(s.bosses_cleared)])
-		print("bot: board=%s" % ",".join(stars))
-		print("bot: class_levels=%s" % ",".join(lv))
-		print("bot: first_fight=%s boss_first_clears=%s" % [first_fight, " ".join(boss_at)])
-		print("bot: wall=wave %d (lost pushes there=%d) curve=%s" % [wall, int(lost_at.get(wall, 0)), " ".join(curve)])
-		print(part1_line(s, ults, fills))
-		print("checksum=%d" % sum)
-	return sum
+			lost.append("%d:%d" % [int(res["wave"]), s.lives])
+	out["losses_at"] = lost
+	out["bosses"] = bosses
+	out["sums"] = sums
+	out["checksum"] = ("|".join(sums) + str(s.checksum())).hash()
+	return out
+
+
+## "kind*stars" of `s`'s board, comma-separated.
+static func board_text(s: RunState) -> String:
+	var stars := PackedStringArray()
+	for u: Dictionary in s.board_units():
+		stars.append("%s*%d%s" % [u["kind"], u["stars"], "+" + String(u["evo"]) if String(u["evo"]) != "" else ""])
+	return ",".join(stars)
 
 
 ## The Part I summary line of run `s` ("bot: evolutions=evo@fight ... sigils_found=N
@@ -140,58 +136,73 @@ static func part1_line(s: RunState, ults: int, fills: int) -> String:
 			" ".join(s.evolved) if not s.evolved.is_empty() else "-", s.sigils_found, held - s.sigils.size(), s.sigils.size(), ults, fills]
 
 
-## One turn between fights; returns the upgrades bought (levels and merges).
-static func turn(s: RunState) -> int:
-	var ups := 0
-	if s.units.size() >= s.army_cap() and s.level_necro():
-		ups += 1
-	for pass_i in 3:
-		ups += _buy(s)
-		if _useful_offer(s) >= 0 or s.bone < Shop.reroll_cost(s) + ShopData.BOT_REROLL_RESERVE:
+## Bone the bot keeps in hand this round (interest; 0 in the first rounds).
+static func reserve(s: RunState) -> float:
+	return float(ShopData.BOT_RESERVE) if s.fights + 1 >= ShopData.BOT_RESERVE_FROM else 0.0
+
+
+## One planning phase (see the header).
+static func turn(s: RunState) -> void:
+	var keep := reserve(s)
+	while s.units.size() >= s.army_cap() and s.necro_level_cost() >= 0.0 and s.bone - s.necro_level_cost() >= keep * 0.5:
+		if not s.level_necro():
+			break
+	var rolls := 0
+	while true:
+		_buy(s, keep)
+		if _useful_offer(s, keep) >= 0 or rolls >= ShopData.BOT_MAX_REROLLS or s.bone - Shop.reroll_cost(s) < keep:
 			break
 		Shop.reroll(s)
-	if s.sigil_offer != "" and s.bone >= 2 * Sigils.offer_price(s) and s.sigils.is_empty() and _free_slot_on_board(s):
+		rolls += 1
+	if s.sigil_offer != "" and s.bone - Sigils.offer_price(s) >= keep and s.sigils.is_empty() and _free_slot_on_board(s):
 		Sigils.buy_offer(s)
 	Policy.equip_sigils(s)
 	_arrange(s)
-	ups += Policy.level_cheapest(s)
-	return ups
 
 
-## Index of the first offer worth buying (a class owned, or anything while
-## owned units are under Army Cap), or -1.
-static func _useful_offer(s: RunState) -> int:
+## Lowest tier among the fielded units (6 when none: anything is an upgrade).
+static func _weakest_tier(s: RunState) -> int:
+	var t := 6
+	for u: Dictionary in s.fielded_units():
+		t = mini(t, Shop.tier_of(String(u["kind"])))
+	return t
+
+
+## Index of the first offer worth buying with `keep` Bone kept (a class owned,
+## anything while units are under the Army Cap, which may dip below `keep`, or a
+## higher tier than the weakest fielded unit), or -1.
+static func _useful_offer(s: RunState, keep: float) -> int:
+	var low := _weakest_tier(s)
 	for i in s.offers.size():
 		var k := String(s.offers[i])
-		if k != "" and Shop.price(s, k) <= s.bone and (s.copies_owned(k) > 0 or s.units.size() < s.army_cap()):
+		if k == "" or Shop.price(s, k) > s.bone:
+			continue
+		if s.units.size() < s.army_cap():
+			return i
+		if s.bone - Shop.price(s, k) >= keep and (s.copies_owned(k) > 0 or Shop.tier_of(k) > low):
 			return i
 	return -1
 
 
-## Buys every useful offer it can (selling the weakest bench unit for room); returns merges made.
-static func _buy(s: RunState) -> int:
-	var merges := 0
+## Buys every useful offer it can (selling the weakest bench unit for room).
+static func _buy(s: RunState, keep: float) -> void:
 	while true:
-		var i := _useful_offer(s)
+		var i := _useful_offer(s, keep)
 		if i < 0:
 			break
 		if s.free_slot() < 0 and not _sell_weakest(s, String(s.offers[i])):
 			break
-		var before := s.units.size()
 		if not Shop.buy(s, i):
 			break
-		if s.units.size() < before + 1:
-			merges += 1
-	return merges
 
 
 ## Sells the bench unit whose class has the fewest copies (not `keep`, and
-## fewer copies than `keep`); false when none qualifies.
+## fewer copies than `keep`, ties: the lower tier); false when none qualifies.
 static func _sell_weakest(s: RunState, keep: String) -> bool:
 	var pick: Dictionary = {}
 	for u: Dictionary in s.bench_units():
 		var k := String(u["kind"])
-		if k == keep or s.copies_owned(k) >= s.copies_owned(keep):
+		if k == keep or s.copies_owned(k) > s.copies_owned(keep) or (s.copies_owned(k) == s.copies_owned(keep) and Shop.tier_of(k) >= Shop.tier_of(keep)):
 			continue
 		if pick.is_empty() or s.copies_owned(k) < s.copies_owned(String(pick["kind"])):
 			pick = u

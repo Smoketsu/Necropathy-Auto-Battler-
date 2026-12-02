@@ -1,20 +1,22 @@
-## Descent: the wave loop glue (GDD §2.1, §2.2). Turns a RunState into a
-## BattleSim (the undead board through unit_mult(), the ONE place a unit's
-## multipliers are composed; the enemies through FormationBuilder), and
-## applies the result: a win pays Bone (a loss only before the first win,
-## DECISIONS R8) and advances the wave (or replays it in
-## Farm mode); a loss drops back one wave and turns Farm mode on until push().
-## Works stepped (a view calls begin(), owns and steps the sim, then
+## Descent: the round loop glue (GDD §2.1, revised by owner decision,
+## DECISIONS Z1-Z3). Turns a RunState into a BattleSim (the undead board
+## through unit_mult(), the ONE place a unit's multipliers are composed; the
+## enemies through FormationBuilder, two acts past the last built wave) and
+## applies the result: every fight, won or lost, pays the round's Bone
+## (Economy.round_pay()) and moves on to the next wave; a loss costs lives
+## (more for a stage boss), an act's final boss gives one back; at 0 lives the
+## run ends and pays its Soul Ash (Prestige.end_run()). No fight is ever
+## replayed. Works stepped (a view calls begin(), owns and steps the sim, then
 ## finish(sim)) and headless (play()).
 class_name Descent
 extends RefCounted
 
 
-## HP and damage multiplier of owned unit `u` in `s`: stars x class level.
+## HP and damage multiplier of owned unit `u`: its stars (class levels are gone, DECISIONS Z5).
 ## The HP-only / damage-only factors (Ossuary, relics, the Commander, sigils)
 ## ride on the entry keys in sim_board(); an evolution's own multipliers are in its row.
-static func unit_mult(s: RunState, u: Dictionary) -> float:
-	return ShopData.STAR_MULT[int(u["stars"])] * Economy.class_level_mult(s.class_level(String(u["kind"])))
+static func unit_mult(_s: RunState, u: Dictionary) -> float:
+	return ShopData.STAR_MULT[int(u["stars"])]
 
 
 ## BattleSim board entries {kind, cell, mult, stars} of `s`'s fielded board
@@ -73,43 +75,45 @@ static func begin(s: RunState) -> BattleSim:
 	return sim
 
 
-## Applies a finished fight `sim` (of wave s.wave) to `s` and rolls the shop.
-## Returns {"wave", "won", "bone", "first_boss", "farm" (the mode after it),
-## "sigils" (ids dropped), "ults" (ultimates cast), "soul_fills" (Soul meter fills),
-## "auto" (automation actions taken after it, Automation.after_fight())}.
+## Applies a finished fight `sim` (of wave s.wave) to `s`: the round's Bone,
+## lives, the next wave, the shop. Returns {"wave", "won", "bone" (paid),
+## "pay" (Economy.round_pay()'s parts), "first_boss", "lives_lost", "lives",
+## "over" (the run ended here), "sigils" (ids dropped), "ults" (ultimates cast),
+## "soul_fills" (Soul meter fills); with "over", "result" (Prestige.end_run())}.
 static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 	var w := s.wave  # Wave just fought.
 	var won := sim.winner == BattleUnit.UNDEAD
-	var first_boss := won and Economy.is_boss_wave(w) and not s.bosses_cleared.has(w)
-	var farmed := s.farm  # A farm fight (feeds the offline ring).
-	var pay := 0.0  # Bone paid (a whole float).
+	var boss_wave := Economy.is_boss_wave(w)
+	var first_boss := won and boss_wave and not s.bosses_cleared.has(w)
 	var dropped: Array = []  # Sigil ids dropped.
+	var lost := 0  # Lives lost.
 	s.fights += 1
+	var pay := Economy.round_pay(s.fights, won, w, s.bone, s.meta.round_bonus(), s.meta.loadout.bone_mult())  # Grave Tithe, the Gravecaller.
 	if won:
 		s.wins += 1
-		pay = Economy.bone_reward(w, first_boss, s.meta.bone_mult() * s.meta.loadout.bone_mult())  # Grave Tithe x the Gravecaller.
-		s.gain(pay)
 		s.best_wave = maxi(s.best_wave, w)
 		if first_boss:
 			s.bosses_cleared.append(w)
 			s.free_rolls += 1
-		var every := roundi(s.meta.loadout.relic("reroll_every"))  # Bone Abacus (pushed wins only).
-		if every > 0 and not s.farm and w % every == 0:
+		var every := roundi(s.meta.loadout.relic("reroll_every"))  # Bone Abacus.
+		if every > 0 and w % every == 0:
 			s.free_rolls += 1
+		if Economy.is_act_end(w):
+			s.lives = mini(s.max_lives(), s.lives + ShopData.ACT_CLEAR_LIVES)
 		dropped = Sigils.after_win(s, w, first_boss)
-		if not s.farm:
-			s.wave = w + 1
 	else:
 		s.losses += 1
-		pay = Economy.loss_reward(w, s.best_wave)
-		s.gain(pay)
-		s.wave = maxi(1, w - 1)
-		s.farm = true
+		lost = ShopData.LIFE_LOSS_BOSS if boss_wave else ShopData.LIFE_LOSS
+		s.lives = maxi(0, s.lives - lost)
+	s.gain(float(pay["total"]))
+	s.wave = w + 1
 	Shop.after_wave(s)
-	var res := {"wave": w, "won": won, "bone": pay, "first_boss": first_boss, "farm": s.farm, "sigils": dropped,
-			"ults": sim.ults_cast, "soul_fills": sim.soul_fills}
-	s.meta.on_fight(s, sim, res, farmed)
-	res["auto"] = Automation.after_fight(s, sim)  # The one automation hook: actions taken ([] without automation).
+	var res := {"wave": w, "won": won, "bone": float(pay["total"]), "pay": pay, "first_boss": first_boss, "lives_lost": lost,
+			"lives": s.lives, "over": false, "sigils": dropped, "ults": sim.ults_cast, "soul_fills": sim.soul_fills}
+	s.meta.on_fight(s, sim, res)
+	if s.lives <= 0:
+		res["over"] = true
+		res["result"] = Prestige.end_run(s)
 	return res
 
 
@@ -118,9 +122,3 @@ static func play(s: RunState) -> Dictionary:
 	var sim := begin(s)
 	sim.run()
 	return finish(s, sim)
-
-
-## Leaves Farm mode: the next fight is the first unbeaten wave.
-static func push(s: RunState) -> void:
-	s.farm = false
-	s.wave = s.best_wave + 1

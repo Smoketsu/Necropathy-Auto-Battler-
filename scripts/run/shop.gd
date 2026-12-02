@@ -1,6 +1,6 @@
-## Shop: the descent's unit shop (GDD §3.1, §6.3). Static functions on a
+## Shop: the run's unit shop (GDD §3.1, §6.3). Static functions on a
 ## RunState. Offers come from the shared copy pools (a class's pool is its
-## tier's ShopData.POOL_SIZE minus the copies this descent owns, so it can
+## tier's ShopData.POOL_SIZE minus the copies this run owns, so it can
 ## never go negative), tiers by the Necromancer Level's odds, only unlocked
 ## classes. Each roll uses its own RNG seeded from (run_seed, roll count), so
 ## the shop never touches the battle or formation streams and a saved state
@@ -25,14 +25,14 @@ static func unlocked(s: RunState, kind: String) -> bool:
 	return Unlocks.open(s, kind)
 
 
-## Bone price of one copy of `kind` in the current act.
-static func price(s: RunState, kind: String) -> float:
-	return Economy.act_price(float(ShopData.TIER_COST[tier_of(kind)]), s.act())
+## Bone price of one copy of `kind` (flat by tier, DECISIONS Z3; `_s` kept for the callers).
+static func price(_s: RunState, kind: String) -> float:
+	return float(ShopData.TIER_COST[tier_of(kind)])
 
 
 ## Bone a reroll costs now (0 with a free roll in hand).
 static func reroll_cost(s: RunState) -> float:
-	return 0.0 if s.free_rolls > 0 else Economy.act_price(float(ShopData.REROLL_COST), s.act())
+	return 0.0 if s.free_rolls > 0 else float(ShopData.REROLL_COST)
 
 
 ## Tier odds [t1..t5] (percent) at the current Necromancer Level.
@@ -103,7 +103,7 @@ static func toggle_lock(s: RunState) -> void:
 	s.locked = not s.locked
 
 
-## Called by Descent after every fight: a new free roll unless locked.
+## Called by Descent after every fight: a fresh shop for the next round (free) unless locked.
 static func after_wave(s: RunState) -> void:
 	if not s.locked:
 		roll(s)
@@ -127,7 +127,7 @@ static func buy(s: RunState, index: int) -> bool:
 	return true
 
 
-## Bone selling unit `uid` would refund (70% of what it cost, rounded down; levels not refunded).
+## Bone selling unit `uid` would refund (ShopData.SELL_REFUND of what it cost, rounded down).
 static func sell_value(s: RunState, uid: int) -> float:
 	var u := s.unit(uid)
 	return 0.0 if u.is_empty() else floorf(float(u["paid"]) * ShopData.SELL_REFUND + 0.000001)

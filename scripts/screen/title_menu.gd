@@ -1,6 +1,8 @@
 ## TitleMenu: the title screen at launch and the pause menu in play (one
-## screen, two titles): Continue (on a fresh descent with no Commander it
-## opens the Loadout first), Ossuary, Vault (automation and trials), Codex, Settings, Quit (hidden on the Web
+## screen, two titles): Continue (on a fresh run with no Commander it
+## opens the Loadout first; on an ended run, its results card), Ossuary,
+## Trials, Codex, Settings, Abandon (a run in progress only: ends it now and
+## pays its Soul Ash; asks first, Cancel focused), Quit (hidden on the Web
 ## build; asks first, Cancel focused). At launch it shows the game's name and
 ## the lifetime records (MetaState); as the pause menu, Back / Esc continue.
 class_name TitleMenu
@@ -33,13 +35,15 @@ func _build(b: VBoxContainer) -> void:
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(sub)
 	var m := shell.meta
-	var st := UiTheme.tier_label(MenuData.TITLE_STATS % [maxi(m.best_wave_ever, shell.screen.s.best_wave), m.reckonings,
+	var st := UiTheme.tier_label(MenuData.TITLE_STATS % [maxi(m.best_wave_ever, shell.screen.s.best_wave), m.runs,
 			NumFmt.short(m.soul_ash_total)], UiTheme.Tier.BODY, UiTheme.TEXT_DIM)
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(st)
 	for item: Array in MenuData.TITLE_ITEMS:
 		var id := String(item[0])
 		if id == "quit" and OS.has_feature("web"):
+			continue
+		if id == "abandon" and (shell.screen.s.over or shell.screen.s.fights == 0):
 			continue
 		var row := CenterContainer.new()
 		b.add_child(row)
@@ -56,14 +60,19 @@ func _build(b: VBoxContainer) -> void:
 func _pick(id: String) -> void:
 	match id:
 		"continue":
-			if shell.wants_loadout():
+			if shell.screen.s.over:
+				shell.open_results()
+			elif shell.wants_loadout():
 				shell.open_loadout()
 			else:
 				shell.close_menu()
 		"codex":
 			shell.open_codex()
-		"vault":
-			shell.open_vault()
+		"trials":
+			shell.open_trials()
+		"abandon":
+			ConfirmDialog.ask(self, String(MenuData.ABANDON_ASK[0]), String(MenuData.ABANDON_ASK[1]) % NumFmt.short(Prestige.ash_for(shell.screen.s.best_wave, shell.screen.s.meta)),
+					String(MenuData.ABANDON_ASK[2]), shell.abandon)
 		"ossuary":
 			shell.open_ossuary()
 		"settings":

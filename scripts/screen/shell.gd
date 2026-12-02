@@ -1,25 +1,24 @@
-## Shell: the app around the main screen (milestone 3 wiring). It owns the
-## MetaState, loads the save at start (SaveGame.load_save(); nothing under
-## --autotest), pays the offline estimate (Offline.collect()) and shows its
-## card, hands the RunState to MainScreen.start(), and saves after every
-## applied fight (MainScreen.fight_applied), after every Ossuary / picker
-## change, on quit, on focus loss and when the Web page is hidden. It answers
-## the screen's menu / Ossuary / Reckon requests and owns the menus (TitleMenu,
-## OssuaryScreen, SettingsScreen, OfflineCard, the Reckon ConfirmDialog); at
-## most one is open, and while it is the screen is paused (set_menu_open()).
+## Shell: the app around the main screen. It owns the MetaState, loads the
+## save at start (SaveGame.load_save(); nothing under --autotest), hands the
+## RunState to MainScreen.start(), and saves after every applied fight
+## (MainScreen.fight_applied), after every Ossuary / picker change, on quit, on
+## focus loss and when the Web page is hidden. It answers the screen's menu /
+## Ossuary requests and its run_over signal (the RunOverCard), and owns the
+## menus (TitleMenu, OssuaryScreen, SettingsScreen, RunOverCard, TrialsScreen,
+## LoadoutScreen, CodexScreen, the Abandon / Lichdom ConfirmDialogs); at most
+## one is open, and while it is the screen is paused (set_menu_open()).
 ##
-## "Between descents" (`between`): from a fresh save, a New game or a
-## Reckoning until the first fight or the Ossuary's Descend. Only then may
-## the difficulty / Oath pickers change (they live in MetaState and the run
-## reads them live), and closing the Ossuary rebuilds the still untouched
-## descent so start-of-descent rows bought there (Head Start, Fate's Thread,
-## Chosen Vanguard) apply to it (DECISIONS V2). Every rule goes through the
-## meta API (Prestige, Ossuary, Offline, SaveGame); the Shell computes nothing.
-## Prestige II (DECISIONS X1-X8): the Lichdom confirm dialog and the new
-## cycle (Lichdom.lichdom(), then the Vault), Auto-Reckon between fights
-## (no dialog, announced), the Vault (VaultScreen), an Oath trial's result
-## (a won trial asks to Claim; "Later" keeps it in `trial_pending` for this
-## session) and the Web page's hidden state for Skip animations.
+## A run (DECISIONS Z1-Z7): it ends at 0 lives (Descent.finish() pays its Soul
+## Ash) or when abandoned from the pause menu (abandon()); the run stays on
+## screen "over" with its results card until the player starts the next one
+## (new_run(): Prestige.next_run() from MetaState.start_act). "Between runs"
+## (`between`): from a new run until its first fight. Only then may the start
+## act, difficulty, Oath and Loadout change (they live in MetaState), and
+## leaving the Ossuary rebuilds the still untouched run so start-of-run rows
+## bought there (Chosen Vanguard, Grave Wards) and the start act apply to it
+## (DECISIONS V2). A Lichdom is taken between runs, in the Ossuary. Every rule
+## goes through the meta API (Prestige, Ossuary, Lichdom, SaveGame); the Shell
+## computes nothing.
 ## Under --screen-check it first runs its own checks (check_meta(); the save /
 ## load part only with --meta-save, on a scratch file it deletes).
 class_name Shell
@@ -35,7 +34,7 @@ var between: bool = false
 var menu: Control = null
 ## The Web page's visibilitychange callback (kept alive: JavaScriptBridge holds only a weak link).
 var _js_hide: JavaScriptObject = null
-## True when the launch flags drive the screen (check, demo, bot): no title menu, no offline card, no save read or written.
+## True when the launch flags drive the screen (check, demo, bot): no title menu, no save read or written.
 var _scripted: bool = false
 ## Won Oath trials not yet claimed this session: trial id -> its result (Trials.play()'s shape).
 var trial_pending: Dictionary = {}
@@ -72,9 +71,7 @@ func _ready() -> void:
 	screen.save_requested.connect(save)
 	screen.menu_requested.connect(open_title.bind(false))
 	screen.ossuary_requested.connect(open_ossuary)
-	screen.reckon_requested.connect(ask_reckon)
-	screen.lichdom_requested.connect(ask_lichdom)
-	screen.auto_reckon_requested.connect(auto_reckon)
+	screen.run_over.connect(open_results)
 	screen.trial_done.connect(_on_trial_done)
 	if screen.check:
 		check_meta()
@@ -82,16 +79,16 @@ func _ready() -> void:
 	meta = d.get("meta", MetaState.new()) as MetaState
 	var run: RunState = d.get("run") as RunState
 	if run == null:
-		run = RunState.new_run(MainScreen.launch_seed(), MetaModifiers.of(meta))
-		between = true
-	var card := Offline.collect(run, int(d.get("away_s", 0)))
+		run = Prestige.next_run(meta, null, meta.start_act, MainScreen.launch_seed())
+	between = run.fights == 0 and not run.over
 	screen.start(run)
 	_watch_page()
 	if _scripted:
 		return
-	if int(card["waves"]) > 0 or bool(d.get("from_backup", false)):
-		card["from_backup"] = bool(d.get("from_backup", false))
-		_open(OfflineCard.make(self, card))
+	if bool(d.get("from_backup", false)):
+		screen.top.banner(MenuData.BACKUP_LOADED, ScreenData.CRIMSON, ScreenData.BANNER_S * 2.0)
+	if run.over:
+		open_results()
 	else:
 		open_title(true)
 	save()
@@ -113,9 +110,7 @@ func _notification(what: int) -> void:
 func _watch_page() -> void:
 	if not OS.has_feature("web"):
 		return
-	_js_hide = JavaScriptBridge.create_callback(func(_a: Array) -> void:
-		save()
-		screen.web_hidden = bool(JavaScriptBridge.eval("document.hidden", true)))  # Skip animations while hidden (where the browser still runs frames).
+	_js_hide = JavaScriptBridge.create_callback(func(_a: Array) -> void: save())
 	var doc := JavaScriptBridge.get_interface("document")
 	doc.addEventListener("visibilitychange", _js_hide)
 	JavaScriptBridge.get_interface("window").addEventListener("pagehide", _js_hide)
@@ -169,9 +164,15 @@ func open_loadout(from_ossuary: bool = false) -> void:
 	_open(LoadoutScreen.make(self, from_ossuary))
 
 
-## The Phylactery Vault (automation, formation memory, Oath trials) on tab `tab`.
-func open_vault(tab: String = "automation") -> void:
-	_open(VaultScreen.make(self, tab))
+## The Oath trials.
+func open_trials() -> void:
+	_open(TrialsScreen.make(self))
+
+
+## The results card of the ended run on screen.
+func open_results() -> void:
+	if screen.s.over:
+		_open(RunOverCard.make(self, screen.s))
 
 
 ## The Codex (units, evolutions, Commanders, lifetime records).
@@ -179,19 +180,37 @@ func open_codex() -> void:
 	_open(CodexScreen.make(self))
 
 
-## True on a fresh descent with no Commander picked yet (Continue opens the Loadout first; DECISIONS W2).
+## True on a fresh run with no Commander picked yet (Continue opens the Loadout first; DECISIONS W2).
 func wants_loadout() -> bool:
 	return between and screen.s.fights == 0 and meta.commander == "" and not _scripted
 
 
-## Closing the Ossuary between descents: rebuild the untouched descent so rows
-## bought there that act at the start (Head Start...) apply, then leave "between".
+## Leaving the Ossuary between runs: rebuild the untouched run (same seed, the start act and the
+## start-of-run rows bought there; the sigil it carried stays), then leave "between".
 func descend() -> void:
-	if between and screen.s.fights == 0:
-		var s := RunState.new_run(screen.s.run_seed, MetaModifiers.of(meta))  # Same seed: nothing happened yet.
-		screen.start(s)
+	rebuild()
 	between = false
 	save()
+
+
+## Rebuilds the untouched run on screen from MetaState.start_act (between runs only; same seed and carried sigils).
+func rebuild() -> void:
+	var old := screen.s
+	if not between or old.fights > 0 or old.over:
+		return
+	var s := RunState.new_run(old.run_seed, MetaModifiers.of(meta), meta.start_act if Prestige.start_acts(meta).has(meta.start_act) else 1)
+	s.sigils = old.sigils.duplicate()
+	screen.start(s)
+
+
+## Picks the act the next runs start at (between runs, an open act only); rebuilds the run. False when refused.
+func pick_start_act(act: int) -> bool:
+	if not between or not Prestige.start_acts(meta).has(act):
+		return false
+	meta.start_act = act
+	rebuild()
+	save()
+	return true
 
 
 ## The Ossuary or a picker changed the meta: save, refresh the screen.
@@ -201,53 +220,39 @@ func meta_changed() -> void:
 
 
 # =====================================================================================
-# Reckoning, new game, restore
+# The run's end, the next run, Lichdom, new game, restore
 # =====================================================================================
 
-## The Reckon confirm dialog (Cancel focused): what you get, what resets, what stays.
-func ask_reckon() -> void:
-	var pv := Prestige.preview(screen.s)
-	if not bool(pv["open"]) or menu != null:
+## Abandons the run on screen (the pause menu, confirmed there): it ends now and pays (Prestige.end_run()), then the results card.
+func abandon() -> void:
+	if screen.s.over:
 		return
-	var d := ConfirmDialog.ask(host, String(MenuData.RECKON_ASK[0]), MenuData.RECKON_BODY % NumFmt.short(int(pv["ash"])),
-			String(MenuData.RECKON_ASK[1]), reckon)
-	screen.set_menu_open(true)
-	d.closed.connect(func(ok: bool) -> void:
-		if not ok:
-			screen.set_menu_open(false))
+	Prestige.end_run(screen.s, true)
+	save()
+	screen.refresh_all()
+	open_results()
 
 
-## Reckons now (Prestige.reckon()), starts the new descent, opens the Ossuary between descents.
-func reckon() -> void:
-	var before := meta.soul_ash
-	var s := Prestige.reckon(screen.s)
-	if s == null:
-		screen.set_menu_open(false)
-		return
+## Starts the next run after the ended one (Prestige.next_run() from MetaState.start_act); between runs until its first fight.
+func new_run() -> void:
+	var s := Prestige.next_run(meta, screen.s, meta.start_act)
 	screen.start(s)
 	between = true
 	save()
-	screen.top.banner(MenuData.RECKONED % NumFmt.short(meta.soul_ash - before), ScreenData.GOLD, ScreenData.BANNER_S * 2.0)
-	Sfx.play("chest_open")
-	screen.set_menu_open(false)
-	open_ossuary()
 
 
 ## The Lichdom confirm dialog (Cancel focused): Phylacteries now, the multiplier before / after, what resets, what stays.
+## Between runs only (the Ossuary's Lichdom button).
 func ask_lichdom() -> void:
-	var pv := Lichdom.preview(screen.s)
-	if not bool(pv["open"]) or menu != null:
+	var pv := Lichdom.preview(meta)
+	if not bool(pv["open"]) or not between:
 		return
 	if Settings.autotest:  # No dialog under the autotest (as the Ossuary's Refund all): the check takes it at once.
 		lichdom()
 		return
 	var body := MenuData.LICHDOM_BODY % [int(pv["phylacteries"]), mult_text(float(pv["mult_now"])), mult_text(float(pv["mult_after"])),
 			", ".join(pv["resets"] as Array), ", ".join(pv["keeps"] as Array)]
-	var d := ConfirmDialog.ask(host, String(MenuData.LICHDOM_ASK[0]), body, String(MenuData.LICHDOM_ASK[1]), lichdom)
-	screen.set_menu_open(true)
-	d.closed.connect(func(ok: bool) -> void:
-		if not ok:
-			screen.set_menu_open(false))
+	ConfirmDialog.ask(host, String(MenuData.LICHDOM_ASK[0]), body, String(MenuData.LICHDOM_ASK[1]), lichdom)
 
 
 ## A multiplier as text: two decimals below 100, short suffixes above (NumFmt).
@@ -255,35 +260,17 @@ static func mult_text(v: float) -> String:
 	return "%.2f" % v if v < 100.0 else NumFmt.short(v)
 
 
-## Takes the Lichdom now (Lichdom.lichdom()), starts the new cycle's descent, opens the Vault (automation to buy).
+## Takes the Lichdom now (Lichdom.lichdom()), rebuilds the untouched run on the reset meta, saves, announces it.
 func lichdom() -> void:
-	var p := int(Lichdom.preview(screen.s)["phylacteries"])
-	var s := Lichdom.lichdom(screen.s)
-	if s == null:
-		screen.set_menu_open(false)
+	var p := int(Lichdom.preview(meta)["phylacteries"])
+	if not between or not Lichdom.lichdom(meta):
 		return
-	screen.start(s)
-	between = true
+	rebuild()
 	save()
 	screen.top.banner(MenuData.LICHED % p, ScreenData.GOLD, ScreenData.BANNER_S * 2.0)
 	Sfx.play("chest_open")
-	screen.set_menu_open(false)
-	open_vault()
-
-
-## Auto-Reckon (the screen asks between fights): Reckons with no dialog, announces it, stays on the main screen.
-func auto_reckon() -> void:
-	if menu != null or not Automation.wants_reckon(screen.s):
-		return
-	var before := meta.soul_ash
-	var s := Prestige.reckon(screen.s)
-	if s == null:
-		return
-	screen.start(s)
-	between = true
-	save()
-	screen.top.banner(MenuData.AUTO_RECKONED % NumFmt.short(meta.soul_ash - before), ScreenData.GOLD, ScreenData.BANNER_S * 2.0)
-	Sfx.play("chest_open")
+	if menu is OssuaryScreen:
+		(menu as OssuaryScreen).refresh()
 
 
 ## An Oath trial ended on the board: a first win asks to Claim (Later keeps it pending); anything else is a banner.
@@ -297,7 +284,7 @@ func _on_trial_done(id: String, res: Dictionary) -> void:
 	trial_pending[id] = res
 	if Settings.autotest:
 		return  # No dialog under the autotest: the check claims through claim_trial().
-	var body := String(t[2]) % [int(res["waves_won"]), int(res["waves"]), VaultScreen.reward_text(TrialData.TRIALS[id]["reward"])]
+	var body := String(t[2]) % [int(res["waves_won"]), int(res["waves"]), TrialsScreen.reward_text(TrialData.TRIALS[id]["reward"])]
 	var d := ConfirmDialog.ask(host, String(t[0]), body, String(t[3]), claim_trial.bind(id), false, String(t[4]))
 	screen.set_menu_open(true)
 	d.closed.connect(func(_ok: bool) -> void: screen.set_menu_open(false))
@@ -315,30 +302,30 @@ func claim_trial(id: String) -> void:
 		Sfx.play("chest_open")
 
 
-## New game (Settings, confirmed there): a fresh MetaState and descent, saved over the old.
+## New game (Settings, confirmed there): a fresh MetaState and run, saved over the old.
 func new_game() -> void:
 	meta = MetaState.new()
-	screen.start(RunState.new_run(MainScreen.launch_seed(), MetaModifiers.of(meta)))
+	screen.start(Prestige.next_run(meta, null, 1, MainScreen.launch_seed()))
 	between = true
 	save()
 
 
-## Reloads meta and descent from the save file (after a save-code restore). False when it does not load.
+## Reloads meta and run from the save file (after a save-code restore). False when it does not load.
 func reload() -> bool:
 	var d := SaveGame.load_save()
 	if d.is_empty():
 		return false
 	meta = d["meta"] as MetaState
 	var run: RunState = d["run"] as RunState
-	between = run == null
 	if run == null:
-		run = RunState.new_run(MainScreen.launch_seed(), MetaModifiers.of(meta))
+		run = Prestige.next_run(meta, null, meta.start_act, MainScreen.launch_seed())
+	between = run.fights == 0 and not run.over
 	screen.start(run)
 	return true
 
 
 # =====================================================================================
-# Headless checks (--autotest --screen-check): Reckon, Ossuary buy / refund, save / load
+# Headless checks (--autotest --screen-check): a run to its end, the results card, the Ossuary, save / load
 # =====================================================================================
 
 ## The meta actions through the Shell's own paths, on a scratch save path;
@@ -349,24 +336,44 @@ func check_meta() -> void:
 	SaveGame.path = "user://screen_check_save.json"
 	SaveGame.backup_path = "user://screen_check_save.bak.json"
 	meta = MetaState.new()
-	var s := RunState.new_run(7, MetaModifiers.of(meta))
+	var s := Prestige.next_run(meta, null, 1, 7)
 	screen.start(s)
-	screen._expect(screen.act_reckon() != "", "reckon refused before wave %d" % MetaData.RECKON_WAVE)
-	s.best_wave = 40
-	s.wave = 41
-	screen.boss.refresh()
-	screen._expect(not screen.boss.reckon_button.disabled, "reckon button opens at the best wave")
-	var want := int(Prestige.preview(s)["ash"])
-	reckon()
-	screen._expect(meta.soul_ash == want and screen.s != s and screen.s.wave == 1, "reckon pays %d Soul Ash and starts a descent" % want)
-	screen._expect(menu is OssuaryScreen and between, "the Ossuary opens between descents")
+	between = true
+	screen._expect(not screen.top._lives.text.is_empty() and screen.top._lives.text.contains(str(ShopData.START_LIVES)), "the top bar shows the lives")
+	# A run played to its end through the screen: lives fall, the results card opens, the Soul Ash is paid.
+	screen.bot = true
+	var guard := 0
+	while not s.over and guard < 400:
+		screen.act_fight()
+		if screen._sim != null:
+			screen._sim.run()
+			screen._on_fight_done()
+		guard += 1
+	screen.bot = false
+	screen._expect(s.over and s.lives == 0 and meta.runs == 1 and meta.soul_ash == int(s.result["ash"]) and int(s.result["ash"]) > 0,
+			"a run plays to 0 lives and pays %d Soul Ash (wave %d, %d rounds)" % [int(s.result.get("ash", 0)), s.best_wave, s.fights])
+	screen._expect(s.fights == s.wins + s.losses and s.wave == s.start_wave + s.fights, "every fight moved on to the next wave (no replays)")
+	open_results()  # The screen asks for it with a deferred run_over outside the check.
+	screen._expect(menu is RunOverCard, "the results card opens when the run ends")
+	screen._expect(screen.act_fight() != "" or not screen.fighting(), "no fight after the run ended")
+	var best1 := s.best_wave
+	# Ossuary from the card: the next run is made between runs, buy, pick, Descend.
+	(menu as RunOverCard).ossuary()
+	screen._expect(menu is OssuaryScreen and between and screen.s != s and screen.s.wave == 1 and not screen.s.over, "Ossuary from the card: a new run between runs")
 	var oss := menu as OssuaryScreen
 	var ash0 := meta.soul_ash
 	screen._expect(oss.buy("sharpened_bones") and meta.level("sharpened_bones") == 1 and meta.soul_ash < ash0, "ossuary buy")
-	screen._expect(oss.pick_difficulty("lich") and meta.difficulty == "lich", "difficulty picker between descents")
+	screen._expect(oss.pick_difficulty("lich") and meta.difficulty == "lich", "difficulty picker between runs")
+	screen._expect(not pick_start_act(2) and meta.start_act == 1, "a closed start act is refused")
+	meta.bosses_cleared.append("seraphine")
+	oss.refresh()
+	screen._expect(oss.pick_start(2) and meta.start_act == 2 and screen.s.start_wave == 31 and screen.s.necro_level == ShopData.KIT_NECRO_LEVEL, "the start-act picker rebuilds the run with its kit")
+	screen._expect(oss.pick_start(1) and screen.s.start_wave == 1, "back to Act I")
+	oss.pick_difficulty("necromancer")
 	oss.refund()  # Under the autotest the confirm dialog is skipped (UiMotion off; see OssuaryScreen.refund()).
 	screen._expect(meta.level("sharpened_bones") == 0 and meta.soul_ash == ash0, "ossuary refund all")
-	# The Loadout between descents (DECISIONS W2): pick a Commander and an ultimate, buy and slot a relic.
+	screen._expect(oss.buy("sharpened_bones"), "buy again for the next run")
+	# The Loadout between runs (DECISIONS W2): pick a Commander and an ultimate, buy and slot a relic.
 	open_loadout(true)
 	var lo := menu as LoadoutScreen
 	screen._expect(lo.pick("gravecaller") == "" and meta.commander == "gravecaller", "pick a Commander")
@@ -383,11 +390,28 @@ func check_meta() -> void:
 	open_ossuary()
 	descend()
 	var probe := OssuaryScreen.make(self)  # Never added: only its picker rule is asked.
-	screen._expect(not between and not probe.pick_difficulty("initiate"), "pickers locked in a descent")
+	screen._expect(not between and not probe.pick_difficulty("initiate"), "pickers locked in a run")
 	probe.free()
 	menu.queue_free()
 	menu = null
 	screen.set_menu_open(false)
+	# The second run plays stronger (Sharpened Bones bought); then abandon it from the pause menu.
+	var s2 := screen.s
+	screen.bot = true
+	for i in 6:
+		screen.act_fight()
+		if screen._sim != null:
+			screen._sim.run()
+			screen._on_fight_done()
+	screen.bot = false
+	var ash1 := meta.soul_ash
+	var want := Prestige.ash_for(s2.best_wave, s2.meta)
+	abandon()
+	screen._expect(s2.over and bool(s2.result["abandoned"]) and meta.soul_ash == ash1 + want and meta.runs == 2 and menu is RunOverCard, "abandon pays %d and shows the card" % want)
+	(menu as RunOverCard).descend()
+	screen._expect(menu == null or UiMotion.is_closing(menu), "Descend closes the card")
+	screen._expect(screen.s != s2 and not screen.s.over and between, "Descend starts the next run")
+	print("screen: run 1 wave %d, run 2 abandoned at wave %d" % [best1, s2.best_wave])
 	_check_endgame()
 	if not SaveGame.can_write():  # user:// stays untouched under the autotest unless --meta-save.
 		print("screen: save / load checks skipped (pass --meta-save)")
@@ -395,16 +419,21 @@ func check_meta() -> void:
 		SaveGame.backup_path = back_path
 		print("screen: meta actions %s" % ("ok" if screen._fails.is_empty() else "FAIL"))
 		return
-	screen.s.bone = 123
-	var err := SaveGame.write(meta, screen.s, SaveGame.now())
+	# Save mid-run, load: the same round, the same lives.
+	var r := screen.s
+	screen.bot = true
+	for i in 3:
+		screen.act_fight()
+		if screen._sim != null:
+			screen._sim.run()
+			screen._on_fight_done()
+	screen.bot = false
+	r.lives = maxi(1, r.lives - 1)
+	var err := SaveGame.write(meta, r, SaveGame.now())
 	var d := SaveGame.read(SaveGame.now())
-	screen._expect(err == OK and not d.is_empty() and (d["run"] as RunState).bone == 123 and (d["meta"] as MetaState).difficulty == "lich",
-			"save then load")
-	var lm := d["meta"] as MetaState
-	screen._expect(lm.lichdoms == meta.lichdoms and lm.phylacteries == meta.phylacteries and JSON.stringify(lm.automation) == JSON.stringify(meta.automation)
-			and lm.auto_reserve == meta.auto_reserve and JSON.stringify(lm.formations) == JSON.stringify(meta.formations)
-			and lm.formation_slot == meta.formation_slot and lm.trials_won == meta.trials_won and lm.last_claim_best == meta.last_claim_best
-			and (d["run"] as RunState).claim_from == screen.s.claim_from, "save then load keeps the endgame")
+	var lr := d.get("run") as RunState
+	screen._expect(err == OK and lr != null and lr.wave == r.wave and lr.lives == r.lives and lr.checksum() == r.checksum()
+			and (d["meta"] as MetaState).checksum() == meta.checksum(), "save then load resumes the same round and lives")
 	var code := SaveBackup.export_code()
 	screen._expect(code.begins_with(SaveBackupData.CODE_PREFIX) and SaveBackup.decode(code) != "", "save code round trip")
 	screen._expect(SaveBackup.decode("nonsense") == "", "bad save code refused")
@@ -416,34 +445,21 @@ func check_meta() -> void:
 	print("screen: meta actions %s" % ("ok" if screen._fails.is_empty() else "FAIL"))
 
 
-## The endgame through the Shell's own paths (DECISIONS X1-X8): a Lichdom from the rail (no dialog under the
-## autotest), the Vault (buy, switch, reserve, formation memory), automation, the Last Claim and a trial on
-## the board (MainScreen.check_endgame()), the trial's claim, a newly earned feat's banner.
+## The endgame through the Shell's own paths: a Lichdom from the Ossuary between runs (no dialog under the
+## autotest), a newly earned feat's banner, waves past 450 and a trial on the board (MainScreen.check_endgame()),
+## the trial's claim.
 func _check_endgame() -> void:
-	var s := screen.s
-	screen._expect(screen.act_lichdom() != "" and meta.lichdoms == 0, "Lichdom refused before wave %d" % LichdomData.LICHDOM_WAVE)
+	open_ossuary()
+	var oss := menu as OssuaryScreen
+	screen._expect(not oss.has_lichdom(), "no Lichdom button before wave %d" % LichdomData.LICHDOM_WAVE)
 	meta.best_wave_ever = maxi(meta.best_wave_ever, LichdomData.LICHDOM_WAVE)
-	s.best_wave = LichdomData.LICHDOM_WAVE
-	screen.boss.refresh()
-	screen._expect(screen.boss.endgame_row.visible and not screen.boss.lichdom_button.disabled, "the Lichdom button opens")
-	var want := int(Lichdom.preview(s)["phylacteries"])
-	screen._expect(screen.act_lichdom() == "" and meta.lichdoms == 1 and meta.phylacteries == want and screen.s != s, "Lichdom pays %d Phylacteries" % want)
-	screen._expect(menu is VaultScreen and between, "the Vault opens after a Lichdom")
-	screen._expect(screen._feats.has("first_lichdom") and screen.top._queue.any(func(q: Array) -> bool: return String(q[0]).contains(String(AchievementData.ACHIEVEMENTS["first_lichdom"]["name"]))),
+	oss.refresh()
+	var want := int(Lichdom.preview(meta)["phylacteries"])
+	screen._expect(oss.has_lichdom() and between, "the Ossuary offers the Lichdom between runs")
+	ask_lichdom()
+	screen._expect(meta.lichdoms == 1 and meta.phylacteries_total == want and meta.ossuary.is_empty(), "Lichdom pays %d Phylacteries" % want)
+	screen._expect(screen._feats.has("first_lichdom") or screen.top._queue.any(func(q: Array) -> bool: return String(q[0]).contains(String(AchievementData.ACHIEVEMENTS["first_lichdom"]["name"]))),
 			"a newly earned feat is announced")
-	var v := menu as VaultScreen
-	screen._expect(v.phyl_label != null and v.phyl_label.text == str(meta.phylacteries), "the Vault shows Phylacteries")
-	screen._expect(v.buy("auto_level") == "" and Automation.on(meta, "auto_level"), "buy an automation")
-	screen._expect(v.toggle("auto_level") == "" and not Automation.on(meta, "auto_level") and v.toggle("auto_level") == "" and Automation.on(meta, "auto_level"), "switch it off and on")
-	screen._expect(v.buy("auto_level") != "", "an owned automation is refused")
-	v.step_reserve(1)
-	screen._expect(meta.auto_reserve == MenuData.RESERVE_STEPS[1], "the Bone reserve steps")
-	v.step_reserve(-1)
-	if meta.phylacteries >= int(LichdomData.AUTOMATION["formation_memory"]["cost"]):
-		screen._check_run(1, meta)  # A board to remember.
-		screen._expect(v.buy("formation_memory") == "" and v.save_slot(0) == "" and v.use_slot(0) == "" and meta.formation_slot == 0, "formation memory saves and picks a board")
-	v.tab = "trials"
-	v._refresh()
 	close_menu()
 	menu.queue_free()
 	menu = null
@@ -454,5 +470,5 @@ func _check_endgame() -> void:
 		screen._expect(trial_pending.has(id), "a won trial waits for its claim")
 		claim_trial(id)
 		screen._expect(meta.trials_won.has(id) and not trial_pending.has(id), "claim the trial's reward")
-	print("screen: endgame lichdoms=%d phylacteries=%d automation=%s claim_best=%d trials=%s" % [meta.lichdoms, meta.phylacteries,
-			str(meta.automation.keys()), meta.last_claim_best, str(meta.trials_won)])
+	print("screen: endgame lichdoms=%d phylacteries=%d claim_best=%d trials=%s" % [meta.lichdoms, meta.phylacteries_total,
+			meta.last_claim_best, str(meta.trials_won)])

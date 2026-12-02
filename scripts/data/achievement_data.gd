@@ -18,15 +18,15 @@ const ORDER: Array[String] = [
 ## Achievement rows. Keys:
 ##   name  — shown name.
 ##   desc  — one line.
-##   stat  — counter read by Achievements.value(): "reckonings", "lichdoms", "phylacteries_total",
+##   stat  — counter read by Achievements.value(): "runs" (runs ended), "lichdoms", "phylacteries_total",
 ##           "best_wave_ever", "bosses" (distinct bosses beaten), "boss:<EnemyData id>" (1 once beaten),
 ##           "kills:<class id>", "kills" (every class), "masteries" (levels summed), "mastery_max" (highest level),
 ##           "evolutions" (distinct known), "last_claim_best", "trials" (won).
 ##   n     — threshold (>= 1).
 const ACHIEVEMENTS: Dictionary = {
-	"first_reckoning": {"name": "Ashes to Ashes", "desc": "Reckon once", "stat": "reckonings", "n": 1},
-	"reckoner": {"name": "Reckoner", "desc": "Reckon 10 times", "stat": "reckonings", "n": 10},
-	"ashen_habit": {"name": "Ashen Habit", "desc": "Reckon 50 times", "stat": "reckonings", "n": 50},
+	"first_reckoning": {"name": "Ashes to Ashes", "desc": "End a run", "stat": "runs", "n": 1},  # DECISIONS Z7: a run's end replaced the Reckoning
+	"reckoner": {"name": "Reckoner", "desc": "End 10 runs", "stat": "runs", "n": 10},
+	"ashen_habit": {"name": "Ashen Habit", "desc": "End 50 runs", "stat": "runs", "n": 50},
 	"first_lichdom": {"name": "Undying", "desc": "Become a Lich once", "stat": "lichdoms", "n": 1},
 	"twice_undying": {"name": "Twice Undying", "desc": "Become a Lich 3 times", "stat": "lichdoms", "n": 3},
 	"phylactery_hoard": {"name": "Phylactery Hoard", "desc": "Earn 20 Phylacteries", "stat": "phylacteries_total", "n": 20},
@@ -63,7 +63,7 @@ const ACHIEVEMENTS: Dictionary = {
 	"first_mastery": {"name": "Apprentice", "desc": "Earn a mastery", "stat": "masteries", "n": 1},
 	"grand_master": {"name": "Grand Master", "desc": "Raise a mastery to level 3", "stat": "mastery_max", "n": 3},
 	"evolver": {"name": "Ascendant Bones", "desc": "Make 5 different evolutions", "stat": "evolutions", "n": 5},
-	"claimant": {"name": "Last Claimant", "desc": "Clear a Last Claim wave", "stat": "last_claim_best", "n": 1},
-	"deep_claim": {"name": "Deep Claim", "desc": "Clear 50 Last Claim waves", "stat": "last_claim_best", "n": 50},
+	"claimant": {"name": "Last Claimant", "desc": "Win a wave past 450", "stat": "last_claim_best", "n": 1},
+	"deep_claim": {"name": "Deep Claim", "desc": "Win 50 waves past 450", "stat": "last_claim_best", "n": 50},
 	"trial_taker": {"name": "Oathsworn", "desc": "Win every Oath trial", "stat": "trials", "n": 5},
 }  # TUNING (not in GDD) every row

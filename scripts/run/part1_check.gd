@@ -1,7 +1,7 @@
 ## Part1Check: the self-checks of the Part I systems, appended to the run
 ## layer's `--run-check` (run_checks(): evolutions, sigils, Army Cap, save
 ## round trip, the ultimate cast tick) and the meta layer's `--meta-check`
-## (meta_checks(): the Reliquary pin through a Reckoning, each Commander aura
+## (meta_checks(): the Reliquary pin into the next run, each Commander aura
 ## and each relic changing exactly its stated number). Headless, no user://.
 ## Each returns the failures found (empty = all good).
 class_name Part1Check
@@ -95,7 +95,7 @@ static func run_checks() -> PackedStringArray:
 ## Meta-layer checks.
 static func meta_checks() -> PackedStringArray:
 	_fails = PackedStringArray()
-	# Reckoning: sigils are lost, except the one pinned by the Reliquary.
+	# A run's end: sigils are lost, except the one pinned by the Reliquary.
 	for pinned in [false, true]:
 		var m := MetaState.new()
 		m.soul_ash = 1000
@@ -107,12 +107,14 @@ static func meta_checks() -> PackedStringArray:
 			Ossuary.buy(m, "reliquary")
 			_ok(Sigils.pin(s, "necrotic_vigor") == "", "pin with the Reliquary")
 		s.best_wave = 30
-		var n := Prestige.reckon(s)
-		_ok(n != null and n.sigils == (["necrotic_vigor"] if pinned else []), "Reckoning keeps only the pinned sigil (pinned=%s)" % pinned)
+		Prestige.end_run(s)
+		var n := Prestige.next_run(m, s, 1)
+		_ok(n != null and n.sigils == (["necrotic_vigor"] if pinned else []), "the next run keeps only the pinned sigil (pinned=%s)" % pinned)
 	# Commanders: each aura changes exactly its number.
 	var gc := _loaded({"commander": "gravecaller"})
 	var plain := RunState.new_run(41)
-	_ok(_win_pay(gc) == Economy.bone_reward(4, false, 1.1) and _win_pay(plain) == Economy.bone_reward(4, false, 1.0), "Gravecaller: +10% Bone per win")
+	_ok(_win_pay(gc) == float(Economy.round_pay(1, true, 4, 50.0, 0, 1.1)["total"]) and _win_pay(plain) == float(Economy.round_pay(1, true, 4, 50.0)["total"])
+			and _win_pay(gc) > float(Economy.round_pay(1, true, 4, 50.0)["total"]), "Gravecaller: +10% Bone per round")
 	var bw := _loaded({"commander": "barrow_warden"})
 	_place_two(bw)
 	var be: Array = Descent.sim_board(bw)
@@ -279,6 +281,7 @@ static func _place_two(s: RunState) -> void:
 ## Bone paid by a forced win of wave 4 in `s`.
 static func _win_pay(s: RunState) -> float:
 	s.wave = 4
+	s.bone = 50.0
 	var sim := Descent.begin(s)
 	sim.winner = BattleUnit.UNDEAD
 	return float(Descent.finish(s, sim)["bone"])

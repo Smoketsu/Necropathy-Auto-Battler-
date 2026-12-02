@@ -7,7 +7,7 @@
 ## Descent.sim_board()). Sources: after_win() (each boss wave's first clear in
 ## the descent, minibosses 25% on the run's own seeded stream) and the shop's
 ## sigil offer from Act IV (roll_offer() / buy_offer()). Sigils are lost on a
-## Reckoning except the one pinned by the Reliquary (pin(), carry()).
+## run's end except the one pinned by the Reliquary (pin(), carry()).
 ## Deterministic: every pick has its own RNG seeded from (run seed, wave or roll).
 class_name Sigils
 extends RefCounted
@@ -127,9 +127,9 @@ static func after_win(s: RunState, w: int, first_boss: bool) -> Array:
 	return got
 
 
-## Bone price of the shop's sigil offer now (3 tier-5 copies x the act scale).
-static func offer_price(s: RunState) -> float:
-	return Economy.act_price(float(ShopData.TIER_COST[5]) * SigilData.SHOP_PRICE_TIERS, s.act())
+## Bone price of the shop's sigil offer (3 tier-5 copies; `_s` kept for the callers).
+static func offer_price(_s: RunState) -> float:
+	return ceilf(float(ShopData.TIER_COST[5]) * SigilData.SHOP_PRICE_TIERS)
 
 
 ## Sets the shop's sigil offer for this roll (Shop.roll(); "" before Act IV,
@@ -163,7 +163,7 @@ static func all_held(s: RunState) -> Array:
 	return out
 
 
-## Pins sigil `id` through the next Reckoning (needs the Reliquary and a
+## Pins sigil `id` into the next run (needs the Reliquary and a
 ## sigil the run holds; "" unpins). "" or the refusal reason.
 static func pin(s: RunState, id: String) -> String:
 	var m := s.meta.state
@@ -175,7 +175,7 @@ static func pin(s: RunState, id: String) -> String:
 	return ""
 
 
-## Carries the pinned sigil from the Reckoned run `old` into the new descent `n` (Prestige.reckon()).
+## Carries the pinned sigil from the ended run `old` into the next run `n` (Prestige.next_run()).
 static func carry(old: RunState, n: RunState) -> void:
 	var m := old.meta.state
 	if m != null and old.meta.reliquary() and m.pinned_sigil != "" and all_held(old).has(m.pinned_sigil):

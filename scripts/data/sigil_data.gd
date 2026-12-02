@@ -120,5 +120,5 @@ const MINIBOSS_CHANCE: float = 0.25  # GDD §8.2
 
 ## First act (Economy.act_of_wave()) whose shop offers a sigil each roll.
 const SHOP_FROM_ACT: int = 4  # GDD §8.2 "the shop from Act IV onward"
-## Price of the shop's sigil offer, in tier-5 copies (x the act price scale).
+## Price of the shop's sigil offer, in tier-5 copies (flat Bone, DECISIONS Z3).
 const SHOP_PRICE_TIERS: float = 3.0  # GDD §8.2 "3x a tier 5 price"

@@ -112,10 +112,16 @@ func _step(st: Array, delta: float) -> bool:
 		"fighting":
 			return screen.fighting()
 		"until_wave":
-			return screen.s.wave >= int(st[1]) and not screen.fighting()
+			return (screen.s.wave >= int(st[1]) or screen.s.over) and not screen.fighting()
+		"until_over":
+			return screen.s.over and not screen.fighting()
 		"best_wave":
-			screen.s.best_wave = maxi(screen.s.best_wave, int(st[1]))  # Screenshot shortcut only (opens the Reckoning).
+			screen.s.best_wave = maxi(screen.s.best_wave, int(st[1]))  # Screenshot shortcut only.
 			screen.refresh_all()
+		"buy":  # The open Ossuary buys one level of row `st[1]` (as its button would).
+			var sh := screen.get_parent() as Shell
+			if sh != null and sh.menu is OssuaryScreen:
+				(sh.menu as OssuaryScreen).buy(String(st[1]))
 		"wheel":  # Menus: `st[1]` wheel notches down (negative = up) over the middle of the screen.
 			_motion(Vector2(640, 380), false)
 			for _k in absi(int(st[1])):
@@ -130,7 +136,7 @@ func _step(st: Array, delta: float) -> bool:
 			_jump(int(st[1]), String(st[2]), int(st[3]))
 		"loadout", "grant", "know", "unevolve", "bone", "relic", "meta_ash":
 			_part1(op, st)
-		"ever", "phyl", "farm", "mastery":
+		"ever", "phyl", "mastery":
 			_endgame(op, st)
 		"trial":
 			screen.act_trial(String(st[1]))
@@ -173,8 +179,11 @@ func _step(st: Array, delta: float) -> bool:
 
 ## Screenshot shortcut (demos only, never a game rule): replaces the board with
 ## test board `board_id` (BoardData.TEST_BOARDS) at 3 stars, the first class
-## with an evolution evolved, every class at level `level`, the Necromancer at
-## the top level, and sets the next fight to wave `wave` (best wave = wave - 1).
+## with an evolution evolved, the Necromancer at the top level, and sets the
+## next fight to wave `wave` (best wave = wave - 1). `level` is the old class
+## level the scripts were written for (class levels are gone, DECISIONS Z5):
+## the demo's scratch MetaState gets the Phylacteries worth the same power
+## (1.08^(level-1) ~ 1.25^n), so a late fight still lasts on screen.
 func _jump(wave: int, board_id: String, level: int) -> void:
 	var s := screen.s
 	s.units.clear()
@@ -187,11 +196,11 @@ func _jump(wave: int, board_id: String, level: int) -> void:
 		if not evolved and not evos.is_empty() and not EvolutionData.EVOLUTIONS[evos[0]].has("partner"):
 			u["evo"] = String(evos[0])
 			evolved = true
-		s.class_levels[k] = level
+	if s.meta.state != null:
+		s.meta.state.phylacteries_total = roundi(float(maxi(level, 1) - 1) * log(1.08) / log(LichdomData.PHYLACTERY_MULT))
 	s.necro_level = ShopData.NECRO_LEVEL_MAX
 	s.wave = wave
 	s.best_wave = wave - 1
-	s.farm = false
 	screen._changed()
 
 
@@ -224,18 +233,15 @@ func _part1(op: String, st: Array) -> void:
 
 
 ## Endgame screenshot shortcuts (demos only, never a game rule): "ever" [w] sets the lifetime best wave (opens a
-## Lichdom / the Last Claim), "phyl" [n] gives n Phylacteries (in hand and earned), "farm" [on] sets Farm mode,
-## "mastery" [class, level] sets a class mastery. Each refreshes the screen.
+## Lichdom), "phyl" [n] gives n Phylacteries earned, "mastery" [class, level] sets a class mastery. Each
+## refreshes the screen.
 func _endgame(op: String, st: Array) -> void:
 	var m := screen.s.meta.state
 	match op:
 		"ever":
 			m.best_wave_ever = maxi(m.best_wave_ever, int(st[1]))
 		"phyl":
-			m.phylacteries += int(st[1])
 			m.phylacteries_total += int(st[1])
-		"farm":
-			screen.s.farm = bool(st[1])
 		"mastery":
 			m.masteries[String(st[1])] = int(st[2])
 	screen.refresh_all()
@@ -285,7 +291,7 @@ func _button(p: Vector2, pressed: bool) -> void:
 
 
 ## Menu and window steps (the portrait demo): ["open", id] opens a menu through the Shell (title, ossuary,
-## loadout, vault, codex, settings, offline: an offline card, confirm: a confirm dialog), ["close"] closes
+## loadout, trials, codex, settings, results: a results card of a made-up ended run, confirm: a confirm dialog), ["close"] closes
 ## it, ["resize", w, h] resizes the window (a rotation: the layout follows, Orientation).
 func _menus(op: String, st: Array) -> void:
 	var sh := screen.get_parent() as Shell
@@ -304,15 +310,17 @@ func _menus(op: String, st: Array) -> void:
 			sh.open_ossuary()
 		"loadout":
 			sh.open_loadout()
-		"vault":
-			sh.open_vault()
+		"trials":
+			sh.open_trials()
 		"codex":
 			sh.open_codex()
 		"settings":
 			sh.open_settings()
-		"offline":
+		"results":
 			sh.close_menu()
-			sh._open(OfflineCard.make(sh, {"away_s": 7200, "counted_s": 7200, "capped": false, "waves": 120, "bone": 4.5e4, "win_rate": 0.8}))
+			var fake := RunState.new()  # A made-up ended run (never the one on screen).
+			fake.result = {"wave": 23, "start": 1, "rounds": 25, "bosses": 2, "ash": 31, "best_before": 19, "abandoned": false}
+			sh._open(RunOverCard.make(sh, fake))
 		"confirm":
-			ConfirmDialog.ask(sh.host, MenuData.RECKON, "A demo confirm dialog: Cancel is focused.", MenuData.RECKON, func() -> void: pass)
+			ConfirmDialog.ask(sh.host, String(MenuData.ABANDON_ASK[0]), String(MenuData.ABANDON_ASK[1]) % "12", String(MenuData.ABANDON_ASK[2]), func() -> void: pass)
 

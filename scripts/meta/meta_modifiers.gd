@@ -1,15 +1,15 @@
 ## MetaModifiers: the ONE path every Ossuary / difficulty / Oath effect takes
-## into a descent (GDD §9.2, §9.4). A RunState carries one (`s.meta`); the
+## into a run (GDD §9.2, §9.4). A RunState carries one (`s.meta`); the
 ## run layer asks it, never MetaState directly:
 ##   Descent.sim_board()   unit_hp_mult(), unit_dmg_mult(distinct), armour_add(), rite_gain()
 ##   Descent.begin()       last_rites()
 ##   Descent.enemy_board() enemy_mult()                (difficulty x Oath, in one place)
-##   Descent.finish()      bone_mult(); then on_fight() (farm ring, lifetime stats, unlocks)
-##   RunState.army_cap()   army_cap_bonus()
-##   RunState.new_run()    start_wave(), vanguard(), free_rolls()
-##   Prestige              ash_mult()     Offline   offline_cap_s()   the view   watch_8x()
+##   Descent.finish()      round_bonus(); then on_fight() (lifetime stats, unlocks)
+##   RunState.army_cap()   army_cap_bonus()       RunState.max_lives()  extra_lives()
+##   RunState.new_run()    vanguard()
+##   Prestige              ash_mult()     the view   watch_8x()
 ##   Descent.begin()       soul_gain() (Dark Tithe)   Sigils.pin()  reliquary()   Loadout  relic_slots()
-##   Prestige II           phylactery_mult() (inside unit_hp_mult / unit_dmg_mult / bone_mult),
+##   Prestige II           phylactery_mult() (inside unit_hp_mult / unit_dmg_mult),
 ##                         mastery_mult(kind) (Descent.sim_board()), the Last Claim record (ash_mult());
 ##                         on_fight() also records masteries, the Lichdom cycle best and the Last Claim depth.
 ## The Commander / relic / ultimate picks have their own reader next to it,
@@ -57,7 +57,7 @@ func unit_dmg_mult(distinct: int) -> float:
 	return (1.0 + _sum("unit_damage")) * (1.0 + _sum("presence_damage") * float(distinct)) * phylactery_mult()
 
 
-## Unit HP / damage and Bone multiplier of the Phylacteries earned (x PHYLACTERY_MULT^n; 1 without). GDD §9.3.
+## Unit HP and damage multiplier of the Phylacteries earned (x PHYLACTERY_MULT^n; 1 without). GDD §9.3.
 func phylactery_mult() -> float:
 	return 1.0 if state == null else pow(LichdomData.PHYLACTERY_MULT, float(state.phylacteries_total))
 
@@ -87,9 +87,14 @@ func army_cap_bonus() -> int:
 	return roundi(_sum("army_cap"))
 
 
-## Bone multiplier M_bone of every win (Grave Tithe). x1+.
-func bone_mult() -> float:
-	return (1.0 + _sum("bone_gain")) * phylactery_mult()
+## Flat Bone added to every round's pay (Grave Tithe). 0+.
+func round_bonus() -> int:
+	return roundi(_sum("round_bone"))
+
+
+## Lives added to every run (Grave Wards). 0+.
+func extra_lives() -> int:
+	return roundi(_sum("lives"))
 
 
 ## Enemy HP and damage multiplier: difficulty x (1 + Oath tier x OATH_ENEMY_PER_TIER).
@@ -104,31 +109,16 @@ func oath_tier() -> int:
 	return 0 if state == null else clampi(state.oath, 0, roundi(_sum("oath_max")))
 
 
-## Soul Ash multiplier M of a Reckoning: difficulty x Oath x Ash Harvest x the Last Claim record (GDD §7.4).
+## Soul Ash multiplier M of a run's end: difficulty x Oath x Ash Harvest x the Last Claim record (GDD §7.4).
 func ash_mult() -> float:
 	if state == null:
 		return 1.0
 	return float(MetaData.DIFFICULTIES[state.difficulty]["ash_mult"]) * (1.0 + float(oath_tier()) * MetaData.OATH_ASH_PER_TIER) * (1.0 + _sum("ash_gain")) * (1.0 + LichdomData.CLAIM_ASH_PER_WAVE * float(state.last_claim_best))
 
 
-## Offline cap in seconds (12 h + Long Vigil).
-func offline_cap_s() -> int:
-	return MetaData.OFFLINE_CAP_S + roundi(_sum("offline_cap_s"))
-
-
-## Wave a new descent starts at (Head Start; 1 without it).
-func start_wave() -> int:
-	return MetaData.HEAD_START_WAVES[clampi(roundi(_sum("head_start")), 0, MetaData.HEAD_START_WAVES.size() - 1)]
-
-
-## True with Chosen Vanguard (a new descent starts with a 2-star MetaData.VANGUARD_KIND).
+## True with Chosen Vanguard (a new run starts with a 2-star MetaData.VANGUARD_KIND).
 func vanguard() -> bool:
 	return _sum("vanguard") > 0.0
-
-
-## Free rerolls a new descent starts with (Fate's Thread).
-func free_rolls() -> int:
-	return roundi(_sum("free_rolls"))
 
 
 ## Soul meter gain multiplier (Dark Tithe). x1+.
@@ -136,7 +126,7 @@ func soul_gain() -> float:
 	return 1.0 + _sum("soul_meter")
 
 
-## True with the Reliquary (one sigil may be pinned through a Reckoning).
+## True with the Reliquary (one sigil may be pinned into the next run).
 func reliquary() -> bool:
 	return _sum("reliquary") > 0.0
 
@@ -153,9 +143,9 @@ func watch_8x() -> bool:
 
 ## Meta bookkeeping after a fight of `s` (called by Descent.finish(), the one
 ## place): the best wave ever, boss first clears (permanent {"boss": id}
-## unlocks), lifetime kills per class, and a farm fight into the offline ring.
-## `res` = finish()'s result, `ticks` = the fight's sim ticks, `farmed` = it was a farm fight.
-func on_fight(s: RunState, sim: BattleSim, res: Dictionary, farmed: bool) -> void:
+## unlocks), lifetime kills per class (masteries read them), the Lichdom cycle
+## best and the Last Claim record. `res` = finish()'s result.
+func on_fight(s: RunState, sim: BattleSim, res: Dictionary) -> void:
 	if state == null:
 		return
 	state.best_wave_ever = maxi(state.best_wave_ever, s.best_wave)
@@ -166,9 +156,7 @@ func on_fight(s: RunState, sim: BattleSim, res: Dictionary, farmed: bool) -> voi
 	for u: BattleUnit in sim.units:
 		if u.side == BattleUnit.UNDEAD and u.kills > 0:
 			state.kills[u.kind] = int(state.kills.get(u.kind, 0)) + u.kills
-	if farmed:
-		Offline.record(state, sim.tick, float(res["bone"]), bool(res["won"]))
 	if state.lichdoms > 0:
 		state.cycle_best_wave = maxi(state.cycle_best_wave, s.best_wave)
-	Masteries.record(state, s)
+	Masteries.record(state)
 	LastClaim.record(state, s)

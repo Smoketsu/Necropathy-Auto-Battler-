@@ -1,11 +1,11 @@
 ## SaveGame: the one save file (GDD §12.1): JSON in user:// holding the
-## MetaState, the current RunState and the wall-clock time of the save, with a
+## MetaState, the current RunState (a run in progress, or an ended run whose
+## results card is still up) and the wall-clock time of the save, with a
 ## `version` field and migrate() from day one. Before each overwrite the old
 ## main file is copied to the backup slot; a main file that fails to parse is
 ## replaced by the backup on load. Writes go to a temp file, then a rename.
 ## Never touches user:// under `--autotest` unless `--meta-save` is passed.
-## Wall-clock time is read ONLY here (the save stamp and the time away for
-## Offline); the sim never sees it.
+## Wall-clock time is read ONLY here (the save stamp); the sim never sees it.
 class_name SaveGame
 extends RefCounted
 
@@ -26,7 +26,7 @@ static func now() -> int:
 	return int(Time.get_unix_time_from_system())
 
 
-## The save text for `meta` and `run` (null = no descent in progress) stamped `saved_at` (Unix s).
+## The save text for `meta` and `run` (null = no run) stamped `saved_at` (Unix s).
 static func encode(meta: MetaState, run: RunState, saved_at: int) -> String:
 	return JSON.stringify({"version": MetaData.SAVE_VERSION, "saved_at": saved_at, "meta": meta.to_dict(),
 			"run": run.to_dict() if run != null else {}})
@@ -38,6 +38,12 @@ static func encode(meta: MetaState, run: RunState, saved_at: int) -> String:
 ## prestige-II block "p2" starts empty (MetaState defaults). Version 3 -> 4
 ## (DECISIONS O3): Bone amounts become floats (Economy.to_save() data); an old
 ## int that had overflowed int64 into a negative number is repaired to 0.
+## Version 4 -> 5 (DECISIONS Z11, the idle loop retired): the in-progress
+## descent is dropped (a run never resumes across the change); "reckonings"
+## becomes "runs"; the retired Ossuary rows (MetaData.RETIRED_ROWS) and levels
+## above a row's new top are refunded in Soul Ash; the farm ring, automation,
+## formation memory and Phylacteries in hand are dropped (Phylacteries EARNED,
+## the multiplier, are kept).
 static func migrate(d: Dictionary) -> Dictionary:
 	var v := int(d.get("version", 1))
 	if v < 2:
@@ -61,6 +67,29 @@ static func migrate(d: Dictionary) -> Dictionary:
 			if u is Dictionary and (u as Dictionary).has("paid"):
 				u["paid"] = Economy.from_save(u["paid"])
 		v = 4
+	if v < 5:  # Version 4 -> 5: the idle loop's run and fields go; meta progress stays.
+		d["run"] = {}
+		var m5: Dictionary = d.get("meta", {})
+		m5["runs"] = int(m5.get("reckonings", 0))
+		m5.erase("reckonings")
+		m5.erase("farm_ring")
+		var oss: Dictionary = m5.get("ossuary", {})
+		var back := 0  # Soul Ash refunded.
+		for id: String in oss.keys():
+			var lv := int(oss[id])
+			if MetaData.RETIRED_ROWS.has(id):
+				var r: Array = MetaData.RETIRED_ROWS[id]
+				for l in range(1, lv + 1):
+					back += ceili(float(r[0]) * pow(float(r[1]), float(l - 1)) - 0.000001)
+				oss.erase(id)
+			elif OssuaryData.ROWS.has(id) and lv > int(OssuaryData.ROWS[id]["max_level"]):
+				for l in range(int(OssuaryData.ROWS[id]["max_level"]) + 1, lv + 1):
+					back += Ossuary.price(id, l)
+				oss[id] = int(OssuaryData.ROWS[id]["max_level"])
+		m5["ossuary"] = oss
+		m5["soul_ash"] = int(m5.get("soul_ash", 0)) + back
+		d["meta"] = m5
+		v = 5
 	d["version"] = v
 	return d
 
@@ -86,7 +115,7 @@ static func decode(text: String) -> Dictionary:
 	return {"meta": meta, "run": run, "saved_at": int(d.get("saved_at", 0))}
 
 
-## Writes `meta` and `run` (null = between descents) now. The current main file
+## Writes `meta` and `run` (null = no run) now. The current main file
 ## goes to the backup slot first. Returns OK, or ERR_UNAVAILABLE when can_write() is false.
 static func save(meta: MetaState, run: RunState) -> Error:
 	if not can_write():
@@ -107,8 +136,7 @@ static func write(meta: MetaState, run: RunState, saved_at: int) -> Error:
 	return DirAccess.rename_absolute(tmp, path)
 
 
-## Loads the save: {"meta", "run" (or null), "saved_at", "away_s" (real s since
-## the save, >= 0), "from_backup": bool}; {} when there is no save (or
+## Loads the save: {"meta", "run" (or null), "saved_at", "from_backup": bool}; {} when there is no save (or
 ## can_write() is false: the caller starts fresh with MetaState.new()).
 static func load_save() -> Dictionary:
 	if not can_write():
@@ -116,8 +144,8 @@ static func load_save() -> Dictionary:
 	return read(now())
 
 
-## Reads the main file, else the backup; `at` = now (Unix s) for away_s.
-static func read(at: int) -> Dictionary:
+## Reads the main file, else the backup; `at` = now (Unix s; kept for the callers, unused since offline progress is gone).
+static func read(_at: int) -> Dictionary:
 	var from_backup := false
 	var d: Dictionary = decode(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 	if d.is_empty() and FileAccess.file_exists(backup_path):
@@ -125,6 +153,5 @@ static func read(at: int) -> Dictionary:
 		from_backup = not d.is_empty()
 	if d.is_empty():
 		return {}
-	d["away_s"] = maxi(0, at - int(d["saved_at"]))
 	d["from_backup"] = from_backup
 	return d

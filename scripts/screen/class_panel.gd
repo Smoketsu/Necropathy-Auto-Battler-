@@ -1,10 +1,10 @@
-## ClassPanel: the class-level panel (GDD §10.1 bottom, §3.3, §10.3): one
-## row per class the player owns (board or bench), its icon, name and level,
-## the real change one more level makes for its best-starred copy ("HP 108 ->
-## 117 · DMG 18 -> 19", from RunState.class_preview()), and a Level button
-## with the cost (soul-teal when affordable, crimson when not). Levelling goes
-## through MainScreen.act_level_class(). A second tab, Sigils, shows the
-## SigilPanel in the same corner (GDD §8.2; it turns soul-teal when a sigil drops).
+## ClassPanel: the army panel (GDD §10.1 bottom, §3.3, §10.3; class levels
+## are gone, DECISIONS Z5): one row per class the player owns (board or
+## bench), its icon, name and best star count, that copy's stats ("HP 108 ·
+## DMG 18", from RunState.class_preview()), and the copies owned toward the
+## next star (soul-teal once the next merge is one copy away). A second tab,
+## Sigils, shows the SigilPanel in the same corner (GDD §8.2; it turns
+## soul-teal when a sigil drops).
 class_name ClassPanel
 extends PanelContainer
 
@@ -14,16 +14,16 @@ var screen: MainScreen = null
 var _list: VBoxContainer = null
 ## Owned class ids the rows were built for (in row order).
 var _kinds: Array = []
-## Per row: [stats label, level button, name label].
+## Per row: [stats label, copies label, name label].
 var _rows: Array = []
-## Tab buttons by id ("levels", "sigils"; GDD §8.2: the sigil panel shares this corner).
+## Tab buttons by id ("army", "sigils"; GDD §8.2: the sigil panel shares this corner).
 var tabs: Dictionary = {}
-## The class-level list (the "levels" tab).
+## The army list (the "army" tab).
 var _levels: Control = null
 ## The sigil panel (the "sigils" tab).
 var sigils: SigilPanel = null
 ## The tab shown.
-var tab: String = "levels"
+var tab: String = "army"
 ## True while a sigil arrived that the Sigils tab has not shown yet (its tab turns soul-teal: new).
 var sigil_news: bool = false
 
@@ -38,7 +38,7 @@ func build(scr: MainScreen) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 4)
 	box.add_child(head)
-	for id: String in ["levels", "sigils"]:
+	for id: String in ["army", "sigils"]:
 		var tb := Button.new()
 		tb.text = String(ScreenData.PART1_WORDS[id])
 		tb.custom_minimum_size = Vector2(ScreenData.PANEL_TAB_W, ScreenData.PANEL_TAB_H)
@@ -63,13 +63,13 @@ func build(scr: MainScreen) -> void:
 	sigils.build(scr)
 
 
-## Touch-sized Levels / Sigils tabs in the portrait drawer (ScreenData.P_PANEL_TAB_H), the landscape size otherwise.
+## Touch-sized Army / Sigils tabs in the portrait drawer (ScreenData.P_PANEL_TAB_H), the landscape size otherwise.
 func set_portrait(on: bool) -> void:
 	for tb: Button in tabs.values():
 		tb.custom_minimum_size.y = ScreenData.P_PANEL_TAB_H if on else ScreenData.PANEL_TAB_H
 
 
-## Shows tab `id` ("levels" / "sigils").
+## Shows tab `id` ("army" / "sigils").
 func show_tab(id: String) -> void:
 	tab = id
 	if id == "sigils":
@@ -89,9 +89,9 @@ func _owned() -> Array:
 	return ks
 
 
-## Re-reads the levels and previews (and the sigil tab when shown).
+## Re-reads the rows (and the sigil tab when shown).
 func refresh() -> void:
-	_levels.visible = tab == "levels"
+	_levels.visible = tab == "army"
 	sigils.visible = tab == "sigils"
 	for id: String in tabs:
 		var on := id == tab
@@ -114,19 +114,19 @@ func refresh() -> void:
 		var p := s.class_preview(k, best)
 		var parts := PackedStringArray()
 		for stat: String in ["hp", "damage", "heal", "ward"]:
-			var v: Array = p[stat]
-			if float(v[0]) > 0.0:
-				parts.append("%s %s->%s" % [String(ScreenData.STAT_SHORT[stat]), NumFmt.short(v[0]), NumFmt.short(v[1])])
+			if float(p[stat]) > 0.0:
+				parts.append("%s %s" % [String(ScreenData.STAT_SHORT[stat]), NumFmt.short(float(p[stat]))])
 		var row: Array = _rows[i]
-		(row[2] as Label).text = "%s Lv %d" % [String(UnitData.UNITS[k]["name"]), int(p["level"])]
+		(row[2] as Label).text = "%s · %d-star" % [String(UnitData.UNITS[k]["name"]), best]
 		var line := "  ".join(parts.slice(0, 2))  # Two stats when they fit, else the first (DECISIONS O4).
 		(row[0] as Label).text = line if line.length() <= ScreenData.CLASS_STATS_MAX_CHARS or parts.size() < 2 else parts[0]
 		(row[0] as Label).tooltip_text = "\n".join(parts)
-		var b: Button = row[1]
-		b.text = NumFmt.short(float(p["cost"]))
-		var c := float(p["cost"])  # The full cost behind the short one (digits up to 1e21, then scientific).
-		b.tooltip_text = "%.0f" % c if c < 1e21 else String.num_scientific(c)
-		ShopPanel._afford(b, float(p["cost"]) <= s.bone)
+		var have := s.copies_owned(k)
+		var need := int(pow(ShopData.MERGE_COPIES, mini(best, ShopData.STAR_MAX - 1)))  # Copies of the next star (9 for a 3-star).
+		var c: Label = row[1]
+		c.text = "%d/%d" % [have, need] if best < ShopData.STAR_MAX else String(ScreenData.PART1_WORDS["top_star"])
+		c.add_theme_color_override("font_color", ScreenData.SOUL if best < ShopData.STAR_MAX and have % ShopData.MERGE_COPIES == ShopData.MERGE_COPIES - 1 else ScreenData.DIM)
+		c.tooltip_text = String(ScreenData.PART1_WORDS["copies"])
 
 
 func _rebuild(ks: Array) -> void:
@@ -153,18 +153,10 @@ func _rebuild(ks: Array) -> void:
 		st.clip_text = true
 		st.mouse_filter = Control.MOUSE_FILTER_PASS  # Hover shows the tooltip with every stat.
 		v.add_child(st)
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(ScreenData.CLASS_BUTTON_W, ScreenData.SHOP_BUTTON_H)
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		b.focus_mode = Control.FOCUS_ALL
-		UiTheme.set_tier(b, UiTheme.Tier.BODY)
-		b.icon = SpriteBank.texture("icons/" + ScreenData.BONE_ICON)
-		b.add_theme_constant_override("icon_max_width", int(ScreenData.SMALL_ICON_PX))
-		b.pressed.connect(func() -> void: screen.act_level_class(k))
-		h.add_child(b)
-		_rows.append([st, b, nm])
-
-
-## The Level button of row `i` (scripted input), or null.
-func level_button(i: int) -> Button:
-	return _rows[i][1] if i >= 0 and i < _rows.size() else null
+		var c := UiTheme.tier_label("", UiTheme.Tier.BODY, ScreenData.DIM)
+		c.custom_minimum_size.x = ScreenData.CLASS_BUTTON_W
+		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		c.mouse_filter = Control.MOUSE_FILTER_PASS
+		h.add_child(c)
+		_rows.append([st, c, nm])

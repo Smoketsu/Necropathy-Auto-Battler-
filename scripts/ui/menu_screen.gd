@@ -210,9 +210,9 @@ func _header() -> Container:
 	return row
 
 
-## The header's Phylactery value for `m`: the Phylacteries in hand, or -1 (no pill) before the first was earned.
+## The header's Phylactery value for `m`: the Phylacteries earned (the multiplier), or -1 (no pill) before the first.
 static func phyl_of(m: MetaState) -> int:
-	return m.phylacteries if m != null and (m.phylacteries_total > 0 or m.phylacteries > 0) else -1
+	return m.phylacteries_total if m != null and m.phylacteries_total > 0 else -1
 
 
 ## Shows `v` Phylacteries in the header pill (no-op without one).

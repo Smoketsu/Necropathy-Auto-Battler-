@@ -10,23 +10,25 @@
 ##   ["key", action]        — press and release the first key of a ScreenData.ACTIONS action.
 ##   ["press", keycode]     — press and release a raw key (Key; menus: KEY_RIGHT, KEY_ENTER).
 ##   ["jump", w, board, lv] — demos only: the board becomes TEST_BOARDS[board] at 3 stars (one unit
-##                            evolved), classes at level lv, the next fight wave w (late-act screenshots).
+##                            evolved), the scratch meta the power of the old class level lv, the next fight wave w.
 ##   ["loadout", cmd, ult]  — demos only: the MetaState's Commander and ultimate (ScreenDemo._part1()).
 ##   ["grant", sigil] / ["know", evolution] / ["unevolve"] / ["bone", n] / ["relic", id] / ["meta_ash", n]
 ##                          — demos only: a sigil in the inventory, a recipe found, no evolutions, the Bone,
 ##                            a relic owned and equipped, the Soul Ash.
-##   ["best_wave", n]       — raise the descent's best wave to n (a screenshot shortcut to open the Reckoning; demos only).
+##   ["best_wave", n]       — raise the run's best wave to n (a screenshot shortcut; demos only).
+##   ["buy", id]            — the open Ossuary buys one level of row id.
 ##   ["wheel", n]           — menus: n mouse-wheel notches down (negative = up) over the middle of the screen.
 ##   ["idle"]               — wait until between fights with the next formation shown.
 ##   ["fighting"]           — wait until a fight is being stepped.
-##   ["until_wave", n]      — wait until the next fight is wave n or later.
+##   ["until_wave", n]      — wait until the next fight is wave n or later (or the run is over).
+##   ["until_over"]         — wait until the run is over (lives out).
 ##   ["bot", on]            — RunBot plays every turn before a fight (bool).
 ##   ["fast", on]           — fast-forward fights and pauses (bool).
 ##   ["fast_to", n]         — fast-forward until the first fight of wave n or later, which plays at normal speed.
 ##   ["march", on]          — set March On (bool) through its button if it differs.
 ##   ["shot", name]         — save the screen to <--screen-shots dir>/<name>.png.
 ##   ["quit"]               — quit (exit 0).
-## Targets: MainScreen.target_rect() names ("offer:0", "slot:2", "cell:3,0", "class:0", "reroll", "unit:warrior",
+## Targets: MainScreen.target_rect() names ("offer:0", "slot:2", "cell:3,0", "lives", "income", "reroll", "unit:warrior",
 ## "tab:sigils", "sigil:0", "held:0", "sigil_buy", "pin", "cast", "auto", ...) or "button:<text>" (a menu button).
 class_name ScreenDemoData
 extends RefCounted
@@ -44,8 +46,21 @@ const PROGRESS_S: float = 5.0  # TUNING (not in GDD)
 
 ## Script id -> steps.
 const SCRIPTS: Dictionary = {
-	# The whole loop by hand, then the bot to Sir Alaric: buy, place by drag and by tap,
-	# merge, fight, level a class, reroll, sell by drag, lose and farm, push, the boss.
+	# A whole run (DECISIONS Z1-Z7), landscape or portrait (--resolution 720x1560): the first rounds by hand, the bot
+	# to the run's end (lives out), the results card, the Ossuary (a buy, the pickers), Descend, the second run.
+	"run": [
+		["march", false], ["wait", 1.0], ["shot", "r1_fresh"],
+		["bot", true], ["click", "fight"], ["fighting"], ["wait", 2.5], ["shot", "r2_fight"],
+		["idle"], ["wait", 0.5], ["hover", "income"], ["wait", 0.4], ["shot", "r3_income"],
+		["march", true], ["fast", true], ["until_over"], ["fast", false], ["bot", false], ["wait", 1.5],
+		["shot", "r4_results"],
+		["click", "button:Ossuary"], ["wait", 1.0], ["buy", "sharpened_bones"], ["buy", "necrotic_marrow"], ["wait", 0.5],
+		["shot", "r5_ossuary"], ["wheel", 10], ["wait", 0.4], ["shot", "r6_pickers"],
+		["click", "button:Descend"], ["wait", 1.0], ["march", false], ["shot", "r7_second_run"],
+		["bot", true], ["click", "fight"], ["fighting"], ["wait", 2.0], ["idle"], ["bot", false], ["wait", 0.5],
+		["shot", "r8_second_round"],
+		["quit"],
+	],
 	# The portrait screen (run with a tall window, e.g. --resolution 720x1560, or --layout=portrait): the shop
 	# drawer, tap-tap and drag placement, the tab bar as the sell zone, every tab, a fight, Sir Alaric.
 	# Rotation only (quick look at the live layout switch, a menu open across it).
@@ -63,8 +78,8 @@ const SCRIPTS: Dictionary = {
 		["rects", "fight", "speed", "pause", "march", "menu", "ptab:shop", "ptab:kin", "ptab:boss", "ptab:classes",
 				"slot:0", "slot:1", "slot:2", "slot:8", "cell:0,0", "cell:3,0", "cell:2,0", "cell:6,3", "cell:3,3"],
 		["click", "ptab:shop"], ["wait", 0.3], ["rects", "offer:0", "offer:1", "offer:2", "offer:3", "offer:4", "reroll", "lock", "level"],
-		["click", "ptab:boss"], ["wait", 0.3], ["rects", "reckon", "ossuary", "cast", "auto"],
-		["click", "ptab:classes"], ["wait", 0.3], ["rects", "tab:levels", "tab:sigils"],
+		["click", "ptab:boss"], ["wait", 0.3], ["rects", "ossuary", "cast", "auto"],
+		["click", "ptab:classes"], ["wait", 0.3], ["rects", "tab:army", "tab:sigils"],
 		["quit"],
 	],
 	"portrait": [
@@ -96,10 +111,10 @@ const SCRIPTS: Dictionary = {
 		["open", "title"], ["wait", 0.6], ["shot", "pm_title"],
 		["open", "ossuary"], ["wait", 0.6], ["shot", "pm_ossuary"],
 		["open", "loadout"], ["wait", 0.6], ["shot", "pm_loadout"],
-		["open", "vault"], ["wait", 0.6], ["shot", "pm_vault"],
+		["open", "trials"], ["wait", 0.6], ["shot", "pm_trials"],
 		["open", "codex"], ["wait", 0.6], ["shot", "pm_codex"],
 		["open", "settings"], ["wait", 0.6], ["shot", "pm_settings"],
-		["open", "offline"], ["wait", 0.6], ["shot", "pm_offline"],
+		["open", "results"], ["wait", 0.6], ["shot", "pm_results"],
 		["close"], ["open", "confirm"], ["wait", 0.6], ["shot", "pm_confirm"],
 		["press", KEY_ESCAPE], ["wait", 0.3],
 		["resize", 1280, 720], ["wait", 0.8], ["shot", "pr_landscape"],
@@ -125,10 +140,9 @@ const SCRIPTS: Dictionary = {
 		["shot", "3_fight"],
 		["idle"], ["wait", 0.5],
 		["key", "ot_buy_1"], ["wait", 0.2], ["key", "ot_buy_2"], ["wait", 0.2],
-		["click", "class:0"], ["wait", 0.3],
 		["click", "reroll"], ["wait", 0.3],
 		["drag", "slot:0", "offer:2"], ["wait", 0.4],
-		["hover", "class:0"], ["wait", 0.3],
+		["hover", "income"], ["wait", 0.3],
 		["shot", "4_shop"],
 		["march", true],
 		["bot", true], ["fast_to", 10],
@@ -324,7 +338,7 @@ const SCRIPTS: Dictionary = {
 		["idle"], ["wait", 0.5],
 		["quit"],
 	],
-	# QA pass: the menus with the full content (Codex tabs scrolled, Loadout, Ossuary, Vault, Settings).
+	# QA pass: the menus with the full content (Codex tabs scrolled, Loadout, Ossuary, Trials, Settings).
 	"menus_qa": [
 		["march", false], ["wait", 1.0],
 		["jump", 331, "acts1112", 100], ["ever", 450], ["phyl", 5], ["meta_ash", 99999], ["wait", 0.6],
@@ -339,7 +353,7 @@ const SCRIPTS: Dictionary = {
 		["press", KEY_ESCAPE], ["wait", 0.8],
 		["click", "menu"], ["wait", 0.8], ["click", "button:Settings"], ["wait", 0.8], ["shot", "settings"],
 		["press", KEY_ESCAPE], ["wait", 0.8],
-		["click", "menu"], ["wait", 0.8], ["click", "button:Vault"], ["wait", 0.8], ["shot", "vault"], ["click", "button:Trials"], ["wait", 0.5], ["shot", "vault_trials"],
+		["click", "menu"], ["wait", 0.8], ["click", "button:Trials"], ["wait", 0.8], ["shot", "trials"],
 		["press", KEY_ESCAPE], ["wait", 0.8],
 		["click", "ossuary"], ["wait", 1.0], ["shot", "ossuary"], ["wheel", 10], ["wait", 0.4], ["shot", "ossuary_b"],
 		["click", "button:Loadout"], ["wait", 1.0], ["shot", "loadout"], ["click", "button:Relics"], ["wait", 0.5], ["shot", "loadout_relics"],
@@ -364,7 +378,7 @@ const SCRIPTS: Dictionary = {
 		["click", "ptab:kin"], ["wait", 0.5], ["shot", "bonds_c_kin_portrait"],
 		["quit"],
 	],
-	# QA: the right rail with the endgame row and a two-line boss name.
+	# QA: the right rail with a two-line boss name.
 	"rail_qa": [
 		["march", false], ["wait", 1.0],
 		["jump", 331, "acts1112", 100], ["ever", 450], ["phyl", 5], ["wait", 0.8], ["shot", "rail_331"],
@@ -443,20 +457,17 @@ const SCRIPTS: Dictionary = {
 		["shot", "music_settings"],  # The Music slider row (DECISIONS N2).
 		["quit"],
 	],
-	# Prestige II (DECISIONS X1-X8): the rail's Lichdom button and its dialog, the Vault (buy automation, the
-	# trials list), an Oath trial on the board and its claim, the Last Claim's entry and a two-act wave, Skip
-	# animations' readout, the Codex's Masteries and Feats.
+	# Prestige II (DECISIONS X1-X8, Z8, Z13): the Ossuary's Lichdom button and its dialog, the trials list, an Oath
+	# trial on the board and its claim, a wave past 450 (two acts), the Codex's Masteries and Feats.
 	"endgame": [
 		["march", false], ["wait", 1.0],
-		["jump", 151, "acts67", 80], ["ever", 150], ["mastery", "warrior", 2], ["mastery", "archer", 1], ["wait", 0.6],
-		["hover", "lichdom"], ["wait", 0.3],
-		["shot", "eg_rail_lichdom"],
-		["click", "lichdom"], ["wait", 1.0],
+		["jump", 1, "default", 1], ["ever", 150], ["mastery", "warrior", 2], ["mastery", "archer", 1], ["wait", 0.6],
+		["click", "ossuary"], ["wait", 1.0], ["shot", "eg_ossuary_lichdom"],
+		["click", "button:Lichdom"], ["wait", 1.0],
 		["shot", "eg_lichdom_dialog"],
 		["press", KEY_RIGHT], ["wait", 0.2], ["press", KEY_ENTER], ["wait", 1.5],
-		["click", "button:1"], ["wait", 0.4], ["click", "button:1"], ["wait", 0.6],
-		["shot", "eg_vault"],
-		["click", "button:Trials"], ["wait", 0.6],
+		["press", KEY_ESCAPE], ["wait", 0.8],
+		["open", "trials"], ["wait", 0.6],
 		["shot", "eg_trials"],
 		["press", KEY_ESCAPE], ["wait", 0.8],
 		["trial", "tide_and_blade"], ["wait", 2.5],
@@ -464,29 +475,24 @@ const SCRIPTS: Dictionary = {
 		["fast", true], ["no_trial"], ["fast", false], ["wait", 1.0],
 		["shot", "eg_trial_claim"],
 		["press", KEY_RIGHT], ["wait", 0.2], ["press", KEY_ENTER], ["wait", 1.0],
-		["jump", 301, "acts89", 140], ["ever", 300], ["wait", 0.6],
+		["jump", 451, "act15", 410], ["wait", 0.6],
 		["shot", "eg_claim_rail"],
-		["click", "claim"], ["wait", 0.8], ["click", "fight"], ["fighting"], ["wait", 2.5],
+		["click", "fight"], ["fighting"], ["wait", 2.5],
 		["shot", "eg_claim_fight"],
 		["idle"], ["wait", 0.5],
-		["jump", 41, "default", 30], ["farm", true], ["wait", 0.4], ["click", "skip"], ["wait", 2.5],
-		["shot", "eg_skipping"],
-		["click", "skip"], ["wait", 0.8],
 		["click", "menu"], ["wait", 0.8], ["click", "button:Codex"], ["wait", 0.8], ["click", "button:Masteries"], ["wait", 0.5],
 		["shot", "eg_codex_masteries"],
 		["click", "button:Feats"], ["wait", 0.5],
 		["shot", "eg_codex_feats"],
 		["quit"],
 	],
-	# The rail's Reckon button and its confirm dialog (Cancel focused)
-	# (best wave raised to 40 by the demo shortcut), confirm, and the Ossuary between descents.
-	"reckon": [
-		["march", false], ["wait", 1.0], ["best_wave", 40], ["wait", 0.5],
-		["shot", "reckon_rail"],
-		["click", "reckon"], ["wait", 1.0],
-		["shot", "reckon_dialog"],
+	# The pause menu's Abandon and its confirm dialog (Cancel focused), confirm, the results card.
+	"abandon": [
+		["march", false], ["wait", 1.0], ["bot", true], ["fast", true], ["until_wave", 6], ["fast", false], ["bot", false], ["idle"], ["wait", 0.5],
+		["click", "menu"], ["wait", 0.8], ["click", "button:Abandon"], ["wait", 1.0],
+		["shot", "abandon_dialog"],
 		["press", KEY_RIGHT], ["wait", 0.3], ["press", KEY_ENTER], ["wait", 1.5],
-		["shot", "reckon_ossuary"],
+		["shot", "abandon_results"],
 		["quit"],
 	],
 }

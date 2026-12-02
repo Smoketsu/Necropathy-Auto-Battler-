@@ -1,12 +1,12 @@
 ## TopBar: the main screen's top bar (GDD §10.1): the wave label
-## (Campaign.label(), crimson with "· Farm" while farming), the banner slot
-## (results, unlocks, refusals: a queue of short lines shown one after
-## another, inside the bar so nothing covers the board; a banner takes the
-## wave label's room while it shows), Bone with a count-up, and the flow
-## buttons: Fight, watch speed, March On, Pause, Menu (the title / pause
-## menu), and while farming a crimson Push button and Skip (Skip animations:
-## soul-teal while on; the banner slot then reads "Skipping · waves/s · Bone").
-## In the Last Claim the label names its two acts, in an Oath trial the trial. Hover / tap on the wave
+## (Campaign.label()), the banner slot (results, unlocks, refusals: a queue of
+## short lines shown one after another, inside the bar so nothing covers the
+## board; a banner takes the wave label's room while it shows), the run's
+## lives (crimson at one left), Bone with a count-up and the next round's
+## income beside it (hover / tap: base, interest, win bonus; DECISIONS Z3), and
+## the flow buttons: Fight (the round's commit), watch speed, March On, Pause,
+## Menu (the title / pause menu). Past wave 450 the label names its two acts,
+## in an Oath trial the trial. Hover / tap on the wave
 ## label shows the act's rule; act-rule calls arrive as violet banners. Each button carries its input-hint chip. Buttons call the
 ## screen's actions.
 class_name TopBar
@@ -29,18 +29,18 @@ var _march: Button = null
 ## See _fight.
 var _pause: Button = null
 ## See _fight.
-var _push: Button = null
-## See _fight.
 var _menu: Button = null
-## See _fight (Skip animations; shown while farming).
-var _skip: Button = null
+## Lives label ("Lives 3/4"; crimson at one left).
+var _lives: Label = null
+## The next round's income beside the Bone ("+6"; hover / tap for its parts).
+var _income: Label = null
 ## The Bone icon beside the value.
 var _bone_icon: Control = null
 ## The landscape row (one line) and its children in order.
 var _row: HBoxContainer = null
 ## See _row.
 var _order: Array[Control] = []
-## The portrait column (DECISIONS P3): wave label + Bone + Menu, the banner line, the flow buttons.
+## The portrait column (DECISIONS P3): wave label + Bone + income + Menu, the lives + banner line, the flow buttons.
 var _pcol: VBoxContainer = null
 ## True while laid out for portrait (set_portrait()).
 var _portrait: bool = false
@@ -81,15 +81,24 @@ func build(scr: MainScreen) -> void:
 	_banner.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_banner.clip_text = true
 	row.add_child(_banner)
-	_push = _button(row, String(ScreenData.WORDS["push"]), "", scr.act_push)
-	UiTheme.style_button(_push, "button", "crimson")
-	_skip = _button(row, String(ScreenData.WORDS["skip"]), "", scr.act_skip)
+	_lives = UiTheme.tier_label("", UiTheme.Tier.NAME, ScreenData.GOLD)
+	_lives.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_lives)
 	_bone_icon = IconArt.make(ScreenData.BONE_ICON, ScreenData.CLASS_ICON_PX)
 	row.add_child(_bone_icon)
 	_bone = UiTheme.tier_label("0", UiTheme.Tier.HEADER, ScreenData.GOLD)
 	_bone.custom_minimum_size.x = ScreenData.BONE_LABEL_W
 	_bone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_bone)
+	_income = UiTheme.tier_label("", UiTheme.Tier.BODY, ScreenData.SOUL)
+	_income.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_income.mouse_filter = Control.MOUSE_FILTER_STOP  # Hover / tap: the round's pay in parts.
+	_income.mouse_entered.connect(_income_hint)
+	_income.mouse_exited.connect(scr.hide_detail)
+	_income.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventScreenTouch or (e is InputEventMouseButton and (e as InputEventMouseButton).pressed):
+			_income_hint())
+	row.add_child(_income)
 	_fight = _button(row, String(ScreenData.WORDS["fight"]), "ot_fight", scr.act_fight)
 	_speed = _button(row, "1x", "ot_speed", scr.act_speed)
 	_march = _button(row, String(ScreenData.WORDS["march"]), "", scr.act_march)
@@ -124,10 +133,11 @@ func set_portrait(on: bool) -> void:
 		c.get_parent().remove_child(c)
 	remove_child(_pcol if not on else _row)
 	add_child(_pcol if on else _row)
-	var flow: Array[Button] = [_fight, _speed, _march, _pause, _push, _skip]  # Third portrait row.
+	var flow: Array[Button] = [_fight, _speed, _march, _pause]  # Third portrait row.
 	if on:
-		for c: Control in [_wave, _bone_icon, _bone, _menu]:
+		for c: Control in [_wave, _bone_icon, _bone, _income, _menu]:
 			_pcol.get_child(0).add_child(c)
+		_pcol.get_child(1).add_child(_lives)
 		_pcol.get_child(1).add_child(_banner)
 		for b: Button in flow:
 			_pcol.get_child(2).add_child(b)
@@ -185,27 +195,41 @@ func _rule_hint() -> void:
 			[String(act.get("rule", ""))], _wave.get_global_rect())
 
 
+## Detail card under the income: the next round's pay in parts (Economy.round_pay() through RunState.income_preview()).
+func _income_hint() -> void:
+	var lose := screen.s.income_preview(false)
+	var win := screen.s.income_preview(true)
+	var w := ScreenData.WORDS
+	var lines: Array = [String(w["income_base"]) % int(lose["base"]),
+			String(w["income_interest"]) % [int(lose["interest"]), EconomyData.INTEREST_PER, EconomyData.INTEREST_MAX],
+			String(w["income_win"]) % int(win["win"])]
+	if int(lose["bonus"]) > 0:
+		lines.append(String(w["income_bonus"]) % int(lose["bonus"]))
+	lines.append(String(w["income_total"]) % [int(lose["total"]), int(win["total"])])
+	screen.show_text_detail(String(w["income_title"]), true, lines, _income.get_global_rect())
+
+
 ## Re-reads the state.
 func refresh() -> void:
 	var s := screen.s
-	_wave.text = Campaign.label(s.wave) + (" · " + String(ScreenData.WORDS["farm"]) if s.farm else "")
+	_wave.text = Campaign.label(s.wave)
 	Sfx.play_music(String(Campaign.locate(s.wave)["stage"]))  # The stage's song (DECISIONS N2; same stage = no-op).
 	if LastClaim.active(s):
 		var ab := LastClaim.acts(s.run_seed, s.wave)
 		_wave.text = String(ScreenData.WORDS["claim_label"]) % [String(Campaign.act_row(ab[0])["numeral"]), String(Campaign.act_row(ab[1])["numeral"]), s.wave]
 	if screen.trial_label() != "":
 		_wave.text = screen.trial_label()
-	_wave.add_theme_color_override("font_color", ScreenData.CRIMSON if s.farm or LastClaim.active(s) else ScreenData.GOLD)
-	_push.visible = s.farm
-	_skip.visible = s.farm
-	UiTheme.style_button(_skip, "button", "soul" if Settings.skip_farm else "")
-	_push.text = String(ScreenData.WORDS["wait"]) if screen.push_queued else String(ScreenData.WORDS["push"])
+	_wave.add_theme_color_override("font_color", ScreenData.CRIMSON if LastClaim.active(s) else ScreenData.GOLD)
+	_lives.text = String(ScreenData.WORDS["lives"]) % [s.lives, s.max_lives()]
+	_lives.add_theme_color_override("font_color", ScreenData.CRIMSON if s.lives <= 1 else ScreenData.GOLD)
+	_income.text = "+%s" % NumFmt.short(float(s.income_preview(false)["total"]))
+	_income.visible = not s.over
 	var sp := screen.speeds()  # Offered watch speeds.
 	_speed.text = "%dx" % int(sp[mini(screen.speed_index, sp.size() - 1)])
 	UiTheme.style_button(_march, "button", "soul" if s.march_on else "")
 	_pause.text = String(ScreenData.WORDS["resume"]) if screen.paused else String(ScreenData.WORDS["pause"])
 	UiTheme.style_button(_pause, "button", "gold" if screen.paused else "")
-	_fight.disabled = screen.fighting() or screen.trial_label() != ""
+	_fight.disabled = screen.fighting() or screen.trial_label() != "" or s.over
 	if absf(float(s.bone) - _shown_bone) > 0.5 and _count_t >= ScreenData.COUNT_UP_S:
 		_count_from = _shown_bone
 		_count_t = 0.0

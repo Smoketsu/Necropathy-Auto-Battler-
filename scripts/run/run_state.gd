@@ -1,13 +1,15 @@
-## RunState: one descent's whole state as plain data (GDD §2, §3.3, §6), no
+## RunState: one run's whole state as plain data (GDD §2, §3.3, §6), no
 ## nodes. Everything is ints, floats (Bone amounts, DECISIONS O1), strings, Arrays
 ## and Dictionaries, so to_dict() / from_dict() round-trip through JSON for the
 ## save system (Godot writes a whole float as its exact decimal integer, so a
 ## Bone value round-trips exactly at any size and small ones read like ints).
-## The board / bench moves, class levels and Necromancer Levels live here;
-## buying and selling in Shop, merging in Merge, fighting in Descent.
+## A run is endless (DECISIONS Z1): every fight, won or lost, moves on to the
+## next wave; a loss costs lives and the run ends at 0 (Prestige.end_run()).
+## The board / bench moves, lives and Necromancer Levels live here; buying and
+## selling in Shop, merging in Merge, fighting in Descent.
 ##
 ## A unit is a Dictionary:
-##   uid   — int, unique in this descent (never reused).
+##   uid   — int, unique in this run (never reused).
 ##   kind  — UnitData.UNITS id.
 ##   stars — 1..ShopData.STAR_MAX.
 ##   paid  — Bone paid for every copy merged into it (the sell refund base; float, whole, >= 0).
@@ -20,10 +22,19 @@ extends RefCounted
 
 ## Run seed (deterministic stream of every fight, formation and shop roll).
 var run_seed: int = 1
-## Wave the next fight plays (>= 1). Pushing: best_wave + 1; farming: the farmed wave.
+## Wave the next fight plays (>= 1; always the wave after the last one fought).
 var wave: int = 1
-## Highest wave won in this descent (0 = none yet).
+## Highest wave won in this run (start_wave - 1 before the first win).
 var best_wave: int = 0
+## First wave of this run (1 = from Act I; the first wave of the start act otherwise; DECISIONS Z6).
+var start_wave: int = 1
+## Lives left (0 = the run is over; DECISIONS Z1). Range 0..max_lives().
+var lives: int = ShopData.START_LIVES
+## True once the run has ended (lives out or abandoned) and paid its Soul Ash (Prestige.end_run()).
+var over: bool = false
+## The ended run's results card (Prestige.end_run(); {} while it runs): wave (best won), start, rounds,
+## bosses (first clears this run), ash (Soul Ash paid), best_before (best wave ever before it), abandoned (bool).
+var result: Dictionary = {}
 ## Run currency (Bone; a float holding a whole number, 0..EconomyData.NUM_CAP; DECISIONS O1).
 var bone: float = ShopData.START_BONE
 ## Necromancer Level 1..ShopData.NECRO_LEVEL_MAX (Army Cap = level + CAP_BONUS).
@@ -32,28 +43,24 @@ var necro_level: int = 1
 var units: Array = []
 ## Next uid to hand out (>= 1).
 var next_uid: int = 1
-## Class id -> class level (>= 1; a missing class is level 1).
-var class_levels: Dictionary = {}
 ## Current shop offers: ShopData.OFFERS class ids, "" = bought / empty.
 var offers: Array = []
 ## True while the offers are locked (kept through waves until unlocked; DECISIONS R6).
 var locked: bool = false
-## Free rerolls in hand (one per boss first clear; GDD §6.3).
+## Free rerolls in hand (one per boss first clear, the start-act kit's; GDD §6.3).
 var free_rolls: int = 0
 ## Shop rolls made so far (each roll's RNG is seeded from run_seed and this count).
 var rolls: int = 0
-## Farm mode (GDD §2.2): replay `wave` for Bone instead of advancing after a win.
-var farm: bool = false
-## March On (GDD §2.1): the view auto-starts the next wave after the pause.
-var march_on: bool = true
-## Boss waves already cleared in this descent (the x10 first-clear pay is paid once each).
+## March On: the view auto-starts the next fight after the pause (off by default: a round waits for Fight; DECISIONS Z2).
+var march_on: bool = false
+## Boss waves beaten in this run (a first clear gives a free reroll and its sigil).
 var bosses_cleared: Array = []
-## Fights played in this descent.
+## Fights played in this run (= rounds).
 var fights: int = 0
 ## Fights won / lost.
 var wins: int = 0
 var losses: int = 0  # Fights lost (a Dawn timeout counts).
-## Bone earned from wins (lifetime of the descent; float, 0..EconomyData.NUM_CAP).
+## Bone earned from fights (lifetime of the run; float, 0..EconomyData.NUM_CAP).
 var bone_earned: float = 0.0
 ## Bone spent (shop, rerolls, levels; sells are not netted out; float, 0..EconomyData.NUM_CAP).
 var bone_spent: float = 0.0
@@ -61,40 +68,40 @@ var bone_spent: float = 0.0
 var sigils: Array = []
 ## The shop's sigil offer this roll (SigilData id, "" = none; Act IV on, Sigils.roll_offer()).
 var sigil_offer: String = ""
-## Miniboss waves already cleared in this descent (one 25% sigil roll each).
+## Miniboss waves already cleared in this run (one 25% sigil roll each).
 var minis_cleared: Array = []
-## Sigils found this descent (drops and purchases; for the summary).
+## Sigils found this run (drops and purchases; for the summary).
 var sigils_found: int = 0
-## Evolutions made this descent, "evo@fight" (fight = the next fight's number when it happened).
+## Evolutions made this run, "evo@fight" (fight = the next fight's number when it happened).
 var evolved: Array = []
-## First Last Claim wave of this descent (LastClaim.enter(); GDD §7.4): from it on every wave mixes
-## two acts (0 = not in the Last Claim). Saved only when set (older runs keep their checksum). Range 0 or > the last built wave.
-var claim_from: int = 0
 ## The meta layer's modifiers (the one path for Ossuary / difficulty / Oath
 ## effects). Not saved with the run: SaveGame re-attaches it on load. Neutral by default.
 var meta: MetaModifiers = MetaModifiers.new()
 
 
-## A fresh descent for run seed `seed` under meta modifiers `mm` (null =
-## neutral), with its first (free) shop roll. Head Start begins at its wave
-## with the Bone of the waves skipped (their bosses count as cleared), Chosen
-## Vanguard adds a 2-star unit, Fate's Thread free rerolls (DECISIONS M6).
-static func new_run(p_seed: int, mm: MetaModifiers = null) -> RunState:
+## A fresh run for run seed `p_seed` under meta modifiers `mm` (null =
+## neutral), starting at act `start_act` (1 = Act I; Prestige.start_acts() says
+## which may be picked), with its first (free) shop roll. A start past Act I
+## arrives with the kit (DECISIONS Z6: Necromancer Level, Bone to draft with,
+## free rerolls); Chosen Vanguard adds a 2-star unit, Deathlord's Seal a 1-star
+## of every open tier-1 class.
+static func new_run(p_seed: int, mm: MetaModifiers = null, start_act: int = 1) -> RunState:
 	var s := RunState.new()
 	s.run_seed = p_seed
 	if mm != null:
 		s.meta = mm
-	var sw := s.meta.start_wave()  # Head Start wave (1 = none).
-	for w in range(1, sw):
-		s.gain(Economy.bone_reward(w, Economy.is_boss_wave(w), s.meta.bone_mult()), false)
-		if Economy.is_boss_wave(w):
-			s.bosses_cleared.append(w)
-	s.wave = sw
-	s.best_wave = sw - 1
+	var act := clampi(start_act, 1, CampaignData.ACTS.size())
+	s.start_wave = (act - 1) * FormationData.WAVES_PER_STAGE * 3 + 1
+	s.wave = s.start_wave
+	s.best_wave = s.start_wave - 1
+	s.lives = s.max_lives()
+	if act > 1:
+		s.necro_level = ShopData.KIT_NECRO_LEVEL
+		s.bone = float(ShopData.KIT_BONE)
+		s.free_rolls += ShopData.KIT_FREE_ROLLS
 	if s.meta.vanguard():
 		var k := MetaData.VANGUARD_KIND
 		s.add_unit(k, 2, ShopData.MERGE_COPIES * Shop.price(s, k), 0)
-	s.free_rolls += s.meta.free_rolls()
 	if s.meta.loadout.relic("tier1_start") > 0.0:  # Deathlord's Seal: a 1-star of every open tier-1 class.
 		var ks: Array = UnitData.UNITS.keys()
 		ks.sort()
@@ -104,6 +111,17 @@ static func new_run(p_seed: int, mm: MetaModifiers = null) -> RunState:
 		Merge.resolve(s)
 	Shop.roll(s)
 	return s
+
+
+## Lives a run starts with and never rises above (ShopData.START_LIVES + Grave Wards).
+func max_lives() -> int:
+	return ShopData.START_LIVES + meta.extra_lives()
+
+
+## The Bone the next fight will pay when `won` (Economy.round_pay() with the Bone in hand now):
+## {"base", "win", "interest", "bonus", "total"}.
+func income_preview(won: bool) -> Dictionary:
+	return Economy.round_pay(fights + 1, won, wave, bone, meta.round_bonus(), meta.loadout.bone_mult())
 
 
 ## Army Cap: board cost allowed (an evolved unit costs 2; Ossuary, relics, Grave Dominion add).
@@ -248,27 +266,9 @@ func to_bench(uid: int, slot: int = -1) -> bool:
 	return true
 
 
-## Class level of `kind` (>= 1).
-func class_level(kind: String) -> int:
-	return int(class_levels.get(kind, 1))
-
-
-## Bone to raise class `kind` one level.
-func class_level_cost(kind: String) -> float:
-	return Economy.class_level_cost(int(UnitData.UNITS[kind].get("tier", 1)), class_level(kind))
-
-
-## Buys one level of class `kind` (every copy, GDD §3.3). False when unaffordable.
-func level_class(kind: String) -> bool:
-	if not UnitData.UNITS.has(kind) or not spend(class_level_cost(kind)):
-		return false
-	class_levels[kind] = class_level(kind) + 1
-	return true
-
-
 ## Bone to raise the Necromancer Level, or -1 at the top.
 func necro_level_cost() -> float:
-	return Economy.necro_level_cost(necro_level, act())
+	return Economy.necro_level_cost(necro_level)
 
 
 ## Buys one Necromancer Level (+1 Army Cap, better shop odds). False at the top or unaffordable.
@@ -281,17 +281,13 @@ func level_necro() -> bool:
 
 
 ## Trait-independent stat preview of class `kind` at `stars` for the class
-## level panel: {"level", "cost", "hp": [now, next], "damage": [now, next],
-## "heal": [now, next], "ward": [now, next]} (numbers before kinships / Bonds).
+## panel: {"hp", "damage", "heal", "ward"} (row values x the star multiplier,
+## before kinships / Bonds and the meta's factors).
 func class_preview(kind: String, stars: int = 1) -> Dictionary:
 	var row: Dictionary = UnitData.UNITS[kind]
-	var lv := class_level(kind)  # Current level.
-	var now := ShopData.STAR_MULT[stars] * Economy.class_level_mult(lv)  # Multiplier now.
-	var nxt := ShopData.STAR_MULT[stars] * Economy.class_level_mult(lv + 1)  # After one more level.
-	var out := {"level": lv, "cost": class_level_cost(kind)}
+	var out := {}
 	for k: String in ["hp", "damage", "heal", "ward"]:
-		var base := float(row.get(k, 0.0))  # Row value.
-		out[k] = [base * now, base * nxt]
+		out[k] = float(row.get(k, 0.0)) * ShopData.STAR_MULT[clampi(stars, 1, ShopData.STAR_MAX)]
 	return out
 
 
@@ -306,8 +302,8 @@ func spend(amount: float) -> bool:
 
 
 ## Adds `amount` Bone (>= 0) to the hand, saturating at the one clamp
-## (Economy.cap()); `earned` = counted in bone_earned (wins, offline; a sell
-## refund and Head Start's Bone are not). The one way Bone comes in.
+## (Economy.cap()); `earned` = counted in bone_earned (a fight's pay; a sell
+## refund is not). The one way Bone comes in.
 func gain(amount: float, earned: bool = true) -> void:
 	bone = Economy.cap(bone + amount)
 	if earned:
@@ -333,19 +329,12 @@ func copies_owned(kind: String) -> int:
 
 ## The whole state as a JSON-safe Dictionary.
 func to_dict() -> Dictionary:
-	var d := _dict()
-	if claim_from > 0:
-		d["claim_from"] = claim_from
-	return d
-
-
-## to_dict() without the Last Claim flag.
-func _dict() -> Dictionary:
 	return {
-		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "bone": Economy.to_save(bone),
+		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "start_wave": start_wave, "lives": lives,
+		"over": over, "result": result.duplicate(), "bone": Economy.to_save(bone),
 		"necro_level": necro_level, "units": _saved_units(), "next_uid": next_uid,
-		"class_levels": class_levels.duplicate(), "offers": offers.duplicate(), "locked": locked,
-		"free_rolls": free_rolls, "rolls": rolls, "farm": farm, "march_on": march_on,
+		"offers": offers.duplicate(), "locked": locked,
+		"free_rolls": free_rolls, "rolls": rolls, "march_on": march_on,
 		"bosses_cleared": bosses_cleared.duplicate(), "fights": fights, "wins": wins, "losses": losses,
 		"bone_earned": Economy.to_save(bone_earned), "bone_spent": Economy.to_save(bone_spent),
 		"sigils": sigils.duplicate(), "sigil_offer": sigil_offer, "minis_cleared": minis_cleared.duplicate(),
@@ -366,12 +355,13 @@ func _saved_units() -> Array:
 static func from_dict(d: Dictionary) -> RunState:
 	var s := RunState.new()
 	for k: String in ["run_seed", "wave", "best_wave", "necro_level", "next_uid", "free_rolls",
-			"rolls", "fights", "wins", "losses"]:
+			"rolls", "fights", "wins", "losses", "start_wave", "lives"]:
 		s.set(k, int(d[k]))
+	s.over = bool(d["over"])
+	s.result = (d.get("result", {}) as Dictionary).duplicate(true)
 	for k: String in ["bone", "bone_earned", "bone_spent"]:  # Bone amounts stay floats (DECISIONS O1).
 		s.set(k, Economy.from_save(d[k]))
 	s.locked = bool(d["locked"])
-	s.farm = bool(d["farm"])
 	s.march_on = bool(d["march_on"])
 	for u: Dictionary in d["units"]:
 		var cell: Array = u["cell"]  # [] or [col, row].
@@ -380,8 +370,6 @@ static func from_dict(d: Dictionary) -> RunState:
 				"slot": int(u["slot"]), "evo": String(u.get("evo", "")), "sigils": []})
 		for x in u.get("sigils", []):
 			(s.units[-1]["sigils"] as Array).append(String(x))
-	for k: String in d["class_levels"]:
-		s.class_levels[k] = int(d["class_levels"][k])
 	for o in d["offers"]:
 		s.offers.append(String(o))
 	for b in d["bosses_cleared"]:
@@ -394,7 +382,6 @@ static func from_dict(d: Dictionary) -> RunState:
 	s.sigils_found = int(d.get("sigils_found", 0))
 	for x in d.get("evolved", []):
 		s.evolved.append(String(x))
-	s.claim_from = int(d.get("claim_from", 0))
 	return s
 
 

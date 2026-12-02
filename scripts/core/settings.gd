@@ -25,10 +25,8 @@ var scientific: bool = false
 ## True = the speed button also offers 8x (only when the run's meta allows it; MetaModifiers.watch_8x()).
 var watch_8x: bool = true
 ## True = fights cast the ultimate by themselves when the Soul meter is full (the sim's default,
-## UltimateData.AUTO_FOES); false = only Cast does (farm, bots and checks always auto-cast).
+## UltimateData.AUTO_FOES); false = only Cast does (bots and checks always auto-cast).
 var auto_ult: bool = true
-## True = farm waves resolve without being drawn (Skip animations, GDD §5.4; FarmSkip); the top bar's Skip toggles it.
-var skip_farm: bool = false
 
 
 func _ready() -> void:
@@ -41,7 +39,6 @@ func _ready() -> void:
 		scientific = bool(cfg.get_value("feel", "scientific", scientific))
 		watch_8x = bool(cfg.get_value("feel", "watch_8x", watch_8x))
 		auto_ult = bool(cfg.get_value("feel", "auto_ult", auto_ult))
-		skip_farm = bool(cfg.get_value("feel", "skip_farm", skip_farm))
 	_apply()
 
 
@@ -56,11 +53,10 @@ func save_settings() -> void:
 	cfg.set_value("feel", "scientific", scientific)
 	cfg.set_value("feel", "watch_8x", watch_8x)
 	cfg.set_value("feel", "auto_ult", auto_ult)
-	cfg.set_value("feel", "skip_farm", skip_farm)
 	cfg.save(MenuData.SETTINGS_PATH)
 
 
-## Sets option `key` ("volume", "music", "reduce_motion", "scientific", "watch_8x", "auto_ult", "skip_farm") to `value`, applies and saves it.
+## Sets option `key` ("volume", "music", "reduce_motion", "scientific", "watch_8x", "auto_ult") to `value`, applies and saves it.
 func set_option(key: String, value: Variant) -> void:
 	set(key, value)
 	volume = clampf(volume, 0.0, 1.0)

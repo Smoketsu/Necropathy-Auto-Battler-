@@ -1,16 +1,19 @@
-## OssuaryScreen: the Soul Ash upgrades (GDD §9.2) and the descent pickers
+## OssuaryScreen: the Soul Ash upgrades (GDD §9.2) and the run pickers
 ## (GDD §9.4). The trees are tabs (OssuaryData.TREES); each built row
 ## (Ossuary.rows()) shows its name, level / max, the effect now and at the
 ## next level (its desc filled from per_level x level), and a Buy button with
 ## the price (Ossuary.cost(); soul-teal affordable, crimson not, "Max" at the
-## top). Rows that act only when a descent begins say "Next descent" unless
-## the screen is open between descents. Below: the difficulty and Profane
+## top). Rows that act only when a run begins say "Next run" unless the
+## screen is open between runs. Below: the start act (the open acts'
+## numerals, Prestige.start_acts(); DECISIONS Z6), the difficulty and Profane
 ## Oath pickers (Ossuary.set_difficulty() / set_oath()), live only between
-## descents (DECISIONS V2) with their enemy / Soul Ash multipliers
-## (MetaModifiers), and Refund all (asks first, Cancel focused). Between
-## descents a Descend button closes it (Shell.descend()). Loadout opens the
-## LoadoutScreen (Commander, ultimate, relics; Back returns here);
-## `before_descent_box` (between descents only) shows the current picks. Every change is saved by the Shell (meta_changed()).
+## runs (DECISIONS V2) with their enemy / Soul Ash multipliers
+## (MetaModifiers), and Refund all (asks first, Cancel focused). Between runs
+## a Descend button closes it (Shell.descend()) and, once open, a Lichdom
+## button asks for the Lichdom (Shell.ask_lichdom(); DECISIONS Z8). Loadout
+## opens the LoadoutScreen (Commander, ultimate, relics; Back returns here);
+## `before_descent_box` (between runs only) shows the current picks. Every
+## change is saved by the Shell (meta_changed()).
 class_name OssuaryScreen
 extends MenuScreen
 
@@ -24,7 +27,7 @@ var _tabs: Dictionary = {}
 var _rows: VBoxContainer = null
 ## The pickers (rebuilt).
 var _pickers: VBoxContainer = null
-## HOOK: relic picks before a descent (GDD §8; shown only between descents, empty until relics exist).
+## The current Loadout picks before a run (shown only between runs).
 var before_descent_box: VBoxContainer = null
 
 
@@ -69,8 +72,20 @@ func _after_nav() -> void:
 	var r := button(nav, MenuData.REFUND, refund, "crimson")
 	button(nav, MenuData.LOADOUT, func() -> void: shell.open_loadout(true), "soul" if shell.between else "")
 	r.disabled = Ossuary.spent(shell.meta) == 0
+	if shell.between and Lichdom.can(shell.meta):
+		button(nav, MenuData.LICHDOM, shell.ask_lichdom, "gold")
 	if shell.between:
 		button(nav, MenuData.DESCEND, _leave, "gold")
+
+
+## True when the nav row offers the Lichdom (between runs, once open).
+func has_lichdom() -> bool:
+	if nav == null:
+		return false
+	for c: Node in nav.get_children():
+		if c is Button and (c as Button).text == MenuData.LICHDOM and c.visible:
+			return true
+	return false
 
 
 ## Shows tree `t`.
@@ -78,6 +93,16 @@ func _show_tree(t: String) -> void:
 	tree = t
 	Sfx.play("ui_tick")
 	_refresh()
+
+
+## Rebuilds everything (the meta changed under it: a Lichdom, a test).
+func refresh() -> void:
+	_refresh()
+	if nav != null:
+		for c: Node in nav.get_children():
+			nav.remove_child(c)
+			c.queue_free()
+		_after_nav()
 
 
 ## Rebuilds the rows, the pickers and the Soul Ash pill.
@@ -144,10 +169,25 @@ static func effect_text(id: String, lv: int) -> String:
 	return desc % roundi(float(row["per_level"]) * float(lv) * k)
 
 
-## The difficulty and Oath pickers.
+## The start act, difficulty and Oath pickers.
 func _build_pickers() -> void:
 	var m := shell.meta
 	var mm := MetaModifiers.of(m)
+	_pickers.add_child(section(MenuData.START_ACT))
+	var acts := Prestige.start_acts(m)
+	if acts.size() <= 1:
+		_pickers.add_child(_centred(MenuData.START_NONE, UiTheme.TEXT_DIM))
+	else:
+		var ar := HFlowContainer.new()
+		ar.alignment = FlowContainer.ALIGNMENT_CENTER
+		ar.add_theme_constant_override("h_separation", 6)
+		ar.add_theme_constant_override("v_separation", 6)
+		_pickers.add_child(ar)
+		for a: int in acts:
+			var b := _pick_button(ar, String(CampaignData.ACTS[a - 1]["numeral"]), a == m.start_act, MenuData.OATH_BUTTON)
+			b.pressed.connect(func() -> void: pick_start(a))
+		var cur: Dictionary = CampaignData.ACTS[clampi(m.start_act, 1, CampaignData.ACTS.size()) - 1]
+		_pickers.add_child(_centred(MenuData.START_LINE % [String(cur["name"]), (m.start_act - 1) * FormationData.WAVES_PER_STAGE * 3 + 1], UiTheme.TEXT))
 	_pickers.add_child(section(MenuData.DIFFICULTY))
 	var dr := HBoxContainer.new()
 	dr.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -173,7 +213,7 @@ func _build_pickers() -> void:
 			ScreenData.SOUL if shell.between else UiTheme.TEXT_DIM))
 
 
-## A picker button (gold = the current choice; disabled outside "between").
+## A picker button (gold = the current choice; disabled outside "between runs").
 func _pick_button(parent: Control, text: String, on: bool, px: Vector2) -> Button:
 	var b := TouchButton.new()
 	b.text = text
@@ -204,7 +244,17 @@ func buy(id: String) -> bool:
 	return true
 
 
-## Sets the difficulty (only between descents). False when refused.
+## Sets the start act (only between runs, an open act; the untouched run is rebuilt). False when refused.
+func pick_start(act: int) -> bool:
+	if not shell.pick_start_act(act):
+		return false
+	Sfx.play("ui_tick")
+	shell.meta_changed()
+	_refresh()
+	return true
+
+
+## Sets the difficulty (only between runs). False when refused.
 func pick_difficulty(id: String) -> bool:
 	if not shell.between or not Ossuary.set_difficulty(shell.meta, id):
 		return false
@@ -214,7 +264,7 @@ func pick_difficulty(id: String) -> bool:
 	return true
 
 
-## Sets the Oath tier (only between descents). False when refused.
+## Sets the Oath tier (only between runs). False when refused.
 func pick_oath(t: int) -> bool:
 	if not shell.between or not Ossuary.set_oath(shell.meta, t):
 		return false
@@ -242,7 +292,7 @@ func _do_refund() -> void:
 	_refresh()
 
 
-## Back / Descend: closes; between descents the descent begins (Shell.descend()).
+## Back / Descend: closes; between runs the run begins (Shell.descend()).
 func _leave() -> void:
 	if shell.between:
 		shell.descend()

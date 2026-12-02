@@ -1,6 +1,6 @@
 ## MenuData: layout, words and timings of the menus around the main screen
 ## (MenuScreen and its screens in scripts/screen/: the title / pause menu,
-## the Ossuary, Settings, the offline results card, the Reckon dialog).
+## the Ossuary, Settings, the run-over results card, the trials, the Abandon dialog).
 ## Copied in part from Gravewatch's MenuData (the shared frame, DECISIONS M4
 ## there). Data only, no logic.
 class_name MenuData
@@ -14,8 +14,8 @@ extends RefCounted
 const PORTRAIT: Dictionary = {
 	"OSSUARY_W": 620.0,  # Ossuary content width (layout px).
 	"OSSUARY_NAME_W": 170.0,  # Ossuary row name column (layout px).
-	"VAULT_W": 620.0,  # Vault content width (layout px).
-	"VAULT_NAME_W": 160.0,  # Vault row name column (layout px).
+	"VAULT_W": 620.0,  # Trials content width (layout px).
+	"VAULT_NAME_W": 160.0,  # Trials row name column (layout px).
 	"LOADOUT_COLS": 2,  # Loadout card columns.
 	"LOADOUT_LIST_H": 760.0,  # Loadout list height (layout px; portrait has the height).
 	"CODEX_COLS": 4,  # Codex tile columns.
@@ -48,7 +48,7 @@ const TAB_BUTTON := Vector2(150.0, 44.0)  # TUNING (not in GDD)
 const TAB_GAP: int = 6  # TUNING (not in GDD)
 ## Gap (layout px) between rows of a screen.
 const ROW_GAP: int = 10  # TUNING (not in GDD)
-## Size (layout px) of a nav / menu button (Refund, Descend, Collect...).
+## Size (layout px) of a nav / menu button (Refund, Descend...).
 const NAV_BUTTON := Vector2(170.0, 48.0)  # TUNING (not in GDD)
 ## CanvasLayer index of the menus and dialogs (above the main screen's layer 0). Range 1-100.
 const MENU_LAYER: int = 10  # TUNING (not in GDD)
@@ -60,7 +60,7 @@ const BACKDROP_OVERLAY: float = 0.86  # TUNING (not in GDD)
 # --- Title / pause menu ------------------------------------------------------------------
 
 ## Title menu buttons in order: [id, word]. "quit" is hidden on the Web build.
-const TITLE_ITEMS: Array = [["continue", "Continue"], ["ossuary", "Ossuary"], ["vault", "Vault"], ["codex", "Codex"], ["settings", "Settings"], ["quit", "Quit"]]  # TUNING (not in GDD)
+const TITLE_ITEMS: Array = [["continue", "Continue"], ["ossuary", "Ossuary"], ["trials", "Trials"], ["codex", "Codex"], ["settings", "Settings"], ["abandon", "Abandon"], ["quit", "Quit"]]  # TUNING (not in GDD)
 ## Width / height (layout px) of a title menu button.
 const TITLE_BUTTON := Vector2(260.0, 48.0)  # TUNING (not in GDD)
 ## The title screen's name (TITLE tier).
@@ -70,45 +70,29 @@ const GAME_SUBTITLE: String = "Necropathy"  # GDD §1
 ## The pause menu's title.
 const PAUSE_TITLE: String = "Paused"  # TUNING (not in GDD)
 ## Lifetime line under the title: best wave, Reckonings, Soul Ash ever.
-const TITLE_STATS: String = "Best wave %d  ·  Reckonings %d  ·  Soul Ash earned %s"  # TUNING (not in GDD)
+const TITLE_STATS: String = "Best wave %d  ·  Runs %d  ·  Soul Ash earned %s"  # TUNING (not in GDD)
 ## Confirm before quitting (title, body, confirm word).
 const QUIT := ["Quit?", "Progress is saved. The dead will wait.", "Quit"]  # TUNING (not in GDD)
 
-# --- Offline results card (GDD §2.3, §10.3) ----------------------------------------------
+# --- The run (DECISIONS Z1-Z7) ----------------------------------------------------------
 
-## Card title.
-const OFFLINE_TITLE: String = "While You Slept"  # GDD §2.3
-## Card lines: away time, waves farmed, Bone earned, win rate.
-const OFFLINE_AWAY: String = "Away %s"  # GDD §2.3
-## See OFFLINE_AWAY. %s = the cap ("12 h").
-const OFFLINE_CAPPED: String = "Capped at %s: Long Vigil raises it"  # GDD §5.4
-## See OFFLINE_AWAY.
-const OFFLINE_WAVES: String = "%s waves farmed"  # GDD §2.3
-## See OFFLINE_AWAY.
-const OFFLINE_BONE: String = "+%s Bone"  # GDD §2.3
-## See OFFLINE_AWAY. %d = win rate in percent.
-const OFFLINE_RATE: String = "Won %d%% of the farm"  # GDD §2.3
-## The card's one button.
-const OFFLINE_COLLECT: String = "Collect"  # GDD §10.3
-## Line shown when the main save failed to parse and the backup was loaded.
-const OFFLINE_BACKUP: String = "The save was damaged: the backup was loaded."  # TUNING (not in GDD) DECISIONS M1
-
-# --- Reckon (GDD §9.1) -------------------------------------------------------------------
-
-## The right rail's Reckon button word.
-const RECKON: String = "Reckon"  # GDD §9.1
-## Rail line while the Reckoning is closed: %d = the opening wave, %d = this descent's best.
-const RECKON_LOCKED: String = "At wave %d · best %d"  # GDD §9.1
-## Rail line while open: %s = Soul Ash now.
-const RECKON_NOW: String = "+%s Soul Ash now"  # GDD §9.1
-## Rail line while open: %d = next stage wave, %s = Soul Ash it adds.
-const RECKON_NEXT: String = "Wave %d adds +%s"  # GDD §9.1 "what the next stage would add"
-## Confirm dialog title / confirm word.
-const RECKON_ASK := ["Reckon?", "Reckon"]  # GDD §9.1
-## Confirm dialog body: %s Soul Ash, then what resets and what stays.
-const RECKON_BODY: String = "+%s Soul Ash.\nResets: wave, Bone, board, bench, stars, class and Necromancer levels.\nKeeps: Soul Ash, the Ossuary, unlocks, records."  # GDD §9.1
-## Banner after a Reckoning: %s = Soul Ash paid.
-const RECKONED: String = "Reckoned: +%s Soul Ash"  # GDD §9.1
+## Rail line: the Soul Ash the run's end pays now (%s).
+const RUN_ASH: String = "Ends for +%s Soul Ash"  # TUNING (not in GDD)
+## Rail line before the run has won a wave.
+const RUN_ASH_NONE: String = "Win a wave for Soul Ash"  # TUNING (not in GDD)
+## Rail line: the best wave ever (%d).
+const RUN_RECORD: String = "Record: wave %d"  # TUNING (not in GDD)
+## Results card titles: lives out / abandoned.
+const RUN_OVER_TITLE := ["Run Over", "Run Abandoned"]  # TUNING (not in GDD)
+## Results card lines.
+const RUN_OVER_WORDS: Dictionary = {
+	"wave": "Wave %d", "start": "Started at Act %s (wave %d)", "rounds": "%d rounds · %d bosses beaten",
+	"record": "New record", "ash": "+%s Soul Ash", "lichdom": "Lichdom open: +%d Phylacteries (in the Ossuary)",
+}  # TUNING (not in GDD)
+## Banner when the main save failed to parse and the backup was loaded.
+const BACKUP_LOADED: String = "The save was damaged: the backup was loaded."  # TUNING (not in GDD) DECISIONS M1
+## The pause menu's Abandon item / its confirm dialog (title, body with the Soul Ash it pays, confirm word).
+const ABANDON_ASK := ["Abandon Run?", "The run ends now and pays %s Soul Ash.", "Abandon"]  # TUNING (not in GDD)
 ## The right rail's Ossuary button word.
 const OSSUARY: String = "Ossuary"  # GDD §9.2
 
@@ -130,25 +114,31 @@ const OSSUARY_TAB := Vector2(140.0, 44.0)  # TUNING (not in GDD)
 const PICKER_BUTTON := Vector2(130.0, 44.0)  # TUNING (not in GDD)
 ## Oath tier button size.
 const OATH_BUTTON := Vector2(56.0, 44.0)  # TUNING (not in GDD)
-## Stats whose rows only act when a descent begins (RunState.new_run reads them):
-## they say "Next descent" unless the Ossuary is open between descents.
-const NEXT_DESCENT_STATS: Array[String] = ["free_rolls", "vanguard", "head_start"]  # DECISIONS M6
-## Scale of a row's per_level x level before its desc's %d ("%%" rows default to 100).
-const OSSUARY_SCALE: Dictionary = {"offline_cap_s": 1.0 / 3600.0}  # TUNING (not in GDD) seconds -> hours
+## Stats whose rows only act when a run begins (RunState.new_run reads them):
+## they say "Next run" unless the Ossuary is open between runs.
+const NEXT_DESCENT_STATS: Array[String] = ["vanguard", "lives"]  # DECISIONS M6, Z9
+## Scale of a row's per_level x level before its desc's %d ("%%" rows default to 100; stat -> scale).
+const OSSUARY_SCALE: Dictionary = {}  # TUNING (not in GDD)
 ## Row texts.
 const MAXED: String = "Max"  # TUNING (not in GDD)
 ## See MAXED.
-const NEXT_DESCENT: String = "Next descent"  # TUNING (not in GDD)
+const NEXT_DESCENT: String = "Next run"  # TUNING (not in GDD)
 ## Section labels / picker texts.
 const DIFFICULTY: String = "Difficulty"  # GDD §9.4
 ## See DIFFICULTY.
 const OATH: String = "Profane Oath"  # GDD §9.2
 ## Picker multipliers line: enemy x, Soul Ash x.
 const PICK_MULTS: String = "Enemies x%.2f  ·  Soul Ash x%.2f"  # GDD §9.4
-## Picker line between descents.
-const PICK_NOW: String = "Applies to this descent."  # DECISIONS V2
-## Picker line in a descent.
-const PICK_LATER: String = "Change it when a descent begins (after a Reckoning)."  # DECISIONS V2
+## Picker line between runs.
+const PICK_NOW: String = "Applies to this run."  # DECISIONS V2
+## Picker line in a run.
+const PICK_LATER: String = "Change it before the next run."  # DECISIONS V2
+## Start-act picker section label, its line (a numeral per open act), and the line with only Act I open.
+const START_ACT: String = "Start at"  # TUNING (not in GDD) DECISIONS Z6
+## See START_ACT (%s = act name, %d = its first wave).
+const START_LINE: String = "%s · wave %d"  # TUNING (not in GDD)
+## See START_ACT.
+const START_NONE: String = "Beat an act's final boss to start a run at the next act."  # TUNING (not in GDD)
 ## Picker line without a Profane Oath level.
 const OATH_NONE: String = "Buy Profane Oath (Oath tree) to swear a tier."  # GDD §9.2
 ## Nav buttons.
@@ -188,12 +178,12 @@ const NEW_GAME_ASK := ["New Game?", "Every Soul Ash, upgrade, unlock and record 
 
 ## Top bar's menu button word.
 const MENU: String = "Menu"  # TUNING (not in GDD)
-## Rail button height (Reckon, Ossuary; layout px).
+## Rail button height (Ossuary; layout px).
 const RAIL_BUTTON_H: float = 44.0  # TUNING (not in GDD)
 
 ## --- Loadout and Codex (Part I screens; DECISIONS W2, W6) ------------------------
 
-## Loadout screen title (Commander, ultimate, relics: picked between descents, GDD §8.1 / §8.3).
+## Loadout screen title (Commander, ultimate, relics: picked between runs, GDD §8.1 / §8.3).
 const LOADOUT_TITLE: String = "Loadout"  # TUNING (not in GDD)
 ## The Ossuary / title button that opens it (one word).
 const LOADOUT: String = "Loadout"  # TUNING (not in GDD)
@@ -209,7 +199,7 @@ const LOADOUT_ART := Vector2(52.0, 64.0)  # TUNING (not in GDD)
 const LOADOUT_LIST_H: float = 380.0  # TUNING (not in GDD)
 ## Loadout lines.
 const LOADOUT_WORDS: Dictionary = {
-	"pick_now": "Picks apply to this descent", "pick_later": "Locked during a descent: change after a Reckoning",
+	"pick_now": "Picks apply to this run", "pick_later": "Locked during a run: change before the next",
 	"slots": "Relic slots %d/%d", "owned": "Owned", "equip": "Equip", "remove": "Remove", "chosen": "Chosen",
 	"none": "None", "pick": "Pick", "summary": "%s · %s · %d relics", "fresh": "Pick your Commander",
 }  # TUNING (not in GDD)
@@ -228,63 +218,38 @@ const CODEX_ART := Vector2(56.0, 56.0)  # TUNING (not in GDD)
 const CODEX_LIST_H: float = 400.0  # TUNING (not in GDD)
 ## Codex lines.
 const CODEX_WORDS: Dictionary = {
-	"unknown": "Undiscovered", "kills": "%s kills", "records": ["Best wave", "Reckonings", "Soul Ash earned",
+	"unknown": "Undiscovered", "kills": "%s kills", "records": ["Best wave", "Runs", "Soul Ash earned",
 	"Soul Ash now", "Bosses beaten", "Evolutions found", "Kills", "Lichdoms", "Phylacteries earned", "Last Claim record",
 	"Trials won"], "open": "Open",
-	"mastery": "Mastery %d/%d", "mastery_next": "Lv %d: +%d%%", "mastery_top": "Mastered +%d%%",
+	"mastery": "Mastery %d/%d", "mastery_next": "%s kills: +%d%%", "mastery_top": "Mastered +%d%%",
 	"feat_count": "%d / %d feats earned",
 }  # TUNING (not in GDD)
 
-# --- Prestige II screens (GDD §5.4, §7.4, §9.1, §9.3-§9.5; DECISIONS X1-X8) ----------------
+# --- Prestige II screens (GDD §7.4, §9.1, §9.3-§9.5; DECISIONS X1-X8, Z8, Z13) -----------
 
 ## Icon stem of a Phylactery (assets/sprites/icons/<stem>.png; the Lich's Phylactery relic art).
 const PHYL_ICON_STEM: String = "relic_lichs_phylactery"  # GDD §9.3
-## Rail buttons (one word each): take a Lichdom, enter the Last Claim.
+## The Ossuary's Lichdom button (one word).
 const LICHDOM: String = "Lichdom"  # GDD §9.1
-## See LICHDOM.
-const CLAIM: String = "Claim"  # GDD §7.4
-## Rail lines: a Lichdom pays now / opens at a wave / pays more at the next boss wave.
-const LICHDOM_NOW: String = "+%d Phylacteries"  # TUNING (not in GDD)
-## See LICHDOM_NOW (wave it opens at, this cycle's best; the refusal reason too).
-const LICHDOM_LOCKED: String = "At wave %d · best %d"  # TUNING (not in GDD)
-## See LICHDOM_NOW (next boss wave, Phylacteries paid there).
-const LICHDOM_NEXT: String = "Wave %d pays %d"  # TUNING (not in GDD)
-## Rail line of the Last Claim: the record and this descent's depth.
-const CLAIM_LINE: String = "Record %d · now %d"  # TUNING (not in GDD)
+## Past wave 450: the two acts' detail card title.
+const CLAIM: String = "Last Claim"  # GDD §7.4
 ## Confirm before a Lichdom (title, confirm word); the body is LICHDOM_BODY.
 const LICHDOM_ASK := ["Lichdom?", "Lichdom"]  # TUNING (not in GDD)
 ## Lichdom dialog body: Phylacteries now, multiplier before / after, what resets, what stays.
-const LICHDOM_BODY: String = "+%d Phylacteries: units and Bone x%s -> x%s.\nResets: %s.\nKeeps: %s."  # TUNING (not in GDD)
+const LICHDOM_BODY: String = "+%d Phylacteries: units x%s -> x%s.\nResets: %s.\nKeeps: %s."  # TUNING (not in GDD)
 ## Banner after a Lichdom (Phylacteries paid).
 const LICHED: String = "A Lich rises: +%d Phylacteries"  # TUNING (not in GDD)
-## Banner after an Auto-Reckon (Soul Ash paid).
-const AUTO_RECKONED: String = "Auto-Reckon: +%s Soul Ash"  # TUNING (not in GDD)
-## The Vault: title, title-menu word, tabs.
-const VAULT_TITLE: String = "Phylactery Vault"  # TUNING (not in GDD)
-## See VAULT_TITLE.
-const VAULT: String = "Vault"  # TUNING (not in GDD)
-## Vault tabs: [id, word].
-const VAULT_TABS: Array = [["automation", "Automation"], ["trials", "Trials"]]  # TUNING (not in GDD)
-## Width (layout px) of the Vault's content column.
+## The trials menu: title and its title-menu word.
+const TRIALS_TITLE: String = "Oath Trials"  # TUNING (not in GDD)
+## Width (layout px) of the trials' content column.
 const VAULT_W: float = 900.0  # TUNING (not in GDD)
-## Width (layout px) of a Vault row's name column.
+## Width (layout px) of a trial row's name column.
 const VAULT_NAME_W: float = 200.0  # TUNING (not in GDD)
-## Size (layout px) of a Vault row button (Buy / On / Play / Claim) and of a stepper's arrows.
+## Size (layout px) of a trial row button (Play / Claim).
 const VAULT_BUTTON := Vector2(120.0, 44.0)  # TUNING (not in GDD)
-## See VAULT_BUTTON (the - / + arrows of a stepper).
-const STEP_BUTTON := Vector2(48.0, 44.0)  # TUNING (not in GDD)
-## Width (layout px) of a stepper's value label.
-const STEP_VALUE_W: float = 120.0  # TUNING (not in GDD)
-## Bone reserve choices of auto-level / auto-shop (the stepper walks this list). Ascending, >= 0.
-const RESERVE_STEPS: Array[int] = [0, 50, 200, 1000, 5000, 25000, 100000, 1000000, 10000000]  # TUNING (not in GDD)
-## Auto-Reckon wave choices (0 = at the Soul Ash per hour peak; the stepper walks this list). Ascending, >= 0.
-const RECKON_STEPS: Array[int] = [0, 40, 60, 80, 100, 120, 150, 180, 210, 240, 270, 300, 400, 500]  # TUNING (not in GDD)
-## Vault words (short lines, one-word buttons).
+## Trials words (short lines, one-word buttons).
 const VAULT_WORDS: Dictionary = {
-	"buy": "%d", "on": "On", "off": "Off", "owned": "Owned", "need": "Earn Phylacteries with a Lichdom (wave %d)",
-	"reserve": "Bone reserve", "reckon_at": "Auto-Reckon at", "peak": "Peak", "wave": "Wave %d",
-	"slot": "Board %d", "save": "Save", "use": "Use", "used": "In use", "empty": "Empty", "units": "%d units",
-	"formations": "Formation memory", "play": "Play", "claim": "Claim", "won": "Won", "waves": "%d waves",
+	"play": "Play", "claim": "Claim", "won": "Won", "waves": "%d waves",
 	"busy": "Finish the wave first", "trial_note": "Fixed boards and seeds: no upgrade applies",
 }  # TUNING (not in GDD)
 ## Trial result dialog: title won / lost, body (waves won, waves, reward), confirm word, cancel word.

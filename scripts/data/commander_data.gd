@@ -15,7 +15,7 @@ extends RefCounted
 ##   perk   — his Necropathy perk's name (shown with the aura).
 ##   desc   — one-line aura text.
 ##   aura   — {key: value}, exactly one key:
-##            "bone"        +fraction of Bone per win (0-1)                  -> LoadoutModifiers.bone_mult()
+##            "bone"        +fraction of Bone per round (0-1)                -> LoadoutModifiers.bone_mult()
 ##            "reassemble"  extra Bone-kinship reassemblies per unit (0-3)   -> Auras.setup()
 ##            "clergy_ward" Clergy heals also ward for this fraction (0-2)   -> Auras.on_heal()
 ##            "kill_dmg"    +damage fraction per enemy death this wave (0-0.1) -> Auras.dmg_mult()
@@ -39,7 +39,7 @@ extends RefCounted
 ##            {"boss": EnemyData kind}, {"ash": Soul Ash price} (bought once).
 const COMMANDERS: Dictionary = {
 	"gravecaller": {"name": "The Gravecaller", "sprite": "player/necromancer", "perk": "Balanced",
-		"desc": "+10% Bone per win", "aura": {"bone": 0.1}, "unlock": {}},  # GDD §8.1
+		"desc": "+10% Bone every round", "aura": {"bone": 0.1}, "unlock": {}},  # GDD §8.1
 	"bone_oracle": {"name": "The Bone Oracle", "sprite": "player/bone_oracle", "perk": "Ossuary Ward",
 		"desc": "Bone kinship reassembles one extra time", "aura": {"reassemble": 1}, "unlock": {"wave": 30}},  # GDD §8.1
 	"fallen_confessor": {"name": "The Fallen Confessor", "sprite": "player/fallen_confessor", "perk": "Stolen Grace",

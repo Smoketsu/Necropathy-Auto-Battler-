@@ -1,10 +1,9 @@
-## Economy: the growth curves and prices of GDD §6 as functions of the wave,
-## the act or a level (numbers in EconomyData / ShopData). Pure functions,
-## no state. Every Bone amount is a float holding a whole number (DECISIONS R2,
-## amended O1): incomes are rounded, costs rounded up, both exact below 2^53
-## (9e15) and approximate above, which an incremental game can afford. Every
-## curve passes through cap(), the ONE clamp (EconomyData.NUM_CAP): numbers
-## saturate there and never reach infinity / NaN (DECISIONS O2).
+## Economy: the run's Bone economy (a standard auto battler's: a base income
+## every round, a win bonus, interest on banked Bone, flat prices; DECISIONS
+## Z3) and the enemy growth curve (numbers in EconomyData / ShopData). Pure
+## functions, no state. Every Bone amount is a float holding a whole number
+## (DECISIONS O1 kept); every curve passes through cap(), the ONE clamp
+## (EconomyData.NUM_CAP), so numbers saturate and never reach infinity / NaN.
 class_name Economy
 extends RefCounted
 
@@ -42,14 +41,17 @@ static func from_save(v: Variant) -> float:
 	return 0.0
 
 
-## E(w) / E_0: the HP and damage multiplier of wave `wave`'s enemies (wave >= 1).
+## E(w) / E_0: the HP and damage multiplier of wave `wave`'s enemies (wave >= 1): the growth curve times
+## the early ramp (ENEMY_START_MULT at wave 1, rising to 1 at ENEMY_RAMP_WAVES; DECISIONS Z4).
 static func enemy_scale(wave: int) -> float:
-	return cap(pow(EconomyData.ENEMY_GROWTH, float(maxi(wave, 1) - 1)))
+	var w := maxi(wave, 1)
+	var ramp := lerpf(EconomyData.ENEMY_START_MULT, 1.0, clampf(float(w - 1) / float(maxi(EconomyData.ENEMY_RAMP_WAVES - 1, 1)), 0.0, 1.0))
+	return cap(pow(EconomyData.ENEMY_GROWTH, float(w - 1)) * ramp)
 
 
-## Act number (1-based) of wave `wave` for prices, read from Campaign.locate():
-## the act's place in the campaign plus one campaign's worth of acts per lap,
-## so a wrapped Act I lap still costs like the act it stands in for (DECISIONS I1).
+## Act number (1-based) of wave `wave`, read from Campaign.locate(): the act's
+## place in the campaign plus one campaign's worth of acts per lap (the sigil
+## shop's act gate reads it; prices are flat, DECISIONS Z3).
 static func act_of_wave(wave: int) -> int:
 	var loc := Campaign.locate(wave)  # Where the wave sits.
 	return int(loc["lap"]) * CampaignData.ACTS.size() + int(loc["act_index"]) + 1
@@ -60,49 +62,35 @@ static func is_boss_wave(wave: int) -> bool:
 	return Campaign.wave_kind(wave) == "boss"
 
 
-## Price multiplier of act `act` (1-based): x1.35 per act after Act I.
-static func act_price_scale(act: int) -> float:
-	return pow(EconomyData.ACT_PRICE_SCALE, float(maxi(act, 1) - 1))
+## True when wave `wave` is the last wave of an act (its final boss: 30, 60, ...).
+static func is_act_end(wave: int) -> bool:
+	return wave > 0 and wave % (FormationData.WAVES_PER_STAGE * 3) == 0
 
 
-## `base` Bone scaled to act `act`, rounded up.
-static func act_price(base: float, act: int) -> float:
-	return cap(ceilf(base * act_price_scale(act) - 0.000001))
+## The round's base Bone after `rounds` fights played in the run (ROUND_BONE, +1 every ROUND_BONE_STEP rounds, capped).
+static func base_income(rounds: int) -> int:
+	return EconomyData.ROUND_BONE + mini(maxi(rounds - 1, 0) / EconomyData.ROUND_BONE_STEP, EconomyData.ROUND_BONE_STEP_MAX)
 
 
-## B(w): Bone for a win at wave `wave` (at least 1); `mult` = the Soul Ash
-## part of M_bone (MetaModifiers.bone_mult(), Grave Tithe; 1 = none).
-static func bone_for_win(wave: int, mult: float = 1.0) -> float:
-	return cap(maxf(1.0, roundf(EconomyData.BONE_BASE * pow(EconomyData.BONE_GROWTH, float(maxi(wave, 1) - 1)) * EconomyData.BONE_MULT * mult)))
+## Interest on `held` Bone: +1 per INTEREST_PER, at most INTEREST_MAX.
+static func interest(held: float) -> int:
+	return mini(floori(maxf(held, 0.0) / float(EconomyData.INTEREST_PER)), EconomyData.INTEREST_MAX)
 
 
-## Bone for a win at `wave`; `first_boss_clear` = a stage boss beaten for the
-## first time this descent (x10); `mult` as bone_for_win().
-static func bone_reward(wave: int, first_boss_clear: bool, mult: float = 1.0) -> float:
-	var b := bone_for_win(wave, mult)  # B(w).
-	return cap(roundf(b * EconomyData.BOSS_FIRST_CLEAR_MULT)) if first_boss_clear else b
+## The Bone a fight pays (DECISIONS Z3): {"base", "win", "interest", "bonus", "total"} for the
+## run's `rounds`-th fight (1-based), `won`, at wave `wave`, with `held` Bone in hand when it
+## ends; `flat` = the meta's flat bonus per round (Grave Tithe), `mult` = the Commander's Bone
+## multiplier (the Gravecaller; 1 = none), applied to the total, rounded.
+static func round_pay(rounds: int, won: bool, wave: int, held: float, flat: int = 0, mult: float = 1.0) -> Dictionary:
+	var base := base_income(rounds)
+	var win := 0 if not won else (EconomyData.BOSS_WIN_BONE if is_boss_wave(wave) else EconomyData.WIN_BONE)
+	var it := interest(held)
+	var raw := base + win + it + flat
+	return {"base": base, "win": win, "interest": it, "bonus": flat, "total": cap(roundf(float(raw) * mult))}
 
 
-## Bone for a lost fight at `wave` when the best wave so far is `best_wave`:
-## nothing once any wave is won, FIRST_WIN_MERCY x B(w) before that.
-static func loss_reward(wave: int, best_wave: int) -> float:
-	return 0.0 if best_wave > 0 else cap(roundf(bone_for_win(wave) * EconomyData.FIRST_WIN_MERCY))
-
-
-## C(l): Bone to raise a class of tier `tier` from level `level` (>= 1) to level + 1.
-## Not act-scaled: the curve already grows (DECISIONS R5).
-static func class_level_cost(tier: int, level: int) -> float:
-	return cap(ceilf(float(ShopData.TIER_COST[clampi(tier, 1, 5)]) * pow(EconomyData.LEVEL_COST_GROWTH, float(level)) - 0.000001))
-
-
-## HP and damage multiplier of class level `level` (level 1 = x1).
-static func class_level_mult(level: int) -> float:
-	return cap(pow(EconomyData.LEVEL_STAT_GAIN, float(maxi(level, 1) - 1)))
-
-
-## Bone to raise the Necromancer Level from `level` to level + 1 in act `act`; -1 at the top.
-static func necro_level_cost(level: int, act: int) -> float:
+## Bone to raise the Necromancer Level from `level` to level + 1; -1 at the top.
+static func necro_level_cost(level: int) -> float:
 	if level >= ShopData.NECRO_LEVEL_MAX:
 		return -1.0
-	return act_price(float(ShopData.NECRO_LEVEL_COST[clampi(level, 1, ShopData.NECRO_LEVEL_MAX) - 1]), act)
-
+	return float(ShopData.NECRO_LEVEL_COST[clampi(level, 1, ShopData.NECRO_LEVEL_MAX) - 1])
