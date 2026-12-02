@@ -865,7 +865,7 @@ func act_buy_sigil() -> String:
 	return ""
 
 
-## Pins sigil `id` through the next Reckoning, or unpins it when it is the pinned one (Sigils.pin(); the Reliquary).
+## Pins sigil `id` into the next run, or unpins it when it is the pinned one (Sigils.pin(); the Reliquary).
 func act_pin(id: String) -> String:
 	var m := s.meta.state if s.meta != null else null
 	var r := Sigils.pin(s, "" if m != null and m.pinned_sigil == id else id)
@@ -1041,7 +1041,7 @@ func idle_hint() -> String:
 		return String(ScreenData.WORDS["resume"])
 	if s.board_units().is_empty() or not started:
 		return String(ScreenData.WORDS["place_hint"])
-	return String(ScreenData.WORDS["plan_hint"]) if not s.march_on else ""
+	return ""
 
 
 # =====================================================================================
@@ -1132,7 +1132,7 @@ func _toast_feats() -> void:
 	_feats = now
 
 
-## Plays Oath trial `id` on the board (Trials.sim(), wave by wave; nothing of the descent changes). Refused mid-fight.
+## Plays Oath trial `id` on the board (Trials.sim(), wave by wave; nothing of the run changes). Refused mid-fight.
 func act_trial(id: String) -> String:
 	if not TrialData.TRIALS.has(id):
 		return "Unknown"

@@ -59,7 +59,7 @@ static func refund_all(m: MetaState) -> int:
 	return back
 
 
-## Sets the Oath tier for the next descents (0..the Profane Oath level). False when out of range.
+## Sets the Oath tier for the next runs (0..the Profane Oath level). False when out of range.
 static func set_oath(m: MetaState, tier: int) -> bool:
 	if tier < 0 or tier > m.level("profane_oath"):
 		return false
@@ -67,7 +67,7 @@ static func set_oath(m: MetaState, tier: int) -> bool:
 	return true
 
 
-## Sets the difficulty for the next descents. False for an unknown id.
+## Sets the difficulty for the next runs. False for an unknown id.
 static func set_difficulty(m: MetaState, id: String) -> bool:
 	if not MetaData.DIFFICULTIES.has(id):
 		return false

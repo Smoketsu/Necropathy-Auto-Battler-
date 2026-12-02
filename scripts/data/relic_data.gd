@@ -2,7 +2,7 @@
 ## with a trade-off each, from Necropathy's relic_data.gd. Owned relics live
 ## in MetaState.owned, the equipped ones in MetaState.relics (1 slot, +1 per
 ## level of the Ossuary's Relic Altar, up to MAX_SLOTS); chosen between
-## descents. Every effect key has one reader (LoadoutModifiers, Auras, Sigils).
+## runs. Every effect key has one reader (LoadoutModifiers, Auras, Sigils).
 ## Data only, no logic.
 class_name RelicData
 extends RefCounted
@@ -19,7 +19,7 @@ extends RefCounted
 ##             "cap"           +Army Cap (0-2)                                   -> LoadoutModifiers.army_cap_bonus()
 ##             "ult_power"     +fraction of ultimate power (negative = the cost) -> LoadoutModifiers.ult_power()
 ##             "reroll_every"  a free reroll on each pushed win of a wave divisible by this (waves) -> Descent.finish()
-##             "tier1_start"   1 = a new descent starts with a 1-star of every open tier-1 class -> RunState.new_run()
+##             "tier1_start"   1 = a new run starts with a 1-star of every open tier-1 class -> RunState.new_run()
 ##             "boss_sigils"   extra sigils per boss first clear (0-2)           -> Sigils.after_win()
 ##             "shop_sigil_every" the shop's sigil offer comes only every N-th roll (1 = every roll) -> Sigils.roll_offer()
 ##             "revive_first"  once per wave the first undead to fall revives at this HP fraction (0-1) -> Auras.spare()

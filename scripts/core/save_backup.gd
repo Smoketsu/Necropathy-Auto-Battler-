@@ -1,6 +1,6 @@
 ## SaveBackup: the save code behind Settings -> Save code (copied from Gravewatch,
 ## itself from Necropathy, and pointed at SaveGame's JSON file). A save code is the
-## whole progress file (SaveGame.path: MetaState and the descent) gzipped and written
+## whole progress file (SaveGame.path: MetaState and the run) gzipped and written
 ## as base64 behind SaveBackupData.CODE_PREFIX, so it moves between browsers and
 ## devices (iPhone Safari forgets an embedded page's storage). Device options are
 ## not part of it.

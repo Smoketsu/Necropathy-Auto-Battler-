@@ -243,7 +243,7 @@ const KINDS: Dictionary = {
 	# Admiral Isabeau Marrec, the Sea Wolf (Necropathy BossMarrec): the Fleet, the lunge, Gold Fever; the Boarding at phase 2.
 	"marrec": {
 		"name": "Admiral Marrec, the Sea Wolf", "sprite": "corsair/marrec", "role": "skirmisher", "rank": "boss",
-		"hp": 920.0, "damage": 12.0, "interval": 1.1,  # TUNING (not in GDD) bot pass: 1000 walled first descents (DECISIONS A2)
+		"hp": 920.0, "damage": 12.0, "interval": 1.1,  # TUNING (not in GDD) bot pass: 1000 walled first runs (DECISIONS A2)
 		"range": 1.2, "speed": 46.0, "radius": 20.0, "mass": 9.0, "armour": 0.3,  # TUNING (not in GDD)
 		"attack": "melee", "sound": "enemy_hit",
 		"kit": "marrec",

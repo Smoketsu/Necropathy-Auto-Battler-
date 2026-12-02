@@ -2,14 +2,14 @@
 ## DECISIONS R7, M4, S7, J3): a unit row's "unlock" key (open()) and a Part I
 ## item's (Commander, ultimate: met()). Conditions:
 ##   {}                              open from the start;
-##   {"wave": N}                     the best wave of this descent OR of any earlier
-##                                   descent (MetaState.best_wave_ever) reaches N;
+##   {"wave": N}                     the best wave of this run OR of any earlier
+##                                   run (MetaState.best_wave_ever) reaches N;
 ##   {"boss": id}                    that boss (EnemyData kind) was ever beaten
 ##                                   (MetaState.bosses_cleared);
 ##   {"kills": {"class": id, "n": N}} that class's lifetime kills reach N (MetaState.kills);
 ##   {"ash": price}                  bought once with Soul Ash (MetaState.owned, Loadout.buy()).
 ## Any other condition stays closed. Without a meta save only {} and the
-## descent's own best wave count (the M2 behaviour).
+## run's own best wave count (the M2 behaviour).
 class_name Unlocks
 extends RefCounted
 
@@ -20,7 +20,7 @@ static func open(s: RunState, kind: String) -> bool:
 
 
 ## True when item `id` with condition `cond` is open for meta save `m` (may be
-## null); `best_wave` = the running descent's best wave (0 outside a descent).
+## null); `best_wave` = the running run's best wave (0 outside a run).
 static func met(m: MetaState, id: String, cond: Dictionary, best_wave: int = 0) -> bool:
 	if cond.is_empty():
 		return true

@@ -1,11 +1,11 @@
 ## CommanderPanel: the right rail's Commander box (GDD §8.1, §10.1; it fills
-## BossRail.commander_box): the descent's Commander portrait and name (hover
+## BossRail.commander_box): the run's Commander portrait and name (hover
 ## or tap: his perk, aura and the ultimate's text), the Soul meter (sim.soul /
 ## UltimateData.SOUL_MAX of the fight on screen, or the next fight's start
 ## between waves: Black Banner), the ultimate's name and state, Cast (calls
 ## MainScreen.act_ult() -> sim.cast_ultimate()) and Auto (the device setting
-## Settings.auto_ult; farm, the bot and the checks always auto-cast). Picks
-## happen between descents (LoadoutScreen); without one it says where to pick.
+## Settings.auto_ult; the bot and the checks always auto-cast). Picks
+## happen between runs (LoadoutScreen); without one it says where to pick.
 ## Reads the run's MetaState through screen.s.meta.state; never writes sim state.
 class_name CommanderPanel
 extends VBoxContainer

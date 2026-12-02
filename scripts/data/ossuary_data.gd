@@ -23,12 +23,14 @@ const TREE_NAMES: Dictionary = {
 ##   cost        — Soul Ash price of level 1. Range 1-10000.
 ##   cost_growth — price of level L+1 = cost x cost_growth^L, rounded up. Range 1-5.
 ##   built       — false = needs a system not built yet: listed in data, never offered or bought.
+##   compound    — optional, true: the effect compounds, (1 + per_level)^level (MetaModifiers._prod();
+##                 DECISIONS Z9), and the UI shows the total; absent = additive, per_level x level.
 const ROWS: Dictionary = {
 	# Necromancy
 	"necrotic_marrow": {"tree": "necromancy", "name": "Necrotic Marrow", "desc": "+%d%% unit HP",
-		"stat": "unit_hp", "per_level": 0.2, "max_level": 20, "cost": 2, "cost_growth": 1.3, "built": true},  # TUNING (not in GDD)
+		"stat": "unit_hp", "per_level": 0.12, "max_level": 50, "cost": 2, "cost_growth": 1.17, "built": true, "compound": true},  # TUNING (not in GDD) DECISIONS Z9
 	"sharpened_bones": {"tree": "necromancy", "name": "Sharpened Bones", "desc": "+%d%% unit damage",
-		"stat": "unit_damage", "per_level": 0.2, "max_level": 20, "cost": 2, "cost_growth": 1.3, "built": true},  # TUNING (not in GDD)
+		"stat": "unit_damage", "per_level": 0.12, "max_level": 50, "cost": 2, "cost_growth": 1.17, "built": true, "compound": true},  # TUNING (not in GDD) DECISIONS Z9
 	"legion_of_bone": {"tree": "necromancy", "name": "Legion of Bone", "desc": "+%d Army Cap",
 		"stat": "army_cap", "per_level": 1.0, "max_level": 2, "cost": 25, "cost_growth": 3.0, "built": true},  # TUNING (not in GDD)
 	"commanders_presence": {"tree": "necromancy", "name": "Commander's Presence", "desc": "+%d%% damage per distinct class on the board",

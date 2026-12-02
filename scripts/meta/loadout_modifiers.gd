@@ -1,6 +1,6 @@
-## LoadoutModifiers: the ONE path the Part I picks take into a descent (GDD
+## LoadoutModifiers: the ONE path the Part I picks take into a run (GDD
 ## §8.1, §8.3): the Commander's aura, the equipped relics and the chosen
-## ultimate, all read live from the MetaState (picked between descents, like
+## ultimate, all read live from the MetaState (picked between runs, like
 ## difficulty). It sits next to MetaModifiers (`s.meta.loadout`), and the run
 ## layer asks it, never MetaState directly:
 ##   Descent.sim_board()  hp_mult(front), dmg_mult(), rite_gain(), apply_aura(entry)
@@ -24,12 +24,12 @@ static func of(m: MetaState) -> LoadoutModifiers:
 	return lo
 
 
-## Commander id of the descent ("" = none).
+## Commander id of the run ("" = none).
 func commander() -> String:
 	return "" if state == null else state.commander
 
 
-## Ultimate id of the descent ("" = none).
+## Ultimate id of the run ("" = none).
 func ultimate() -> String:
 	return "" if state == null else state.ultimate
 

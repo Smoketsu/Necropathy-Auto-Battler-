@@ -2,27 +2,36 @@
 
 Nov 27, 2026 · @Nate DeMarino
 
+> **Revised by owner decision (Dec 2026, DECISIONS Z1-Z13).** The idle loop
+> (Farm mode, Push, offline Bone, Skip animations, automation, class levels
+> bought with Bone, the Reckoning as a voluntary reset) is replaced by a normal
+> auto battler run: lives, one fight per round, the run moves on after a loss,
+> and ends when the lives run out; the incremental part is the meta between
+> runs. Sections 1, 2, 3.3, 5.4, 6, 7.4, 9, 10 and 13 are rewritten; the
+> original text is in git history (before commit "Core loop rework").
+
 ## 1. Overview
 
-**Ossuary Tactics** is an incremental auto battler. You draft
-Necropathy's undead onto a grid, watch them fight the 15 acts' enemy
-factions on their own, and push a wave counter that never stops
-climbing. Between pushes the Ossuary keeps raising bone while you're
-away. Every art asset comes from the Tower-Defence-Necropathy repo and
+**Ossuary Tactics** is an auto battler with incremental meta
+progression. You draft Necropathy's undead onto a grid, watch them fight
+the 15 acts' enemy factions on their own, round after round, until your
+lives run out. How far the run got pays Soul Ash, which the Ossuary
+turns into permanent power, so the next run goes further. Every art asset comes from the Tower-Defence-Necropathy repo and
 the main game's repo (Smoketsu/Vampire-Survivors-Clone-Lol), and so does
 most of the combat code.
 
 **Pitch:** *Necropathy's horde, without the necromancer running around.
-You place the army. It fights. The bone piles up. Then you burn it all
-for Soul Ash and do it again, stronger.*
+You place the army. It fights. Every round you buy, merge and rearrange;
+every loss costs a life. When the last life goes, the run's depth becomes
+Soul Ash, and the next run starts stronger.*
 
 | Attribute                  | Value                                                                                                                         |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| Genre                      | Incremental / idle auto battler (single-player, PvE)                                                                          |
+| Genre                      | Auto battler with incremental meta progression (single-player, PvE)                                                           |
 | Engine                     | Godot 4.3, GDScript, GL Compatibility (same as Necropathy)                                                                    |
 | Platforms                  | PC (Steam), Web, mobile browser in portrait *and* landscape                                                                   |
-| Session shape              | 2–10 min active check-ins; runs keep going offline (up to 12 h)                                                               |
-| Inspirations               | Teamfight Tactics / Super Auto Pets (drafting), Idle Champions / Melvor (idle), Necropathy itself                             |
+| Session shape              | One run of about 15–30 minutes at 1×; the meta carries over between runs                                                     |
+| Inspirations               | Teamfight Tactics / Super Auto Pets (drafting), roguelite meta progression (Hades, Vampire Survivors), Necropathy itself      |
 | Relationship to Necropathy | Spin-off in the same universe; shares sprites, audio, enemy data and the horde AI. No save link at launch (open question §13) |
 
 ### Design pillars
@@ -34,72 +43,75 @@ for Soul Ash and do it again, stronger.*
 2.  **Placement matters more than clicks.** Front row, back row, who
     stands next to whom: that's the skill. There's no reflex play.
 
-3.  **Numbers always go up.** Every session ends with something bigger
-    than it started: a new wave record, a star-up, a level, Soul Ash.
+3.  **Every run counts.** Every run ends with something to show for it:
+    Soul Ash to spend, often a new wave record, an unlock or a boss beaten.
 
-4.  **Respect the player's time.** Idle and offline progress are
-    first-class. Nothing needs daily logins, and there's no energy or
-    stamina.
+4.  **Respect the player's time.** A run is one succinct thing of about
+    15–30 minutes, and a deeper start keeps it so as the meta grows.
+    Nothing needs daily logins; there's no energy or stamina.
 
 5.  **Reuse first.** A feature that needs brand-new art has to justify
     itself (§11).
 
 ## 2. Core loop
 
-The game runs on three nested loops: **waves** (seconds), **descents**
-(a run, 30–90 min of mixed active and idle time) and **Reckonings**
-(prestige, hours to days). Each outer loop resets the inner ones and
-makes them faster.
+Two nested loops: **rounds** (one fight each, 15–45 s plus planning) inside a
+**run** (until the lives run out, about 15–30 min at 1×), and the **meta**
+between runs (Soul Ash, the Ossuary, unlocks; Lichdom much later). No fight
+is ever replayed.
 
-### 2.1 The wave (15–45 s)
+### 2.1 The round
 
-1.  **Prepare.** The board is a 7 × 4 grid on your side (front row is
-    row 1). Up to *Army Cap* units may be placed; the rest wait on a
-    9-slot bench.
+1.  **Plan.** The shop is fresh every round, for free (Lock keeps it).
+    Buy, sell, reroll, raise the Necromancer Level, equip sigils, and place
+    up to *Army Cap* units on your 7 × 4 grid (front row is row 1); the
+    rest wait on a 9-slot bench. The next formation is previewed.
 
-2.  **Fight.** An enemy formation spawns on its own 7 × 4 grid. Both
-    sides fight automatically until one is wiped out or the 45 s Dawn
-    timer expires (a timeout is a loss).
+2.  **Fight.** Press Fight to commit the round. Both sides fight
+    automatically until one is wiped out or the 45 s Dawn timer expires
+    (a timeout is a loss). The board is locked meanwhile; the shop and
+    bench stay open.
 
-3.  **Reap.** A win pays **Bone** (the run currency) and advances the
-    wave counter by 1. Fallen undead come back next wave at full HP;
-    nothing is permanently lost.
+3.  **Result.** The round pays its **Bone** (§6), won or lost, and the run
+    moves on to the next wave either way. A loss costs a **life** (two for
+    a stage boss); beating an act's final boss gives one back (never above
+    the run's starting lives). Fallen undead come back next round at full
+    HP.
 
-4.  **Auto-continue.** With *March On* toggled (default on), the next
-    wave starts after a 2 s pause. You can pause at any time to
-    rearrange; the shop is open during the pause.
+4.  *March On* (off by default) starts the next round by itself after a 2 s
+    pause; a normal round waits for Fight.
 
-### 2.2 The descent (one run)
+### 2.2 The run
 
 - Waves are grouped into **stages** of 10 waves. Wave 10 of each stage
   is that stage's **boss** from Necropathy (Sir Alaric, Marshal Vael,
-  Seraphine, and so on through the Green Mother).
+  Seraphine, and so on through the Green Mother). A boss that beats you
+  is not fought again in that run: the run moves on.
 
-- Three stages make an **act**, in Necropathy's act order
-  (StageRegistry.ACT_ORDER): 15 acts, 45 stages, 450 waves to clear the
-  campaign once.
+- Three stages make an **act**, in Necropathy's act order: 15 acts, 45
+  stages, 450 waves. Past wave 450 the run simply goes on with two-act
+  mixes (the Last Claim, §7.4).
 
-- **Losing doesn't end the run.** A loss drops you back 1 wave and turns
-  on **Farm mode**: the army replays the highest wave it can beat,
-  earning Bone at that rate, until you upgrade enough to push again.
-  This is the idle state.
+- A run starts with **4 lives** (Grave Wards adds more). At 0 the run is
+  over: the results card shows the wave reached, rounds, bosses beaten
+  and the **Soul Ash** paid (§9.1). Abandoning a run from the pause menu
+  (confirmed) ends it the same way.
 
-- The run ends only when you choose to **Reckon** (§9) or clear wave
-  450.
+- **Start act.** A run may start at Act I or at any act whose previous
+  act's final boss has ever been beaten. A deeper start arrives with a
+  kit (Necromancer Level 7, 90 Bone to draft with, 4 free rerolls), so a
+  run stays about 15–30 minutes however strong the meta gets. Soul Ash
+  pays by the wave reached, so starting deeper is faster, never worse.
 
-### 2.3 What you do in a check-in
+### 2.3 Between runs
 
-1.  Collect offline Bone (shown on a results card: waves farmed, Bone
-    earned, time away).
+1.  Read the results card; spend Soul Ash in the Ossuary (every run should
+    end with something to buy).
 
-2.  Spend it: shop rolls, unit levels, Ossuary-in-run upgrades.
+2.  Pick the next run's start act, difficulty, Oath tier, Commander,
+    ultimate and relics.
 
-3.  Rearrange the board for the next act's enemy faction (the next boss
-    is always previewed).
-
-4.  Push until stuck. Leave it farming.
-
-5.  When pushes slow to a crawl, Reckon.
+3.  Descend.
 
 ## 3. Units
 
@@ -118,8 +130,8 @@ style, so the existing AI behaviour carries over.
 | 4    | 12                      | Bone Golem, Bound Oni, Draugr Thane, Ushabti Sentinel, Succubus, Fallen Hero, Bonehorn, Spawn of the Deep | Each by the same boss as in Necropathy; Bone Golem by Warriors killing 10,000 foes in total |
 | 5    | 18                      | Fallen Seraph, Archfiend, Iron Revenant, Ghost Saucer, Bound Ophan, Ossuary Oak                           | Each by the same boss as in Necropathy                                                      |
 
-Unlocks are permanent (they survive Reckoning). Shop prices scale ×1.35
-per act so that Bone income and costs grow together.
+Unlocks are permanent (they survive every run's end and Lichdom). Shop
+prices are flat by tier (1 to 5 Bone) through every act.
 
 ### 3.2 Roles
 
@@ -132,24 +144,28 @@ per act so that Bone income and costs grow together.
 | Support    | Mender, Warder, Succubus                                                            | Row 3–4        | Heal, ward, charm                              |
 | Siege      | Corpse Catapult, Powder Wraith                                                      | Row 4 / any    | Burst on packed foes and enemy structures      |
 
-### 3.3 Three ways a unit grows
+### 3.3 How a unit grows
+
+There are no class levels (revised by owner decision, DECISIONS Z5): a
+unit's power in a run comes from its stars, sigils, evolution and
+synergies, and across runs from the Ossuary, masteries, Commanders, relics
+and Phylacteries.
 
 1.  **Stars (merging).** Three copies of a unit merge into one ★★; three
     ★★ merge into a ★★★. ★★ is ×1.8 HP and damage, ★★★ is ×3.2 and
-    unlocks its evolution. Stars reset on Reckoning.
+    unlocks its evolution. Stars last one run.
 
-2.  **Levels (the incremental layer).** Every class has a level bought
-    with Bone, shared by every copy on the board: ×1.08 HP and damage
-    per level (compounding), cost = tier cost × 1.15^level (§6.1).
-    Levels reset on Reckoning, but Soul Ash upgrades (§9) raise the
-    starting level.
-
-3.  **Evolution.** A ★★★ unit plus its **paired passive** (a sigil item,
+2.  **Evolution.** A ★★★ unit plus its **paired passive** (a sigil item,
     §8) evolves into its Necropathy evolution: Warrior → Death Knight,
     Mage → Lich, Archer → Gravebow, Abomination → Bone Colossus, and so
     on for all 29. Mender ★★★ + Warder ★★★ + Dark Benediction merge into
     the Profane Bishop, as in the main game. An evolved unit takes 2
     board slots' worth of Army Cap.
+
+3.  **The meta.** Necrotic Marrow and Sharpened Bones (compounding HP and
+    damage), Bone Mail, masteries (lifetime kills of the class), the
+    Commander's aura, relics and Phylacteries all multiply every unit,
+    through one composition point.
 
 ### 3.4 Starting stats
 
@@ -286,73 +302,61 @@ summon ability (from summon_abilities.gd): Abomination stomp, Gargoyle
 dive, Banshee Dirge, Frost Wraith Deep Freeze, and so on. Evolved units
 have their evolved ability.
 
-### 5.4 Speed and idle simulation
+### 5.4 Speed
 
 - Watch speed: 1×, 2×, 4× (8× after a Soul Ash upgrade).
 
-- **Farm mode runs headless.** When the game is minimised, or the player
-  picks *Skip animations*, waves resolve without rendering at about 200×
-  real time.
-
-- **Offline progress is estimated, not simulated.** On return, the game
-  takes the average of the last 10 farm-wave results (time per wave,
-  Bone per wave, win rate) and multiplies by time away, capped at 12 h
-  (raised by Soul Ash). This keeps load times instant on phones.
+- Every fight is watched (or fast-forwarded); there is no headless farm
+  and no offline progress (revised by owner decision, DECISIONS Z2).
 
 ## 6. Economy
 
-One run currency, **Bone**, pays for everything inside a descent. Enemy
-strength grows faster than Bone income on purpose, so every run hits a
-wall that only Reckoning breaks. That wall is the incremental heartbeat.
+One run currency, **Bone**, pays for everything inside a run: a standard
+auto battler economy of small whole numbers (revised by owner decision,
+DECISIONS Z3). The wall that ends a run is the enemy curve outgrowing the
+board; the meta (§9) moves the wall back run after run.
 
-### 6.1 Growth curves (starting values, all TUNING)
+### 6.1 Growth curves (all TUNING)
 
-Enemy HP and damage at wave *w*:
+Enemy HP and damage at wave *w*, with an early ramp that starts at ×0.5
+and reaches ×1 at wave 50 (a run's board starts small; DECISIONS Z4):
 
-E(w) = E_0 \cdot 1.07^{\\w-1}
+E(w) = E_0 \cdot 1.07^{w-1} \cdot \mathrm{ramp}(w)
 
-Bone per win:
-
-B(w) = 4 \cdot 1.08^{\\w-1} \cdot M\_{\text{bone}}
-
-Cost of a class's next level (each level is ×1.08 HP and damage,
-compounding):
-
-C(\ell) = C\_{\text{tier}} \cdot 1.15^{\\\ell}
-
-With these curves, levels alone grow the army about 4% per wave against
-the enemy's 7%. Stars, Army Cap, evolutions and Soul Ash multipliers
-(M_bone and the §9 upgrades) must close the gap, and a first run stalls
-around wave 60–80 (late Act II to Act III).
+A unit's in-run power is bounded (stars, Army Cap, evolutions, sigils,
+synergies), so how deep a run gets is set by the meta multipliers.
 
 ### 6.2 Bone sources
 
-| Source                              | Amount                                                              |
-|-------------------------------------|---------------------------------------------------------------------|
-| Wave win                            | B(w)                                                                |
-| Stage boss, first clear in this run | 10 × B(w)                                                           |
-| Farm mode                           | B(farm wave) per win, at the measured win rate                      |
-| Offline                             | Farm rate × time away, capped at 12 h                               |
-| Selling a unit                      | 70% of what it cost, levels not refunded (they belong to the class) |
+| Source             | Amount                                                                   |
+|--------------------|--------------------------------------------------------------------------|
+| Every round        | 5 Bone, +1 every 10 rounds played in the run (at most +3)                |
+| A won round        | +1 (+3 for a stage boss)                                                 |
+| Interest           | +1 per 10 Bone held when the fight ends, at most +5                      |
+| Grave Tithe        | +1 per level every round (Ossuary)                                       |
+| Selling a unit     | Everything it cost                                                       |
+| A run's start      | 3 Bone from Act I; the start-act kit's 90 Bone from a later act          |
 
 ### 6.3 The shop
 
-- 5 offers per roll. A free roll comes after every boss.
+- 5 offers per roll, fresh every round. A free reroll comes after every
+  boss first beaten in the run.
 
-- Reroll: 2 Bone × 1.35^(act − 1). Lock: keep the current offers through
-  the next wave.
+- Reroll: 2 Bone. Lock: keep the current offers through the next round.
+
+- Unit prices are flat by tier: 1 / 2 / 3 / 4 / 5 Bone.
 
 - Offer odds depend on **Necromancer Level** (1–10), which is bought
   with Bone. Each level also adds +1 Army Cap (3 at level 1, 12 at level
   10).
 
-| Necromancer Level | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Tier 5 | Level-up cost (× act scale) |
-|-------------------|--------|--------|--------|--------|--------|-----------------------------|
-| 1–2               | 75%    | 25%    | 0%     | 0%     | 0%     | 6 / 10                      |
-| 3–4               | 50%    | 35%    | 15%    | 0%     | 0%     | 16 / 24                     |
-| 5–6               | 30%    | 35%    | 25%    | 10%    | 0%     | 36 / 52                     |
-| 7–8               | 15%    | 25%    | 35%    | 20%    | 5%     | 74 / 100                    |
-| 9–10              | 10%    | 15%    | 30%    | 30%    | 15%    | 140 / 200                   |
+| Necromancer Level | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Tier 5 | Level-up cost (flat) |
+|-------------------|--------|--------|--------|--------|--------|----------------------|
+| 1–2               | 75%    | 25%    | 0%     | 0%     | 0%     | 2 / 4                |
+| 3–4               | 50%    | 35%    | 15%    | 0%     | 0%     | 6 / 8                |
+| 5–6               | 30%    | 35%    | 25%    | 10%    | 0%     | 12 / 16              |
+| 7–8               | 15%    | 25%    | 35%    | 20%    | 5%     | 20 / 26              |
+| 9–10              | 10%    | 15%    | 30%    | 30%    | 15%    | 32 / top             |
 
 Unlocked units only. Each class has a shared pool of 18 copies (tier 1)
 down to 9 (tier 5), so owning many copies makes more of them rarer, as
@@ -405,17 +409,17 @@ a template written once works for all 15 factions.
 
 ### 7.4 Endgame: The Last Claim
 
-After wave 450, **Last Claim mode** opens: an endless wave count where
-each wave mixes two acts' rules (as the Green Mother's Last Claim does)
-and E(w) keeps growing. Its best wave is the long-term leaderboard
-number and pays a bonus Soul Ash multiplier.
+Past wave 450 a run simply goes on (it is no longer a mode to enter;
+DECISIONS Z8): each wave mixes two acts' rules (as the Green Mother's Last
+Claim does) and E(w) keeps growing. The best wave past 450 is the
+long-term record and pays a bonus Soul Ash multiplier.
 
 ## 8. Commanders, sigils and relics
 
 ### 8.1 Commanders (the 54 necromancers)
 
 You pick one of Necropathy's 54 playable characters as **Commander** for
-each descent. The Commander stands behind your back row and never
+each run. The Commander stands behind your back row and never
 fights. They bring a passive aura based on their Necropathy perk and an
 ultimate cast when the Soul meter fills (it fills from your units'
 kills).
@@ -433,7 +437,7 @@ The other 48 follow the same pattern: one aura from their perk, unlocked
 by a boss, a wave milestone or Soul Ash. Their skins and Hyper skins
 come with them as cosmetics.
 
-**Ultimates.** Necropathy's 4 ultimates are chosen before the descent
+**Ultimates.** Necropathy's 4 ultimates are chosen before the run
 (Dread Rally at the start; Sovereign's Decree, Eclipse and Grave Tide
 unlock by achievement). Dread Rally revives fallen units, heals the army
 30% and grants +40% damage and attack speed for 8 s.
@@ -457,7 +461,7 @@ Each unit holds 1 sigil (★★★ units hold 2).
   (random, 25%), and the shop from Act IV onward (1 sigil offer per roll
   at 3× a tier 5 price).
 
-- Sigils last for the descent and are lost on Reckoning unless pinned by
+- Sigils last for the run and are lost at its end unless pinned by
   the *Reliquary* Soul Ash upgrade.
 
 ### 8.3 Relics (permanent)
@@ -472,89 +476,76 @@ main game. Examples:
 | Hollow Crown      | +1 Army Cap, −10% unit HP                                           |
 | War Drum          | +12% unit damage, −10% Commander ultimate power                     |
 | Bone Flute        | Rite meters fill 15% faster, −10% unit HP                           |
-| Deathlord's Seal  | Start each descent with a free ★ of every tier 1 unit, −15% unit HP |
+| Deathlord's Seal  | Start each run with a free ★ of every tier 1 unit, −15% unit HP |
 | Grave Lantern     | Boss first clears drop 1 extra sigil, fewer shop sigil offers       |
 | Lich's Phylactery | Once per wave, your first unit to fall revives at 40%, −20% HP      |
 | Black Banner      | Soul meter starts each wave half full                               |
 
 ## 9. Meta progression and modes
 
-Two prestige layers sit above the descent: **Reckoning** (frequent, pays
-Soul Ash) and **Lichdom** (rare, pays Phylacteries). Automation upgrades
-turn the game from active to idle as the player earns them.
+Between runs: **Soul Ash** (paid at the end of every run) buys the
+Ossuary; unlocks, masteries, Commanders and relics accumulate; much later
+a rare **Lichdom** resets the Ossuary for Phylacteries, a permanent
+multiplier. There is no automation (revised by owner decision, DECISIONS
+Z2, Z8).
 
-### 9.1 What each reset keeps
+### 9.1 What carries over
 
-| Kept?         | Reckoning (prestige 1)                                                                    | Lichdom (prestige 2)                                 |
-|---------------|-------------------------------------------------------------------------------------------|------------------------------------------------------|
-| Unlocked when | Wave 25                                                                                   | First clear of Act V (wave 150)                      |
-| Pays          | Soul Ash                                                                                  | Phylacteries                                         |
-| Resets        | Wave, Bone, board, stars, class levels, Necromancer Level, sigils                         | All of those, plus Soul Ash and Ossuary levels       |
-| Keeps         | Unit and Commander unlocks, relics, Ossuary levels, masteries, sigils pinned by Reliquary | Unlocks, relics, masteries, automation, achievements |
-| Typical gap   | 30 min – 3 h                                                                              | 2–5 days                                             |
+| Kept?         | The end of a run                                                   | Lichdom (prestige)                                       |
+|---------------|--------------------------------------------------------------------|----------------------------------------------------------|
+| When          | Lives out, or abandoned                                            | Between runs, once wave 120 was won in the cycle         |
+| Pays          | Soul Ash                                                           | Phylacteries                                             |
+| Resets        | The run (wave, Bone, board, stars, Necromancer Level, sigils)      | Soul Ash, Ossuary levels, the Oath tier, the pinned sigil |
+| Keeps         | Everything else (Ossuary, unlocks, start acts, relics, masteries)  | Unlocks, start acts, relics, masteries, achievements     |
 
-Soul Ash for a Reckoning, where *W* is the best wave this descent and
-*M* stacks difficulty, Oath and Fortune bonuses:
+Soul Ash at the end of a run, where *W* is the highest wave won in it and
+*M* stacks difficulty, Oath, Ash Harvest and the Last Claim record:
 
-SA = \left\lfloor 0.5 \cdot (W/10)^{2.2} \cdot M \right\rfloor
+SA = \left\lfloor 2 \cdot (W/10)^{2.2} \cdot M \right\rfloor
 
-The exponent above 2 rewards pushing further rather than resetting
-early. The Reckon button shows the Soul Ash you'd get now and how much
-the next stage would add.
+The exponent above 2 rewards going further. The right rail shows what
+ending now would pay.
 
 ### 9.2 The Ossuary (Soul Ash upgrades)
 
-Necropathy's Ossuary trees, repurposed for the auto battler:
-
-| Tree        | Upgrades (examples)                                                                                                                         |
+| Tree        | Upgrades                                                                                                                                    |
 |-------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| Necromancy  | Necrotic Marrow (+unit HP), Sharpened Bones (+unit damage), Legion of Bone (+1 Army Cap), Commander's Presence (+damage per distinct class) |
+| Necromancy  | Necrotic Marrow and Sharpened Bones (+12% unit HP / damage per level, compounding, 50 levels), Legion of Bone (+1 Army Cap), Commander's Presence |
 | Shadowcraft | Quickened Rites (+Rite charge), Dark Tithe (+Soul meter), faster watch speed (8×)                                                           |
-| Survival    | Bone Mail (+armour), Last Rites (first unit to fall each wave survives at 1 HP)                                                             |
-| Fortune     | Ash Harvest (+Soul Ash), Grave Tithe (+Bone), Fate's Thread (+free rerolls), offline cap +2 h per level                                     |
-| Dominion    | Head Start (start at wave 10 / 25 / 50), Chosen Vanguard (start with a ★★ tier 1 unit), Reliquary (pin 1 sigil through Reckoning)           |
+| Survival    | Bone Mail (+armour), Grave Wards (+1 life every run), Last Rites (first unit to fall each round survives at 1 HP)                            |
+| Fortune     | Ash Harvest (+Soul Ash), Grave Tithe (+1 Bone every round)                                                                                  |
+| Dominion    | Chosen Vanguard (start with a ★★ tier 1 unit), Reliquary (pin 1 sigil into the next run), Relic Altar (+relic slots)                        |
 | Oath        | Profane Oath tiers 1–5: tougher waves for more Soul Ash                                                                                     |
+
+Head Start, Fate's Thread and the offline cap are gone; their Soul Ash is
+refunded to old saves (DECISIONS Z9, Z11).
 
 ### 9.3 Lichdom (Phylacteries)
 
-Each Phylactery gives +25% to all unit stats and Bone, multiplicative
-with everything else. Phylacteries also buy **automation**:
-
-1.  Auto-merge (merges copies into stars as soon as possible)
-
-2.  Auto-level (spends Bone on the cheapest class level, with a reserve
-    setting)
-
-3.  Auto-shop (buys copies of units already on the board)
-
-4.  Auto-Reckon (resets when Soul Ash per hour peaks, or at a chosen
-    wave)
-
-5.  Formation memory (saves up to 3 boards and restores them after a
-    reset)
+Each Phylactery earned gives +25% unit HP and damage, multiplicative with
+everything else, for good. A Lichdom pays
+P = ⌊6 · (W/120)^1.5⌋ Phylacteries (W = the cycle's best wave) and is
+taken between runs, in the Ossuary.
 
 ### 9.4 Other systems carried over
 
-- **Masteries:** one per class, 3 levels, earned when that class reaches
-  level 25 / 50 / 100 in a single descent. Each adds a permanent small
-  bonus.
+- **Masteries:** one per class, 3 levels, earned by the class's lifetime
+  kills (250 / 1500 / 6000; DECISIONS Z10). Each level adds +8% HP and
+  damage to that class for good.
 
-- **Difficulty:** Initiate, Necromancer, Lich, Deathlord, chosen per
-  descent; harder settings multiply Soul Ash (×0.8 to ×2.0, as in
-  Necropathy).
+- **Difficulty:** Initiate, Necromancer, Lich, Deathlord, chosen per run;
+  harder settings multiply Soul Ash (×0.8 to ×2.0, as in Necropathy).
 
-- **Achievements and titles:** reused where they fit (boss kills, class
-  kills), with new ones for wave records and prestige counts.
+- **Achievements and titles:** boss kills, class kills, wave records, runs
+  ended, Lichdoms.
 
 ### 9.5 Modes
 
-- **Descent:** the main mode (§2).
+- **Run:** the main mode (§2), past wave 450 included (§7.4).
 
-- **Last Claim:** the endless endgame (§7.4).
-
-- **Oath trials:** fixed-seed challenges built from Necropathy's 8 run
-  modifiers (Vengeful Dead, Hardened Faith, Purge the Unholy, ...) with
-  fixed boards. They pay relics and cosmetics, not power.
+- **Oath trials:** fixed-seed challenges built from Necropathy's run
+  modifiers with fixed boards. They pay relics and cosmetics, not power
+  (the Trials menu).
 
 ## 10. UI and controls
 
@@ -566,11 +557,11 @@ bench docked below it. Menus reuse Necropathy's existing UI kit
 
 | Area       | Contents                                                                                                           |
 |------------|--------------------------------------------------------------------------------------------------------------------|
-| Top bar    | Wave and stage (e.g. *Act III · Castle Sanguis · Wave 7/10*), Bone, Soul Ash preview, watch speed, March On toggle |
+| Top bar    | Wave and stage (e.g. *Act III · Castle Sanguis · Wave 7/10*), lives, Bone and the next round's income, Fight, watch speed, March On |
 | Left rail  | Kinship and Bond tracker (counts and thresholds, greyed when inactive)                                             |
 | Centre     | Your 7 × 4 grid facing the enemy grid; the next formation is previewed during the pause                            |
-| Right rail | Commander portrait, Soul meter, ultimate button; next boss preview                                                 |
-| Bottom     | 9-slot bench, then the 5-slot shop, reroll, lock, Necromancer Level button, class-level panel                      |
+| Right rail | Next boss preview, the Soul Ash the run's end pays now, the record, Ossuary; Commander portrait, Soul meter, ultimate |
+| Bottom     | 9-slot bench, then the 5-slot shop, reroll, lock, Necromancer Level button, the army / sigil panel                 |
 
 In **portrait** (phones) the enemy grid sits above yours, the rails
 collapse into tabs, and the shop opens as a drawer.
@@ -591,14 +582,14 @@ collapse into tabs, and the shop opens as a drawer.
 - Stars show as 1–3 pips under a unit; evolved units use their evolved
   sprite and a gold rim.
 
-- Every number in the class-level panel shows the actual change (e.g.
-  *HP 412 → 445*), as Necropathy's level-up panel does.
+- The army panel shows each owned class's best copy: stars, HP and
+  damage, and the copies owned toward the next star.
 
 - Big numbers use short suffixes (1.2K, 3.4M, 5.6B, then 1.2e12) with a
   setting for full scientific notation.
 
-- The offline results card always shows: time away, waves farmed, Bone
-  earned, and the cap if it was hit.
+- The results card at a run's end always shows: the wave reached, rounds,
+  bosses beaten, Soul Ash paid, and a new record when there is one.
 
 ## 11. Asset reuse
 
@@ -629,7 +620,7 @@ files in assets/ on main as of today.
 | Star pips (1–3) and evolved rim                       | 4     | Small                                                        |
 | Kinship icons                                         | 7     | Small; could crop from existing summon icons                 |
 | Bench and shop slot frames                            | 2     | Small; nine-slice from assets/ui/                            |
-| Prestige screen art (Reckoning, Lichdom)              | 2     | Medium; can reuse epilogue art from assets/sprites/epilogue/ |
+| Prestige screen art (results card, Lichdom)              | 2     | Medium; can reuse epilogue art from assets/sprites/epilogue/ |
 
 All new art should follow the existing pixel-art pipeline (art_source/ →
 assets/) so it matches.
@@ -653,8 +644,8 @@ the main repo; the shop, board, economy and prestige are new.
 | enemies/boss_kit.gd                     | Port, trimmed, from the 45 boss scripts                    | 2–3 attacks per boss                                 |
 | run/shop.gd, run/board.gd, run/merge.gd | New                                                        | Offers, pools, placement, star-ups, evolution        |
 | run/economy.gd                          | New                                                        | Bone income, costs, growth curves                    |
-| meta/prestige.gd, meta/ossuary.gd       | New (Ossuary data reused)                                  | Reckoning, Lichdom, upgrades, automation             |
-| meta/offline.gd                         | New                                                        | Farm-rate estimate and the offline results card      |
+| meta/prestige.gd, meta/ossuary.gd       | New (Ossuary data reused)                                  | The end of a run (Soul Ash), start acts, upgrades    |
+| meta/lichdom.gd                         | New                                                        | Lichdom and Phylacteries                             |
 | save/save_game.gd                       | New, patterned on save_backup.gd                           | JSON save with versioned migration and a backup slot |
 
 ### 12.2 Conventions (from Necropathy's CLAUDE.md)
@@ -669,54 +660,34 @@ the main repo; the shop, board, economy and prestige are new.
 - Pooled units and effects with generation counters; deterministic per
   seed.
 
-- A headless --autotest that plays N descents with a bot (auto-merge,
-  auto-level, auto-Reckon) and prints a summary: waves reached per hour,
-  Soul Ash per hour, walls hit. This is the main balance tool for the
-  growth curves.
+- A headless --autotest that plays N runs with a bot (shop, merge,
+  placement, the Ossuary between runs, start acts, Lichdoms) and prints a
+  summary: per run the start wave, wave reached, rounds, minutes at 1×,
+  Soul Ash and purchases, and the progression curve over runs. This is the
+  main balance tool.
 
 ### 12.3 Example data file
 
-\## EconomyData: every tunable number for Bone income, costs and
-growth.  
-\## Logic lives in run/economy.gd; this file holds data only.  
-class_name EconomyData  
-  
-\## Bone paid for winning wave 1, before any multiplier. Units: Bone.
-Range 1-20.  
-const BONE_BASE: float = 4.0 \# TUNING (not in GDD)  
-  
-\## Per-wave growth of Bone income (B(w) = BONE_BASE \*
-BONE_GROWTH^(w-1)).  
-\## Unitless multiplier. Range 1.01-1.15; must stay below ENEMY_GROWTH
-for runs to wall.  
-const BONE_GROWTH: float = 1.08 \# TUNING (not in GDD)  
-  
-\## Per-wave growth of enemy HP and damage (E(w) = E0 \*
-ENEMY_GROWTH^(w-1)).  
-\## Unitless multiplier. Range 1.03-1.12.  
-const ENEMY_GROWTH: float = 1.07 \# TUNING (not in GDD)  
-  
-\## Cost growth for each class level (C(l) = tier cost \*
-LEVEL_COST_GROWTH^l).  
-\## Unitless multiplier. Range 1.05-1.30.  
-const LEVEL_COST_GROWTH: float = 1.15 \# TUNING (not in GDD)  
-  
-\## Stat multiplier gained per class level, compounding. Unitless. Range
-1.02-1.15.  
-const LEVEL_STAT_GAIN: float = 1.08 \# TUNING (not in GDD)  
-  
-\## Shop price multiplier applied once per act after Act I. Unitless.
-Range 1.0-2.0.  
-const ACT_PRICE_SCALE: float = 1.35 \# TUNING (not in GDD)  
-  
-\## Longest stretch of offline time that pays out, before Fortune
-upgrades. Units: seconds. Range 3600-86400.  
-const OFFLINE_CAP_S: int = 43200 \# TUNING (not in GDD)
+```gdscript
+## EconomyData: every tunable number of a run's Bone economy and the enemy
+## growth curve. Logic lives in run/economy.gd; this file holds data only.
+class_name EconomyData
+
+## Per-wave growth of enemy HP and damage (E(w) = E0 * ENEMY_GROWTH^(w-1)).
+## Unitless multiplier. Range 1.02-1.12.
+const ENEMY_GROWTH: float = 1.07  # TUNING (not in GDD)
+
+## Base Bone paid after every fight (won or lost). Units: Bone. Range 1-20.
+const ROUND_BONE: int = 5  # TUNING (not in GDD)
+
+## Interest: +1 Bone per this many Bone held when the fight ends. Units: Bone. Range 1-100.
+const INTEREST_PER: int = 10  # TUNING (not in GDD)
+```
 
 ## 13. Scope, milestones and open questions
 
-Ship a vertical slice of Act I first, prove that the wall-and-Reckon
-loop is fun, then add acts in batches. Because the art exists, content
+Ship a vertical slice of Act I first, prove that the run loop is fun,
+then add acts in batches. Because the art exists, content
 cost is mostly data entry and boss-kit trimming.
 
 ### 13.1 Milestones
@@ -726,22 +697,21 @@ cost is mostly data entry and boss-kit trimming.
     replays. *Exit: the same board and seed give the same result 100
     times in a row, headless.*
 
-2.  **Act I slice.** Shop, bench, merge, Bone, class levels, waves 1–30,
+2.  **Act I slice.** Shop, bench, merge, Bone, waves 1–30,
     Sir Alaric, Marshal Vael and Seraphine bosses, 12 base units,
     kinships and the 14 Bonds (25 since DECISIONS B1). *Exit: playtesters choose to push past
     wave 20 without being asked.*
 
-3.  **Incremental layer.** Farm mode, offline progress, Reckoning, Soul
-    Ash, the Ossuary, autotest bot. *Exit: the bot's waves-per-hour
-    curve shows a clear wall and a faster second descent.*
+3.  **Incremental layer.** Lives, the end of a run, Soul Ash, the
+    Ossuary, the multi-run bot. *Exit: the bot's runs end at a clear wall
+    that moves back run after run* (revised, DECISIONS Z12).
 
 4.  **Part I (Acts I–V).** 150 waves, 15 bosses, Commanders, sigils,
     evolutions, relics. *Exit: a first-time player reaches the first
     Lichdom in 2–5 days of normal play.*
 
 5.  **Parts II and III.** Remaining 300 waves, all unit unlocks,
-    Lichdom, automation, Last Claim. *Exit: wave 450 is clearable with
-    automation inside the target pace.*
+    Lichdom, Last Claim. *Exit: wave 450 is reachable by the meta.*
 
 6.  **Launch polish.** Portrait mobile layout, Steam build,
     achievements, save migration tests.
@@ -772,8 +742,8 @@ cost is mostly data entry and boss-kit trimming.
 - [ ] Which signature rule do Acts IV, VI, VIII, IX, X, XII, XIV and XV
   keep (§5.2)?
 
-- [ ] Is a 12 h offline cap right for a mobile audience, or should the
-  base be 8 h?
+- [x] Is a 12 h offline cap right for a mobile audience? *Moot (owner, Dec
+  2026; DECISIONS Z2): offline progress is gone.*
 
 - [ ] Is the grid placement-only (continuous movement after the start)
   right, or should movement snap to cells like TFT? Placement-only

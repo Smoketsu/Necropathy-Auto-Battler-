@@ -10,7 +10,7 @@ extends RefCounted
 ## Current save format version (SaveGame.migrate() brings older files up to it).
 ## Version 1 stored the Soul Ash as "ash" and had no lifetime / farm sections;
 ## version 2 had no prestige-II block; version 4 was the idle loop's last
-## (farm ring, automation, class levels, a descent that never ended): version 5
+## (farm ring, automation, class levels, a run that never ended): version 5
 ## keeps its meta and drops its run (DECISIONS Z11). Range >= 1.
 const SAVE_VERSION: int = 5  # TUNING (not in GDD) DECISIONS M1, L8, O3, Z11
 ## The save file (JSON). Own user:// (DECISIONS D4).
@@ -73,7 +73,7 @@ const VANGUARD_KIND: String = "warrior"  # TUNING (not in GDD)
 const BOT_RUNS: int = 20  # TUNING (not in GDD)
 ## The bot starts each run at the deepest open act whose first wave is at least this many waves below its
 ## best wave ever (so a run still climbs a stretch before it meets its wall; DECISIONS Z12). Range 0-200.
-const BOT_START_BACK: int = 40  # TUNING (not in GDD)
+const BOT_START_BACK: int = 30  # TUNING (not in GDD)
 ## Ossuary rows the bot buys, in priority order: each pass buys the cheapest
 ## affordable row of this list, until nothing is affordable.
 const BOT_OSSUARY: Array[String] = ["sharpened_bones", "necrotic_marrow", "grave_wards", "legion_of_bone",

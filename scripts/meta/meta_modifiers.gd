@@ -46,15 +46,28 @@ func _sum(stat: String) -> float:
 	return t
 
 
-## Unit HP multiplier (Necrotic Marrow x Phylacteries). x1+.
+## Product of every bought row whose stat is `stat`: (1 + per_level)^level each, compounding (rows
+## with "compound": true; DECISIONS Z9). 1 without a save.
+func _prod(stat: String) -> float:
+	if state == null:
+		return 1.0
+	var t := 1.0  # Running product.
+	for id: String in OssuaryData.ROWS:
+		var row: Dictionary = OssuaryData.ROWS[id]
+		if String(row["stat"]) == stat and bool(row["built"]):
+			t *= pow(1.0 + float(row["per_level"]), float(state.level(id)))
+	return t
+
+
+## Unit HP multiplier (Necrotic Marrow, compounding, x Phylacteries). x1+.
 func unit_hp_mult() -> float:
-	return (1.0 + _sum("unit_hp")) * phylactery_mult()
+	return _prod("unit_hp") * phylactery_mult()
 
 
-## Unit damage multiplier (Sharpened Bones, Commander's Presence per distinct
+## Unit damage multiplier (Sharpened Bones, compounding; Commander's Presence per distinct
 ## class among `distinct` board classes, Phylacteries). x1+.
 func unit_dmg_mult(distinct: int) -> float:
-	return (1.0 + _sum("unit_damage")) * (1.0 + _sum("presence_damage") * float(distinct)) * phylactery_mult()
+	return _prod("unit_damage") * (1.0 + _sum("presence_damage") * float(distinct)) * phylactery_mult()
 
 
 ## Unit HP and damage multiplier of the Phylacteries earned (x PHYLACTERY_MULT^n; 1 without). GDD §9.3.

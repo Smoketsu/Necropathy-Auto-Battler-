@@ -28,7 +28,7 @@ extends Control
 var meta: MetaState = null
 ## The main screen.
 var screen: MainScreen = null
-## True between descents (see the header).
+## True between runs (see the header).
 var between: bool = false
 ## The open menu (null = none).
 var menu: Control = null
@@ -66,7 +66,7 @@ func _ready() -> void:
 	layer.add_child(host)
 	screen.fight_applied.connect(func(_s: RunState) -> void:
 		if screen.s.fights > 0:
-			between = false  # The descent has begun: the pickers lock (DECISIONS V2, W2).
+			between = false  # The run has begun: the pickers lock (DECISIONS V2, W2).
 		save())
 	screen.save_requested.connect(save)
 	screen.menu_requested.connect(open_title.bind(false))
@@ -149,7 +149,7 @@ func open_title(at_launch: bool) -> void:
 	_open(TitleMenu.make(self, at_launch))
 
 
-## The Ossuary (from the title menu, the rail, or right after a Reckoning).
+## The Ossuary (from the title menu, the rail, or the results card).
 func open_ossuary() -> void:
 	_open(OssuaryScreen.make(self))
 

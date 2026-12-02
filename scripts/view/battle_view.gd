@@ -254,7 +254,7 @@ func _start_wave() -> void:
 	_sprites.clear()
 	_vfx.clear()
 	sim = BattleSim.new(_board(), FormationBuilder.build(act, wave, run_seed), run_seed, wave, act)
-	if view_commander != "" or view_ultimate != "":  # Part I preview: the same path a descent takes (Auras.configure()).
+	if view_commander != "" or view_ultimate != "":  # Part I preview: the same path a run takes (Auras.configure()).
 		var m := MetaState.new()
 		m.commander = view_commander if CommanderData.COMMANDERS.has(view_commander) else ""
 		m.ultimate = view_ultimate if UltimateData.ULTIMATES.has(view_ultimate) else ""

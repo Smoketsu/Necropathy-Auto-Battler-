@@ -39,7 +39,7 @@ static func encode(meta: MetaState, run: RunState, saved_at: int) -> String:
 ## (DECISIONS O3): Bone amounts become floats (Economy.to_save() data); an old
 ## int that had overflowed int64 into a negative number is repaired to 0.
 ## Version 4 -> 5 (DECISIONS Z11, the idle loop retired): the in-progress
-## descent is dropped (a run never resumes across the change); "reckonings"
+## run is dropped (a run never resumes across the change); "reckonings"
 ## becomes "runs"; the retired Ossuary rows (MetaData.RETIRED_ROWS) and levels
 ## above a row's new top are refunded in Soul Ash; the farm ring, automation,
 ## formation memory and Phylacteries in hand are dropped (Phylacteries EARNED,

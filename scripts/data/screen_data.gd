@@ -20,7 +20,7 @@ const TOUCH_RAIL_BUTTON_H: float = 84.0  # TUNING (not in GDD)
 ## See TOUCH_RAIL_W. Ids: fight, speed, pause, reroll, lock, level, menu.
 const TOUCH_RAIL_ITEMS: Array[String] = ["fight", "speed", "pause", "reroll", "lock", "level", "menu"]  # TUNING (not in GDD)
 
-## Top bar: wave label, banner, Bone, Fight / speed / March / pause, Farm + Push.
+## Top bar: wave label, banner, lives, Bone and income, Fight / speed / March / pause.
 const TOP: Rect2 = Rect2(8, 6, 1264, 52)  # GDD §10.1
 ## Left rail: kinship and Bond tracker.
 const LEFT: Rect2 = Rect2(8, 64, 180, 648)  # GDD §10.1
@@ -216,7 +216,6 @@ const WORDS: Dictionary = {
 	"run_over": "Run over", "over_hint": "Run over: see the results",
 	"income_title": "Next round", "income_base": "Base %d", "income_interest": "Interest %d (1 per %d held, max %d)",
 	"income_win": "Win +%d", "income_bonus": "Grave Tithe +%d", "income_total": "+%d, or +%d with a win",
-	"plan_hint": "Plan, then Fight",
 }
 
 ## Stat key (RunState.class_preview()) -> its short name in the class panel.
@@ -293,7 +292,7 @@ const PART1_WORDS: Dictionary = {
 	"no_commander": "No Commander", "pick_hint": "Pick one in the Ossuary", "no_ultimate": "No ultimate",
 	"pick_unit": "Select a unit for its slots", "no_sigils": "Inventory empty: bosses drop sigils",
 	"offer": "Shop sigil", "evolved": "Evolved: %s", "equipped": "%s on %s", "unequipped": "%s back",
-	"not_full": "Soul meter not full", "between": "Only in a fight", "pinned": "Pinned through the Reckoning",
+	"not_full": "Soul meter not full", "between": "Only in a fight", "pinned": "Pinned into the next run",
 	"global": "Global sigil", "evolves": "With %s: %s at 3 stars", "slots": "Sigils %d/%d", "ready": "%s ready",
 	"auto_on": "Auto casts when full", "auto_off": "Cast by hand", "rule": "Act rule",
 }
@@ -334,8 +333,8 @@ const P_BUTTON_H: float = 72.0  # TUNING (not in GDD) about 44 CSS px
 const P_VIEW_SHOW: Vector2 = Vector2(380, 610)  # TUNING (not in GDD)
 ## Most screen px per arena px of the turned board (a tablet's tall board stops growing here). Range 1-4.
 const P_VIEW_ZOOM_MAX: float = 2.4  # TUNING (not in GDD)
-## Tab ids left to right: the shop row, the kinship / Bond tracker, the boss rail (Reckon, Lichdom, Claim,
-## Commander, Soul meter, Cast), the class levels and sigils.
+## Tab ids left to right: the shop row, the kinship / Bond tracker, the boss rail (the run's Soul Ash, Ossuary,
+## Commander, Soul meter, Cast), the army and sigils.
 const P_TABS: Array[String] = ["shop", "kin", "boss", "classes"]  # GDD §10.1 "the rails collapse into tabs"
 ## Drawer height per tab (layout px; the drawer sits above the bench and covers the lower board).
 const P_DRAWER_H: Dictionary = {"shop": 214.0, "kin": 620.0, "boss": 520.0, "classes": 460.0}  # TUNING (not in GDD)

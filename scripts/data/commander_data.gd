@@ -1,6 +1,6 @@
 ## CommanderData: the Commanders (GDD §8.1), Necropathy's playable
-## necromancers. One is picked per descent (MetaState.commander, between
-## descents, like difficulty); he stands behind the back row and never fights,
+## necromancers. One is picked per run (MetaState.commander, between
+## runs, like difficulty); he stands behind the back row and never fights,
 ## and brings ONE aura from his Necropathy perk. Every aura key has one reader
 ## (LoadoutModifiers for the run layer, Auras for the sim). All 54 of
 ## Necropathy's characters are here (DECISIONS N1): the base twelve open by

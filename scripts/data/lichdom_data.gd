@@ -10,7 +10,7 @@ extends RefCounted
 # --- Lichdom (GDD §9.1, §9.3) ------------------------------------------------------------
 
 ## Wave whose win (in this Lichdom cycle) opens a Lichdom. Range 1-450.
-const LICHDOM_WAVE: int = 120  # TUNING (not in GDD) DECISIONS Z8 (was 150: the end of Act IV now)
+const LICHDOM_WAVE: int = 100  # TUNING (not in GDD) DECISIONS Z8 (was 150: the bot's first wall now sits past it, Act IV)
 ## Phylacteries a Lichdom pays: floor(PHY_SCALE * (W / LICHDOM_WAVE)^PHY_EXP),
 ## W = the best wave of this Lichdom cycle (0 below LICHDOM_WAVE). Range 0.1-50.
 const PHY_SCALE: float = 6.0  # TUNING (not in GDD) DECISIONS Z8

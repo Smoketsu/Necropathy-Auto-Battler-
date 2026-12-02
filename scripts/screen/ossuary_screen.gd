@@ -166,6 +166,8 @@ static func effect_text(id: String, lv: int) -> String:
 	var k := float(MenuData.OSSUARY_SCALE.get(String(row["stat"]), 100.0 if desc.contains("%%") else 1.0))
 	if String(row["stat"]) == "oath_max":
 		k = 1.0
+	if bool(row.get("compound", false)):  # The compounded total: (1 + per_level)^lv - 1.
+		return desc % roundi((pow(1.0 + float(row["per_level"]), float(lv)) - 1.0) * k)
 	return desc % roundi(float(row["per_level"]) * float(lv) * k)
 
 

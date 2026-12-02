@@ -5,7 +5,7 @@
 ## consumed by an evolution) gives its sigils back to the inventory. Stat
 ## effects reach the sim only as board-entry keys (entry_mods(), composed in
 ## Descent.sim_board()). Sources: after_win() (each boss wave's first clear in
-## the descent, minibosses 25% on the run's own seeded stream) and the shop's
+## the run, minibosses 25% on the run's own seeded stream) and the shop's
 ## sigil offer from Act IV (roll_offer() / buy_offer()). Sigils are lost on a
 ## run's end except the one pinned by the Reliquary (pin(), carry()).
 ## Deterministic: every pick has its own RNG seeded from (run seed, wave or roll).
@@ -94,12 +94,12 @@ static func _pick(s: RunState, w: int, salt: String) -> String:
 
 
 ## The sigil of boss wave `w`'s first clear: the boss row's "sigil" key, else
-## SigilData.BOSS_SIGILS, on that boss kind's first clear in the descent; a
+## SigilData.BOSS_SIGILS, on that boss kind's first clear in the run; a
 ## seeded pick for a later clear of the same kind (laps) or a boss with neither.
 static func boss_sigil(s: RunState, w: int) -> String:
 	var boss := String(Campaign.stage(w).get("boss", ""))
 	var fixed := String(EnemyData.KINDS[boss].get("sigil", SigilData.BOSS_SIGILS.get(boss, ""))) if EnemyData.KINDS.has(boss) else ""
-	var first := true  # This boss kind's first clear in the descent.
+	var first := true  # This boss kind's first clear in the run.
 	for b: int in s.bosses_cleared:
 		if b != w and String(Campaign.stage(b).get("boss", "")) == boss:
 			first = false
@@ -108,7 +108,7 @@ static func boss_sigil(s: RunState, w: int) -> String:
 
 ## Sigil drops after a won fight of wave `w` (Descent.finish(), after the
 ## boss bookkeeping): a boss wave's first clear gives its sigil (+ Grave
-## Lantern's extras); a miniboss wave's first clear in the descent drops one
+## Lantern's extras); a miniboss wave's first clear in the run drops one
 ## with SigilData.MINIBOSS_CHANCE. Returns the sigil ids granted.
 static func after_win(s: RunState, w: int, first_boss: bool) -> Array:
 	var got: Array = []

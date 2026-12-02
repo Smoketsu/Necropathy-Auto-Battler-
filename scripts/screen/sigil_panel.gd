@@ -5,7 +5,7 @@
 ## Sigils.offer_price(), Buy). Bottom: the inventory (s.sigils, SigilData
 ## order) as chips: tap / Enter picks one (gold), then tap / Enter on a unit
 ## equips it; or drag a chip onto a unit or one of its empty slots. With the
-## Reliquary, Pin keeps the picked sigil through the Reckoning (Sigils.pin()).
+## Reliquary, Pin carries the picked sigil into the next run (Sigils.pin()).
 ## Every change goes through MainScreen.act_*() (equip / unequip / buy / pin),
 ## which call Sigils; hover / focus shows the sigil's card (a recipe only once
 ## discovered, Evolutions.known()).

@@ -1,7 +1,7 @@
-## Loadout: the pre-descent picks of the Part I systems on a MetaState (GDD
+## Loadout: the pre-run picks of the Part I systems on a MetaState (GDD
 ## §8.1, §8.3): the Commander, the ultimate and the relics (bought with Soul
-## Ash, equipped in slots). Between descents only, like difficulty (the UI's
-## pre-descent screen; a running descent reads them live through
+## Ash, equipped in slots). Between runs only, like difficulty (the UI's
+## pre-run screen; a running run reads them live through
 ## LoadoutModifiers). Each pick returns "" when done or the short refusal
 ## reason. Locks go through Unlocks.met().
 class_name Loadout
@@ -14,7 +14,7 @@ static func commander_locked(m: MetaState, id: String) -> String:
 	return "" if Unlocks.met(m, id, cond) else Unlocks.reason(cond)
 
 
-## Picks Commander `id` ("" = none) for the next descents.
+## Picks Commander `id` ("" = none) for the next runs.
 static func pick_commander(m: MetaState, id: String) -> String:
 	if id != "" and not CommanderData.COMMANDERS.has(id):
 		return "Unknown"
@@ -30,7 +30,7 @@ static func ultimate_locked(m: MetaState, id: String) -> String:
 	return "" if Unlocks.met(m, id, cond) else Unlocks.reason(cond)
 
 
-## Picks ultimate `id` ("" = none) for the next descents.
+## Picks ultimate `id` ("" = none) for the next runs.
 static func pick_ultimate(m: MetaState, id: String) -> String:
 	if id != "" and not UltimateData.ULTIMATES.has(id):
 		return "Unknown"

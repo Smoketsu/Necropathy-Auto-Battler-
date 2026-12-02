@@ -1,7 +1,7 @@
 ## UltimateData: the Soul meter and the four ultimates (GDD §8.1),
 ## simplified from Necropathy's ultimate_data.gd. The meter fills from the
 ## undead's kills during a wave (and empties when the wave ends); a full meter
-## casts the descent's ultimate (MetaState.ultimate), either by the player
+## casts the run's ultimate (MetaState.ultimate), either by the player
 ## (BattleSim.cast_ultimate()) or by the auto-cast policy. Effects run in
 ## Auras.cast(); numbers here. Data only, no logic.
 class_name UltimateData
@@ -12,7 +12,7 @@ const SOUL_MAX: float = 100.0  # TUNING (not in GDD)
 ## Points per enemy killed by the undead (x Dark Tithe): 4 kills fill it.
 const SOUL_PER_KILL: float = 25.0  # TUNING (not in GDD) a wave fields 6-9 foes (GDD §7.1)
 ## Auto-cast: cast as soon as the meter is full and at least this many foes
-## are alive, or a boss / miniboss is alive (0 = off). Headless, farm and the
+## are alive, or a boss / miniboss is alive (0 = off). Headless runs and the
 ## bot use it; the view may turn it off for manual casting.
 const AUTO_FOES: int = 3  # TUNING (not in GDD)
 

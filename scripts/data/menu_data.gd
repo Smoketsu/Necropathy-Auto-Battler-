@@ -69,7 +69,7 @@ const GAME_TITLE: String = "Ossuary Tactics"  # GDD §1
 const GAME_SUBTITLE: String = "Necropathy"  # GDD §1
 ## The pause menu's title.
 const PAUSE_TITLE: String = "Paused"  # TUNING (not in GDD)
-## Lifetime line under the title: best wave, Reckonings, Soul Ash ever.
+## Lifetime line under the title: best wave, runs ended, Soul Ash ever.
 const TITLE_STATS: String = "Best wave %d  ·  Runs %d  ·  Soul Ash earned %s"  # TUNING (not in GDD)
 ## Confirm before quitting (title, body, confirm word).
 const QUIT := ["Quit?", "Progress is saved. The dead will wait.", "Quit"]  # TUNING (not in GDD)
@@ -86,7 +86,7 @@ const RUN_RECORD: String = "Record: wave %d"  # TUNING (not in GDD)
 const RUN_OVER_TITLE := ["Run Over", "Run Abandoned"]  # TUNING (not in GDD)
 ## Results card lines.
 const RUN_OVER_WORDS: Dictionary = {
-	"wave": "Wave %d", "start": "Started at Act %s (wave %d)", "rounds": "%d rounds · %d bosses beaten",
+	"wave": "Wave %d", "start": "Started at Act %s (wave %d)", "rounds": "%d rounds · bosses beaten: %d",
 	"record": "New record", "ash": "+%s Soul Ash", "lichdom": "Lichdom open: +%d Phylacteries (in the Ossuary)",
 }  # TUNING (not in GDD)
 ## Banner when the main save failed to parse and the backup was loaded.

@@ -1,4 +1,4 @@
-## LoadoutScreen: the pre-descent picks of the Part I systems (GDD §8.1,
+## LoadoutScreen: the pre-run picks of the Part I systems (GDD §8.1,
 ## §8.3; DECISIONS W2): three tabs. Commander: every CommanderData row in
 ## ORDER (the Gravecaller first) as a card with portrait, perk and aura; the
 ## locked ones show their unlock reason (Loadout.commander_locked()) and a
@@ -6,9 +6,9 @@
 ## way. Relics: every RelicData row with its effect and trade-off, Buy (Soul
 ## Ash, kept forever) and Equip / Remove in the relic slots
 ## (MetaModifiers.relic_slots(): 1, more with the Relic Altar). Picks and
-## equips work only between descents (shell.between, like difficulty); in a
-## descent the screen shows them read-only. Buying works any time (a
-## permanent purchase changes nothing in the running descent). Every rule
+## equips work only between runs (shell.between, like difficulty); in a
+## run the screen shows them read-only. Buying works any time (a
+## permanent purchase changes nothing in the running run). Every rule
 ## goes through Loadout; the Shell saves (meta_changed()). Back returns to
 ## the Ossuary when it was opened from there.
 class_name LoadoutScreen
@@ -26,7 +26,7 @@ var _grid: GridContainer = null
 var _scroll: ScrollContainer = null
 ## The status line under the grid (slots / when picks apply).
 var _status: Label = null
-## True when Back reopens the Ossuary (opened from its before-descent box).
+## True when Back reopens the Ossuary (opened from its before-run box).
 var from_ossuary: bool = false
 
 
@@ -157,7 +157,7 @@ func _card(id: String, nm: String, text: String, sprite: String, icon: String, l
 	v.add_child(b)
 
 
-## Picks Commander / ultimate `id` on the shown tab (between descents). "" or the refusal reason.
+## Picks Commander / ultimate `id` on the shown tab (between runs). "" or the refusal reason.
 func pick(id: String) -> String:
 	if not shell.between:
 		return String(MenuData.LOADOUT_WORDS["pick_later"])
@@ -173,7 +173,7 @@ func buy(id: String) -> String:
 	return r
 
 
-## Equips relic `id`, or takes it off when equipped (between descents). "" or the refusal reason.
+## Equips relic `id`, or takes it off when equipped (between runs). "" or the refusal reason.
 func toggle_relic(id: String) -> String:
 	if not shell.between:
 		return String(MenuData.LOADOUT_WORDS["pick_later"])
@@ -198,8 +198,8 @@ func _done(r: String, sound: String) -> void:
 	_refresh()
 
 
-## Back: to the Ossuary when it came from there; else closed, and between descents the descent
-## begins (Shell.descend(): rebuilds the untouched descent so start-of-descent relics apply).
+## Back: to the Ossuary when it came from there; else closed, and between runs the run
+## begins (Shell.descend(): rebuilds the untouched run so start-of-run relics apply).
 func _leave() -> void:
 	if from_ossuary:
 		shell.open_ossuary()

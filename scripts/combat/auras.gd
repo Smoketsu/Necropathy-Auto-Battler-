@@ -20,7 +20,7 @@ extends RefCounted
 static var _spreading: bool = false
 
 
-## Copies the descent's picks onto `sim` (from `mm`, the run's MetaModifiers
+## Copies the run's picks onto `sim` (from `mm`, the run's MetaModifiers
 ## and its loadout) and applies the start-of-fight effects. Descent.begin().
 static func configure(sim: BattleSim, mm: MetaModifiers) -> void:
 	var lo := mm.loadout

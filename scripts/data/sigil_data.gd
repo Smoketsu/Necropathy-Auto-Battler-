@@ -102,7 +102,7 @@ const ORDER: Array[String] = ["grave_dominion", "necrotic_vigor", "dark_command"
 ## Sigil slots of a unit by stars (index = stars; 1 slot, 3-star units 2).
 const SLOTS: Array[int] = [0, 1, 1, 2]  # GDD §8.2
 
-## Fixed sigil of a boss kind's first clear in a descent when its EnemyData row
+## Fixed sigil of a boss kind's first clear in a run when its EnemyData row
 ## has no "sigil" key (the acts' boss rows may carry one). A boss with neither
 ## gets a seeded pick (Sigils.boss_sigil()).
 const BOSS_SIGILS: Dictionary = {
@@ -115,7 +115,7 @@ const BOSS_SIGILS: Dictionary = {
 	"amaterasu": "onis_resolve",  # TUNING (not in GDD) DECISIONS A8-3: the Bound Oni's sigil from the boss that opens it
 }
 
-## Chance (0-1) a miniboss wave's first clear in a descent drops a random sigil.
+## Chance (0-1) a miniboss wave's first clear in a run drops a random sigil.
 const MINIBOSS_CHANCE: float = 0.25  # GDD §8.2
 
 ## First act (Economy.act_of_wave()) whose shop offers a sigil each roll.

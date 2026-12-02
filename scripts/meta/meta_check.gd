@@ -132,7 +132,7 @@ static func _files(m: MetaState, run: RunState) -> void:
 
 
 ## The real version-4 save (tools/fixtures/save_v4.json, written by the idle loop's own code: a
-## Reckoned descent, retired rows bought, Phylacteries and automation) migrates to version 5.
+## Reckoned run, retired rows bought, Phylacteries and automation) migrates to version 5.
 static func _v4() -> void:
 	var raw := FileAccess.get_file_as_string("res://tools/fixtures/save_v4.json")
 	var old: Dictionary = JSON.parse_string(raw)

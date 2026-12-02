@@ -250,7 +250,12 @@ func _endgame(op: String, st: Array) -> void:
 ## Centre of target `t` in viewport px; "button:<text>" = a Button with that text in the open menu.
 func _at(t: String) -> Vector2:
 	if t.begins_with("button:"):
-		var b := _find_button(get_tree().root, t.get_slice(":", 1))
+		var sh := screen.get_parent() as Shell
+		var b: Button = null
+		if sh != null and sh.menu != null and is_instance_valid(sh.menu):
+			b = _find_button(sh.host, t.get_slice(":", 1))  # The open menu first (the rail has an Ossuary button too).
+		if b == null:
+			b = _find_button(get_tree().root, t.get_slice(":", 1))
 		if b != null:
 			return get_viewport().get_screen_transform() * b.get_global_rect().get_center()
 	var r := screen.target_rect(t)

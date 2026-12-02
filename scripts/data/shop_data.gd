@@ -25,9 +25,9 @@ const LIFE_LOSS_BOSS: int = 2  # TUNING (not in GDD) DECISIONS Z1
 const ACT_CLEAR_LIVES: int = 1  # TUNING (not in GDD) DECISIONS Z1
 
 ## Start-act kit (a run started past Act I; DECISIONS Z6): Necromancer Level it arrives at. Range 1-10.
-const KIT_NECRO_LEVEL: int = 6  # TUNING (not in GDD) DECISIONS Z6
+const KIT_NECRO_LEVEL: int = 7  # TUNING (not in GDD) DECISIONS Z6
 ## Start-act kit: Bone it arrives with, spent in its first planning phase (a draft). Range 0-500.
-const KIT_BONE: int = 40  # TUNING (not in GDD) DECISIONS Z6
+const KIT_BONE: int = 70  # TUNING (not in GDD) DECISIONS Z6
 ## Start-act kit: free rerolls it arrives with. Range 0-20.
 const KIT_FREE_ROLLS: int = 4  # TUNING (not in GDD) DECISIONS Z6
 
