@@ -28,7 +28,7 @@ static func end_run(s: RunState, abandoned: bool = false) -> Dictionary:
 		return s.result
 	var m := s.meta.state
 	var ash := ash_for(s.best_wave, s.meta)
-	var before := m.best_wave_ever if m != null else 0
+	var before := s.record_before
 	if m != null:
 		m.soul_ash += ash
 		m.soul_ash_total += ash

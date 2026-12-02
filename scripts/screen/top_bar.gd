@@ -283,7 +283,11 @@ func _pop() -> void:
 ## The banner slot's resting text: a hint when the screen waits for the player.
 func _idle_text() -> void:
 	_wave.visible = true
-	_banner.text = screen.idle_hint()
+	var hint := screen.idle_hint()
+	var f := _banner.get_theme_font("font")
+	if not _portrait and f != null and f.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, _banner.get_theme_font_size("font_size")).x > _banner.size.x:
+		hint = ""  # No room beside a long wave label: a cut hint reads worse than none.
+	_banner.text = hint
 	_banner.add_theme_color_override("font_color", ScreenData.DIM)
 
 

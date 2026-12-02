@@ -171,7 +171,7 @@ board lock in a fight, lives and income in the top bar, a lost boss round and
 the run's last life; `screen: actions ok (N checks)`), then a whole run (at most
 N fights) played by RunBot THROUGH the screen, whose checksum must equal the
 bot's (`matches_bot=yes`). Baseline seed 1: `fights=20 best_wave=19 lives=0
-over=true checksum=2411716168` (the same as `--bot --seed=1`).
+over=true checksum=2771589691` (the same as `--bot --seed=1`).
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`run`: a whole run, the results card, the
 Ossuary, Descend and the second run; `abandon` the pause menu's Abandon and its
@@ -244,9 +244,9 @@ Ash the run's end pays, the Part I line and a checksum. Baselines (fresh run, no
 meta):
 
 ```
-seed 1: start=1 best_wave=19 rounds=20 losses_at=10:2 20:0 minutes=10.5 checksum=2411716168
-seed 2: start=1 best_wave=24 rounds=26 minutes=13.1 checksum=1565847364
-seed 3: start=1 best_wave=24 rounds=25 minutes=13.1 checksum=2888815648
+seed 1: start=1 best_wave=19 rounds=20 losses_at=10:2 20:0 minutes=10.5 checksum=2771589691
+seed 2: start=1 best_wave=24 rounds=26 minutes=13.1 checksum=634901479
+seed 3: start=1 best_wave=24 rounds=25 minutes=13.1 checksum=848592870
 ```
 
 ### Meta layer
@@ -263,7 +263,7 @@ The multi-run bot prints per run the start wave, wave reached, rounds, minutes,
 Soul Ash, bosses, losses, what it bought and its board, each Lichdom, the
 progression curve and a checksum; its tables are in `docs/BALANCE.md`.
 Baseline (the CI run) `--bot --runs=4 --seed=1`: waves 19 / 19 / 26 / 38,
-checksum=4066830703.
+checksum=168503370.
 
 ### Part I systems (logic only, milestone 4)
 

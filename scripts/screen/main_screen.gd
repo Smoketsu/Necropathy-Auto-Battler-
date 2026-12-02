@@ -378,6 +378,8 @@ func start(state: RunState) -> void:
 		_feats = Achievements.earned(st) if st != null else []
 	selected = -1
 	dragging = -1
+	if top != null:
+		top.clear_banners()  # A new run never shows the last one's "Run over".
 	started = bot
 	_hold = 0.0
 	_countdown = 0.0 if bot else -1.0
@@ -1040,7 +1042,7 @@ func idle_hint() -> String:
 		return String(ScreenData.WORDS["over_hint"])
 	if paused:
 		return String(ScreenData.WORDS["resume"])
-	if s.board_units().is_empty() or not started:
+	if s.board_units().is_empty():
 		return String(ScreenData.WORDS["place_hint"])
 	return ""
 

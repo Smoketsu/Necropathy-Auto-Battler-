@@ -30,6 +30,8 @@ var best_wave: int = 0
 var start_wave: int = 1
 ## Lives left (0 = the run is over; DECISIONS Z1). Range 0..max_lives().
 var lives: int = ShopData.START_LIVES
+## The best wave ever when this run began (MetaState.best_wave_ever; 0 without a meta): the results card's "New record".
+var record_before: int = 0
 ## True once the run has ended (lives out or abandoned) and paid its Soul Ash (Prestige.end_run()).
 var over: bool = false
 ## The ended run's results card (Prestige.end_run(); {} while it runs): wave (best won), start, rounds,
@@ -90,6 +92,7 @@ static func new_run(p_seed: int, mm: MetaModifiers = null, start_act: int = 1) -
 	s.run_seed = p_seed
 	if mm != null:
 		s.meta = mm
+	s.record_before = s.meta.state.best_wave_ever if s.meta.state != null else 0
 	var act := clampi(start_act, 1, CampaignData.ACTS.size())
 	s.start_wave = (act - 1) * FormationData.WAVES_PER_STAGE * 3 + 1
 	s.wave = s.start_wave
@@ -330,7 +333,7 @@ func copies_owned(kind: String) -> int:
 ## The whole state as a JSON-safe Dictionary.
 func to_dict() -> Dictionary:
 	return {
-		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "start_wave": start_wave, "lives": lives,
+		"run_seed": run_seed, "wave": wave, "best_wave": best_wave, "start_wave": start_wave, "lives": lives, "record_before": record_before,
 		"over": over, "result": result.duplicate(), "bone": Economy.to_save(bone),
 		"necro_level": necro_level, "units": _saved_units(), "next_uid": next_uid,
 		"offers": offers.duplicate(), "locked": locked,
@@ -358,6 +361,7 @@ static func from_dict(d: Dictionary) -> RunState:
 			"rolls", "fights", "wins", "losses", "start_wave", "lives"]:
 		s.set(k, int(d[k]))
 	s.over = bool(d["over"])
+	s.record_before = int(d.get("record_before", 0))
 	s.result = (d.get("result", {}) as Dictionary).duplicate(true)
 	for k: String in ["bone", "bone_earned", "bone_spent"]:  # Bone amounts stay floats (DECISIONS O1).
 		s.set(k, Economy.from_save(d[k]))

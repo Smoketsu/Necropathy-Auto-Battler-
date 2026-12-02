@@ -488,7 +488,7 @@ const SCRIPTS: Dictionary = {
 	],
 	# The pause menu's Abandon and its confirm dialog (Cancel focused), confirm, the results card.
 	"abandon": [
-		["march", false], ["wait", 1.0], ["bot", true], ["fast", true], ["until_wave", 6], ["fast", false], ["bot", false], ["idle"], ["wait", 0.5],
+		["march", false], ["wait", 1.0], ["bot", true], ["fast", true], ["click", "fight"], ["until_wave", 6], ["fast", false], ["bot", false], ["idle"], ["wait", 0.5],
 		["click", "menu"], ["wait", 0.8], ["click", "button:Abandon"], ["wait", 1.0],
 		["shot", "abandon_dialog"],
 		["press", KEY_RIGHT], ["wait", 0.3], ["press", KEY_ENTER], ["wait", 1.5],

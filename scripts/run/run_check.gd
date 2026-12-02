@@ -148,7 +148,7 @@ static func _rounds() -> void:
 	r = _forced(e, false)
 	var ash := Prestige.ash_for(40, e.meta)
 	_ok(bool(r["over"]) and e.over and e.lives == 0 and m.soul_ash == ash and ash > 0 and m.runs == 1 and int(e.result["ash"]) == ash
-			and int(e.result["wave"]) == 40 and m.best_wave_ever == 40, "the run ends at 0 lives and pays %d Soul Ash" % ash)
+			and int(e.result["wave"]) == 40 and m.best_wave_ever == 40 and int(e.result["best_before"]) == 0, "the run ends at 0 lives and pays %d Soul Ash" % ash)
 	Prestige.end_run(e)
 	_ok(m.soul_ash == ash and m.runs == 1, "an ended run never pays twice")
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(e.to_dict())))
@@ -165,6 +165,7 @@ static func _rounds() -> void:
 	_ok(k.start_wave == 31 and k.wave == 31 and k.best_wave == 30 and k.necro_level == ShopData.KIT_NECRO_LEVEL and k.bone == ShopData.KIT_BONE
 			and k.free_rolls == ShopData.KIT_FREE_ROLLS and k.lives == k.max_lives() and k.units.is_empty(), "the start-act kit")
 	_ok(Prestige.next_run(m, e, 5).start_wave == 1, "a closed start act falls back to Act I")
+	_ok(k.record_before == 40, "the next run remembers the record it has to beat")
 	_ok(Prestige.next_run(m, e, 2).run_seed == k.run_seed and k.run_seed != e.run_seed, "the next run's seed is deterministic")
 	# Past the last built wave: two acts per wave, no mode to enter.
 	var c := RunState.new_run(24)

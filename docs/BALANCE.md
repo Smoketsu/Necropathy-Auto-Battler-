@@ -58,8 +58,11 @@ Carmilla (90) by run ~18-19 (Act IV opens).
 | 3 | run 35, 11.3 h, best 111, +7 | run 63, +9.7 h, best 143, +10 | - | - | best 177, 17 Phylacteries, 27.3 h |
 
 Run length: 8-28 minutes at 1x, ~21 on average; the runs right after a Lichdom
-started at wave 1 in this data and took 30-59 minutes (the bot's start-act rule
-now starts them at 60% of its best ever: `MetaData.BOT_LICH_START_FRAC`).
+started at wave 1 in this data and took 30-59 minutes. The bot's start-act rule
+now starts them at 60% of its best ever (`MetaData.BOT_LICH_START_FRAC`); with
+it (seed 4, 50 runs: first Lichdom after run 31 at best 104, second after run 44
+at best 113, best 131 at run 50, 16.7 h) every run took 8-29 minutes, the
+post-Lichdom ones 12-29 (from wave 31).
 
 ### Against the targets
 
