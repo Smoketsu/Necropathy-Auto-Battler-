@@ -1,78 +1,93 @@
 # Balance notes
 
-## Milestone 3: the wall and the faster second descent (GDD §12.2, §13.1)
+## The core loop rework (owner, Dec 2026; DECISIONS Z1-Z15)
 
-Exit: "the bot's waves-per-hour curve shows a clear wall and a faster second
-descent". Tool: the multi-descent bot (MetaBot), empty meta save, Necromancer
-difficulty, no Oath:
+Tool: the multi-run bot, empty meta save, Necromancer difficulty, no Oath, no
+Commander / ultimate / relics bought (a player who buys them goes faster):
 
 ```bash
 G=/home/user/tools/godot/Godot_v4.3-stable_linux.x86_64
-$G --headless -- --autotest --bot --seed=1 --descents=4
-$G --headless -- --autotest --bot --seed=2 --descents=4
+$G --headless -- --autotest --bot --seed=1 --runs=80 --lichdom   # ~5 min wall per 20 late runs
 ```
 
-Policy (all knobs in `MetaData.BOT_*`): RunBot's turn each fight; Reckon once
-the Reckoning is open and no new best wave came for 60 fights (or after 800
-fights); spend Soul Ash on the cheapest affordable row of `BOT_OSSUARY`,
-repeatedly. Hours are sim hours at the 1x pace (each fight's ticks + the 2 s
-March On pause), the same clock the offline estimate uses (DECISIONS M3).
-"to prev best" = sim hours until this descent reached the previous descent's
-best wave.
+Policy (DECISIONS Z12): RunBot's turn each round; between runs the cheapest
+affordable row of `MetaData.BOT_OSSUARY`, repeatedly; the next run at the deepest
+open act at least 30 waves below the cycle's best; a Lichdom after 3 runs without
+a new cycle best. Minutes are real time at 1x: each fight's sim time + 15 s of
+planning a round (`MetaData.ROUND_PLAN_S`).
 
-### Before tuning (first-pass data: Marrow / Bones 4 Soul Ash x1.35, +15%; stall 40 fights)
+### Tuning steps
 
-| seed | descent | best wave | at (h) | fights | Soul Ash | Soul Ash / h | wall | to prev best |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 29 | 0.41 | 122 | 5 | 7.6 | 30 | - |
-| 1 | 2 | 58 | 0.71 | 229 | 23 | 25.9 | 59 | 0.4 h |
-| 1 | 3 | 59 | 0.60 | 180 | 24 | 30.8 | 60 | 0.6 h |
+1. Without class levels and at the full 1.07 curve the fresh bot died at waves
+   7-9 (it lost at waves 4-10 with a 1-star board of 8). The early ramp
+   (x0.5 at wave 1 to x1 at wave 50, Z4) puts its first runs at 16-26.
+2. An additive Marrow / Bones (+20% a level) plateaued the bot at wave ~65 by
+   run 12 (the 15th level was worth 5%); compounding +12% a level (x1.17 price)
+   keeps each purchase worth about a wave and carries it past wave 100.
+3. Lichdom at wave 120 never opened in 40 runs (the bot's wall sits at 103-113,
+   Act IV's Fort Kessler); at 100 it opens after 25-35 runs.
+4. The start-act kit at Level 6 / 40 Bone lost early from wave 61 (82 in 11 min
+   against 94+ from a natural board); Level 7 / 70 Bone keeps deep starts even.
 
-Descent 1 Reckoned at Seraphine's door (the bot needs ~50 farm fights to beat
-her; a 40-fight stall was too impatient), then 5 Soul Ash bought one level:
-descent 2 reached wave 29 no faster (0.4 h vs 0.41 h). No exit.
+### First runs (fresh save; wave reached / minutes / Soul Ash)
 
-### After tuning (three changes)
+| run | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|
+| 1 | 19 / 10.5 / 8 | 24 / 13.1 / 13 | 24 / 13.1 / 13 |
+| 2 | 19 / 8.7 / 8 | 19 / 8.4 / 8 | 26 / 14.4 / 16 |
+| 3 | 26 / 13.5 / 16 | 19 / 8.4 / 8 | 19 / 8.5 / 8 |
+| 4 | 38 / 17.1 / 37 | 39 / 17.3 / 39 | 27 / 14.0 / 17 |
+| 5 | 39 / 17.8 / 39 | 44 / 20.0 / 52 | 39 / 17.8 / 39 |
+| 6 | 53 / 23.2 / 86 | 48 / 21.2 / 69 | 39 / 17.5 / 39 |
+| 8 | 67 / 27.1 / 157 | 57 / 22.6 / 110 | 57 / 23.6 / 101 |
+| 10 | 68 / 16.9 / 176 (from 31) | 56 / 21.5 / 115 | 66 / 25.6 / 165 |
+| 12 | 73 / 19.3 / 237 | 74 / 28.4 / 228 | 74 / 20.0 / 228 |
+| 15 | 84 / 23.3 / 345 | 78 / 20.1 / 293 | 83 / 22.1 / 336 |
+| 20 | 94 / 15.8 / 525 (from 61) | 94 / 14.7 / 525 (from 61) | 87 / 12.8 / 443 (from 61) |
 
-1. `MetaData.BOT_STALL_FIGHTS` 40 -> 60: the bot waits out a boss gate the
-   levels can close (I4: Seraphine falls ~50 fights after the bot reaches her).
-2. Necrotic Marrow / Sharpened Bones: 2 Soul Ash x1.3 per level (was 4 x1.35),
-   Grave Tithe 3 x1.3 (was 5 x1.35): a first Reckoning (~25-35 Soul Ash) buys
-   3-4 levels of each.
-3. Necrotic Marrow / Sharpened Bones +20% per level (was +15%): one first
-   Reckoning is about x1.6 HP and x1.6 damage, enough for the lap-2 Seraphine
-   (wave 60) that stopped seed 1's second descent at +15%.
+Sir Alaric (wave 10) falls in run 1-3, Marshal Vael (20) in run 2-4, Seraphine
+(30) by run 4-6 (Act II opens as a start act), Vandermere (60) by run ~10,
+Carmilla (90) by run ~18-19 (Act IV opens).
 
-The Soul Ash formula stays the GDD's (0.5 x (W/10)^2.2 x M).
+### Progression and Lichdom (80 runs)
 
-| seed | descent | best wave | at (h) | fights | Soul Ash | Soul Ash / h | wall | to prev best |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 59 | 1.41 | 320 | 24 | 14.7 | 30 | - |
-| 1 | 2 | 89 | 1.56 | 358 | 61 | 33.0 | 59 | 0.5 h |
-| 1 | 3 | 99 | 1.14 | 323 | 77 | 56.2 | 100 | 0.8 h |
-| 1 | 4 | 89 | 0.44 | 183 | 67 | 92.8 | 90 | - |
-| 2 | 1 | 69 | 1.39 | 374 | 35 | 22.5 | 40 | - |
-| 2 | 2 | 99 | 1.45 | 364 | 77 | 47.0 | 60 | 0.4 h |
-| 2 | 3 | 99 | 1.06 | 281 | 85 | 65.0 | 100 | 1.1 h |
-| 2 | 4 | 99 | 0.82 | 222 | 93 | 87.0 | 100 | 0.8 h |
+| seed | 1st Lichdom | 2nd | 3rd | 4th | after 80 runs |
+|---|---|---|---|---|---|
+| 1 | run 30, 9.5 h, best 108, +6 | run 49, +6.6 h, best 126, +8 | run 61, +4.1 h, best 153, +11 | run 76, +6.2 h, best 207, +17 | best 254, 42 Phylacteries, 28.9 h |
+| 2 | run 25, 8.2 h, best 103, +6 | run 44, +6.7 h, best 124, +8 | run 67, +8.3 h, best 174, +13 | - | best 217, 27 Phylacteries, 28.6 h |
+| 3 | run 35, 11.3 h, best 111, +7 | run 63, +9.7 h, best 143, +10 | - | - | best 177, 17 Phylacteries, 27.3 h |
 
-Curves (best wave every 0.5 sim h):
-```
-seed 1 d1: 0.5:29 1.0:49 1.5:59      d2: 0.5:58 1.0:79 1.5:85   d3: 0.5:69 1.0:89   d4: 0.5:89
-seed 2 d1: 0.5:39 1.0:57 1.5:69      d2: 0.5:79 1.0:88 1.5:99   d3: 0.5:79 1.0:89   d4: 0.5:87 1.0:99
-```
+Run length: 8-28 minutes at 1x, ~21 on average; the runs right after a Lichdom
+started at wave 1 in this data and took 30-59 minutes (the bot's start-act rule
+now starts them at 60% of its best ever: `MetaData.BOT_LICH_START_FRAC`).
 
-Reading: descent 1 walls (its most lost pushes are at Seraphine, wave 30, or
-the lap-2 Alaric, wave 40; it tops out at 59 / 69). Descent 2 reaches descent 1's best ~3x
-faster (0.5 h vs 1.4 h) and goes 30 waves further. Soul Ash per hour climbs
-every descent (15 -> 33 -> 56 -> 93 on seed 1). Descents 3-4 meet the next
-wall at waves 90-100 (lap-3 / lap-4 bosses, all still Act I's stages): a
-fourth descent's Reckoning can come early (seed 1 d4 stopped at 89 after a
-60-fight stall), so the stall rule is a bot policy, not a player model.
+### Against the targets
 
-Open (at the time): only Act I existed, so every wall past wave 30 was a re-lapped Act I
-boss (superseded by "Part I integrated" below); Head Start, Legion of Bone and the Oath are barely bought by the bot's
-cheapest-first policy at these Soul Ash amounts and are untested for balance.
+- First runs end around wave 15-25: **met** (16-26, Alaric often beaten, Vael
+  the next goal).
+- A run is roughly 15-30 minutes at 1x: **mostly met**; the first runs are
+  shorter (8-14 minutes) and a few runs reach 28.
+- Each of the first ~20 runs gets measurably further or richer: **mostly
+  met**; a few early runs repeat the previous wave (two 19s in a row on seeds 2
+  and 3, a dip after the first start past Act I).
+- Bosses are gates: each falls a few runs after the bot first meets it; the
+  stretch at waves 103-113 (Fort Kessler) is the long wall that opens the
+  Lichdom (~10 runs of +0.5 waves).
+- Lichdom after a long stretch: **met** (runs 25-35, 8-11 hours).
+- Wave 450 reachable eventually: **not shown by the bot.** Each Lichdom cycle
+  goes further (+18, +27, +54 waves on seed 1) and pays more Phylacteries
+  (P grows as W^1.5), so the projection reaches 450 in about 7-9 cycles
+  (~150 runs, 50+ hours); not run.
+
+## Superseded: the idle curve (before Dec 2026)
+
+The milestone 3 wall-and-Reckon tables, "Part I integrated" (the multi-descent
+bot over Acts I-V), "Prestige II: Lichdom cycles" and "The full curve" measured
+the idle loop (Farm mode, class levels, Reckonings, automation) that the core
+loop rework removed; they are in git history (before commit "Core loop
+rework"). The stage-gate probes below measure combat only (a fixed board scaled
+by 1.07^(W-1) x k) and still hold from wave 50 on; below wave 50 the real curve
+is now lower by the early ramp.
 
 ## Acts IV-V: stage gates (DECISIONS A4-4, A5-2)
 
@@ -187,37 +202,6 @@ claims 2. The `act15` board (a World-Root Warden and an Ossuary Oak in the
 bonds board) reaches the Green Mother at k 0.7 and times out at 37% / 6%
 (seeds 1-2; Ossuary Oak 8-13 lashes over the stage).
 
-## Part I integrated: the multi-descent bot over Acts I-V (DECISIONS J1-J4)
-
-All three branches merged (Acts II-III, Acts IV-V, the Part I systems): the
-campaign order is waves 1-150 (I-V), then Act I again with the curve still
-climbing. `--autotest --bot --descents=20 --seed=S` (MetaBot: Reckons after 60
-fights without a new best or at 800 fights, buys Ossuary rows cheapest-first;
-no Commander, ultimate or relic; sigils and evolutions on). Best wave of each
-descent (the wall, the wave with the most lost pushes, in brackets):
-
-| seed | d1 | d2 | d3 | d4 | d5 | d6 | d7 | d8 | d9 | d10 | d11 | d12 | d13 | d14 | d15 | d16 | d17 | d18 | d19 | d20 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 49 (50) | 89 (78) | 109 (80) | 99 (100) | 117 (116) | 129 (130) | 137 (138) | 129 (130) | 129 (130) | 119 (120) | 149 (118) | 149 (150) | 159 (160) | 149 (150) | 159 (120) | 159 (160) | 159 (160) | 159 (160) | 159 (160) | 159 (160) |
-| 2 | 59 (40) | 79 (70) | 88 (89) | 109 (100) | 109 (80) | 117 (105) | 119 (120) | 109 (110) | 136 (118) | 139 (140) | 139 (140) | 146 (147) | 147 (120) | 149 (120) | 137 (119) | 159 (160) | 149 (140) | 169 (160) | 138 (120) | 169 (170) |
-| 3 | 59 (39) | 79 (80) | 88 (89) | 117 (108) | 109 (110) | 137 (110) | 119 (120) | 118 (110) | 145 (120) | 149 (120) | 149 (137) | 159 (160) | 149 (150) | 118 (119) | 159 (160) | 147 (148) | 169 (170) | 176 (177) | 174 (175) | 159 (160) |
-
-Wave 150 (Amaterasu, the first Lichdom gate) first falls in descent 13 / 16 /
-12 (17-21 sim hours of play in all); checksums 194584430 / 3951360043 /
-1575725106 (seeds 1-3, 20 descents), 7-8 min wall each. Every one of the 15
-bosses is beaten by every seed (Shogun Kurogane and Amaterasu from descent
-11-16). Per-descent Soul Ash climbs 16-24 -> ~200-300.
-
-Reading against GDD §12.2: each boss is a real gate that falls (the walls
-march boss by boss: Crow / Marrec 40-50, Vargr / Isolde 70-80, Don Marrow /
-Harrow / Paragon 100-120, Kage / the Shogun 130-140, then the wrapped Act I
-lap's Sir Alaric at 160); no rule ends every run (Boarding, Bloodfeast, the
-escalation clock and The Draw are all passed). Two soft spots, left for the
-final balance pass rather than tuned here: the FIRST descent stalls at 49-59
-(GDD: 60-80; Crow and Marrec wall it, as before the merge), and descents 7-11
-plateau at Paragon / Kage (120-130) for several Reckonings. No balance row
-was changed in the integration (no J balance rows).
-
 ## Acts VI-VII: stage gates (DECISIONS A6-4, A7-4)
 
 Same probe as Acts IV-V (`--wave-from=W --waves=10 --board=bonds
@@ -244,43 +228,6 @@ The regular waves of both acts are a little easier than Act V's at k 0.5;
 left for the final balance pass. The multi-descent bot was not re-run past
 wave 150 for these acts (its descents first reach 150 after 12-16 Reckonings).
 
-## Prestige II: Lichdom cycles (DECISIONS L1-L9)
-
-`--autotest --bot --descents=40 --seed=1 --lichdom` (this branch has Acts I-V
-only: waves 1-150, then the campaign wraps to Act I with the curve still
-climbing; Acts VI+ were not in the worktree). The bot Reckons as before (60
-fights without a new best, or Auto-Reckon once bought), takes the Lichdom
-after 2 descents without a new cycle best, buys automation cheapest-affordable
-in `BOT_AUTOMATION` order. Masteries count from descent 1 (+5% per level).
-
-| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
-|---|---|---|---|---|---|---|
-| 1 | 13 | 19.7 | 169 | 3 | 3 | auto-level, auto-equip, formation memory |
-| 2 | 6 | 7.1 | 179 | 3 | 6 | auto-shop |
-| 3 | 6 | 7.5 | 229 | 4 | 10 | Auto-Reckon |
-| 4 | 10 | 5.1 | 287 | 5 | 15 | - |
-| 5 | 5 | 2.9 | 349 | 6 | 21 | - |
-
-Reading against GDD §9.1 / §13.1: the first Lichdom takes ~20 sim hours of
-continuous 1x play (13 descents; wave 150 first falls in descent 10), i.e.
-2-5 days at 4-10 h of play a day; offline time pays Bone only, so idle days
-stretch it. The second cycle is clearly faster (7 h, 6 descents) and goes
-further; later cycles keep shortening without running away (with a cubic
-Phylactery formula, tried first, cycle 5 paid 324 Phylacteries and every
-descent hit the 800-fight cap: rejected, L1). Auto-Reckon "at the peak" makes
-descents ~0.5 h from cycle 3 on (its minimum time; Soul Ash per hour still
-climbs). Masteries lift the first descent from 49 to 69 (GDD target 60-80).
-Untested: the Lichdom pace with Acts VI-XV in the campaign (waves past 150
-are wrapped Act I laps here), Last Claim depth (the bot never enters it), the
-automation prices against a human's choices.
-
-Oath trials at their data (fixed): Hardened Faith 8/10 waves, Purge the
-Unholy 8/10 (both lost: hard), Vengeful Dead, Blunted Bones, Tide and Blade
-5/5 (won).
-
-Seed 2 (`--descents=16 --seed=2 --lichdom --repeat=2`, identical on repeat,
-checksum 2949398029): first Lichdom after 16 descents, 22.3 sim hours, best
-wave 179, +3 Phylacteries. Seed 1, 40 descents: checksum 3271053968.
 ## Acts XI-XII: stage gates (DECISIONS A11-4, A12-3)
 
 Same probe as Acts VIII-IX, at the waves these acts take once Act X sits
@@ -305,78 +252,6 @@ Citadel) hardest. Line of Fire stopped 13-65 shots a stage on the front row
 stood at k 1 on two seeds with 66-77% left (her arms and blasts on a clump that
 could not get round her). The `acts1112` board (the three new classes, each also
 evolved) wins 25-28 of the 30 waves of each act at x0.8 on seeds 1-2.
-
-## The full curve: Lichdom cycles over the fifteen acts (DECISIONS L10, re-run after O1)
-
-`--autotest --bot --descents=200 --seed=S --lichdom` with all fifteen acts in
-campaign order (waves 1-450, then Act I laps with the growth still climbing;
-the bot never enters the Last Claim), re-run after the overflow fix (DECISIONS
-O1-O3: Bone and costs are floats; before, Bone per win overflowed int64 from
-about wave 470 once ~29 Phylacteries multiplied it, and paid 1 Bone a win). No
-balance data changed. Both runs stopped after 24 cycles (~103 descents).
-
-Seed 1:
-
-| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
-|---|---|---|---|---|---|---|
-| 1 | 10 | 16.2 | 159 | 3 | 3 | auto-level, auto-equip, formation memory |
-| 2 | 7 | 8.3 | 179 | 3 | 6 | auto-shop |
-| 3 | 8 | 10.2 | 239 | 4 | 10 | Auto-Reckon |
-| 4 | 10 | 5.1 | 279 | 5 | 15 | - |
-| 5 | 10 | 5.3 | 348 | 6 | 21 | - |
-| 6 | 5 | 3.1 | 419 | 8 | 29 | - |
-| 7 | 5 | 3.7 | 550 | 11 | 40 | - |
-| 8 | 4 | 3.2 | 699 | 13 | 53 | - |
-| 9 | 4 | 3.4 | 800 (bot cap) | 16 | 69 | - |
-| 10-24 | 3 each | 2.6-2.8 each | 800 (bot cap) | 16 each | 85 ... 309 | - |
-
-Seed 2:
-
-| cycle | descents | sim hours | best wave | Phylacteries (+) | total | automation bought |
-|---|---|---|---|---|---|---|
-| 1 | 10 | 14.3 | 159 | 3 | 3 | auto-level, auto-equip, formation memory |
-| 2 | 10 | 15.9 | 209 | 4 | 7 | auto-shop, Auto-Reckon |
-| 3 | 8 | 4.0 | 229 | 4 | 11 | - |
-| 4 | 6 | 3.0 | 269 | 5 | 16 | - |
-| 5 | 7 | 3.8 | 349 | 6 | 22 | - |
-| 6 | 4 | 2.5 | 418 | 8 | 30 | - |
-| 7 | 4 | 3.1 | 549 | 10 | 40 | - |
-| 8 | 4 | 3.2 | 690 | 13 | 53 | - |
-| 9 | 4 | 3.4 | 800 (bot cap) | 16 | 69 | - |
-| 10-24 | 3 each | 2.6-2.8 each | 800 (bot cap) | 16 each | 85 ... 309 | - |
-
-Wave 450 first falls in cycle 7's second descent on both seeds: descent 52
-after 50.0 sim hours of continuous 1x play (seed 1, best 539 in that descent),
-descent 47 after 45.2 sim hours (seed 2, best 549).
-
-What the fix changed: cycles 1-6 are identical to the pre-fix run (same
-descents, hours, waves, Phylacteries: nothing overflowed there), and so is the
-descent and the hour of the first wave-450 clear. From cycle 7 the old numbers
-(479 / 509 / 536 on seed 1, 478 / 519 on seed 2: "+30-70 waves a cycle") were
-the overflow's wall, not the game's: Bone per win had collapsed to 1, so class
-levels stopped. Corrected, cycle 7 reaches ~550, cycle 8 ~700, and from cycle 9
-every descent that starts from wave 1 wins every fight up to the bot's
-`MetaData.BOT_MAX_FIGHTS` = 800 cap (best wave 800 at fight 800, no lost push);
-the 0.5 h Auto-Reckon descents in between (Head Start 50) end at ~430-445.
-So nothing walls past wave 450: the late game runs away from the enemy curve
-(E(w) = 1.07^(w-1)) once ~40+ Phylacteries (x1.25 each) and uncapped Bone
-compound, and the true depth past 800 is not measured (the bot's cap, not the
-game's). Phylacteries per cycle top out at +16 because the bot's best is
-pinned at 800.
-
-Reading for the owner's open question on late-cycle pace: the early game is
-untouched (first descent walls at 49-50, Alaric / Vael / Seraphine first clear
-in descent 1, wave 150 in descent ~9-10, 14-16 sim h). The first clear of wave
-450 still needs 7 Lichdom cycles and ~45-50 sim hours (2-3 weeks at a few hours
-a day). After it, the corrected curve is steeper than recorded before: each
-cycle takes ~3 sim hours and from cycle 9 (~60 sim h) the bot is effectively
-unbounded. If the late game should stay a climb (GDD §9.1's 2-5 days a cycle),
-candidates for the final balance pass: a steeper E(w) past wave 450 (or past
-300), a Phylactery curve that flattens (diminishing x1.25), or Bone growth
-below enemy growth also counting the Phylactery factor. No change made here:
-the corrected curve does not stall before 450, so the brief's rule was "do not
-tune".
-
 
 ## Later-class Bonds (DECISIONS B1-B6)
 

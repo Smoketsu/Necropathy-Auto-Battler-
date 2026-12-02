@@ -99,7 +99,7 @@ is ever replayed.
 
 - **Start act.** A run may start at Act I or at any act whose previous
   act's final boss has ever been beaten. A deeper start arrives with a
-  kit (Necromancer Level 7, 90 Bone to draft with, 4 free rerolls), so a
+  kit (Necromancer Level 7, 70 Bone to draft with, 4 free rerolls), so a
   run stays about 15–30 minutes however strong the meta gets. Soul Ash
   pays by the wave reached, so starting deeper is faster, never worse.
 
@@ -335,7 +335,7 @@ synergies), so how deep a run gets is set by the meta multipliers.
 | Interest           | +1 per 10 Bone held when the fight ends, at most +5                      |
 | Grave Tithe        | +1 per level every round (Ossuary)                                       |
 | Selling a unit     | Everything it cost                                                       |
-| A run's start      | 3 Bone from Act I; the start-act kit's 90 Bone from a later act          |
+| A run's start      | 3 Bone from Act I; the start-act kit's 70 Bone from a later act          |
 
 ### 6.3 The shop
 
@@ -493,7 +493,7 @@ Z2, Z8).
 
 | Kept?         | The end of a run                                                   | Lichdom (prestige)                                       |
 |---------------|--------------------------------------------------------------------|----------------------------------------------------------|
-| When          | Lives out, or abandoned                                            | Between runs, once wave 120 was won in the cycle         |
+| When          | Lives out, or abandoned                                            | Between runs, once wave 100 was won in the cycle         |
 | Pays          | Soul Ash                                                           | Phylacteries                                             |
 | Resets        | The run (wave, Bone, board, stars, Necromancer Level, sigils)      | Soul Ash, Ossuary levels, the Oath tier, the pinned sigil |
 | Keeps         | Everything else (Ossuary, unlocks, start acts, relics, masteries)  | Unlocks, start acts, relics, masteries, achievements     |
@@ -524,7 +524,7 @@ refunded to old saves (DECISIONS Z9, Z11).
 
 Each Phylactery earned gives +25% unit HP and damage, multiplicative with
 everything else, for good. A Lichdom pays
-P = ⌊6 · (W/120)^1.5⌋ Phylacteries (W = the cycle's best wave) and is
+P = ⌊6 · (W/100)^1.5⌋ Phylacteries (W = the cycle's best wave) and is
 taken between runs, in the Ossuary.
 
 ### 9.4 Other systems carried over

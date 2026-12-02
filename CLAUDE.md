@@ -7,11 +7,13 @@ row when you make one.**
 
 ## What this is
 
-An incremental auto battler in Necropathy's universe: you place Necropathy's
-undead on a 7 x 4 grid, they fight the 15 acts' factions on their own, the
-wave counter climbs, and Reckoning (prestige) resets it for Soul Ash. Godot
-4.3, statically typed GDScript, GL Compatibility, 1280 x 720 landscape and a
-720 x 1280 portrait layout (DECISIONS P1-P8).
+An auto battler with incremental meta progression in Necropathy's universe:
+you place Necropathy's undead on a 7 x 4 grid, they fight the 15 acts'
+factions on their own, one fight a round; a lost fight costs a life and the
+run moves on to the next wave anyway; at 0 lives the run ends and its depth
+pays Soul Ash for the Ossuary (permanent upgrades), so the next run goes
+further. Godot 4.3, statically typed GDScript, GL Compatibility, 1280 x 720
+landscape and a 720 x 1280 portrait layout (DECISIONS P1-P8).
 
 Sister repos, both **read only** (copy files out with `cp`; never edit them,
 never run Godot or git in them):
@@ -21,14 +23,24 @@ never run Godot or git in them):
   (the model for this repo's structure; SpriteBank, the UI kit and the attack
   effects were copied from it).
 
-## Owner decisions (override the GDD; DECISIONS D1-D6, B1)
+## Owner decisions (override the GDD; DECISIONS D1-D6, B1, Z1-Z15)
 
 - Grid 7 x 4; placement-only (continuous movement after the start).
-- Offline cap 12 h; no link to the Necropathy save (own `user://`).
+- No link to the Necropathy save (own `user://`).
 - The act-unlocked units have Bonds too (DECISIONS B1, superseding D5: the main
   game's "Synergies for the later classes": nine pairs, Winter's Edge, the
   Unhallowed Legion and the Rain of Ruin; 25 Bonds); the name stays
   "Necropathy: Ossuary Tactics".
+- **A normal auto battler, incremental meta (Dec 2026; DECISIONS Z1-Z15).** A
+  run is one succinct thing: a planning phase, then Fight, every round; a loss
+  costs a life (two for a stage boss, an act's final boss gives one back) and
+  the run moves on anyway; NO fight is ever replayed; at 0 lives the run ends
+  and pays Soul Ash. Runs are endless (waves 1-450, then two-act waves past
+  450). Removed for good: Farm mode, Push, offline Bone, Skip animations,
+  automation, class levels bought with Bone, the Reckoning as a mid-run reset.
+  Kept: Lichdom (rare, between runs, Phylacteries = a multiplier only), start
+  acts with a kit, a standard economy (base income + win bonus + interest,
+  flat prices). Do not reintroduce any idle system.
 
 ## Non-negotiable conventions
 
@@ -67,7 +79,7 @@ never run Godot or git in them):
 ```bash
 G=/home/user/tools/godot/Godot_v4.3-stable_linux.x86_64   # download 4.3-stable Linux x86_64 if missing
 $G --headless --import                                   # must print no errors
-$G --headless -- --autotest --seed=1                     # 10 waves, default board (~0.5 s)
+$G --headless -- --autotest --seed=1                     # 10 waves, default board (~0.5 s; checksum 79440478)
 $G --headless -- --autotest --seed=2 --board=weak --waves=20 --act=covenant
 tools/determinism_check.sh                               # 100 identical runs (RUNS, PROCS, SEED, BOARD, WAVES env)
 # Look at it: Godot renders under xvfb (llvmpipe) and Movie Maker writes PNG frames:
@@ -85,10 +97,11 @@ times, exit 1 unless identical). The battle view takes `--view-board=ID
 the Part I previews `--view-evolve --view-commander=ID --view-ultimate=ID`.
 Main screen: `--screen-check[=N]` (headless screen check, under --autotest),
 `--screen-bot`, `--screen-speed=0..2`, `--screen-demo=ID --screen-shots=DIR`
-(see "Main screen"). Run layer: `--bot[=N]` (a bot descent of N fights, with
-`--seed` / `--repeat`, `--commander=ID --ultimate=ID --relics=a,b`) and
-`--run-check` (money-rule and Part I self-check). Meta layer: `--bot
---descents=N` (multi-descent bot) and `--meta-check --meta-save`. Run at most 4
+(see "Main screen"). Run layer: `--bot[=N]` (a bot run to 0 lives, at most N
+fights, with `--seed` / `--repeat` / `--start-act=N`, `--commander=ID
+--ultimate=ID --relics=a,b`) and `--run-check` (round rules, money rules and the
+Part I self-check). Meta layer: `--bot --runs=N [--lichdom]` (multi-run bot)
+and `--meta-check --meta-save`. Run at most 4
 Godot processes at once (4-core machine).
 
 **Done means:** `--import` clean; the autotest on two seeds shows zero
@@ -107,19 +120,19 @@ scripts/enemies/  formation_builder.gd, campaign.gd (Campaign), enemy_trait.gd +
                   boss_kit.gd (BossKit) + bosses/<id>.gd, boss_strikes.gd (BossStrikes), kit_moves.gd (KitMoves),
                   act_rule.gd (ActRule) + rules/<rule_id>.gd (Boarding, Bloodfeast, escalation, The Draw, Wrath, Temptation)
 scripts/combat/   synergies.gd (Synergies: kinships + Bonds)
-scripts/run/      economy.gd (curves, prices), run_state.gd, shop.gd, merge.gd, descent.gd,
+scripts/run/      economy.gd (round pay, interest, prices, the enemy curve), run_state.gd, shop.gd, merge.gd, descent.gd,
                   run_bot.gd (--bot), run_check.gd (--run-check)
-scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, prestige.gd, offline.gd,
-                  unlocks.gd, meta_bot.gd (--bot --descents=N), meta_check.gd (--meta-check),
+scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, prestige.gd (the end of a run),
+                  unlocks.gd, meta_bot.gd (--bot --runs=N), meta_check.gd (--meta-check),
                   loadout.gd + loadout_modifiers.gd (Commander / ultimate / relic picks and their one path),
-                  lichdom, automation, masteries, last_claim, trials, achievements, endgame_check (Prestige II)
-scripts/run/      policy.gd (between-fight policies shared by RunBot and Automation), farm_skip.gd (skip animations)
+                  lichdom, masteries, last_claim, trials, achievements, endgame_check (Prestige II)
+scripts/run/      policy.gd (the bot's sigil and unit-score helpers)
 scripts/run/      evolutions.gd, sigils.gd, part1_check.gd (Part I checks, in --run-check / --meta-check)
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
                   class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo),
                   touch_rail, portrait_tabs, commander_panel, sigil_panel, sprite_portrait; shell.gd (Shell: save, menus),
-                  title_menu, ossuary_screen, loadout_screen, codex_screen, vault_screen, settings_screen, offline_card
+                  title_menu, ossuary_screen, loadout_screen, codex_screen, trials_screen, settings_screen, run_over_card
 scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), unit_sprite.gd, battle_vfx.gd
 scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS), campaign_data,
                   shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
@@ -264,7 +277,7 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 call (numbers in `BattleVfxData`). Nothing visual may change the sim's result:
 the seed-1 checksum must not move.
 
-## The campaign: Acts I-XV (waves 1-450, then it wraps to Act I; DECISIONS C1-C15, A2-A15, J1-J5)
+## The campaign: Acts I-XV (waves 1-450, then two-act Last Claim waves; DECISIONS C1-C15, A2-A15, J1-J5, Z8)
 
 | Act (waves) | Data / rule | Stages | Minibosses / bosses | Act-unlocked class |
 |---|---|---|---|---|
@@ -317,89 +330,88 @@ Matriarch / Prince of Hell / Throne of Bones (`hero_slam` `chain`, `kanabo` `qua
 text}, `shaft` {axis, from, to, w, warn, ticks} (Hallowed Light, Seraiel's Gate, the Throne's Gaze). Each stage has its own floor (`STAGES.floor`), drawn by the battle view
 through its one `_set_floor(sim)` (the main screen's board too).
 
-## Run layer API (milestone 2, logic only; DECISIONS R1-R11, I1-I4)
+## Run layer API (logic only; DECISIONS Z1-Z6, R6-R7, R10, I1-I2)
 
-One descent is a `RunState` (plain data, no nodes); the modules are static
+One run is a `RunState` (plain data, no nodes); the modules are static
 functions on it. All numbers in `ShopData` / `EconomyData`. Enemies come from `FormationBuilder.build("", wave, seed)` (Campaign
-order); the act number for prices from `Economy.act_of_wave()` (via
-`Campaign.locate()`, laps count as the acts they stand in for). Units are
-Dictionaries `{uid, kind, stars, paid, cell: [col, row] | [], slot: bench 0..8 | -1}`.
+order; past the last built wave `LastClaim.enemy_board()`, two acts). Units are
+Dictionaries `{uid, kind, stars, paid, cell: [col, row] | [], slot: bench 0..8 | -1, evo, sigils}`.
 
 ```
-RunState.new_run(seed: int) -> RunState          # fresh descent, first free roll
+RunState.new_run(seed: int, mm := null, start_act := 1) -> RunState   # fresh run (kit past Act I), first free roll
 s.to_dict() -> Dictionary / RunState.from_dict(d) -> RunState / s.checksum() -> int   # JSON-safe
-s.bone, s.wave (next fight), s.best_wave, s.necro_level, s.army_cap(), s.act(), s.farm, s.march_on,
-s.offers (Array of class ids, "" = bought), s.locked, s.free_rolls, s.units
+s.bone, s.wave (next fight), s.best_wave, s.start_wave, s.lives, s.max_lives(), s.over, s.result (the results card),
+s.necro_level, s.army_cap(), s.act(), s.march_on (off by default), s.offers, s.locked, s.free_rolls, s.units, s.fights
 s.board_units() / s.bench_units() -> Array; s.unit(uid) / s.unit_at(cell) / s.unit_in_slot(slot) -> Dictionary
 s.place(uid, cell: Vector2i) -> bool             # to the board; swaps; refused past Army Cap
 s.to_bench(uid, slot := -1) -> bool              # to the bench; swaps; -1 = first free slot
-s.class_level(kind) -> int; s.class_level_cost(kind) -> float; s.level_class(kind) -> bool
 s.necro_level_cost() -> float (-1.0 at the top); s.level_necro() -> bool
 s.spend(amount: float) -> bool; s.gain(amount: float, earned := true)   # the one way Bone comes in (capped)
-s.class_preview(kind, stars := 1) -> {level, cost, hp: [now, next], damage: [..], heal: [..], ward: [..]}
+s.income_preview(won: bool) -> {base, win, interest, bonus, total}       # what the next fight pays (Economy.round_pay())
+s.class_preview(kind, stars := 1) -> {hp, damage, heal, ward}           # row x star multiplier (the Army tab)
 Shop.buy(s, offer_index) -> bool                 # to the bench, then merges; full bench / no Bone = false
-Shop.sell(s, uid) -> float (Bone refunded); Shop.sell_value(s, uid) -> float
+Shop.sell(s, uid) -> float (Bone refunded, all it cost); Shop.sell_value(s, uid) -> float
 Shop.reroll(s) -> bool; Shop.reroll_cost(s) -> float; Shop.toggle_lock(s)
-Shop.price(s, kind) -> float; Shop.odds(s) -> [t1..t5 %]; Shop.pool_left(s, kind) -> int; Shop.unlocked(s, kind) -> bool
+Shop.price(s, kind) -> float (flat by tier); Shop.odds(s) -> [t1..t5 %]; Shop.pool_left(s, kind) -> int; Shop.unlocked(s, kind) -> bool
 Merge.resolve(s) -> Array (uids that gained a star; Shop.buy calls it)
 Descent.begin(s) -> BattleSim                    # stepped: the view sets record_events and steps it
-Descent.finish(s, sim) -> {wave, won, bone, first_boss, farm}   # apply the result, roll the shop
+Descent.finish(s, sim) -> {wave, won, bone, pay, first_boss, lives_lost, lives, over, sigils, ults, soul_fills[, result]}
+                                                 # pays the round, costs lives, moves on to the next wave; at 0 lives Prestige.end_run()
 Descent.play(s) -> Dictionary                    # headless: begin + run + finish
-Descent.push(s)                                  # leave Farm mode: next fight = best wave + 1
-Descent.unit_mult(s, u) -> float                 # THE one composition of a unit's mult (stars x level)
+Descent.unit_mult(s, u) -> float                 # THE one composition of a unit's mult (its stars)
 Descent.sim_board(s) -> Array                    # {kind, cell, mult, stars} board entries for BattleSim
-Economy.bone_for_win(w), bone_reward(w, first_boss), loss_reward(w, best), class_level_cost(tier, l),
-class_level_mult(l), necro_level_cost(level, act), act_of_wave(w), is_boss_wave(w), act_price(base, act)
+Economy.round_pay(rounds, won, wave, held, flat := 0, mult := 1.0) -> {base, win, interest, bonus, total}
+Economy.base_income(rounds), interest(held), necro_level_cost(level), enemy_scale(w), act_of_wave(w), is_boss_wave(w), is_act_end(w)
 Economy.cap(x) -> float (THE clamp, EconomyData.NUM_CAP = 1e300); Economy.to_save(x) -> Variant / from_save(v) -> float
 ```
-**Bone is a float holding a whole number** (DECISIONS O1-O3; R2 amended): every Bone
-amount, cost, price, refund, reserve and pay is `float` (exact below 2^53, approximate
-above), rounded with `roundf` / `ceilf` / `floorf`; affordability is `bone >= cost`;
+**Bone is a float holding a whole number** (DECISIONS O1-O3, kept by Z3: amounts are
+small now): every Bone amount, cost, price, refund and pay is `float`, rounded with
+`roundf` / `ceilf` / `floorf`; affordability is `bone >= cost`;
 Bone comes in only through `RunState.gain()` and every curve and sum passes through
 `Economy.cap()`. Saves write Bone with `Economy.to_save()` (a number below 2^53, else
 exact `[m, e]` bits) and read it with `from_save()`; print it with `NumFmt.short()`
 on screen and `%.0f` in logs (never `%d` / `int()`). Soul Ash, Phylacteries and counts stay ints.
 Evolution hooks into `Merge._on_star_up()` (see "Part I systems API"). Autotest: `--bot[=fights]` (RunBot),
-`--run-check` (RunCheck, the money rules and the campaign seams; in CI).
+`--run-check` (RunCheck, the round and money rules and the campaign seams; in CI).
 
-## Meta layer API (milestone 3, logic only; DECISIONS M1-M7)
+## Meta layer API (logic only; DECISIONS M1-M2, M4, Z7-Z11)
 
-Everything that survives a Reckoning is a `MetaState` (plain JSON-safe data);
-its effects reach a run ONLY through `MetaModifiers` (`s.meta`), which the run
+Everything that survives a run is a `MetaState` (plain JSON-safe data); its
+effects reach a run ONLY through `MetaModifiers` (`s.meta`), which the run
 layer asks (`Descent.sim_board / enemy_board / begin / finish`,
-`RunState.army_cap / new_run`, `Unlocks`). A RunState without a MetaState is
-neutral (every M2 baseline is byte-identical). Numbers in `MetaData` /
-`OssuaryData`; wall clock only in `SaveGame`.
+`RunState.army_cap / max_lives / new_run`, `Unlocks`). A RunState without a
+MetaState is neutral. Numbers in `MetaData` / `OssuaryData`; wall clock only
+in `SaveGame` (the save stamp).
 
 ```
 # Start of the app
 var d := SaveGame.load_save()          # {} = no save (or --autotest): meta = MetaState.new(), run = null
-meta = d["meta"]; run = d["run"]       # run.meta is already MetaModifiers.of(meta); null = between descents
-if run == null: run = RunState.new_run(seed, MetaModifiers.of(meta))
-var card := Offline.collect(run, int(d["away_s"]))   # pays the Bone; card {away_s, counted_s, capped, waves, bone, win_rate}
-                                       # show it when card["waves"] > 0; d["from_backup"] = the main file was bad
+meta = d["meta"]; run = d["run"]       # run.meta is already MetaModifiers.of(meta); null = no run yet
+if run == null: run = Prestige.next_run(meta, null, meta.start_act, seed)
+if run.over: show its results card (run.result)
 # Saving: after each Descent.finish(), after an Ossuary / picker change, on quit / minimise
 SaveGame.save(meta, run) -> Error      # no-op (ERR_UNAVAILABLE) under --autotest without --meta-save
-# Reckon button
-Prestige.preview(run) -> {open, ash, next_wave, next_ash, adds, open_at}   # "Reckon now = ash; clearing wave next_wave adds adds"
-Prestige.reckon(run) -> RunState       # null if not open; pays Soul Ash, keeps meta; replace run with the result, then save
+# The end of a run (lives out: Descent.finish() calls it; Abandon: the Shell, confirmed)
+Prestige.ash_for(w, mm) -> int         # SA = floor(2 x (w / 10)^2.2 x M)
+Prestige.end_run(s, abandoned := false) -> {wave, start, rounds, bosses, ash, best_before, abandoned}   # pays once
+Prestige.start_acts(meta) -> Array[int]                # Act I + every act whose previous act's final boss fell
+Prestige.next_run(meta, old, start_act, seed := 0) -> RunState   # the next run (kit past Act I; the pinned sigil carried)
 # Ossuary screen
 OssuaryData.TREES / TREE_NAMES; Ossuary.rows(tree) -> Array[String] (built rows only)
-OssuaryData.ROWS[id] -> {name, desc, per_level, max_level, ...}; meta.level(id); Ossuary.cost(meta, id) (-1 = maxed)
+OssuaryData.ROWS[id] -> {name, desc, stat, per_level, max_level, cost, cost_growth, built[, compound]}; meta.level(id); Ossuary.cost(meta, id) (-1 = maxed)
 Ossuary.buy(meta, id) -> bool; Ossuary.refund_all(meta) -> int; Ossuary.spent(meta) -> int; meta.soul_ash
-# Pickers (between descents only: before new_run / right after a Reckoning)
-MetaData.DIFFICULTY_ORDER / DIFFICULTIES[id] {name, enemy_mult, ash_mult}; Ossuary.set_difficulty(meta, id) -> bool; meta.difficulty
-Ossuary.set_oath(meta, tier) -> bool (0..meta.level("profane_oath")); meta.oath
+# Pickers (between runs only: a new run before its first fight)
+meta.start_act (Prestige.start_acts()), MetaData.DIFFICULTY_ORDER / DIFFICULTIES[id]; Ossuary.set_difficulty(meta, id); Ossuary.set_oath(meta, tier)
 # Flags the view reads
-run.meta.watch_8x() -> bool            # offer 8x watch speed
-run.meta.oath_tier(), run.meta.enemy_mult(), run.meta.ash_mult()
+run.meta.watch_8x(), run.meta.oath_tier(), run.meta.enemy_mult(), run.meta.ash_mult(), run.meta.round_bonus(), run.meta.extra_lives()
 # Lifetime (Codex / stats screens)
-meta.best_wave_ever, meta.reckonings, meta.soul_ash_total, meta.bosses_cleared, meta.kills {class: n}
-Offline.rate(meta) -> {s_per_wave, bone_per_wave, win_rate, samples}   # card["bone"] is a float
+meta.best_wave_ever, meta.runs, meta.soul_ash_total, meta.bosses_cleared, meta.kills {class: n}
 ```
-Autotest: `--bot --descents=N` (MetaBot: Reckons, buys Ossuary rows, prints
-per-descent best wave / hours / Soul Ash / wall / curve; see docs/BALANCE.md)
-and `--meta-check --meta-save` (MetaCheck; in CI). An Ossuary row needing an
+Autotest: `--bot --runs=N [--lichdom]` (MetaBot: plays runs to their end, buys
+Ossuary rows, picks start acts, takes Lichdoms; prints per run the start wave,
+wave reached, rounds, minutes at 1x, Soul Ash, purchases, and the progression
+curve; see docs/BALANCE.md) and `--meta-check --meta-save` (MetaCheck, with the
+real version-4 save in `tools/fixtures/`; in CI). An Ossuary row needing an
 unbuilt system is `"built": false`; a new effect is a row + one MetaModifiers
 reader called from the one place it applies.
 
@@ -410,8 +422,7 @@ reader called from the one place it applies.
 is emitted after every `Descent.finish()` (the Shell saves there). The screen owns the RunState and changes it ONLY through the run layer
 API, from its `act_*()` methods (`act_buy(i)`, `act_move(uid, {"cell": Vector2i}
 | {"slot": int})`, `act_sell(uid)`, `act_reroll`, `act_lock`, `act_level_necro`,
-`act_level_class(kind)`, `act_fight`, `act_push`, `act_speed`, `act_march`,
-`act_pause`): each returns "" or the short refusal reason (shown in the top bar
+`act_fight`, `act_speed`, `act_march`, `act_pause`, `act_menu`, `act_ossuary`): each returns "" or the short refusal reason (shown in the top bar
 with the "denied" sound). Mouse, touch, keys, pad, the bot and the checks all
 call them. `move_reason(uid, target)` says in advance whether a move is legal.
 
@@ -419,15 +430,17 @@ Structure: layout rects, sizes, colours, words, timings and key bindings in
 `ScreenData` (areas TOP / LEFT / CENTRE / RIGHT / BENCH / SHOP / CLASSES: a
 portrait layout is a second set of rects). Panels: `TopBar` (wave label,
 banner queue `top.banner(text, colour)` / `top.refuse()`, Bone count-up, Fight
-/ speed / March / Pause, Farm + Push), `KinRail` (Synergies.evaluate() on
-Descent.sim_board()), `BossRail` (next boss + the reserved Commander slot),
+/ speed / March / Pause, lives, the next round's income), `KinRail` (Synergies.evaluate() on
+Descent.sim_board()), `BossRail` (next boss, the Soul Ash ending now would pay, the record, Ossuary, the Commander box),
 `BoardPanel` (BattleView with `embedded = true`, `zoom` / `screen_centre`, and
 a `UnitSlot` over each undead cell), `ShopPanel` (bench UnitSlots, OfferCards,
-Reroll / Lock / Level), `ClassPanel` (RunState.class_preview()), `DetailCard`
+Reroll / Lock / Level), `ClassPanel` (the Army tab: RunState.class_preview(), copies toward the next star; the Sigils tab), `DetailCard`
 (`show_unit_detail` / `show_offer_detail` / `show_text_detail`). Between fights
 the board shows `Descent.begin(s)` UNSTEPPED (the next formation; released when
-replaced); `act_fight()` begins the real sim with `record_events` and the view
-steps it, emitting `fight_done`. Numbers on screen go through `NumFmt.short()`.
+replaced); `act_fight()` (the round's commit; refused once `s.over`) begins the
+real sim with `record_events` and the view steps it, emitting `fight_done`; the
+screen applies it (`Descent.finish()`), banners the result, the Bone and lives
+lost, and when the run ended emits `run_over` (the Shell's results card). Numbers on screen go through `NumFmt.short()`.
 Hotkeys are `ScreenData.ACTIONS` (added to the InputMap at startup, handled in
 `MainScreen._input`); chips via `InputHints.attach(button, action)`.
 Part I panels (DECISIONS W1-W8): `CommanderPanel` in `BossRail.commander_box`
@@ -458,53 +471,47 @@ reason; give it a WORDS entry, an ACTIONS binding if it has a key, and a
 
 **Test it:** `--autotest --screen-check[=N]` (headless: scripted actions with
 `_expect()` checks, then N RunBot fights through the screen; must print
-`matches_bot=yes`, i.e. the same checksum as `--bot=N`). Look at it: `xvfb-run
+`matches_bot=yes`, i.e. the same checksum as `--bot`; the whole run to 0 lives at the default N). Look at it: `xvfb-run
 ... --rendering-driver opengl3 -- --seed=3 --screen-demo=tour --screen-shots=DIR`
 plays a `ScreenDemoData` script with real mouse / key events (click, drag,
 hover, key, idle, fighting, until_wave, bot, fast, march, shot, quit).
 `--screen-bot` lets RunBot play the visible screen.
 
-## Menus (milestone 3; DECISIONS V1-V11)
+## Menus (DECISIONS V1-V11, Z7, Z13)
 
-The `Shell` (scripts/screen/shell.gd) owns `meta` and the save: load at start,
-`Offline.collect()` + `OfflineCard`, save after every fight / Ossuary change /
-quit / focus loss / Web page hide. It answers MainScreen's `menu_requested`,
-`ossuary_requested`, `reckon_requested` (from `act_menu()`, `act_ossuary()`,
-`act_reckon()`) and opens at most one menu (`_open()`; the screen pauses via
-`set_menu_open()`). Menus extend `MenuScreen` (copied from Gravewatch: header
+The `Shell` (scripts/screen/shell.gd) owns `meta` and the save: load at start
+(a saved run that had ended reopens its results card), save after every fight /
+Ossuary change / quit / focus loss / Web page hide. It answers MainScreen's
+`menu_requested`, `ossuary_requested` and `run_over` (from `act_menu()`,
+`act_ossuary()`, the run's last life) and opens at most one menu (`_open()`;
+the screen pauses via `set_menu_open()`). Menus extend `MenuScreen` (header
 with Back + chip, ornate panel that shrinks to fit, hint strip, `tab_row()`,
 `button()`); destructive actions go through `ConfirmDialog.ask()` (Cancel
-focused); motion through `UiMotion` (instant under --autotest / Reduce motion).
-`shell.between` = between descents (pickers live; Descend, the Loadout's Back or
-the first applied fight end it). Words and sizes in `MenuData`. Device options: the `Settings`
-autoload (`set_option(key, value)`; `auto_ult`). Screens: TitleMenu, OssuaryScreen
-(Loadout button; `before_descent_box` shows the picks), LoadoutScreen (Commander /
-ultimate / relics through `Loadout`), CodexScreen (read from the data tables),
-SettingsScreen, OfflineCard. Hook still free: `MainScreen.unit_card_hooks`. Web build:
+focused; Abandon, Lichdom, Refund, Quit, New game); motion through `UiMotion`
+(instant under --autotest / Reduce motion). `shell.between` = between runs (a new
+run before its first fight: the start act, difficulty, Oath and Loadout pickers
+are live; `pick_start_act()` / `rebuild()` remake the untouched run; Descend or
+the first applied fight end it). The run's end: `abandon()` (pause menu,
+confirmed: `Prestige.end_run(s, true)`), `open_results()` (`RunOverCard`: wave,
+start act, rounds, bosses, Soul Ash, record, Lichdom line; Ossuary / Descend),
+`new_run()` (`Prestige.next_run()` from `meta.start_act`). Lichdom:
+`ask_lichdom()` / `lichdom()` between runs, from the Ossuary's Lichdom button.
+Words and sizes in `MenuData`. Device options: the `Settings` autoload
+(`set_option(key, value)`; `auto_ult`). Screens: TitleMenu (Continue, Ossuary,
+Trials, Codex, Settings, Abandon, Quit), OssuaryScreen (start act / difficulty /
+Oath pickers, Loadout, Descend, Lichdom; `before_descent_box` shows the picks),
+RunOverCard, LoadoutScreen (Commander / ultimate / relics through `Loadout`),
+CodexScreen (read from the data tables), TrialsScreen (play / claim Oath
+trials), SettingsScreen. Hook still free: `MainScreen.unit_card_hooks`. Web build:
 README "Web build" (export, `tools/patch_web_audio.py`, then `sh tools/web_music.sh build/web`; publish
 all of `build/web/` including `music/`); Playwright drives it (taps map layout px through the
 centred layout; the phone TouchRail adds 140 px).
-## Prestige II on screen (DECISIONS X1-X9)
-
-Rail: `BossRail.endgame_row` (Lichdom / Claim, shown once a Lichdom is open or
-taken or the Last Claim open) -> `MainScreen.act_lichdom()` (emits
-`lichdom_requested`; `Shell.ask_lichdom()` dialog, `Shell.lichdom()`) and
-`act_claim()` (`LastClaim.enter()`). `VaultScreen` (Shell.open_vault(tab);
-tabs automation / trials; public `buy / toggle / step_reserve / step_reckon /
-save_slot / use_slot / play / claim`). Codex tabs masteries / feats. Menus show
-Phylacteries with `phyl_value = MenuScreen.phyl_of(meta)` (a second header pill).
-Skip animations: `act_skip()` toggles `Settings.skip_farm`; `_skip_frame(budget_ms)`
-drives `FarmSkip` (budget measured by the screen), `_stop_skip()` before any
-board action / Fight / Push / prestige; `web_hidden` (Shell, Web
-visibilitychange) or a minimised window skips too. Trials: `act_trial(id)` plays
-`Trials.sim()` waves on the board, `trial_done(id, result)` -> Shell (Claim /
-Later, `trial_pending`, `claim_trial()`). Auto-Reckon: `auto_reckon_requested`
-(deferred, after the fight is saved) -> `Shell.auto_reckon()`. Feats:
-`_toast_feats()` in `_changed()` (Achievements.newly()). Automation banners:
-`ScreenData.AUTO_WORDS`. Words / sizes: MenuData "Prestige II screens",
-ScreenData "Prestige II on the main screen". Check: `MainScreen._check_skip()`,
-`check_endgame(m)`, `Shell._check_endgame()`; demo `--screen-demo=endgame`.
-Boot splash: `tools/ot_splash.py` -> `assets/ui/splash.png`.
+Trials on the board: `act_trial(id)` plays `Trials.sim()` waves, `trial_done(id,
+result)` -> Shell (Claim / Later, `trial_pending`, `claim_trial()`). Feats:
+`_toast_feats()` in `_changed()` (Achievements.newly()). Checks: the Shell's
+`check_meta()` and `_check_endgame()`, `MainScreen.check_endgame(m)`; demos
+`--screen-demo=run`, `abandon`, `endgame`. Boot splash: `tools/ot_splash.py` ->
+`assets/ui/splash.png`.
 
 ## Part I systems API (milestone 4, logic only; DECISIONS S1-S14)
 
@@ -530,8 +537,8 @@ Evolutions.known(meta, evo_id) -> bool; meta.evolutions (ids made at least once)
 Evolutions.recipe(evo_id) -> {from, partner, sigil, name}   # show only when known()
 Evolutions.of_class(kind) -> Array; EvolutionData.EVOLUTIONS[id] {name, sprite, ...}
 Evolutions.cap_cost(u) -> int (2 evolved); s.board_cost(); s.fielded_units(); s.sitting_out() -> Array (uids over the cap)
-s.evolved -> Array ("evo@fight" this descent)
-# Commanders / ultimates / relics (between descents, like difficulty; all on the MetaState)
+s.evolved -> Array ("evo@fight" this run)
+# Commanders / ultimates / relics (between runs, like difficulty; all on the MetaState)
 CommanderData.ORDER / COMMANDERS[id] {name, sprite, perk, desc, aura, unlock}
 Loadout.commander_locked(meta, id) -> String ("" = open, else "Reach wave 30" / "Beat ..." / "60 Soul Ash")
 Loadout.pick_commander(meta, id) -> String ("" = picked; id "" = none); meta.commander
@@ -549,7 +556,7 @@ BattleUnit.evo                            # evolved: the view draws the gold rim
 ```
 Autotest: `--bot [--commander=ID] [--ultimate=ID] [--relics=a,b]` (locks
 bypassed) prints `bot: evolutions=... sigils_found=... held=... ults=...
-soul_fills=...`; the multi-descent bot prints it per descent. `--run-check`
+soul_fills=...`; the multi-run bot prints it per run. `--run-check`
 and `--meta-check` include `Part1Check`. View preview: `--view-evolve
 --view-commander=ID --view-ultimate=ID`.
 
@@ -568,41 +575,23 @@ go through `LoadoutModifiers.apply_aura()`, fight auras `status_time` / `boss_dm
 an effect strip `effects/<id>.png`. **Add a relic:** a `RelicData.RELICS` row
 with existing effect keys (a new key: one reader, listed in relic_data.gd).
 
-## Prestige II and endgame API (milestone 5 systems, logic only; DECISIONS L1-L9)
+## Prestige II and endgame API (logic only; DECISIONS L1, L6-L9, Z8, Z10)
 
-Lichdom and Phylacteries, automation, masteries, skip-farm, the Last Claim,
-Oath trials, achievements (GDD §5.4, §7.4, §9.1, §9.3-§9.5). Numbers in
-`LichdomData`, `TrialData`, `AchievementData`. State in MetaState's "p2" block
-(save version 3); effects through `MetaModifiers` (`phylactery_mult()` in
-unit HP / damage and `bone_mult()`, `mastery_mult(kind)` in `Descent.sim_board()`,
-the Last Claim record in `ash_mult()`). Automation acts at ONE hook,
-`Automation.after_fight()` (end of `Descent.finish()`), through `Policy` (shared
-with RunBot) and `RunState.place()`. A pre-Lichdom save is neutral.
+Lichdom and Phylacteries, masteries, the Last Claim, Oath trials, achievements
+(GDD §7.4, §9.1, §9.3-§9.5). Numbers in `LichdomData`, `TrialData`,
+`AchievementData`. State in MetaState's "p2" block; effects through
+`MetaModifiers` (`phylactery_mult()` in unit HP / damage, `mastery_mult(kind)` in
+`Descent.sim_board()`, the Last Claim record in `ash_mult()`). No automation.
 
 ```
-# Lichdom button (between fights or descents; replace the run with the result, then save)
-Lichdom.preview(run) -> {open, phylacteries, best, next_wave, next_phylacteries, open_at, total, mult_now, mult_after,
-                         resets: Array[String], keeps: Array[String]}   # "Lichdom now = N Phylacteries"
-Lichdom.can(meta) -> bool; Lichdom.lichdom(run) -> RunState (null if not open); Lichdom.phylacteries_for(w) -> int
-meta.phylacteries (in hand), meta.phylacteries_total (power), meta.lichdoms, meta.cycle_best()
-# Automation shop and settings (Phylacteries; kept through Lichdom)
-Automation.shop_rows(meta) -> [{id, name, desc, cost, owned, on, affordable}]   # LichdomData.AUTOMATION_ORDER
-Automation.buy(meta, id) -> String ("" or reason); Automation.set_on(meta, id, bool) -> String
-Automation.set_reserve(meta, bone: float); meta.auto_reserve (float)      # auto-level / auto-shop leave this Bone
-Automation.set_reckon_wave(meta, wave); meta.auto_reckon_wave   # 0 = at the Soul Ash per hour peak
-Automation.wants_reckon(run) -> bool   # after each fight: true -> the screen Reckons (Prestige.reckon)
-Automation.save_formation(meta, run, slot) -> String; Automation.pick_formation(meta, slot) -> String (-1 = none)
-meta.formations [slot] = [[kind, col, row], ...]; meta.formation_slot
-Descent.finish(s, sim)["auto"] -> ["auto_level:3", "auto_shop:1", "auto_equip:1", "formation_memory:2"]   # for banners
-# Masteries (class level 25 / 50 / 100 in one descent; kept through both prestiges)
-Masteries.row(meta, kind) -> {level 0..3, next (class level, -1 at 3), bonus}; Masteries.of(meta, kind)
-# Skip animations (Farm mode; the screen owns the time budget)
-var fs := FarmSkip.of(run); each frame: fs.advance(max_ticks) -> Array (finish() results of fights done)
-fs.stopped: "" | "pushed" | "reckon" (Auto-Reckon asks) | "stopped"; fs.stop() -> Array (plays the current fight out, applies it)
-# Last Claim (opens after the last BUILT wave: LastClaim.last_wave() = built stages x 10: 450 with all 15 acts)
-LastClaim.info(run) -> {open, last_wave, best, depth, ash_mult}; LastClaim.enter_reason(run) -> String
-LastClaim.enter(run) -> String ("" = in: next fight = best + 1, two acts per wave); LastClaim.acts(seed, wave) -> [a, b]
-run.claim_from (0 = not in it); meta.last_claim_best
+# Lichdom (between runs only; the Ossuary's button; then rebuild the untouched run and save)
+Lichdom.preview(meta) -> {open, phylacteries, best, open_at, total, mult_now, mult_after, resets, keeps}
+Lichdom.can(meta) -> bool; Lichdom.lichdom(meta) -> bool; Lichdom.phylacteries_for(w) -> int
+meta.phylacteries_total (power), meta.lichdoms, meta.cycle_best()
+# Masteries (a class's lifetime kills 250 / 1500 / 6000; kept through Lichdom)
+Masteries.row(meta, kind) -> {level 0..3, kills, next (kills, -1 at 3), bonus}; Masteries.of(meta, kind); Masteries.record(meta)
+# The Last Claim (every wave past LastClaim.last_wave() = built stages x 10: 450 with all 15 acts)
+LastClaim.is_claim_wave(w), active(run), acts(seed, wave) -> [a, b], act_key(run), enemy_board(run); meta.last_claim_best
 # Oath trials (fixed seed and board; never read the meta)
 Trials.rows(meta) -> [{id, name, desc, waves, reward, won}]; Trials.sim(id, i) -> BattleSim (wave i, to step / view)
 Trials.play(id) -> {id, won, waves_won, waves, checksum}; Trials.claim(meta, id, result) -> String (reward text, "" = none new)
@@ -611,62 +600,38 @@ Achievements.rows(meta) -> [{id, name, desc, value, n, earned}]; Achievements.ea
 Achievements.newly(meta, before: Array) -> Array   # earned() diffed around a fight: the banners
 ```
 Act rules for two acts: `BattleSim.new(..., act = "a+b")` -> `rules/claim_pair.gd`
-(each act's own rule; every ActRule hook chained, `on_kill` included: a new hook must be forwarded there too; a kit finds its own act's rule inside a pair with `ActRule.find(sim, method)`). Autotest: `--bot --descents=N --lichdom`
-(MetaBot takes a Lichdom after `LichdomData.BOT_LICH_STALL` descents without a
-new cycle best, buys automation in `BOT_AUTOMATION` order, uses Auto-Reckon;
-prints a `lichdom N:` line per cycle: descents, sim hours, best wave,
-Phylacteries, automation bought, then achievements); `--meta-check` runs
-`EndgameCheck` (scripts/meta/endgame_check.gd). A never-stepped or half-run
-BattleSim must be `release()`d (or run out) or it leaks.
+(each act's own rule; every ActRule hook chained, `on_kill` included: a new hook must be forwarded there too; a kit finds its own act's rule inside a pair with `ActRule.find(sim, method)`). Autotest: `--bot --runs=N --lichdom`
+(MetaBot takes a Lichdom after `LichdomData.BOT_LICH_STALL` runs without a new
+cycle best; prints a `lichdom N:` line per cycle: runs, hours, best wave,
+Phylacteries); `--meta-check` runs `EndgameCheck`
+(scripts/meta/endgame_check.gd). A never-stepped or half-run BattleSim must be
+`release()`d (or run out) or it leaks.
 
-## Status (Acts I-XV integrated: the campaign is complete, waves 1-450, Nov 2026)
+## Status (Acts I-XV, waves 1-450 then on; the core loop reworked into a normal auto battler, Dec 2026)
 
 Built:
-- M1: the battle sim (20 ticks/s, 45 s Dawn, targeting with preferences /
-  commitment / overkill reservation, body-blocking, enemies always advance,
-  one resolver, statuses as data, Rites by name), formation templates, the
-  enemy growth curve, the rendered battle view (walk strips, lunges, slashes,
-  projectiles, hit flashes, deaths, 1x / 2x / 4x), autotest, determinism check, CI.
-- The Part I campaign (see "Part I campaign"): Acts I-V, waves 1-150 (then
-  the campaign wraps), 15 stages with their floors and tables, 15 minibosses
-  and 15 bosses on BossKit (telegraphs, phases, strike poses), the four act
-  rules on one `ActRule` mechanism, the 12 base classes and 6 act-unlocked
-  classes with their Rites, 7 kinships and 25 Bonds (Synergies; the eleven
-  later-class Bonds in DECISIONS B1-B6).
-- Part II (A6-A10): Acts VI-X, waves 151-300 (Act X, the Celestial Host, adds Hallowed Light, the Bound Ophan and Throne of Bones), with Berserkergang, Rebirth, Wrath of the Gods and
-  Temptation (`CombatResolver.charm()`), twelve minibosses and twelve bosses,
-  the Draugr Thane, Ushabti Sentinel, Myrmidon Shade, Succubus and Archfiend,
-  and an evolution for every act class (Acts II-IX).
-- Part III (A11-A15, integrated L10-L12): Acts XI-XV, waves 301-450 (then the
-  campaign wraps; past 450 the Last Claim), with Claims, Line of Fire,
-  Abduction (`CombatResolver.lift()`), Stampedes and the Turning Year (the
-  Green Mother borrows six other acts' rules, also inside Last Claim pairs),
-  fifteen minibosses and fifteen bosses, the Spawn of the Deep, Grave Drone,
-  Iron Revenant, Ghost Saucer, Bonehorn and Ossuary Oak with their evolutions
-  and sigils: 30 classes, 45 bosses.
-- The run layer (DECISIONS R1-R11, I1-I4): RunState, Shop, Merge, Descent,
-  Bone, class and Necromancer levels, Farm mode / push, the bot and the money
-  self-check.
-- The meta layer (M1-M7): saves, offline progress, Reckoning and Soul Ash, the
-  Ossuary, difficulty, the Profane Oath, the multi-descent bot.
-- Part I systems (S1-S14, logic): evolutions, sigils, Commanders, the Soul
-  meter and ultimates, relics (see "Part I systems API").
-- Prestige II and the endgame (L1-L9 logic, X1-X9 screens): Lichdom and
-  Phylacteries, automation, masteries, skip-farm, the Last Claim, Oath trials,
-  achievements (see "Prestige II and endgame API" and "Prestige II on screen"):
-  the rail's Lichdom / Claim, the Vault, Skip, trials on the board, the
-  Codex's Masteries and Feats, the boot splash.
-- The main screen (U1-U12, J4) and menus and saves (V1-V11): playable; it
-  shows the later acts' floors, labels, units and bosses, evolved units (gold
-  ring), sigil drops and the cost-based Army Cap. The Web build exports and
-  plays in Chromium (CI artifact `OssuaryTactics-web`).
+- The battle sim (20 ticks/s, 45 s Dawn, targeting, body-blocking, enemies
+  always advance, one resolver, statuses as data, Rites by name), formation
+  templates, the rendered battle view, autotest, determinism check, CI.
+- The campaign: Acts I-XV (waves 1-450; past 450 two-act Last Claim waves),
+  45 stages with their floors, tables, minibosses and bosses, 14 act rules,
+  30 classes with their Rites and evolutions, 7 kinships and 25 Bonds.
+- The run (DECISIONS Z1-Z6): lives, one fight a round, no replays, base
+  income + win bonus + interest, flat prices, the Necromancer Level, the
+  shop, merges, sigils, start acts with a kit, the results card.
+- The meta (Z7-Z11): Soul Ash at the end of every run, the Ossuary (compounding
+  Marrow / Bones, Grave Wards, Grave Tithe...), difficulty, the Profane Oath,
+  unlocks, Commanders, ultimates, relics, masteries by lifetime kills, Lichdom
+  between runs, the Last Claim record, Oath trials, achievements, saves
+  (version 5, migration from the idle loop's version 4).
+- Screens in both layouts: the main screen (lives and income in the top bar,
+  the run's Soul Ash on the rail, the Army / Sigils panel), the title / pause
+  menu (Abandon), the Ossuary (start act picker, Lichdom), the results card,
+  Loadout, Codex, Trials, Settings. Web build (CI artifact `OssuaryTactics-web`).
+- Bots and checks: RunBot (one run), MetaBot (runs back to back), `--run-check`,
+  `--meta-check`, `--screen-check` (a whole run through the screen).
 
-- Part I on the main screen (W1-W8): the Commander box, sigils, Loadout,
-  Codex, act-rule banners; checked in Chromium at 1280 x 720 and 844 x 390.
-
-Next: owner playtests; the final balance pass (docs/BALANCE.md "The full
-curve": the `--lichdom` bot first clears wave 450 in Lichdom cycle 7 after
-~45-50 sim hours; late cycles take ~3 h each, faster than GDD §9.1's 2-5 days,
-and after the overflow fix (DECISIONS O1) the bot runs away from cycle 9 on:
-every fresh descent wins to its 800-fight cap; the first descent walls at 49-50,
-below the GDD's 60-80).
+Next: owner playtests (the Z15 numbers to confirm); a polish pass on the new
+screens; the MetaBot buys no relics or Commanders yet; wave 450 has not been
+shown by the bot (80 runs: best 254; docs/BALANCE.md projects 7-9 Lichdom
+cycles).

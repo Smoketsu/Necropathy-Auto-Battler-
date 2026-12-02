@@ -65,11 +65,13 @@ static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> 
 
 
 ## The act the bot starts its next run at: the deepest open act (Prestige.start_acts()) whose first
-## wave is at least MetaData.BOT_START_BACK waves below the cycle's best wave (Act I otherwise).
+## wave is at least MetaData.BOT_START_BACK waves below its reference wave (Act I otherwise): the
+## cycle's best, or right after a Lichdom BOT_LICH_START_FRAC of the best ever (the Phylacteries carry it).
 static func start_act(m: MetaState) -> int:
+	var ref := maxi(m.cycle_best(), roundi(float(m.best_wave_ever) * MetaData.BOT_LICH_START_FRAC))
 	var pick := 1
 	for a: int in Prestige.start_acts(m):
-		if (a - 1) * FormationData.WAVES_PER_STAGE * 3 + 1 <= m.cycle_best() - MetaData.BOT_START_BACK:
+		if (a - 1) * FormationData.WAVES_PER_STAGE * 3 + 1 <= ref - MetaData.BOT_START_BACK:
 			pick = a
 	return pick
 

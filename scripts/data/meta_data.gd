@@ -74,6 +74,8 @@ const BOT_RUNS: int = 20  # TUNING (not in GDD)
 ## The bot starts each run at the deepest open act whose first wave is at least this many waves below its
 ## best wave ever (so a run still climbs a stretch before it meets its wall; DECISIONS Z12). Range 0-200.
 const BOT_START_BACK: int = 30  # TUNING (not in GDD)
+## After a Lichdom the bot's reference wave is at least this fraction of its best wave ever (MetaBot.start_act()). Range 0-1.
+const BOT_LICH_START_FRAC: float = 0.6  # TUNING (not in GDD)
 ## Ossuary rows the bot buys, in priority order: each pass buys the cheapest
 ## affordable row of this list, until nothing is affordable.
 const BOT_OSSUARY: Array[String] = ["sharpened_bones", "necrotic_marrow", "grave_wards", "legion_of_bone",
