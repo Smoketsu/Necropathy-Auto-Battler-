@@ -60,11 +60,13 @@ forged sigils, DECISIONS SF1-SF6). Either half still triggers its evolution.
 Minibosses always drop a sigil and the shop sells them from Act I, so a run has
 enough to forge.
 
-## Next, in this order
+**Phase 6, placement that matters.** Three marked cells change each stage, on both
+sides: Consecrated Ground (more damage, less HP), a High Tomb (range for shooters
+and casters) and an Open Grave (rises once). The 12 base classes care who stands
+beside them. Coloured beads show who helps whom, and where a picked-up unit would
+fit. Foes are 10% stronger to make up for it (DECISIONS PM1-PM7).
 
-**Phase 6, placement that matters.** A few marked cells change each stage
-(consecrated ground, a high tomb, a grave that raises whoever falls on it), and
-some units care who stands beside them.
+## Next, in this order
 
 **Phase 7, kinships with a decision.** Top tiers that ask for a choice or a cost
 instead of a larger bonus, and one new kinship for the units from the later acts.
@@ -72,6 +74,6 @@ instead of a larger bonus, and one new kinship for the units from the later acts
 **Phase 8, balance and depth.** A pass over all 15 acts by hand with your playtest
 notes, Oath tiers that change rules rather than numbers, and a daily seeded run.
 
-**Your playtest outranks this order.** Phases 6 to 8 are proposals. The things to
+**Your playtest outranks this order.** Phases 7 and 8 are proposals. The things to
 look at first: do counters feel strong enough to notice, is a boon every 5 waves
 the right pace, and do leaps make the back row feel unsafe in a good way.

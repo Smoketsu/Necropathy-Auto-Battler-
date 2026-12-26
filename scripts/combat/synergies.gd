@@ -17,7 +17,7 @@
 ##
 ## u.vars keys written here: "reassemble" (HP fraction, 0 = spent), "reassemble_left"
 ## (reassemblies left, absent = 1; set by Auras.setup() for the Bone Oracle), "flesh_heal",
-## "flesh_grow", "kill_dmg", "stun_every", "stun_s", "hits" (damaging hits
+## "raise" (the Open Grave's HP fraction, 0 = spent; set by BattleSim._add_unit()), "flesh_grow", "kill_dmg", "stun_every", "stun_s", "hits" (damaging hits
 ## dealt), "guard" (statuses left to ignore), "reset_used" (bool).
 class_name Synergies
 extends RefCounted
@@ -222,17 +222,26 @@ static func on_status(sim: BattleSim, src: BattleUnit, dst: BattleUnit, id: Stri
 			CombatResolver.apply_status(sim, src, dst, String(m[2]), seconds + float(m[3]))
 
 
-## Bone reassembly: true (and `dst` stands again at its fraction of max HP, once
-## per wave) instead of dying.
+## Bone reassembly, then the Open Grave it started on (either army): true (and `dst`
+## stands again at its fraction of max HP, once per wave each) instead of dying.
 static func prevent_death(sim: BattleSim, dst: BattleUnit) -> bool:
 	var f := float(dst.vars.get("reassemble", 0.0))  # HP fraction (0 = spent / none).
 	if f <= 0.0:
-		return false
+		f = float(dst.vars.get("raise", 0.0))  # The Open Grave's (0 = none / spent).
+		if f <= 0.0:
+			return false
+		dst.vars["raise"] = 0.0
+		return _stand_again(sim, dst, f)
 	var left := int(dst.vars.get("reassemble_left", 1)) - 1  # Reassemblies left after this one (the Bone Oracle adds some).
 	if left > 0:
 		dst.vars["reassemble_left"] = left
 	else:
 		dst.vars["reassemble"] = 0.0
+	return _stand_again(sim, dst, f)
+
+
+## Stands `dst` up at `f` of its max HP (prevent_death()); always true.
+static func _stand_again(sim: BattleSim, dst: BattleUnit, f: float) -> bool:
 	dst.hp = dst.max_hp * f
 	if sim.record_events:
 		sim.emit({"type": "reassemble", "src": -1, "dst": dst.id})

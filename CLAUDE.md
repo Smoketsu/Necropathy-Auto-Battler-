@@ -44,7 +44,7 @@ never run Godot or git in them):
 
 - **The auto battler overhaul (Dec 2026; DECISIONS K1-K11, plan and next phases in
   docs/ROADMAP.md).** Wind-ups, blow / body counters, role rules, back-line leaps,
-  the Last Hour, boons, streaks, scouting and the Fight tab; phase 4, Cursed Ground (CG1-CG5);
+  the Last Hour, boons, streaks, scouting and the Fight tab; phase 4, Cursed Ground (CG1-CG5); phase 6, placement (PM1-PM7);
   phase 5, sigil forging (SF1-SF6; screen `act_forge()`, `equip_or_offer()`, demo `forge`, bot flag `--forge=off`).
 
 ## Non-negotiable conventions
@@ -132,7 +132,7 @@ scripts/meta/     meta_state.gd, meta_modifiers.gd (the one path), ossuary.gd, p
                   loadout.gd + loadout_modifiers.gd (Commander / ultimate / relic picks and their one path),
                   lichdom, masteries, last_claim, trials, achievements, endgame_check (Prestige II)
 scripts/run/      policy.gd (the bot's sigil and unit-score helpers)
-scripts/run/      evolutions.gd, sigils.gd, part1_check.gd (Part I checks, in --run-check / --meta-check)
+scripts/run/      placement.gd (marked cells, neighbours), evolutions.gd, sigils.gd, part1_check.gd (Part I checks, in --run-check / --meta-check)
 scripts/save/     save_game.gd (SaveGame: JSON, version + migrate, backup slot)
 scripts/screen/   main_screen.gd (MainScreen), top_bar, kin_rail, boss_rail, board_panel, shop_panel,
                   class_panel, unit_slot, offer_card, detail_card, icon_art, screen_demo (--screen-demo),
@@ -268,6 +268,14 @@ seed and wave), `pick(s, "normal"|"cursed")` into `s.path`, `enemy_mult(s)` / `a
 `Shell.open_choice()` -> BoonScreen or PathScreen. A new reward = a REWARDS row with an
 existing key (boons / sigils / bone) or one more line in `settle()`. Bot flag
 `--paths=never|always|careful`; demo `--screen-demo=paths`; checks in `OverhaulCheck._paths()`.
+
+**Placement** — `PlacementData` (MARKS, NEIGHBOURS, FOE_MULT; keys documented there) read by
+`Placement` (scripts/run/placement.gd): `marks(run_seed, wave) -> {cell: id}` (pure per stage),
+`apply(marks, board)` (last step of `Descent.sim_board()`), `apply_foes(marks, board)`
+(`Descent.enemy_board()`), `links(board)` / `links_at(s, uid, cell)` for the beads. A new mark = a MARKS
+row (stat keys of `LoadoutModifiers.STAT_AURAS`, `reach`, `raise`) + art in `assets/sprites/marks/`; a new
+neighbour rule = a NEIGHBOURS row. The bot's side is `Policy.settle()`. Bot flag
+`--placement=on|blind|off`; demo `--screen-demo=placement`; checks in `OverhaulCheck._placement()`.
 
 **Kinship / Bond** — a `SynergyData.KINSHIPS` row (classes, thresholds, one
 effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |

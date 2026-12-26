@@ -11,6 +11,8 @@ static var path_mode: String = "careful"
 
 ## False = the bot never forges sigils (the autotest's --forge=off, to measure forging).
 static var forge: bool = true
+## False = the bot arranges by role only, blind to marks and neighbours (--placement=blind).
+static var placement: bool = true
 
 
 ## Equips the inventory's sigils: an evolution sigil on a 3-star of its class
@@ -82,6 +84,60 @@ static func boon(s: RunState) -> String:
 static func path(s: RunState) -> String:
 	var go := path_mode == "always" or (path_mode == "careful" and s.lives >= ShopData.BOT_CURSE_LIVES)
 	return "cursed" if go else "normal"
+
+
+## Improves `target` ({uid: cell}, RunBot._arrange()) for the marks and the neighbours: each
+## unit in turn (uid order) tries every column of its own row, and the marks that suit it, swapping
+## with whoever stands there, and keeps the best. One pass.
+static func settle(s: RunState, target: Dictionary) -> void:
+	if not placement or not Placement.enabled:
+		return
+	var marks := Placement.marks(s.run_seed, s.wave)
+	var uids := target.keys()
+	uids.sort()
+	var best := _board_value(s, target, marks)  # Value of the board so far.
+	for uid: int in uids:
+		var row := Evolutions.row(s.unit(uid))
+		var home: Vector2i = target[uid]  # Its cell now.
+		var tries: Array = []  # Cells to try.
+		for c in BoardData.COLS:
+			tries.append(Vector2i(c, home.y))
+		for m: Vector2i in marks:
+			if m.y != home.y and Placement.suits(String(marks[m]), row) and absi(m.y - home.y) <= 1:
+				tries.append(m)
+		for cell: Vector2i in tries:
+			var from: Vector2i = target[uid]
+			if cell == from:
+				continue
+			var other: Variant = target.find_key(cell)  # Who stands there (null = nobody).
+			target[uid] = cell
+			if other != null:
+				target[other] = from
+			var v := _board_value(s, target, marks)
+			if v > best + 0.0001:
+				best = v
+			else:
+				target[uid] = from
+				if other != null:
+					target[other] = cell
+
+
+## What placement `target` is worth to the bot: each unit's score x what the marks and its neighbours make of it.
+static func _board_value(s: RunState, target: Dictionary, marks: Dictionary) -> float:
+	var board: Array = []
+	var w: Array = []  # Score of each entry.
+	for uid: int in target:
+		var u := s.unit(uid)
+		board.append({"kind": String(u["kind"]), "cell": target[uid], "evo": String(u.get("evo", ""))})
+		w.append(score(s, u))
+	Placement.apply(marks, board)
+	var sum := 0.0
+	for i in board.size():
+		var e: Dictionary = board[i]
+		var dmg := 1.0 if String(UnitData.UNITS[e["kind"]]["role"]) == "support" else float(e.get("dmg_mult", 1.0)) / float(e.get("rate_mult", 1.0))  # A priest's blows hardly count.
+		sum += float(w[i]) * dmg * float(e.get("hp_mult", 1.0)) * lerpf(1.0, float(e.get("rite_gain", 1.0)), ShopData.BOT_RITE_WORTH) \
+				* (1.0 + float(e.get("armour_add", 0.0)) + float(e.get("ward_start", 0.0)) + ShopData.BOT_RAISE_WORTH * float(e.get("raise", 0.0)) + ShopData.BOT_REACH_WORTH * float(e.get("reach_add", 0.0)))
+	return sum
 
 
 ## Strength score of unit `u` for board selection (an evolved unit x BOT_EVO_SCORE).

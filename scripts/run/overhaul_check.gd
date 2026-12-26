@@ -1,7 +1,8 @@
 ## OverhaulCheck: the self-check of the auto battler overhaul (DECISIONS K1-K10;
 ## part of --run-check): wind-ups land or are cancelled, blows against bodies,
 ## the back-line leap, the Last Hour, boons (offers, unit / fight / run effects,
-## saves from before them), win / loss streaks and Cursed Ground (CG1-CG5). Headless, no user://.
+## saves from before them), win / loss streaks, Cursed Ground (CG1-CG5)
+## and placement (marks and neighbours, PM1-PM7). Headless, no user://.
 class_name OverhaulCheck
 extends RefCounted
 
@@ -16,6 +17,7 @@ static func run_checks() -> PackedStringArray:
 	_boons()
 	_streaks()
 	_paths()
+	_placement()
 	return _fails
 
 
@@ -203,3 +205,59 @@ static func _paths() -> void:
 	var old := q.to_dict()  # A save from before Cursed Ground.
 	old.erase("path")
 	_ok(RunState.from_dict(old).path == "", "a save without a path loads")
+
+
+## Placement: the marks (one of each a stage, on their rows, moving with the stage), what each does on
+## both sides, every neighbour row, the link beads and the unit moved in thought.
+static func _placement() -> void:
+	var seen := {}  # Mark layouts met.
+	for sd in 30:
+		var at := Placement.marks(sd, 11)
+		_ok(at.size() == PlacementData.MARKS.size() and at == Placement.marks(sd, 20) and at != Placement.marks(sd, 10 + 11 * 30), "one of each mark, the whole stage")
+		for cell: Vector2i in at:
+			_ok((PlacementData.MARKS[at[cell]]["rows"] as Array).has(cell.y) and cell.x >= 0 and cell.x < BoardData.COLS, "mark %s on its rows" % at[cell])
+		seen[str(at)] = true
+	_ok(seen.size() > 20, "the marks differ from run to run")
+	for id: String in PlacementData.MARKS:
+		_ok(SpriteBank.has(String(PlacementData.MARKS[id]["sprite"])), "art of mark " + id)
+	var c := Vector2i(3, 1)  # The marked cell.
+	var e := func(kind: String, col := 3, row := 1) -> Dictionary: return {"kind": kind, "cell": Vector2i(col, row)}
+	var put := func(mark: String, board: Array) -> Dictionary:  # Entry 0 after the marks and neighbours.
+		Placement.apply({c: mark} if mark != "" else {}, board)
+		return board[0]
+	var x: Dictionary = put.call("consecrated", [e.call("ushabti_sentinel")])
+	_ok(is_equal_approx(float(x["dmg_mult"]), 1.3) and is_equal_approx(float(x["hp_mult"]), 0.75), "Consecrated Ground")
+	_ok(put.call("tomb", [e.call("ushabti_sentinel")]).size() == 2 and float(put.call("tomb", [e.call("grave_drone")])["reach_add"]) == 1.5, "the High Tomb serves shooters only")
+	var foes: Array = [{"kind": "footman", "cell": c, "mult": 1.0}, {"kind": "alaric", "cell": c, "mult": 1.0}]
+	Placement.apply_foes({c: "grave"}, foes)
+	_ok(foes[0].has("raise") and not foes[1].has("raise"), "foes gain from their marks, bosses do not")
+	var sim := BattleSim.new([put.call("grave", [e.call("ushabti_sentinel")])], [foes[0]], 5, 1)
+	for u: BattleUnit in sim.units:
+		CombatResolver.kill(sim, u, null)
+		_ok(u.alive and is_equal_approx(u.hp, u.max_hp * 0.35), "the Open Grave raises %s once" % u.kind)
+		CombatResolver.kill(sim, u, null)
+		_ok(not u.alive, "and only once")
+	sim.release()
+	# Neighbours: beside, alone, counted at most "max" times, given to the others.
+	for k: String in PlacementData.NEIGHBOURS:
+		var row: Dictionary = PlacementData.NEIGHBOURS[k]
+		_ok(UnitData.UNITS.has(k) and (row.has("self") or row.has("give")), "neighbour row " + k)
+		for st: String in (row.get("self", {}) as Dictionary).keys() + (row.get("give", {}) as Dictionary).keys():
+			_ok(LoadoutModifiers.STAT_AURAS.has(st) or st == "ward", "%s: stat %s" % [k, st])
+		for v: float in (row.get("self", {}) as Dictionary).values() + (row.get("give", {}) as Dictionary).values():
+			_ok(String(row["desc"]).contains(" %d%%" % roundi(absf(v) * 100.0)) or String(row["desc"]).contains("+%d%%" % roundi(v * 100.0)), "%s: its card names %d%%" % [k, roundi(v * 100.0)])
+	_ok(is_equal_approx(float(put.call("", [e.call("warrior"), e.call("warrior", 2), e.call("warrior", 4), e.call("abomination", 3, 0)])["armour_add"]), 0.1), "a Warrior counts two at most")
+	_ok(not put.call("", [e.call("warrior"), e.call("warrior", 2, 0), e.call("archer", 4)]).has("armour_add"), "not cornerwise, not an Archer")
+	_ok(put.call("", [e.call("rogue"), e.call("archer", 5)]).has("dmg_mult") and not put.call("", [e.call("rogue"), e.call("archer", 4)]).has("dmg_mult"), "a Rogue wants nobody beside it")
+	_ok(is_equal_approx(float(put.call("", [e.call("archer"), e.call("warder", 2), e.call("abomination", 4)])["dmg_mult"]), 0.9), "stench")
+	var l := Placement.links([e.call("rogue"), e.call("mender", 2), e.call("ushabti_sentinel", 3, 2), e.call("ushabti_sentinel", 4, 2)])
+	_ok(l[c][Vector2i(2, 1)] == [true, true] and l[Vector2i(2, 1)][c] == [true, true] and l[c][Vector2i(3, 2)] == [false, true] and not (l.get(Vector2i(3, 2), {}) as Dictionary).has(Vector2i(4, 2)), "link beads")
+	# On a run: the preview of a move swaps, and the effects reach the fight.
+	var s := RunState.new_run(33)
+	s.necro_level = 4
+	var a := int(s.add_unit("warrior", 1, 0.0, 0)["uid"])
+	var b := int(s.add_unit("rogue", 1, 0.0, 1)["uid"])
+	s.place(a, Vector2i(0, 3))
+	s.place(b, Vector2i(6, 3))
+	_ok(Placement.links_at(s, a, Vector2i(5, 3)) == [false, true] and Placement.links_at(s, a, Vector2i(6, 3)) == [false, false], "a move seen in advance")
+	_ok(float(Descent.sim_board(s)[1]["dmg_mult"]) > 1.0, "the lone Rogue on the board")

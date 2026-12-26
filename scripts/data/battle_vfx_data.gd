@@ -27,6 +27,12 @@ const CELL_UNDEAD: Color = Color(0.55, 0.45, 0.9, 0.35)  # TUNING (not in GDD) v
 const CELL_ENEMY: Color = Color(0.95, 0.35, 0.35, 0.3)  # TUNING (not in GDD) crimson = enemy
 ## Fill alpha of a grid cell (0..1).
 const CELL_FILL_A: float = 0.06  # TUNING (not in GDD)
+## Fill opacity of a marked cell on the undead half; its outline is opaque. Range 0-1.
+const MARK_FILL_A: float = 0.34  # TUNING (not in GDD)
+## Opacity of a marked cell's fill, outline and art on the enemy half, next to the undead half's. Range 0-1.
+const MARK_FOE_A: float = 0.55  # TUNING (not in GDD)
+## Height (arena px) the art of a marked cell is drawn at; a cell is BoardData.CELL_PX. Range 16-48.
+const MARK_ART_PX: float = 38.0  # TUNING (not in GDD)
 
 # --- Units ---------------------------------------------------------------------------------
 

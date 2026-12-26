@@ -453,6 +453,16 @@ const SCRIPTS: Dictionary = {
 		["shot", "p1_codex_evolutions"],
 		["quit"],
 	],
+	# Placement (DECISIONS PM1-PM7): the marked cells, a mark's card, a foe's and a unit's, the hints of a picked-up unit, a fight.
+	"placement": [
+		["march", false], ["wait", 1.0], ["shot", "pm1_fresh"], ["hover", "mark:0"], ["wait", 0.4], ["shot", "pm2_mark"],
+		["jump", 4, "menagerie", 30], ["unevolve"], ["wait", 0.5], ["hover", "lives"], ["wait", 0.3], ["shot", "pm3_links"],
+		["hover", "unit:abomination"], ["wait", 0.4], ["shot", "pm4_card"],
+		["click", "unit:warrior"], ["wait", 0.4], ["hover", "lives"], ["wait", 0.3], ["shot", "pm5_hints"],
+		["click", "mark:0"], ["wait", 0.5], ["shot", "pm6_moved"],
+		["click", "fight"], ["fighting"], ["wait", 2.5], ["shot", "pm7_fight"],
+		["quit"],
+	],
 	# Forged sigils (DECISIONS SF1-SF6): a unit's slot fills, a second sigil on it asks to forge (the gold row), the
 	# forged sigil's card, the unit's card, then a fight with it.
 	"forge": [

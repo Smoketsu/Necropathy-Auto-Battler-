@@ -20,7 +20,8 @@
 ## Loadout flags (locks bypassed; the ultimate auto-casts): `--commander=ID`,
 ## `--ultimate=ID`, `--relics=a,b`. `--paths=never|always|careful` sets when it
 ## takes Cursed Ground (Policy.path_mode; default careful) and every run prints
-## what those fights did ("paths:" line). `--forge=off` = it never forges sigils. `--start-act=N` starts at act N (kit).
+## what those fights did ("paths:" line). `--forge=off` = it never forges sigils.
+## `--placement=blind` = it ignores marks and neighbours, `off` = the run has none. `--start-act=N` starts at act N (kit).
 class_name RunBot
 extends RefCounted
 
@@ -87,6 +88,7 @@ static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}
 		print("bot: first_fight=%s soul_ash=%d" % [rl["first"], Prestige.ash_for(s.best_wave, s.meta)])
 		print(part1_line(s, int(rl["ults"]), int(rl["fills"])))
 		print("bot: paths=%s" % " ".join(rl["paths"]))
+		print("bot: placement marks_held=%d helps=%d hurts=%d raised=%d" % rl["place"])
 		print("checksum=%d" % sum)
 	return sum
 
@@ -94,19 +96,22 @@ static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}
 ## Plays run `s` to its end (or `budget` fights) with turn() before every fight. Returns
 ## {"checksum", "seconds" (sim s + ROUND_PLAN_S per round), "losses_at" (["wave:lives"]),
 ## "bosses" (["wave@round"]), "first" ("WIN" / "LOSS"), "paths"
-## (["wave:curse or act:reward:W|L"]), "ults", "fills", "sums" (per-fight checksums)}.
+## (["wave:curse or act:reward:W|L"]), "place" ([marks its units stood on, helping links, hurting links,
+## undead raised by the Open Grave], summed over the fights), "ults", "fills", "sums" (per-fight checksums)}.
 static func play_run(s: RunState, budget: int) -> Dictionary:
 	var out := {"seconds": 0.0, "first": "", "ults": 0, "fills": 0}
 	var sums := PackedStringArray()  # Per-fight sim checksums.
 	var lost := PackedStringArray()  # "wave:lives left" of each loss.
 	var bosses := PackedStringArray()  # "wave@round" of each boss first clear.
 	var paths := PackedStringArray()  # "wave:curse:reward:W" (or L) of each Cursed Ground fought.
+	var place := [0, 0, 0, 0]  # See "place" above.
 	var f := 0
 	while not s.over and f < budget:
 		turn(s)
 		var o := Paths.offer(s) if s.path == "cursed" else {}  # The curse it took on.
 		var sim := Descent.begin(s)
 		sim.run()
+		_count_place(s, sim, place)
 		sums.append(str(sim.checksum()))
 		out["seconds"] = float(out["seconds"]) + float(sim.tick) / float(CombatData.TICK_RATE) + MetaData.ROUND_PLAN_S
 		var res := Descent.finish(s, sim)
@@ -124,9 +129,25 @@ static func play_run(s: RunState, budget: int) -> Dictionary:
 	out["losses_at"] = lost
 	out["bosses"] = bosses
 	out["paths"] = paths
+	out["place"] = place
 	out["sums"] = sums
 	out["checksum"] = ("|".join(sums) + str(s.checksum())).hash()
 	return out
+
+
+## Adds fight `sim` of `s` to the placement counters `place` (play_run() "place").
+static func _count_place(s: RunState, sim: BattleSim, place: Array) -> void:
+	var at := Placement.marks(s.run_seed, s.wave)
+	for u: BattleUnit in sim.units:
+		if u.side == BattleUnit.UNDEAD and at.has(u.cell) and Placement.suits(String(at[u.cell]), u.row):
+			place[0] += 1
+			place[3] += 1 if float(u.vars.get("raise", 1.0)) == 0.0 else 0
+	var links := Placement.links(Placement.entries(s))
+	for a: Vector2i in links:
+		for b: Vector2i in links[a]:
+			if a < b:  # Each pair once.
+				place[1] += int(bool(links[a][b][0]))
+				place[2] += int(bool(links[a][b][1]))
 
 
 ## "kind*stars" of `s`'s board, comma-separated.
@@ -259,6 +280,7 @@ static func _arrange(s: RunState) -> void:
 	var target: Dictionary = {}  # uid -> cell.
 	_assign(front, [0, 1, 2, 3], target)
 	_assign(back, [3, 2, 1, 0], target)
+	Policy.settle(s, target)  # Marks and neighbours.
 	# Swap out board units that are not chosen, then fill the free cells.
 	for u: Dictionary in s.board_units():
 		if not target.has(int(u["uid"])):

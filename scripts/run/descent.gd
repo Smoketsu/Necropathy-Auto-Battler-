@@ -26,7 +26,8 @@ static func unit_mult(_s: RunState, u: Dictionary) -> float:
 ##   hp_mult    Ossuary (Necrotic Marrow) x Phylacteries x relics / Commander front row (s.meta.loadout) x mastery x sigils
 ##   dmg_mult   Ossuary (Sharpened Bones, Commander's Presence) x Phylacteries x War Drum x mastery x sigils
 ##   armour_add Ossuary (Bone Mail) + sigils;   rite_gain Ossuary x Bone Flute x sigils
-##   evo        the unit's evolution (Evolutions.row());  rate_mult / speed_mult / crit_add / area_guard / keywords / ward_start: sigils (boons add to ward_start)
+##   evo        the unit's evolution (Evolutions.row());  rate_mult / speed_mult / crit_add / area_guard / keywords / ward_start: sigils (boons and neighbours add to ward_start)
+##   reach_add / raise   marked ground (Placement)
 static func sim_board(s: RunState) -> Array:
 	var out: Array = []
 	var units := s.fielded_units()  # Board units that fight.
@@ -56,6 +57,7 @@ static func sim_board(s: RunState) -> Array:
 		lo.apply_aura(e)  # The Commander's unit-stat aura (neutral without one).
 		out.append(e)
 	Boons.apply_units(s, out)  # The run's boons (neutral without any); may add ward_start.
+	Placement.apply(Placement.marks(s.run_seed, s.wave), out)  # Marked ground and neighbours.
 	return out
 
 
@@ -66,6 +68,7 @@ static func enemy_board(s: RunState) -> Array:
 	if em != 1.0:
 		for e: Dictionary in out:
 			e["mult"] = float(e["mult"]) * em
+	Placement.apply_foes(Placement.marks(s.run_seed, s.wave), out)  # The marks lie on their half too.
 	return out
 
 
