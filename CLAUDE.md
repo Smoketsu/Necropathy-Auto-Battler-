@@ -137,7 +137,7 @@ scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), u
 scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS), campaign_data,
                   shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
                   evolution_data, sigil_data, commander_data, ultimate_data, relic_data,
-                  battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
+                  battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, attack_data (generated), boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt), menu_screen.gd, confirm_dialog.gd,
                   ui_motion.gd, touch_support.gd, touch_button.gd, orientation.gd   scripts/audio/ sfx.gd (autoload: effects + stage songs,
@@ -271,6 +271,17 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 (`BattleUnit.UNDEAD` / `ENEMY`), `timed_out`, `tick`, `units`, `shots`,
 `events`, `survivors(side)`, `dealt_by(side)`, `checksum()`.
 `BattleSim.cell_pos(side, cell) -> Vector2`.
+
+**Attack animation of a class** (DECISIONS AA1-AA4) — write
+`tools/attack_rigs/<sprite key>.json` (the sprite cut into parts, poses, the
+`hit` frame, the slash trail; a second attack goes in `attack2`), then run
+`python3 tools/attack_strips.py` (needs numpy, opencv-python-headless, pillow)
+and `--import`. It writes `assets/sprites/summons/<key>_attack.png` and
+regenerates `scripts/data/attack_data.gd` (never edit that by hand). A sprite
+without a sheet leans, squashes and lunges instead, so nothing else is needed.
+`UnitSprite` plays both: `swing()` on `windup`, `strike()` on `melee` / `shot`,
+`cancel_swing()` on `windup_cancel`, `leap()` on `leap`; the contact frame is
+always shown on the tick the sim deals the blow. Timings: `BattleVfxData`.
 
 **Visual of a new event** — the sim emits a Dictionary event (see
 `BattleSim.events`); `BattleView._play_events()` turns it into a `BattleVfx`

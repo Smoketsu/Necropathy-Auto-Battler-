@@ -237,3 +237,12 @@ These rows override the GDD where they differ (GDD §1, §2, §3.3, §5.4, §6, 
 | Z13 | Trials menu | With automation gone the Vault held only the trials: it is now `TrialsScreen` ("Trials" on the title / pause menu), one list, no tabs. |
 | Z14 | Checks | `--run-check` asserts the round rules (no replay, lives, boss loss, act-end life capped, pay = preview, interest, the end paying once and surviving a save, abandon, start acts and the kit, waves past 450); `--meta-check` the end of a run, Grave Wards / Grave Tithe, Lichdom between runs, masteries by kills and both migrations; `--screen-check` plays a whole run to its results card through the Shell, the Ossuary from the card (buy, start-act picker, Loadout), Descend, a second run abandoned, a Lichdom, a wave past 450, save / load mid-run (same round, same lives), then a bot run through the screen equal to `--bot`. |
 | Z15 | Owner to confirm | Lives 4 / boss -2 / act +1; the economy numbers (Z3); the early ramp (Z4); the kit (Z6); Lichdom at 100 and its formula (Z8); masteries by kills (Z10); nothing kept from the Phylactery shop (Z2). |
+
+## AA: attack animations (owner, Dec 2026: "make some dynamic attack animations to make it more fun")
+
+| # | Area | Decision |
+|---|---|---|
+| AA1 | Posed attacks | The 12 Act I classes have baked attack sheets (14 attacks: the Warrior and the Rogue alternate two), posed from their own sprites by `tools/attack_strips.py` out of `tools/attack_rigs/*.json`, 30 frames/s, slash trail included (`AttackData`, generated). Evolved forms, the act-unlocked classes, enemies and bosses have none: they lean, stretch and lunge in code; bosses keep their painted poses upright. |
+| AA2 | Timing | The contact frame lands on the tick the sim deals the blow. A `windup` event stretches the wind-up frames over its ticks, `windup_cancel` drops the swing, and an attack with no wind-up starts at contact. The recovery speeds up when the next attack is due sooner, and walking away ends it. |
+| AA3 | Weight of a hit | Contact holds 0.05 s and the struck unit rattles for as long (0.11 s and a harder nudge for a crit or a strong counter); damage over time only flashes. The dead are thrown away from their killer and topple. The hold is per unit: the sim, the other units and the watch speed never stop. Numbers in `BattleVfxData`, all TUNING. |
+| AA4 | View only | The sprites read the sim and its events and never write either: the autotest checksums (seeds 1 and 2, the weak board) are the same with and without the animations. |
