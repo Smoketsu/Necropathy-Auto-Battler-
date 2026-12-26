@@ -46,4 +46,6 @@ static func try_cast(sim: BattleSim, u: BattleUnit) -> bool:
 	u.act_tick = sim.tick
 	if sim.record_events:
 		sim.emit({"type": "rite", "src": u.id, "rite": String(u.row["rite"])})
+	if not u.keywords.is_empty():
+		CombatResolver.keyword_rite(sim, u)
 	return true

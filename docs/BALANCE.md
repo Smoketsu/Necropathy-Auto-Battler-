@@ -1,5 +1,24 @@
 # Balance notes
 
+## Sigil forging (DECISIONS SF1-SF6)
+
+`--bot --runs=10`, seeds 1-4, fresh save. Wave reached, averaged over all 40
+runs, then over runs 8-10.
+
+| | all runs | runs 8-10 |
+|---|---|---|
+| before | 56.5 | 77.8 |
+| more sigils, no forging (`--forge=off`) | 56.4 | 77.9 |
+| forging | 62.5 | 85.6 |
+
+The extra sigils alone change nothing; pairing them up is worth about 6 waves.
+The bot forges whatever comes into its strongest unit, so a player who picks the
+pair should get more. A first run finds 4-5 sigils and forges 1-2; a run past wave
+80 finds about 25 and forges 9-13. Each keyword on EVERY unit of the `default` and
+`full` test boards (waves 11-29, seeds 1-4, 40 fights a cell) won 0-4 more fights
+at one or two levels: Barrier and Bleed most, Haste least (Rites and kills come
+late in a short fight), which is why Haste is the strongest while it lasts.
+
 ## Cursed Ground (DECISIONS CG1-CG5)
 
 `--bot --runs=10`, seeds 1-4, fresh save. "Best" = the best wave so far, averaged

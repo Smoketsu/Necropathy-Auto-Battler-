@@ -1,7 +1,7 @@
 ## Evolutions: a 3-star unit holding its paired evolution sigil evolves
 ## (GDD §3.3; EvolutionData). Called from Merge._on_star_up() and on equipping
 ## a sigil (Sigils.equip()), so it fires exactly when both are true. The
-## evolution consumes the sigil, sets the unit's "evo" (its `kind` stays the
+## evolution consumes the sigil (out of a forged one, whose other half stays held), sets the unit's "evo" (its `kind` stays the
 ## base class: kinships, Bonds, levels and the pool count it as that class),
 ## makes it take EvolutionData.CAP_COST Army Cap, and records the recipe as
 ## discovered (MetaState.evolutions; the UI hints a recipe only once known).
@@ -80,7 +80,7 @@ static func check_all(s: RunState) -> Array:
 			continue
 		for id: String in of_class(String(u["kind"])):
 			var ev: Dictionary = EvolutionData.EVOLUTIONS[id]
-			if not (u["sigils"] as Array).has(ev["sigil"]):
+			if _holding(u, String(ev["sigil"])) < 0:
 				continue
 			var partner := _partner(s, String(ev.get("partner", "")))  # {} = none needed or none found.
 			if String(ev.get("partner", "")) != "" and partner.is_empty():
@@ -89,6 +89,17 @@ static func check_all(s: RunState) -> Array:
 			out.append(id)
 			break
 	return out
+
+
+## Index of the held sigil of `u` that is, or was forged from, sigil `id` (a basic one first; -1 = none).
+static func _holding(u: Dictionary, id: String) -> int:
+	var held: Array = u["sigils"]
+	if held.has(id):
+		return held.find(id)
+	for i in held.size():
+		if Sigils.parts(String(held[i])).has(id):
+			return i
+	return -1
 
 
 ## The 3-star, unevolved unit of class `kind` to consume (bench first, lowest uid); {} when none or kind "".
@@ -105,7 +116,13 @@ static func _partner(s: RunState, kind: String) -> Dictionary:
 
 ## Turns `u` into evolution `id` (consuming its sigil and `partner`, when given).
 static func _evolve(s: RunState, u: Dictionary, id: String, partner: Dictionary) -> void:
-	(u["sigils"] as Array).erase(EvolutionData.EVOLUTIONS[id]["sigil"])
+	var held: Array = u["sigils"]
+	var at := _holding(u, String(EvolutionData.EVOLUTIONS[id]["sigil"]))  # The slot whose sigil is consumed.
+	var left := Sigils.parts(String(held[at]))  # What it was forged from.
+	left.remove_at(left.find(String(EvolutionData.EVOLUTIONS[id]["sigil"])))
+	held.remove_at(at)
+	if not left.is_empty():
+		held.insert(at, left[0])  # The other half of a forged sigil stays.
 	u["evo"] = id
 	if not partner.is_empty():
 		Sigils.release(s, partner)

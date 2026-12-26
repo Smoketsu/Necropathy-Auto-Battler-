@@ -34,6 +34,8 @@ static func run() -> int:
 			Synergies.disabled.assign(a.substr(12).split(","))
 		if a.begins_with("--paths="):
 			Policy.path_mode = a.get_slice("=", 1)
+		if a == "--forge=off":
+			Policy.forge = false
 	for a: String in OS.get_cmdline_user_args():
 		if a == "--bot" or a.begins_with("--bot="):
 			return RunBot.run()

@@ -20,7 +20,7 @@
 ## Loadout flags (locks bypassed; the ultimate auto-casts): `--commander=ID`,
 ## `--ultimate=ID`, `--relics=a,b`. `--paths=never|always|careful` sets when it
 ## takes Cursed Ground (Policy.path_mode; default careful) and every run prints
-## what those fights did ("paths:" line). `--start-act=N` starts at act N (kit).
+## what those fights did ("paths:" line). `--forge=off` = it never forges sigils. `--start-act=N` starts at act N (kit).
 class_name RunBot
 extends RefCounted
 
@@ -138,11 +138,11 @@ static func board_text(s: RunState) -> String:
 
 
 ## The Part I summary line of run `s` ("bot: evolutions=evo@fight ... sigils_found=N
-## equipped=N inventory=N ults=N soul_fills=N").
+## forged=N equipped=N inventory=N ults=N soul_fills=N").
 static func part1_line(s: RunState, ults: int, fills: int) -> String:
 	var held := Sigils.all_held(s).size()  # Every sigil the run holds.
-	return "bot: evolutions=%s sigils_found=%d equipped=%d inventory=%d ults=%d soul_fills=%d" % [
-			" ".join(s.evolved) if not s.evolved.is_empty() else "-", s.sigils_found, held - s.sigils.size(), s.sigils.size(), ults, fills]
+	return "bot: evolutions=%s sigils_found=%d forged=%d equipped=%d inventory=%d ults=%d soul_fills=%d" % [
+			" ".join(s.evolved) if not s.evolved.is_empty() else "-", s.sigils_found, s.sigils_forged, held - s.sigils.size(), s.sigils.size(), ults, fills]
 
 
 ## Bone the bot keeps in hand this round (interest; 0 in the first rounds).
@@ -168,7 +168,8 @@ static func turn(s: RunState) -> void:
 			break
 		Shop.reroll(s)
 		rolls += 1
-	if s.sigil_offer != "" and s.bone - Sigils.offer_price(s) >= keep and s.sigils.is_empty() and _free_slot_on_board(s):
+	if s.sigil_offer != "" and s.bone - Sigils.offer_price(s) >= keep and s.sigils.is_empty() \
+			and (_free_slot_on_board(s) or (Policy.forge and not Policy.forge_unit(s, s.sigil_offer).is_empty())):
 		Sigils.buy_offer(s)
 	Policy.equip_sigils(s)
 	_arrange(s)

@@ -115,7 +115,7 @@ var _buf: Array = []
 ## damage), armour_add (+ armour fraction), rite_gain (Rite charge x; Spirit
 ## multiplies on top); Part I keys (Descent.sim_board()): evo (evolution id),
 ## rate_mult (interval x), speed_mult (move x), crit_add (+crit), area_guard
-## (area damage ignored), ward_start (barrier it starts with, fraction of max HP: a boon); absent = neutral. The undead board's
+## (area damage ignored), ward_start (barrier it starts with, fraction of max HP: boons and the Barrier keyword), keywords (forged sigils: {id: level}); absent = neutral. The undead board's
 ## synergies are applied once here (Synergies.setup()). `p_act` = the act whose
 ## rule applies ("" = the wave's act in campaign order); the act rule may hold
 ## back part of the enemy board (ActRule.board()).
@@ -165,6 +165,7 @@ func _add_unit(side: int, e: Dictionary, row: Dictionary, at: Variant = null) ->
 	u.crit_add = float(e.get("crit_add", 0.0))
 	u.area_guard = float(e.get("area_guard", 0.0))
 	u.evo = String(e.get("evo", ""))
+	u.keywords = e.get("keywords", {})
 	u.radius = float(row["radius"])
 	u.mass = float(row.get("mass", 1.0))
 	u.armour = float(row.get("armour", 0.0)) + float(e.get("armour_add", 0.0))

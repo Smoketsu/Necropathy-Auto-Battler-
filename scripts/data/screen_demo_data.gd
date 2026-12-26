@@ -453,6 +453,21 @@ const SCRIPTS: Dictionary = {
 		["shot", "p1_codex_evolutions"],
 		["quit"],
 	],
+	# Forged sigils (DECISIONS SF1-SF6): a unit's slot fills, a second sigil on it asks to forge (the gold row), the
+	# forged sigil's card, the unit's card, then a fight with it.
+	"forge": [
+		["march", false], ["wait", 1.0], ["jump", 40, "unlocks", 30], ["unevolve"],
+		["grant", "necrotic_vigor"], ["grant", "bound_souls"], ["grant", "siegecraft"], ["grant", "mournsong"],
+		["wait", 0.5], ["click", "tab:sigils"], ["wait", 0.4],
+		["hover", "sigil:0"], ["wait", 0.4], ["shot", "sf1_basic"],
+		["click", "sigil:0"], ["wait", 0.2], ["click", "unit:warrior"], ["wait", 0.4],
+		["click", "sigil:0"], ["wait", 0.4], ["shot", "sf2_offer"],
+		["click", "forge"], ["wait", 0.5], ["hover", "held:0"], ["wait", 0.4], ["shot", "sf3_forged"],
+		["drag", "sigil:0", "held:0"], ["wait", 0.4],
+		["hover", "unit:warrior"], ["wait", 0.4], ["shot", "sf4_unit"],
+		["click", "fight"], ["fighting"], ["wait", 3.0], ["shot", "sf5_fight"],
+		["quit"],
+	],
 	# The 54 Commanders (DECISIONS N1) and the Music slider (N2): the Loadout's scrolling Commander list (top, then keyed down to the
 	# end), the Codex's Commanders tab and the Settings screen.
 	"commanders": [

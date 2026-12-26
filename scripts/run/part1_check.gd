@@ -75,6 +75,7 @@ static func run_checks() -> PackedStringArray:
 	# Selling gives the sigils back.
 	Shop.sell(t, int(h["uid"]))
 	_ok(t.sigils.has("necrotic_vigor"), "a sold unit's sigils return to the inventory")
+	_forging()
 	# The ultimate: a cast queued on the same tick gives the same fight.
 	var sums: Array = []
 	for i in 3:
@@ -90,6 +91,66 @@ static func run_checks() -> PackedStringArray:
 		_ok(u.ults_cast == (1 if i < 2 else 0), "cast count %d" % i)
 	_ok(sums[0] == sums[1] and sums[0] != sums[2], "same cast tick -> same checksum (and the cast changes the fight)")
 	return _fails
+
+
+## Forged sigils (DECISIONS SF1-SF6): every pair makes a sigil, stats add up, every evolution
+## still triggers from a forged one, saves keep it, and each keyword does its one thing in a fight.
+static func _forging() -> void:
+	for a in SigilData.ORDER:
+		for b in SigilData.ORDER:
+			var id := Sigils.forged_id(a, b)
+			_ok(id == Sigils.forged_id(b, a) and Sigils.row(id).has("icon") and SpriteBank.texture("icons/" + String(Sigils.row(id)["icon"])) != null, "forged row of %s + %s" % [a, b])
+	_ok(Sigils.row("nope").is_empty() and Sigils.row("dark_command+nope").is_empty() and Sigils.forged_id("dark_command+bound_souls", "mournsong") == "", "unknown and forged sigils cannot be forged")
+	# Every recipe, with its sigil hidden in a forged one: it evolves and gives the other half back.
+	for evo: String in EvolutionData.EVOLUTIONS:
+		var ev: Dictionary = EvolutionData.EVOLUTIONS[evo]
+		var r := RunState.new_run(23)
+		var u := r.add_unit(String(ev["from"]), 3, 0.0, 0)
+		if String(ev.get("partner", "")) != "":
+			r.add_unit(String(ev["partner"]), 3, 0.0, 1)
+		r.sigils = ["grave_dominion", ev["sigil"]]
+		Sigils.equip(r, int(u["uid"]), "grave_dominion")
+		_ok(Sigils.forge(r, int(u["uid"]), String(ev["sigil"]), "grave_dominion") == "" and String(u["evo"]) == evo and u["sigils"] == ["grave_dominion"], "%s evolves from a forged sigil" % evo)
+	# A 2-star forges, saves and reloads, then evolves on its third star.
+	var s := RunState.new_run(24)
+	s.bone = 100000
+	s.necro_level = 10
+	var w := _buy(s, "warrior", 3)
+	s.sigils = ["dark_command", "necrotic_vigor", "bone_plating"]
+	Sigils.equip(s, int(w["uid"]), "necrotic_vigor")
+	_ok(Sigils.forge(s, int(w["uid"]), "dark_command", "necrotic_vigor") == "" and w["sigils"] == ["necrotic_vigor+dark_command"] and s.sigils == ["bone_plating"], "two sigils in one slot")
+	_ok(Sigils.forge(s, int(w["uid"]), "bone_plating", "necrotic_vigor+dark_command") == "Already forged" and s.sigils == ["bone_plating"], "no third ingredient, nothing lost")
+	s.place(int(w["uid"]), Vector2i(3, 0))
+	var e: Dictionary = Descent.sim_board(s)[0]
+	_ok(is_equal_approx(float(e["hp_mult"]), 1.25) and is_equal_approx(float(e["rate_mult"]), 0.87) and e["keywords"] == {"barrier": 1, "haste": 1}
+			and is_equal_approx(float(e["ward_start"]), float(SigilData.KEYWORDS["barrier"]["per"])), "a forged sigil gives both stats and both keywords")
+	var copy := RunState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	_ok(copy.checksum() == s.checksum() and copy.unit(int(w["uid"]))["sigils"] == w["sigils"], "a forged sigil survives save / load")
+	w = _buy(s, "warrior", 6)
+	_ok(String(w["evo"]) == "death_knight" and w["sigils"] == ["necrotic_vigor"], "a forged Dark Command still makes the Death Knight at 3 stars")
+	# The keywords in a fight, one at a time (unit 0 a Warrior; unit 1 the first foe).
+	var kd := SigilData.KEYWORDS
+	var sim := BattleSim.new([{"kind": "warrior", "cell": Vector2i(3, 0), "keywords": {"bleed": 1}, "ward_start": 0.1}], FormationBuilder.build("", 4, 1), 1, 4)
+	var me: BattleUnit = sim.units[0]
+	var foe: BattleUnit = sim.units[1]
+	foe.max_hp = 100000.0
+	foe.hp = foe.max_hp
+	_ok(is_equal_approx(me.barrier, me.max_hp * 0.1), "Barrier: starts with it")
+	var dealt := CombatResolver.damage(sim, me, foe, 40.0)
+	_ok(foe.dots.size() == 1 and is_equal_approx(float(foe.dots[0][1]) * float(kd["bleed"]["seconds"]), dealt * float(kd["bleed"]["per"])), "Bleed: its share of the blow")
+	CombatResolver.damage(sim, me, foe, 40.0, false, true)
+	_ok(foe.dots.size() == 1, "a bleed never bleeds again")
+	me.keywords = {"chill": 1}
+	CombatResolver.damage(sim, me, foe, 40.0)
+	_ok(foe.dots.size() == 1 and is_equal_approx(float(foe.statuses["chill"][1]), float(kd["chill"]["per"])), "Chill: slows at its power")
+	me.keywords = {"barrier": 1, "haste": 1}
+	me.barrier = 0.0
+	CombatResolver.keyword_rite(sim, me)
+	_ok(is_equal_approx(me.barrier, me.max_hp * float(kd["barrier"]["per"])) and CombatResolver.status_mult(sim, me, "attack") < 1.0, "Barrier and Haste on a Rite")
+	me.statuses.clear()
+	CombatResolver.kill(sim, foe, me)
+	_ok(CombatResolver.has_status(sim, me, "haste"), "Haste on a kill")
+	sim.release()
 
 
 ## Meta-layer checks.

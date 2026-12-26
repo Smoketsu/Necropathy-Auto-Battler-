@@ -77,12 +77,14 @@ var boon_offer: Array = []  # See boon_picks.
 var path: String = ""
 ## Sigil inventory: SigilData ids not held by any unit (repeats allowed; GDD §8.2).
 var sigils: Array = []
-## The shop's sigil offer this roll (SigilData id, "" = none; Act IV on, Sigils.roll_offer()).
+## The shop's sigil offer this roll (SigilData id, "" = none; Sigils.roll_offer()).
 var sigil_offer: String = ""
-## Miniboss waves already cleared in this run (one 25% sigil roll each).
+## Miniboss waves already cleared in this run (one sigil each).
 var minis_cleared: Array = []
 ## Sigils found this run (drops and purchases; for the summary).
 var sigils_found: int = 0
+## Sigils forged this run (Sigils.forge(); for the summary).
+var sigils_forged: int = 0
 ## Evolutions made this run, "evo@fight" (fight = the next fight's number when it happened).
 var evolved: Array = []
 ## The meta layer's modifiers (the one path for Ossuary / difficulty / Oath
@@ -353,7 +355,7 @@ func to_dict() -> Dictionary:
 		"bosses_cleared": bosses_cleared.duplicate(), "fights": fights, "wins": wins, "losses": losses,
 		"bone_earned": Economy.to_save(bone_earned), "bone_spent": Economy.to_save(bone_spent),
 		"sigils": sigils.duplicate(), "sigil_offer": sigil_offer, "minis_cleared": minis_cleared.duplicate(),
-		"sigils_found": sigils_found, "evolved": evolved.duplicate(),
+		"sigils_found": sigils_found, "sigils_forged": sigils_forged, "evolved": evolved.duplicate(),
 		"streak": streak, "boons": boons.duplicate(), "boon_picks": boon_picks, "boon_offer": boon_offer.duplicate(), "path": path,
 	}
 
@@ -397,6 +399,7 @@ static func from_dict(d: Dictionary) -> RunState:
 	for x in d.get("minis_cleared", []):
 		s.minis_cleared.append(int(x))
 	s.sigils_found = int(d.get("sigils_found", 0))
+	s.sigils_forged = int(d.get("sigils_forged", 0))
 	s.streak = int(d.get("streak", 0))  # Absent in a save from before the boons (DECISIONS K8).
 	s.boon_picks = int(d.get("boon_picks", 0))
 	s.path = String(d.get("path", ""))  # Absent in a save from before Cursed Ground (DECISIONS CG1).

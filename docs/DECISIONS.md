@@ -264,6 +264,17 @@ These rows override the GDD where they differ (GDD §1, §2, §3.3, §5.4, §6, 
 | CG4 | The measure | The bot takes it with 3 lives or more (`--paths=careful`, `ShopData.BOT_CURSE_LIVES`); docs/BALANCE.md. |
 | CG5 | Owner to confirm | Wave 8, the two multipliers, the three rewards. |
 
+## SF: sigil forging (owner, Dec 2026: "keep going, you're running the show"; docs/ROADMAP.md phase 5)
+
+| # | Topic | Decision |
+|---|---|---|
+| SF1 | Forging | Two basic sigils on one unit forge into one, in one slot, with both stats plus both keywords. Permanent; a forged sigil takes no third. So a 3-star can hold four sigils' worth. Any two forge, the same one twice included. |
+| SF2 | Keywords | Every sigil row names one of four (`SigilData.KEYWORDS`), asleep until forged: **Bleed** (a blow bleeds for 20% of its damage over 3 s), **Chill** (foes it hits attack 21% slower for 1.5 s), **Barrier** (15% max HP at the start and on each Rite), **Haste** (attacks 31% faster for 4 s after a Rite or a kill). Each ingredient is one level; levels add up over a unit's forged sigils (Chill and Haste stop at full strength, 35% and 45%). The ten pairs have a name and an icon (`FORGED`), so there is no recipe table to learn: read the two keywords. |
+| SF3 | Evolutions stay safe | A forged sigil still triggers the evolution of either ingredient; the evolution consumes that one and leaves the other held as a basic sigil. So forging never costs an evolution the player has not discovered, and nothing needs to hint at one. All 29 recipes are asserted from a forged sigil in `--run-check`. |
+| SF4 | The id | A forged sigil's id is `a+b` (ids in `SigilData.ORDER`), read only through `Sigils.row()` / `parts()`. Inventory, units, saves and the Reliquary's pin carry it as they are; save version stays 5. |
+| SF5 | More sigils | Runs found under 2 sigils on average, so nobody would have forged. A miniboss's first clear now always drops one (GDD: 25%) and the shop offers one from Act I (GDD: Act IV) at the same 15 Bone. |
+| SF6 | Owner to confirm | The keyword strengths (SF2), the two source changes (SF5), and that forging is permanent (SF1). |
+
 ## AA: attack animations (owner, Dec 2026: "make some dynamic attack animations to make it more fun")
 
 | # | Area | Decision |

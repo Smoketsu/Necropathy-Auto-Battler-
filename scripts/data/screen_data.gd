@@ -296,7 +296,7 @@ const RULE_COLOUR: Color = Color(0.78, 0.66, 1.0)  # TUNING (not in GDD)
 ## Part I words (one-word buttons, short lines).
 const PART1_WORDS: Dictionary = {
 	"recap": "Fight",
-	"army": "Army", "top_star": "Max", "copies": "Copies owned / copies of the next star", "sigils": "Sigils", "buy": "Buy", "pin": "Pin", "unpin": "Unpin", "cast": "Cast", "auto": "Auto",
+	"army": "Army", "top_star": "Max", "copies": "Copies owned / copies of the next star", "sigils": "Sigils", "buy": "Buy", "forge": "Forge", "forged": "Forged: %s", "full_forge": "Slots full: forge it?", "carries": "Forged, it adds %s", "pin": "Pin", "unpin": "Unpin", "cast": "Cast", "auto": "Auto",
 	"no_commander": "No Commander", "pick_hint": "Pick one in the Ossuary", "no_ultimate": "No ultimate",
 	"pick_unit": "Select a unit for its slots", "no_sigils": "Inventory empty: bosses drop sigils",
 	"offer": "Shop sigil", "evolved": "Evolved: %s", "equipped": "%s on %s", "unequipped": "%s back",
