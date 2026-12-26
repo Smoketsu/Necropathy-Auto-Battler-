@@ -1,12 +1,15 @@
 ## SigilPanel: the sigils on the main screen (GDD §8.2), the class panel's
 ## second tab. Top: the selected unit's sigil slots (Sigils.slots(): 1, a
 ## 3-star unit 2), held sigils shown; tap / Enter or drag one back to the
-## inventory takes it off. Middle: the shop's sigil offer (Act IV on;
+## inventory takes it off. Middle: the shop's sigil offer (
 ## Sigils.offer_price(), Buy). Bottom: the inventory (s.sigils, SigilData
 ## order) as chips: tap / Enter picks one (gold), then tap / Enter on a unit
-## equips it; or drag a chip onto a unit or one of its empty slots. With the
+## equips it; or drag a chip onto a unit or one of its empty slots. Forging
+## (DECISIONS SF1-SF6): with a sigil picked and a unit selected that holds a basic
+## one, the middle row shows what the two would become and a Forge button;
+## dropping a chip on a held basic sigil forges at once. With the
 ## Reliquary, Pin carries the picked sigil into the next run (Sigils.pin()).
-## Every change goes through MainScreen.act_*() (equip / unequip / buy / pin),
+## Every change goes through MainScreen.act_*() (equip / forge / unequip / buy / pin),
 ## which call Sigils; hover / focus shows the sigil's card (a recipe only once
 ## discovered, Evolutions.known()).
 class_name SigilPanel
@@ -26,6 +29,16 @@ var _offer_chip: SigilChip = null
 var _offer_label: Label = null
 ## Buy button of the shop offer.
 var buy_button: Button = null
+## Forge row: the result of forging the picked sigil into the selected unit's (hidden when they cannot be).
+var _forge_row: HBoxContainer = null
+## Forge row chip (the result).
+var _forge_chip: SigilChip = null
+## Forge row name label.
+var _forge_label: Label = null
+## Forge button.
+var forge_button: Button = null
+## Held sigil the Forge button forges the picked one into ("" = none).
+var _forge_with: String = ""
 ## Pin / Unpin button (only with the Reliquary).
 var pin_button: Button = null
 ## Inventory chips (rebuilt).
@@ -34,14 +47,14 @@ var _inv: HFlowContainer = null
 var _empty: Label = null
 
 
-## One sigil chip: an inventory sigil ("inv"), a unit's slot ("held", id "" = empty) or the shop offer ("offer").
+## One sigil chip: an inventory sigil ("inv"), a unit's slot ("held", id "" = empty) or a shown one, the shop offer / the forge's result ("offer").
 class SigilChip:
 	extends Button
 	## The owning screen.
 	var screen: MainScreen = null
 	## "inv", "held" or "offer".
 	var where: String = "inv"
-	## SigilData id ("" = an empty slot).
+	## Sigil id, basic or forged ("" = an empty slot).
 	var id: String = ""
 	## The holder's uid ("held"; -1 otherwise).
 	var uid: int = -1
@@ -72,7 +85,7 @@ class SigilChip:
 	func _get_drag_data(_at: Vector2) -> Variant:
 		if id == "" or where == "offer":
 			return null
-		var prev := IconArt.make(String(SigilData.SIGILS[id]["icon"]), ScreenData.SIGIL_ICON_PX)
+		var prev := IconArt.make(String(Sigils.row(id)["icon"]), ScreenData.SIGIL_ICON_PX)
 		prev.position = -Vector2.ONE * ScreenData.SIGIL_ICON_PX * 0.5
 		var holder := Control.new()
 		holder.add_child(prev)
@@ -83,16 +96,19 @@ class SigilChip:
 	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
 		if not (data is Dictionary and (data as Dictionary).has("sigil")):
 			return false
-		return (where == "held" and id == "" and int(data["from"]) != uid) or (where == "inv" and int(data["from"]) >= 0)
+		if where == "held" and id != "":  # Onto a held sigil: forge the two.
+			var same := int(data["from"]) == uid and String(data["sigil"]) == id  # Itself, unless the unit holds it twice.
+			return Sigils.forged_id(id, String(data["sigil"])) != "" and (not same or (screen.s.unit(uid)["sigils"] as Array).count(id) > 1)
+		return (where == "held" and int(data["from"]) != uid) or (where == "inv" and int(data["from"]) >= 0)
 
 	func _drop_data(_at: Vector2, data: Variant) -> void:
-		screen.drop_sigil(data, uid if where == "held" else -1)
+		screen.drop_sigil(data, uid if where == "held" else -1, id if where == "held" else "")
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
 		if id != "":
 			var ip := ScreenData.SIGIL_ICON_PX
-			SpriteBank.draw_icon_art(self, String(SigilData.SIGILS[id]["icon"]), Rect2((size - Vector2(ip, ip)) * 0.5, Vector2(ip, ip)))
+			SpriteBank.draw_icon_art(self, String(Sigils.row(id)["icon"]), Rect2((size - Vector2(ip, ip)) * 0.5, Vector2(ip, ip)))
 		var m := screen.s.meta.state if screen.s.meta != null else null
 		if where != "offer" and id != "" and m != null and m.pinned_sigil == id:
 			var pin := SpriteBank.texture(BattleVfxData.PIP_SPRITE)  # The gold star pip marks the pinned sigil.
@@ -123,16 +139,16 @@ func build(scr: MainScreen) -> void:
 	_held = HBoxContainer.new()
 	_held.add_theme_constant_override("separation", int(ScreenData.SIGIL_GAP))
 	top.add_child(_held)
-	_offer_row = HBoxContainer.new()
-	_offer_row.add_theme_constant_override("separation", int(ScreenData.SIGIL_GAP))
-	add_child(_offer_row)
-	_offer_chip = _chip("offer", "", -1)
-	_offer_row.add_child(_offer_chip)
-	_offer_label = UiTheme.tier_label("", UiTheme.Tier.BODY)
-	_offer_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_offer_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_offer_label.clip_text = true
-	_offer_row.add_child(_offer_label)
+	_forge_row = _row()
+	_forge_chip = _forge_row.get_child(0)
+	_forge_label = _forge_row.get_child(1)
+	_forge_label.add_theme_color_override("font_color", ScreenData.GOLD)
+	forge_button = _button(_forge_row, func() -> void: screen.act_forge(screen.selected, screen.sel_sigil, _forge_with))
+	forge_button.text = String(ScreenData.PART1_WORDS["forge"])
+	UiTheme.style_button(forge_button, "button", "gold")
+	_offer_row = _row()
+	_offer_chip = _offer_row.get_child(0)
+	_offer_label = _offer_row.get_child(1)
 	buy_button = _button(_offer_row, scr.act_buy_sigil)
 	buy_button.icon = SpriteBank.texture("icons/" + ScreenData.BONE_ICON)
 	buy_button.add_theme_constant_override("icon_max_width", int(ScreenData.SMALL_ICON_PX))
@@ -154,6 +170,20 @@ func build(scr: MainScreen) -> void:
 	_inv.add_child(_empty)
 	pin_button = _button(inv_box, func() -> void: screen.act_pin(screen.sel_sigil))
 	pin_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
+
+## A row of a shown chip (child 0) and its name label (child 1), for the forge and the shop offer.
+func _row() -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", int(ScreenData.SIGIL_GAP))
+	add_child(r)
+	r.add_child(_chip("offer", "", -1))
+	var l := UiTheme.tier_label("", UiTheme.Tier.BODY)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.clip_text = true
+	r.add_child(l)
+	return r
 
 
 ## A chip of kind `where`.
@@ -206,7 +236,16 @@ func refresh() -> void:
 		var held: Array = u.get("sigils", [])
 		for i in Sigils.slots(u):
 			_held.add_child(_chip("held", String(held[i]) if i < held.size() else "", int(u["uid"])))
-	_offer_row.visible = s.sigil_offer != ""
+	if screen.sel_sigil != "" and not s.sigils.has(screen.sel_sigil):
+		screen.sel_sigil = ""
+	_forge_with = Sigils.forge_with(u, screen.sel_sigil)
+	_forge_row.visible = _forge_with != ""
+	forge_button.visible = _forge_row.visible
+	if _forge_row.visible:
+		_forge_chip.id = Sigils.forged_id(screen.sel_sigil, _forge_with)
+		_forge_chip.queue_redraw()
+		_forge_label.text = String(Sigils.row(_forge_chip.id)["name"])
+	_offer_row.visible = s.sigil_offer != "" and not _forge_row.visible  # One middle row at a time: the inventory keeps its room.
 	if _offer_row.visible:
 		_offer_chip.id = s.sigil_offer
 		_offer_chip.queue_redraw()
@@ -218,12 +257,13 @@ func refresh() -> void:
 		if c is SigilChip:
 			_free(c)
 	var ids: Array = s.sigils.duplicate()
-	ids.sort_custom(func(a: String, b: String) -> bool: return SigilData.ORDER.find(a) < SigilData.ORDER.find(b))
+	ids.sort_custom(func(a: String, b: String) -> bool:  # Forged ones first, then SigilData order.
+		var i := SigilData.ORDER.find(a)
+		var j := SigilData.ORDER.find(b)
+		return i < j or (i == j and a < b))
 	for id: String in ids:
 		_inv.add_child(_chip("inv", id, -1))
 	_empty.visible = ids.is_empty()
-	if screen.sel_sigil != "" and not s.sigils.has(screen.sel_sigil):
-		screen.sel_sigil = ""
 	var m := s.meta.state if s.meta != null else null
 	pin_button.visible = m != null and s.meta.reliquary()
 	if pin_button.visible:

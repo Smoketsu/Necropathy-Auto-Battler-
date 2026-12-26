@@ -114,6 +114,8 @@ var evo: String = ""
 var crit_add: float = 0.0
 ## Fraction of area damage it ignores (Unholy Resilience; 0..0.9).
 var area_guard: float = 0.0
+## Forged sigils' keywords: SigilData.KEYWORDS id -> level (1-4); {} = none.
+var keywords: Dictionary = {}
 ## Tick it crumbles at (Grave Tide's Risen; 0 = never).
 var expires: int = 0
 

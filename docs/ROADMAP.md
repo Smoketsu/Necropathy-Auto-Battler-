@@ -54,12 +54,13 @@ onward in `DECISIONS.md`.
 normal wave or Cursed Ground: foes with +60% HP and damage, or +45% and a second
 act's rule. A win pays an extra boon, 2 sigils or 25 Bone.
 
-## Next, in this order
+**Phase 5, sigils that combine.** Two sigils on one unit forge into one that keeps
+both stats and adds a keyword from each: Bleed, Chill, Barrier or Haste (ten
+forged sigils, DECISIONS SF1-SF6). Either half still triggers its evolution.
+Minibosses always drop a sigil and the shop sells them from Act I, so a run has
+enough to forge.
 
-**Phase 5, sigils that combine.** Two basic sigils on one unit forge a stronger
-one with a keyword (bleed, chill, barrier, haste). Today a sigil is a stat bump
-plus an evolution key. Needs: a combine table, a forge step in the sigil panel,
-and the 29 evolution recipes left working.
+## Next, in this order
 
 **Phase 6, placement that matters.** A few marked cells change each stage
 (consecrated ground, a high tomb, a grave that raises whoever falls on it), and
@@ -71,6 +72,6 @@ instead of a larger bonus, and one new kinship for the units from the later acts
 **Phase 8, balance and depth.** A pass over all 15 acts by hand with your playtest
 notes, Oath tiers that change rules rather than numbers, and a daily seeded run.
 
-**Your playtest outranks this order.** Phases 5 to 8 are proposals. The things to
+**Your playtest outranks this order.** Phases 6 to 8 are proposals. The things to
 look at first: do counters feel strong enough to notice, is a boon every 5 waves
 the right pace, and do leaps make the back row feel unsafe in a good way.

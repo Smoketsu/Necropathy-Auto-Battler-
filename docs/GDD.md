@@ -487,9 +487,14 @@ Each unit holds 1 sigil (★★★ units hold 2).
   (+Rite charge), Unholy Resilience (+armour vs area), Bound Souls
   (+move speed).
 
-- **Sources:** each boss's first clear (a fixed sigil), minibosses
-  (random, 25%), and the shop from Act IV onward (1 sigil offer per roll
-  at 3× a tier 5 price).
+- **Forging:** two sigils on one unit become one forged sigil in one slot:
+  both stats, plus a keyword from each (Bleed, Chill, Barrier or Haste).
+  It is permanent, and either half still triggers its evolution (DECISIONS
+  SF1-SF6).
+
+- **Sources:** each boss's first clear (a fixed sigil), each miniboss's
+  first clear (random), and the shop (1 sigil offer per roll at 3× a tier
+  5 price).
 
 - Sigils last for the run and are lost at its end unless pinned by
   the *Reliquary* Soul Ash upgrade.

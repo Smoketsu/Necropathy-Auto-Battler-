@@ -26,7 +26,7 @@ static func unit_mult(_s: RunState, u: Dictionary) -> float:
 ##   hp_mult    Ossuary (Necrotic Marrow) x Phylacteries x relics / Commander front row (s.meta.loadout) x mastery x sigils
 ##   dmg_mult   Ossuary (Sharpened Bones, Commander's Presence) x Phylacteries x War Drum x mastery x sigils
 ##   armour_add Ossuary (Bone Mail) + sigils;   rite_gain Ossuary x Bone Flute x sigils
-##   evo        the unit's evolution (Evolutions.row());  rate_mult / speed_mult / crit_add / area_guard: sigils only
+##   evo        the unit's evolution (Evolutions.row());  rate_mult / speed_mult / crit_add / area_guard / keywords / ward_start: sigils (boons add to ward_start)
 static func sim_board(s: RunState) -> Array:
 	var out: Array = []
 	var units := s.fielded_units()  # Board units that fight.
@@ -48,8 +48,9 @@ static func sim_board(s: RunState) -> Array:
 			e["dmg_mult"] = float(e["dmg_mult"]) * float(sm["dmg_mult"])
 			e["rite_gain"] = float(e["rite_gain"]) * float(sm["rite_gain"])
 			e["armour_add"] = float(e["armour_add"]) + float(sm["armour_add"])
-			for k: String in ["rate_mult", "speed_mult", "crit_add", "area_guard"]:
-				e[k] = sm[k]
+			for k: String in ["rate_mult", "speed_mult", "crit_add", "area_guard", "keywords", "ward_start"]:  # The last two only with a forged sigil.
+				if sm.has(k):
+					e[k] = sm[k]
 		if String(u.get("evo", "")) != "":
 			e["evo"] = String(u["evo"])
 		lo.apply_aura(e)  # The Commander's unit-stat aura (neutral without one).

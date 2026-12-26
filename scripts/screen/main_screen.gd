@@ -427,6 +427,8 @@ func target_rect(t: String) -> Rect2:
 			c = sigils.chip(k, int(arg))
 		"sigil_buy", "pin":
 			c = sigils.get(k.replace("sigil_", "") + "_button")
+		"forge":
+			c = sigils.forge_button
 		"foe":  # The Nth foe of the next fight.
 			var foes := _preview.units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.ENEMY) if _preview != null else []
 			if int(arg) < foes.size():
@@ -847,10 +849,10 @@ func _announce_evos(before: Dictionary) -> void:
 					sl.flourish()
 
 
-## Picks inventory sigil `id` for tap-then-tap equipping (again: drops the pick).
+## Picks inventory sigil `id` for tap-then-tap equipping (again: drops the pick). The selected
+## unit stays selected, so the panel can offer to forge the two (Sigils.forge_with()).
 func pick_sigil(id: String) -> void:
 	sel_sigil = "" if sel_sigil == id else id
-	selected = -1 if sel_sigil != "" else selected
 	Sfx.play("ui_tick")
 	_changed(false)
 
@@ -865,16 +867,29 @@ func _sigil_lock(uid: int) -> String:
 
 ## Equips inventory sigil `id` on unit `uid` (Sigils.equip(); evolves a matching 3-star class on the spot).
 func act_equip(uid: int, id: String) -> String:
+	return _apply_sigil(uid, id, "")
+
+
+## Forges inventory sigil `id` into held sigil `with` of unit `uid` (Sigils.forge(); permanent; evolves like equipping).
+func act_forge(uid: int, id: String, with: String) -> String:
+	return _apply_sigil(uid, id, with)
+
+
+## Equips sigil `id` on unit `uid`, or forges it into its held sigil `with` when given; banner, evolution moment, save.
+func _apply_sigil(uid: int, id: String, with: String) -> String:
 	var r := _sigil_lock(uid)
 	if r == "":
 		var evos := _evos()
-		r = Sigils.equip(s, uid, id)
+		r = Sigils.equip(s, uid, id) if with == "" else Sigils.forge(s, uid, id, with)
 		if r == "":
 			hide_detail()  # Its card would show the old slots.
 			sel_sigil = ""
 			selected = uid if s.unit(uid).size() > 0 else -1
 			if String(s.unit(uid).get("evo", "")) == String(evos.get(uid, "")):  # Evolved: its own banner says it all.
-				top.banner(String(ScreenData.PART1_WORDS["equipped"]) % [String(SigilData.SIGILS[id]["name"]), String(Evolutions.row(s.unit(uid))["name"])], ScreenData.SOUL)
+				if with == "":
+					top.banner(String(ScreenData.PART1_WORDS["equipped"]) % [String(Sigils.row(id)["name"]), String(Evolutions.row(s.unit(uid))["name"])], ScreenData.SOUL)
+				else:
+					top.banner(String(ScreenData.PART1_WORDS["forged"]) % String(Sigils.row(Sigils.forged_id(id, with))["name"]), ScreenData.GOLD)
 				Sfx.play("purchase")
 			_changed()
 			_announce_evos(evos)
@@ -884,6 +899,24 @@ func act_equip(uid: int, id: String) -> String:
 	return _refuse(r)
 
 
+## Puts inventory sigil `id` on unit `uid`; with its slots full and a basic sigil held, selects
+## both instead, so the panel's Forge row asks first (forging is permanent).
+func equip_or_offer(uid: int, id: String) -> void:
+	var u := s.unit(uid)
+	if not u.is_empty() and s.sigils.has(id) and _sigil_lock(uid) == "" \
+			and (u["sigils"] as Array).size() >= Sigils.slots(u) and Sigils.forge_with(u, id) != "":
+		sel_sigil = id
+		selected = uid
+		top.banner(String(ScreenData.PART1_WORDS["full_forge"]), ScreenData.SOUL)
+		Sfx.play("ui_tick")
+		classes.show_tab("sigils")
+		if portrait and drawer_tab != "classes":
+			act_tab("classes")  # The phone layout keeps the panel in a drawer.
+		_changed(false)
+		return
+	act_equip(uid, id)
+
+
 ## Takes sigil `id` off unit `uid` back into the inventory (Sigils.unequip()).
 func act_unequip(uid: int, id: String) -> String:
 	var r := _sigil_lock(uid)
@@ -891,22 +924,25 @@ func act_unequip(uid: int, id: String) -> String:
 		r = Sigils.unequip(s, uid, id)
 	if r != "":
 		return _refuse(r)
-	top.banner(String(ScreenData.PART1_WORDS["unequipped"]) % String(SigilData.SIGILS[id]["name"]), ScreenData.SOUL)
+	top.banner(String(ScreenData.PART1_WORDS["unequipped"]) % String(Sigils.row(id)["name"]), ScreenData.SOUL)
 	Sfx.play("ui_tick")
 	_changed()
 	save_requested.emit()
 	return ""
 
 
-## A dragged sigil {"sigil", "from": holder uid or -1} landed on unit `uid` (-1 = the inventory).
-func drop_sigil(data: Dictionary, uid: int) -> void:
+## A dragged sigil {"sigil", "from": holder uid or -1} landed on unit `uid` (-1 = the inventory), or on
+## its held sigil `with` (forged into it).
+func drop_sigil(data: Dictionary, uid: int, with: String = "") -> void:
 	var id := String(data["sigil"])
 	var from := int(data.get("from", -1))
-	if from >= 0 and from != uid:
+	if from >= 0 and (from != uid or with != ""):
 		if act_unequip(from, id) != "":
 			return
-	if uid >= 0 and uid != from:
-		act_equip(uid, id)
+	if with != "":
+		act_forge(uid, id, with)
+	elif uid >= 0 and uid != from:
+		equip_or_offer(uid, id)
 
 
 ## Buys the shop's sigil offer (Sigils.buy_offer()).
@@ -939,16 +975,21 @@ func act_pin(id: String) -> String:
 func show_sigil_detail(id: String, rect: Rect2, _uid: int) -> void:
 	if menu_open:  # A menu covers the screen: focus moving under it shows nothing.
 		return
-	if dragging >= 0 or not SigilData.SIGILS.has(id):
+	var row := Sigils.row(id)
+	if dragging >= 0 or row.is_empty():
 		return
-	var row: Dictionary = SigilData.SIGILS[id]
 	var lines: Array = [String(row["desc"])]
+	var kw := Sigils.keywords([id])  # A forged sigil's keywords.
+	for k: String in kw:
+		lines.append(Sigils.keyword_line(k, int(kw[k])))
+	if kw.is_empty():
+		lines.append(String(ScreenData.PART1_WORDS["carries"]) % Sigils.keyword_line(String(row["keyword"]), 1))
 	if bool(row.get("global", false)):
 		lines.append(String(ScreenData.PART1_WORDS["global"]))
 	var m := s.meta.state if s.meta != null else null
 	for evo: String in EvolutionData.EVOLUTIONS:
 		var ev: Dictionary = EvolutionData.EVOLUTIONS[evo]
-		if String(ev["sigil"]) == id and m != null and Evolutions.known(m, evo):
+		if Sigils.parts(id).has(String(ev["sigil"])) and m != null and Evolutions.known(m, evo):
 			lines.append(String(ScreenData.PART1_WORDS["evolves"]) % [String(UnitData.UNITS[ev["from"]]["name"]), String(ev["name"])])
 	if m != null and m.pinned_sigil == id:
 		lines.append(String(ScreenData.PART1_WORDS["pinned"]))
@@ -962,8 +1003,9 @@ func show_sigil_detail(id: String, rect: Rect2, _uid: int) -> void:
 ## A slot was clicked / tapped / activated: select, deselect, or move the selection there.
 func on_slot_pressed(slot: UnitSlot) -> void:
 	var here := slot.unit_uid()
-	if sel_sigil != "" and here >= 0:  # A picked sigil goes onto the tapped unit.
-		act_equip(here, sel_sigil)
+	if sel_sigil != "":  # A picked sigil goes onto the tapped unit.
+		if here >= 0:
+			equip_or_offer(here, sel_sigil)
 		return
 	if selected < 0:
 		if here >= 0:
@@ -1012,8 +1054,11 @@ func show_unit_detail(uid: int, rect: Rect2) -> void:
 		lines.append(String(ScreenData.WORDS["sits_out"]))
 	var names := PackedStringArray()  # Its sigils' names.
 	for g: String in u.get("sigils", []):
-		names.append(String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g)
+		names.append(String(Sigils.row(g).get("name", g)))
 	lines.append((String(ScreenData.PART1_WORDS["slots"]) % [names.size(), Sigils.slots(u)]) + (": " + ", ".join(names) if not names.is_empty() else ""))
+	var kw := Sigils.keywords(u.get("sigils", []))  # Its forged sigils' keywords.
+	for k: String in kw:
+		lines.append(Sigils.keyword_line(k, int(kw[k])))
 	var m := s.meta.state if s.meta != null else null
 	if String(u.get("evo", "")) == "" and m != null:
 		for evo: String in Evolutions.of_class(String(u["kind"])):  # A recipe only once discovered (GDD §8.2).
@@ -1223,7 +1268,7 @@ func _on_fight_done() -> void:
 	if not (res.get("sigils", []) as Array).is_empty():
 		classes.sigil_news = classes.tab != "sigils"
 	for g: String in res.get("sigils", []):  # Sigils dropped (Part I; equipped in the sigil panel).
-		top.banner("%s: %s" % [String(ScreenData.WORDS["sigil"]), String(SigilData.SIGILS[g]["name"]) if SigilData.SIGILS.has(g) else g], ScreenData.GOLD)
+		top.banner("%s: %s" % [String(ScreenData.WORDS["sigil"]), String(Sigils.row(g).get("name", g))], ScreenData.GOLD)
 	for k: String in _open_classes():
 		if not open_before.has(k):
 			top.banner("New: %s" % String(UnitData.UNITS[k]["name"]), ScreenData.SOUL)
@@ -1661,7 +1706,21 @@ func _check_part1() -> void:
 	_expect((w["sigils"] as Array).has("bound_souls"), "drag a sigil onto a unit")
 	drop_sigil({"sigil": "bound_souls", "from": int(w["uid"])}, -1)
 	_expect(r.sigils.has("bound_souls"), "drag a sigil back to the inventory")
-	r.wave = (SigilData.SHOP_FROM_ACT - 1) * FormationData.WAVES_PER_STAGE * 3 + 1  # The first wave of Act IV.
+	# Forging: a full unit asks first, Forge joins the two, a forged sigil takes no third.
+	var a := r.add_unit("archer", 1, 0, 1)
+	var au := int(a["uid"])
+	r.sigils = ["necrotic_vigor", "bound_souls", "overclock"]
+	act_equip(au, "necrotic_vigor")
+	pick_sigil("bound_souls")
+	on_slot_pressed(shop.slots[1])
+	_expect(sel_sigil == "bound_souls" and selected == au and sigils.forge_button.visible, "a full unit offers the forge")
+	sigils.forge_button.pressed.emit()
+	_expect(a["sigils"] == ["necrotic_vigor+bound_souls"] and r.sigils == ["overclock"] and not sigils.forge_button.visible, "forge two sigils")
+	_expect(act_equip(au, "overclock") != "" and act_forge(au, "overclock", "necrotic_vigor+bound_souls") != "", "a forged sigil takes no third")
+	show_sigil_detail("necrotic_vigor+bound_souls", Rect2(), au)
+	hide_detail()
+	r.sigils = ["bound_souls"]
+	r.wave = (SigilData.SHOP_FROM_ACT - 1) * FormationData.WAVES_PER_STAGE * 3 + 1  # The first wave the shop sells sigils.
 	r.bone = 10000000
 	Sigils.roll_offer(r)
 	var n := r.sigils.size()

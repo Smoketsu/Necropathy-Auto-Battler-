@@ -5,12 +5,97 @@
 ## consumed by an evolution) gives its sigils back to the inventory. Stat
 ## effects reach the sim only as board-entry keys (entry_mods(), composed in
 ## Descent.sim_board()). Sources: after_win() (each boss wave's first clear in
-## the run, minibosses 25% on the run's own seeded stream) and the shop's
-## sigil offer from Act IV (roll_offer() / buy_offer()). Sigils are lost on a
+## the run, minibosses on the run's own seeded stream) and the shop's
+## sigil offer (roll_offer() / buy_offer()). Sigils are lost on a
 ## run's end except the one pinned by the Reliquary (pin(), carry()).
+## Forging (forge(), DECISIONS SF1-SF6): two basic sigils become one, whose id
+## is "a+b" (their ids in SigilData.ORDER), so saves, drops and pins carry it
+## like any other. It gives both stats plus both keywords, and still triggers
+## the evolution of either ingredient (which gives the other one back).
+## row() / parts() read any sigil id; nothing else splits one.
 ## Deterministic: every pick has its own RNG seeded from (run seed, wave or roll).
 class_name Sigils
 extends RefCounted
+
+
+## Forged id -> its row() (built once).
+static var _rows: Dictionary = {}
+
+
+## The basic sigil ids in sigil `id`: itself, or a forged one's two.
+static func parts(id: String) -> PackedStringArray:
+	return id.split("+")
+
+
+## The row of any sigil id: its SigilData.SIGILS row, or a forged one's
+## {"name", "icon", "desc" (both ingredients' effects)}; {} when unknown.
+static func row(id: String) -> Dictionary:
+	if SigilData.SIGILS.has(id):
+		return SigilData.SIGILS[id]
+	if not _rows.has(id):
+		var p := parts(id)
+		if p.size() != 2 or not SigilData.SIGILS.has(p[0]) or not SigilData.SIGILS.has(p[1]):
+			return {}
+		var k: Array = [SigilData.SIGILS[p[0]]["keyword"], SigilData.SIGILS[p[1]]["keyword"]]  # Its keywords, in KEYWORDS order.
+		var order: Array = SigilData.KEYWORDS.keys()
+		k.sort_custom(func(a: String, b: String) -> bool: return order.find(a) < order.find(b))
+		var r: Dictionary = (SigilData.FORGED["%s+%s" % k] as Dictionary).duplicate()
+		r["desc"] = "%s, %s" % [SigilData.SIGILS[p[0]]["desc"], SigilData.SIGILS[p[1]]["desc"]]
+		_rows[id] = r
+	return _rows[id]
+
+
+## Keyword levels of the sigils `ids`: {KEYWORDS id: level}. Only forged ones count.
+static func keywords(ids: Array) -> Dictionary:
+	var out := {}
+	for id: String in ids:
+		var p := parts(id)
+		if p.size() == 2:
+			for b in p:
+				var k := String(SigilData.SIGILS[b]["keyword"])
+				out[k] = int(out.get(k, 0)) + 1
+	return out
+
+
+## The shown line of keyword `k` at level `n`: "Bleed: blows bleed for 20% of their damage".
+static func keyword_line(k: String, n: int) -> String:
+	var r: Dictionary = SigilData.KEYWORDS[k]
+	return "%s: %s" % [r["name"], String(r["desc"]) % roundi(minf(float(r["per"]) * float(n), 1.0) * float(r["full"]))]
+
+
+## The id forged from basic sigils `a` and `b` in either order ("" when one is not basic).
+static func forged_id(a: String, b: String) -> String:
+	var i := SigilData.ORDER.find(a)
+	var j := SigilData.ORDER.find(b)
+	if i < 0 or j < 0:
+		return ""
+	return "%s+%s" % ([a, b] if i <= j else [b, a])
+
+
+## The held sigil of unit `u` that inventory sigil `id` would be forged with: its first basic one ("" = none).
+static func forge_with(u: Dictionary, id: String) -> String:
+	for h: String in u.get("sigils", []):
+		if forged_id(h, id) != "":
+			return h
+	return ""
+
+
+## Forges inventory sigil `id` into held sigil `with` of unit `uid`, then
+## evolves what may evolve. Permanent. "" or the refusal reason.
+static func forge(s: RunState, uid: int, id: String, with: String) -> String:
+	var u := s.unit(uid)
+	if u.is_empty():
+		return "No unit"
+	if not s.sigils.has(id) or not (u["sigils"] as Array).has(with):
+		return "Not held"
+	var made := forged_id(id, with)
+	if made == "":
+		return "Already forged"
+	s.sigils.erase(id)
+	u["sigils"][(u["sigils"] as Array).find(with)] = made
+	s.sigils_forged += 1
+	Evolutions.check_all(s)
+	return ""
 
 
 ## Sigil slots of unit `u` (by stars).
@@ -53,28 +138,36 @@ static func release(s: RunState, u: Dictionary) -> void:
 
 ## Adds sigil `id` to the inventory (a drop or a purchase).
 static func grant(s: RunState, id: String) -> void:
-	if SigilData.SIGILS.has(id):
+	if not row(id).is_empty():
 		s.sigils.append(id)
 		s.sigils_found += 1
 
 
 ## The board-entry keys of unit `u`'s held sigils (see BattleSim._init()):
 ## {"hp_mult", "dmg_mult", "rite_gain", "armour_add", "rate_mult", "speed_mult",
-## "crit_add", "area_guard"} ({} when it holds none).
+## "crit_add", "area_guard", and with a forged sigil "keywords", "ward_start"}
+## ({} when it holds none).
 static func entry_mods(u: Dictionary) -> Dictionary:
 	if (u.get("sigils", []) as Array).is_empty():
 		return {}
 	var t := {"hp": 0.0, "damage": 0.0, "rite": 0.0, "armour": 0.0, "rate": 1.0, "speed": 0.0, "crit": 0.0, "area": 0.0}
-	for id in u["sigils"]:
-		var st: Dictionary = SigilData.SIGILS[String(id)]["stats"]
+	var basics := "+".join(PackedStringArray(u["sigils"]))  # Every ingredient, joined like a forged id.
+	for id: String in parts(basics):
+		var st: Dictionary = SigilData.SIGILS[id]["stats"]
 		for k: String in st:
 			if k == "rate":
 				t["rate"] = float(t["rate"]) * float(st[k])
 			elif t.has(k):
 				t[k] = float(t[k]) + float(st[k])
-	return {"hp_mult": 1.0 + float(t["hp"]), "dmg_mult": 1.0 + float(t["damage"]), "rite_gain": 1.0 + float(t["rite"]),
+	var out := {"hp_mult": 1.0 + float(t["hp"]), "dmg_mult": 1.0 + float(t["damage"]), "rite_gain": 1.0 + float(t["rite"]),
 			"armour_add": float(t["armour"]), "rate_mult": float(t["rate"]), "speed_mult": 1.0 + float(t["speed"]),
 			"crit_add": float(t["crit"]), "area_guard": minf(float(t["area"]), 0.9)}
+	var kw := keywords(u["sigils"])  # Forged keywords {id: level}.
+	if not kw.is_empty():
+		out["keywords"] = kw
+		if kw.has("barrier"):
+			out["ward_start"] = float(SigilData.KEYWORDS["barrier"]["per"]) * float(kw["barrier"])
+	return out
 
 
 ## Army Cap from sigils held by any owned unit (Grave Dominion).
@@ -82,7 +175,8 @@ static func cap_bonus(s: RunState) -> int:
 	var n := 0
 	for u: Dictionary in s.units:
 		for id in u.get("sigils", []):
-			n += int(SigilData.SIGILS[String(id)]["stats"].get("cap", 0))
+			for b in parts(String(id)):
+				n += int(SigilData.SIGILS[b]["stats"].get("cap", 0))
 	return n
 
 
@@ -132,7 +226,7 @@ static func offer_price(_s: RunState) -> float:
 	return ceilf(float(ShopData.TIER_COST[5]) * SigilData.SHOP_PRICE_TIERS)
 
 
-## Sets the shop's sigil offer for this roll (Shop.roll(); "" before Act IV,
+## Sets the shop's sigil offer for this roll (Shop.roll(); "" before act SHOP_FROM_ACT,
 ## and only every N-th roll with Grave Lantern). Its own seeded RNG.
 static func roll_offer(s: RunState) -> void:
 	s.sigil_offer = ""

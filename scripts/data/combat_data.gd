@@ -136,6 +136,7 @@ const STATUSES: Dictionary = {
 	"bleeding": {},  # TUNING (not in GDD) a MARK: Blood in the Water (a Rogue's bleed + 3 s; Blood Spawn punish)
 	"bleed": {},  # TUNING (not in GDD) the look of a bleed DoT (CombatResolver.bleed() owns the damage)
 	"frenzy": {"attack": 0.7, "move": 1.25, "buff": true},  # TUNING (not in GDD) Pack Hunt / Baying of the Damned
+	"haste": {"attack": 0.55, "move": 1.3, "buff": true},  # TUNING (not in GDD) the Haste keyword of a forged sigil (SigilData.KEYWORDS)
 	"rally": {"attack": 0.85, "move": 1.3, "buff": true},  # TUNING (not in GDD) Banner Bearer aura (Necropathy speed_mult 1.3)
 	"sun_ward": {"dmg_in": 0.8, "buff": true},  # TUNING (not in GDD) Sun Paladin aura: 20% less damage taken (Necropathy ward 0.8)
 	"shieldwall": {"dmg_in": 0.5, "move": 0.5, "buff": true},  # TUNING (not in GDD) Marshal Vael's Shieldwall (Necropathy 0.5 gets through)

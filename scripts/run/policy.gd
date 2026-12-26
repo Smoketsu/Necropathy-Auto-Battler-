@@ -9,9 +9,14 @@ extends RefCounted
 static var path_mode: String = "careful"
 
 
+## False = the bot never forges sigils (the autotest's --forge=off, to measure forging).
+static var forge: bool = true
+
+
 ## Equips the inventory's sigils: an evolution sigil on a 3-star of its class
 ## with a free slot (kept in the inventory while a 2-star of that class is
-## owned); any other on the strongest board unit with a free slot. Returns the sigils equipped.
+## owned); any other is forged into the strongest board unit's basic sigil, or with
+## none held goes on the strongest board unit with a free slot. Returns the sigils equipped or forged.
 static func equip_sigils(s: RunState) -> int:
 	var n := 0
 	for id: String in s.sigils.duplicate():
@@ -33,9 +38,22 @@ static func equip_sigils(s: RunState) -> int:
 				if (u["sigils"] as Array).size() < Sigils.slots(u) and score(s, u) > best:
 					best = score(s, u)
 					pick = u
-		if not pick.is_empty() and Sigils.equip(s, int(pick["uid"]), id) == "":
+		var at := forge_unit(s, id) if forge and not keep else {}
+		if not at.is_empty():
+			if Sigils.forge(s, int(at["uid"]), id, Sigils.forge_with(at, id)) == "":
+				n += 1
+		elif not pick.is_empty() and Sigils.equip(s, int(pick["uid"]), id) == "":
 			n += 1
 	return n
+
+
+## The strongest board unit with a basic sigil to forge `id` into ({} = none).
+static func forge_unit(s: RunState, id: String) -> Dictionary:
+	var pick: Dictionary = {}
+	for u: Dictionary in s.board_units():
+		if Sigils.forge_with(u, id) != "" and (pick.is_empty() or score(s, u) > score(s, pick)):
+			pick = u
+	return pick
 
 
 ## The boon on offer the bot takes: the one whose unit stats reach most of its

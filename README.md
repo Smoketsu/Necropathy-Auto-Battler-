@@ -187,8 +187,8 @@ tap, swap, merge, the Necromancer Level, reroll, lock, sell, every refusal, the
 board lock in a fight, lives and income in the top bar, a lost boss round and
 the run's last life; `screen: actions ok (N checks)`), then a whole run (at most
 N fights) played by RunBot THROUGH the screen, whose checksum must equal the
-bot's (`matches_bot=yes`). Baseline seed 1: `fights=30 best_wave=29 lives=0
-over=true checksum=4290036396` (the same as `--bot --seed=1`).
+bot's (`matches_bot=yes`). Baseline seed 1: `fights=35 best_wave=34 lives=0
+over=true checksum=1021727873` (the same as `--bot --seed=1`).
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`run`: a whole run, the results card, the
 Ossuary, Descend and the second run; `abandon` the pause menu's Abandon and its
@@ -263,9 +263,9 @@ Ash the run's end pays, the Part I line, the Cursed Ground fights
 meta):
 
 ```
-seed 1: start=1 best_wave=29 rounds=30 losses_at=20:2 25:1 30:0 minutes=15.6 checksum=4290036396
-seed 2: start=1 best_wave=19 rounds=20 minutes=9.4 checksum=3095555946
-seed 3: start=1 best_wave=19 rounds=20 minutes=10.2 checksum=981950609
+seed 1: start=1 best_wave=34 rounds=35 losses_at=28:3 30:1 35:0 minutes=18.2 checksum=1021727873
+seed 2: start=1 best_wave=19 rounds=20 minutes=9.6 checksum=632718756
+seed 3: start=1 best_wave=19 rounds=20 minutes=10.2 checksum=1284911593
 ```
 
 ### Meta layer
@@ -281,8 +281,8 @@ the Profane Oath, start acts, Lichdom (Phylacteries, between runs), masteries
 The multi-run bot prints per run the start wave, wave reached, rounds, minutes,
 Soul Ash, bosses, losses, what it bought and its board, each Lichdom, the
 progression curve and a checksum; its tables are in `docs/BALANCE.md`.
-Baseline (the CI run) `--bot --runs=4 --seed=1`: waves 19 / 19 / 26 / 38,
-checksum=168503370.
+Baseline (the CI run) `--bot --runs=4 --seed=1`: waves 34 / 53 / 63 / 58,
+checksum=653589028.
 
 ### Part I systems (logic only, milestone 4)
 
@@ -304,9 +304,13 @@ screenshots the Loadout's scrolling list and the Codex tab.
   ultimate's state, the Soul meter, Cast (U / pad left stick) and Auto (also
   in Settings; the bot and the checks always auto-cast).
 - Class panel tabs Army / Sigils: the owned classes (best stars, stats, copies
-  toward the next star); the selected unit's slots, the Act IV+
+  toward the next star); the selected unit's slots, the
   shop sigil (Buy), the inventory. Equip by drag, tap a sigil then a unit, or
-  keys / pad; tap a held sigil to take it off; Pin with the Reliquary. An
+  keys / pad; tap a held sigil to take it off; Pin with the Reliquary. Forge:
+  select a unit that holds a sigil, pick another, and the gold row shows what
+  the two become (or drop one sigil on the other). It is permanent and keeps
+  both stats, both evolutions and adds their keywords (Bleed, Chill, Barrier,
+  Haste). `--screen-demo=forge` shows it; `--bot --forge=off` measures without. An
   evolution by sigil shows its name in gold with a short flourish. Recipes
   appear only once discovered.
 - Act rules banner in the top bar (escalation calls, Boarding, The Draw,

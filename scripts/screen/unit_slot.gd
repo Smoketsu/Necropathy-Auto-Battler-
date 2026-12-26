@@ -173,8 +173,9 @@ func _draw_sigil_marks(u: Dictionary) -> void:
 	var px := ScreenData.SIGIL_MARK_PX
 	var held: Array = u.get("sigils", [])
 	for i in held.size():
-		if SigilData.SIGILS.has(String(held[i])):
-			SpriteBank.draw_icon_art(self, String(SigilData.SIGILS[held[i]]["icon"]), Rect2(size.x - px * float(i + 1) - 2.0, 2.0, px, px))
+		var row := Sigils.row(String(held[i]))
+		if not row.is_empty():
+			SpriteBank.draw_icon_art(self, String(row["icon"]), Rect2(size.x - px * float(i + 1) - 2.0, 2.0, px, px))
 
 
 ## An evolved unit's gold ring behind its icon in `box` (BattleVfxData.EVO_RIM, the battle view's rim colour).

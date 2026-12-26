@@ -22,7 +22,7 @@
 ##   -> barrier absorbs first -> HP -> Rite charge -> the act rule
 ##   (ActRule.on_dealt(): Bloodfeast) -> kill at 0 (then the dead unit's
 ##   EnemyTrait.on_death()) -> on-hit rules (row "hit_status", Synergies.on_hit(),
-##   the role's lifesteal).
+##   the forged sigils' Bleed and Chill (_keyword_hit()), the role's lifesteal).
 ## A later rule (kinship, Bond, act rule) adds ONE factor here, in this order.
 class_name CombatResolver
 extends RefCounted
@@ -100,11 +100,45 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		if not hs.is_empty():
 			apply_status(sim, src, dst, String(hs[0]), float(hs[1]), float(hs[2]))
 		Synergies.on_hit(sim, src, dst, area)
+		if not src.keywords.is_empty():
+			_keyword_hit(sim, src, dst, absorbed + lost)
 	if src != null and not dot and src.alive:
 		var steal := float(RoleData.ROLES[src.role]["lifesteal"])  # Skirmishers feed on what they cut.
 		if steal > 0.0 and src.hp < src.max_hp:
 			heal(sim, src, src, (absorbed + lost) * steal)
 	return absorbed + lost
+
+
+## Strength of keyword `id` on `u` (SigilData.KEYWORDS "per" x its level; 0 = none).
+static func keyword(u: BattleUnit, id: String) -> float:
+	return float(SigilData.KEYWORDS[id]["per"]) * float(u.keywords.get(id, 0))
+
+
+## A blow of `src` landed `dealt` damage on living `dst`: its Bleed and Chill
+## keywords. Bleeds are dots, so they never bleed or chill again.
+static func _keyword_hit(sim: BattleSim, src: BattleUnit, dst: BattleUnit, dealt: float) -> void:
+	var b := keyword(src, "bleed")  # Share of the blow bled again.
+	if b > 0.0:
+		var s := float(SigilData.KEYWORDS["bleed"]["seconds"])  # Bleed length (s).
+		bleed(sim, src, dst, dealt * b / s, s)
+	var c := keyword(src, "chill")  # Chill power.
+	if c > 0.0:
+		apply_status(sim, src, dst, "chill", float(SigilData.KEYWORDS["chill"]["seconds"]), minf(c, 1.0))
+
+
+## `u` cast its Rite (Rites.try_cast()): its Barrier and Haste keywords.
+static func keyword_rite(sim: BattleSim, u: BattleUnit) -> void:
+	var w := keyword(u, "barrier")  # Barrier (share of max HP).
+	if w > 0.0:
+		ward(sim, u, u, u.max_hp * w)
+	keyword_haste(sim, u)
+
+
+## `u` cast its Rite or scored a kill: its Haste keyword.
+static func keyword_haste(sim: BattleSim, u: BattleUnit) -> void:
+	var h := keyword(u, "haste")  # Haste power.
+	if h > 0.0:
+		apply_status(sim, u, u, "haste", float(SigilData.KEYWORDS["haste"]["seconds"]), minf(h, 1.0))
 
 
 ## Starts a bleed on `dst`: `dps` damage per second for `seconds`, credited to
@@ -241,6 +275,8 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 	dst.dots.clear()
 	if src != null:
 		src.kills += 1
+		if not src.keywords.is_empty():
+			keyword_haste(sim, src)
 	if sim.record_events:
 		sim.emit({"type": "death", "src": src.id if src != null else -1, "dst": dst.id})
 	Synergies.on_death(sim, dst, src)

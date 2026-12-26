@@ -44,7 +44,8 @@ never run Godot or git in them):
 
 - **The auto battler overhaul (Dec 2026; DECISIONS K1-K11, plan and next phases in
   docs/ROADMAP.md).** Wind-ups, blow / body counters, role rules, back-line leaps,
-  the Last Hour, boons, streaks, scouting and the Fight tab; phase 4, Cursed Ground (CG1-CG5).
+  the Last Hour, boons, streaks, scouting and the Fight tab; phase 4, Cursed Ground (CG1-CG5);
+  phase 5, sigil forging (SF1-SF6; screen `act_forge()`, `equip_or_offer()`, demo `forge`, bot flag `--forge=off`).
 
 ## Non-negotiable conventions
 
@@ -564,9 +565,13 @@ ultimate or sigil everything is neutral (the seed-1 checksum is unchanged).
 SigilData.ORDER / SIGILS[id] {name, icon, desc, global, stats}; Sigils.slots(u) -> int (1; 3-star 2)
 Sigils.equip(s, uid, id) -> String       # "" or the reason; evolves on the spot when 3-star + its sigil
 Sigils.unequip(s, uid, id) -> String     # back to the inventory (an evolution is permanent)
-Sigils.offer_price(s) -> float; Sigils.buy_offer(s) -> String     # the shop's sigil (Act IV on; "" = none offered)
+# Forged sigils (DECISIONS SF1-SF6): id "a+b"; read any id with row() / parts(), never SigilData.SIGILS[id] unless it is basic
+Sigils.row(id) -> {name, icon, desc, ...} ({} = unknown); Sigils.parts(id) -> ids; Sigils.forged_id(a, b) -> String ("" = not both basic)
+Sigils.forge_with(u, id) -> held basic sigil or ""; Sigils.forge(s, uid, id, with) -> String   # permanent; evolves like equip()
+Sigils.keywords(ids) -> {SigilData.KEYWORDS id: level} -> entry key "keywords" -> BattleUnit.keywords (CombatResolver.keyword*())
+Sigils.offer_price(s) -> float; Sigils.buy_offer(s) -> String     # the shop's sigil ("" = none offered)
 Sigils.all_held(s) -> Array; Sigils.pin(s, id) -> String (needs the Reliquary; "" unpins); s.meta.state.pinned_sigil
-Descent.finish(s, sim)["sigils"]          # ids dropped by that fight (boss first clear, miniboss 25%)
+Descent.finish(s, sim)["sigils"]          # ids dropped by that fight (boss and miniboss first clears)
 # Evolutions (never hint a recipe before it is known)
 Evolutions.known(meta, evo_id) -> bool; meta.evolutions (ids made at least once)
 Evolutions.recipe(evo_id) -> {from, partner, sigil, name}   # show only when known()
@@ -598,7 +603,7 @@ and `--meta-check` include `Part1Check`. View preview: `--view-evolve
 **Add an evolution:** a row in `EvolutionData.EVOLUTIONS` (from, name, sprite,
 sigil, optional partner, mult, set, rite_args), its sigil row in `SigilData`
 (+ `ORDER`), the art (`summons/<id>.png` + `_walk`) and its `SpriteData.HEIGHTS`.
-**Add a sigil:** a `SigilData.SIGILS` row with existing stat keys (a new key:
+**Add a sigil:** a `SigilData.SIGILS` row with a `keyword` and existing stat keys (a new key:
 one more line in `Sigils.entry_mods()` and a board-entry key read in
 `BattleSim._add_unit()`). A boss row may carry `"sigil": id` (its first-clear drop).
 **Add a Commander:** a `CommanderData.COMMANDERS` row (+ `ORDER`, art) with an
