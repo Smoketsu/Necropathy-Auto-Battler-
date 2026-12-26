@@ -39,8 +39,7 @@ static func run() -> int:
 	lr.run()
 	_ok(not lr.last_rites and lr.winner == BattleUnit.ENEMY, "Last Rites spares the first fallen once")
 	for i in 30:
-		if s.over:
-			break
+		s.lives = s.max_lives()  # The run must not end here (it would pay Soul Ash early), whatever the balance.
 		RunBot.turn(s)
 		Descent.play(s)
 	_ok(m.best_wave_ever == s.best_wave and m.best_wave_ever > 0, "best wave ever tracked")
