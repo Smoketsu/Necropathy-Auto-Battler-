@@ -411,6 +411,8 @@ func target_rect(t: String) -> Rect2:
 			c = shop.slots[int(arg)]
 		"cell":
 			c = board.cells.get(Vector2i(int(arg.get_slice(",", 0)), int(arg.get_slice(",", 1))))
+		"mark":  # The Nth marked cell of the stage.
+			c = board.cells.get(Placement.marks(s.run_seed, s.wave).keys()[int(arg)])
 		"reroll", "lock", "level":
 			c = shop.get(k)
 		"fight", "speed", "march", "pause", "menu", "lives", "income":
@@ -475,6 +477,7 @@ func _show_preview() -> void:
 	if _preview != null:
 		_preview.release()
 	_preview = Descent.begin(s)
+	board.view.set_marks(Placement.marks(s.run_seed, s.wave))
 	board.view.show_sim(_preview)
 
 
@@ -1041,6 +1044,25 @@ func hide_detail() -> void:
 		detail.visible = false
 
 
+## Detail card of what is at `slot`: its unit, or the marked ground of an empty cell.
+func show_slot_detail(slot: UnitSlot) -> void:
+	var id := String(Placement.marks(s.run_seed, s.wave).get(slot.cell, "")) if s != null and slot.is_board() and not fighting() else ""
+	if slot.unit_uid() >= 0 or id == "":
+		show_unit_detail(slot.unit_uid(), slot.get_global_rect())
+		return
+	var m: Dictionary = PlacementData.MARKS[id]
+	show_text_detail(String(m["name"]), true, [String(m["desc"]), String(ScreenData.WORDS["mark_both"])], slot.get_global_rect())
+
+
+## The card line of the marked cell `cell` for a unit fighting with data row `row` ([] = no mark there).
+func mark_lines(cell: Vector2i, row: Dictionary) -> Array:
+	var id := String(Placement.marks(s.run_seed, s.wave).get(cell, ""))
+	if id == "":
+		return []
+	var m: Dictionary = PlacementData.MARKS[id]
+	return [String(ScreenData.WORDS["mark_unit"]) % [m["name"], m["desc"]] if Placement.suits(id, row) else String(ScreenData.WORDS["mark_none"]) % m["name"]]
+
+
 ## Detail card of owned unit `uid` beside `rect` (hidden for -1).
 func show_unit_detail(uid: int, rect: Rect2) -> void:
 	if menu_open:  # A menu covers the screen: focus moving under it shows nothing.
@@ -1050,6 +1072,11 @@ func show_unit_detail(uid: int, rect: Rect2) -> void:
 		hide_detail()
 		return
 	var lines := unit_lines(String(u["kind"]), int(u["stars"]), Descent.unit_mult(s, u), Evolutions.row(u))
+	if int(u["slot"]) < 0:
+		var links: Dictionary = board.links.get(RunState.cell_of(u), {})  # Its neighbours now.
+		if not links.is_empty():
+			lines.append(String(ScreenData.WORDS["link_hint"]))
+		lines.append_array(mark_lines(RunState.cell_of(u), Evolutions.row(u)))
 	if s.sitting_out().has(uid):
 		lines.append(String(ScreenData.WORDS["sits_out"]))
 	var names := PackedStringArray()  # Its sigils' names.
@@ -1128,6 +1155,8 @@ func unit_lines(kind: String, stars: int, mult: float, row: Dictionary = {}) -> 
 		lines.append("Wards %s" % NumFmt.short(float(row["ward"]) * mult))
 	lines.append("Range %s · x%.2f from stars" % [str(row["range"]), mult])
 	lines.append_array(counter_lines(row))
+	if PlacementData.NEIGHBOURS.has(kind) and Placement.enabled:
+		lines.append(String(PlacementData.NEIGHBOURS[kind]["desc"]))
 	if String(row.get("role", "")) == "skirmisher" and String(row.get("attack", "")) == "melee":
 		lines.append(String(ScreenData.WORDS["leaps"]))
 	lines.append(String(ScreenData.RITE_TEXT.get(String(row.get("rite", "")), "")))
@@ -1197,6 +1226,7 @@ func show_foe_detail(u: BattleUnit, rect: Rect2) -> void:
 			"HP %s · DMG %s every %.1f s" % [NumFmt.short(u.max_hp), NumFmt.short(u.damage), float(u.row["interval"])],
 ]
 	lines.append_array(counter_lines(u.row))
+	lines.append_array(mark_lines(u.cell, u.row))
 	show_text_detail(String(u.row["name"]), false, lines, rect)
 
 
@@ -1348,6 +1378,7 @@ func _start_trial_wave() -> void:
 	_sim = Trials.sim(String(_trial["id"]), int(_trial["i"]))
 	_sim.record_events = true
 	_rule_seen.clear()
+	board.view.set_marks({})  # A trial's board is fixed: no marks.
 	board.view.show_sim(_sim)
 	board.view.running = not paused
 	top.banner(trial_label(), ScreenData.GOLD)
@@ -1619,6 +1650,10 @@ func _check_actions() -> void:
 				break
 		if idx >= 0:
 			_expect(act_buy(idx) == String(ScreenData.WORDS["bench_full"]), "buy refused on a full bench")
+	for cell: Vector2i in Placement.marks(s.run_seed, s.wave):
+		hide_detail()
+		show_slot_detail(board.cells[cell])
+		_expect(detail.visible, "a card on the marked cell %s" % str(cell))
 	show_unit_detail(a, Rect2(100, 100, 40, 40))
 	show_offer_detail(0, Rect2(100, 100, 40, 40))
 	show_level_detail(Rect2(100, 100, 40, 40))

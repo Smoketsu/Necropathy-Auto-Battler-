@@ -78,3 +78,10 @@ const BOT_EVO_SCORE: float = 1.6  # TUNING (not in GDD)
 const BOT_BOON_FLAT: float = 0.1  # TUNING (not in GDD)
 ## Lives the bot wants before it takes Cursed Ground (Policy.path()). Range 1-10.
 const BOT_CURSE_LIVES: int = 3  # TUNING (not in GDD)
+## What the bot thinks placement effects are worth (Policy.settle()), next to +100% HP or damage = 1:
+## +100% Rite charge (0-1).
+const BOT_RITE_WORTH: float = 0.3  # TUNING (not in GDD)
+## Rising again at 100% HP (0-1).
+const BOT_RAISE_WORTH: float = 0.7  # TUNING (not in GDD)
+## One more tile of reach (0-1).
+const BOT_REACH_WORTH: float = 0.05  # TUNING (not in GDD)

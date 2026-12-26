@@ -36,6 +36,10 @@ Open the project and press Play: a run starts on the main screen.
 - **Start act:** once an act's final boss has fallen, a run may start at the
   next act, arriving with a kit (Necromancer Level 7, 70 Bone to draft with, 4
   free rerolls), so a run stays about 15-30 minutes as you grow.
+- **Placement:** three cells are marked each stage, on both grids (Consecrated Ground,
+  the High Tomb, the Open Grave), and the 12 base classes care who stands beside them.
+  Tap a marked cell or a unit for its rule; green beads help, red ones hinder
+  (`--screen-demo=placement`).
 - **Boons:** after every 5th wave you pick 1 of 3 boons for the rest of the run
   (a later start act begins with 4 picks). Your boons show in the left rail.
 - **Cursed Ground:** before wave 8 of every stage you choose the next fight: the
@@ -187,8 +191,8 @@ tap, swap, merge, the Necromancer Level, reroll, lock, sell, every refusal, the
 board lock in a fight, lives and income in the top bar, a lost boss round and
 the run's last life; `screen: actions ok (N checks)`), then a whole run (at most
 N fights) played by RunBot THROUGH the screen, whose checksum must equal the
-bot's (`matches_bot=yes`). Baseline seed 1: `fights=35 best_wave=34 lives=0
-over=true checksum=1021727873` (the same as `--bot --seed=1`).
+bot's (`matches_bot=yes`). Baseline seed 1: `fights=30 best_wave=29 lives=0
+over=true checksum=4008159475` (the same as `--bot --seed=1`).
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`run`: a whole run, the results card, the
 Ossuary, Descend and the second run; `abandon` the pause menu's Abandon and its
@@ -250,6 +254,7 @@ viewport) and `resize:WxH` (a rotation); `?ot_flags=--layout=portrait` forces a 
 ```bash
 godot --headless -- --autotest --run-check                       # round rules, money rules, the clamp: RUN CHECK OK
 godot --headless -- --autotest --bot --seed=1 [--repeat=R] [--start-act=N]   # the bot plays one run to 0 lives
+#   --placement=on|blind|off       marks and neighbours; blind = the bot ignores them, off = they do not exist (default on)
 #   --paths=never|always|careful   when the bot takes Cursed Ground (default careful: with 3 lives or more)
 ```
 A run (DECISIONS Z1-Z6): lives, a round's pay (base + win bonus + interest),
@@ -263,9 +268,9 @@ Ash the run's end pays, the Part I line, the Cursed Ground fights
 meta):
 
 ```
-seed 1: start=1 best_wave=34 rounds=35 losses_at=28:3 30:1 35:0 minutes=18.2 checksum=1021727873
-seed 2: start=1 best_wave=19 rounds=20 minutes=9.6 checksum=632718756
-seed 3: start=1 best_wave=19 rounds=20 minutes=10.2 checksum=1284911593
+seed 1: start=1 best_wave=29 rounds=30 minutes=16.4 checksum=4008159475
+seed 2: start=1 best_wave=19 rounds=20 minutes=9.6 checksum=444179124
+seed 3: start=1 best_wave=29 rounds=30 minutes=15.8 checksum=3786170380
 ```
 
 ### Meta layer
@@ -281,8 +286,8 @@ the Profane Oath, start acts, Lichdom (Phylacteries, between runs), masteries
 The multi-run bot prints per run the start wave, wave reached, rounds, minutes,
 Soul Ash, bosses, losses, what it bought and its board, each Lichdom, the
 progression curve and a checksum; its tables are in `docs/BALANCE.md`.
-Baseline (the CI run) `--bot --runs=4 --seed=1`: waves 34 / 53 / 63 / 58,
-checksum=653589028.
+Baseline (the CI run) `--bot --runs=4 --seed=1`: waves 29 / 44 / 54 / 57,
+checksum=1663004634.
 
 ### Part I systems (logic only, milestone 4)
 

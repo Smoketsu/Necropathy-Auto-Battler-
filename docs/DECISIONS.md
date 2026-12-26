@@ -275,6 +275,18 @@ These rows override the GDD where they differ (GDD §1, §2, §3.3, §5.4, §6, 
 | SF5 | More sigils | Runs found under 2 sigils on average, so nobody would have forged. A miniboss's first clear now always drops one (GDD: 25%) and the shop offers one from Act I (GDD: Act IV) at the same 15 Bone. |
 | SF6 | Owner to confirm | The keyword strengths (SF2), the two source changes (SF5), and that forging is permanent (SF1). |
 
+## PM: placement (owner, Dec 2026: "keep going, you're running the show"; docs/ROADMAP.md phase 6)
+
+| # | Topic | Decision |
+|---|---|---|
+| PM1 | Marked cells | Every stage marks three cells, one of each: **Consecrated Ground** (rows 1-2: +30% damage, -25% HP), the **High Tomb** (rows 2-3: a shooter or caster gets +1.5 tiles of reach and +15% damage) and the **Open Grave** (rows 1-2: rises once at 35% HP). They change with the stage, pure per run seed and stage (`Placement.marks()`), so nothing is saved (save version stays 5). |
+| PM2 | Who starts there | A mark serves whoever STARTS on it, not whoever walks over it: units leave their cells in the first second (D2, placement only), so where one falls is not a choice, where it starts is. The Open Grave raises its owner wherever it falls. |
+| PM3 | Both armies | The same cells are marked on the foes' grid and a foe on one gains the same (never a miniboss or a boss). The board shows them and a foe's card says so before the fight. |
+| PM4 | Neighbours | The 12 base classes read the four cells beside them (`PlacementData.NEIGHBOURS`): four like their own kind, two priests help whoever is beside them, four want to be alone, and the Abomination and the Frost Wraith grow with company but hinder it. Evolved forms keep their class's row; the act-unlocked classes have none yet, so 12 rules are enough to learn. Only units that fight count. |
+| PM5 | On the board | Marked cells carry their art and colour; pointing at or tapping an empty one shows its card. A green bead on the edge two units share = one helps the other, a red one = in the way. With a unit picked up those give way to a bead in the corner of every cell where it would meet help or trouble: the same by mouse and by touch. |
+| PM6 | No easier than before | Placement alone added about 5 waves to the bot's runs, so every foe has +10% HP and damage (`PlacementData.FOE_MULT`): the bot that uses placement goes as far as before, the one that ignores it about 5 waves less far (docs/BALANCE.md). Oath trials (fixed boards) have none of it. |
+| PM7 | Owner to confirm | The three marks and their numbers, the 12 neighbour rows, the +10% on foes. |
+
 ## AA: attack animations (owner, Dec 2026: "make some dynamic attack animations to make it more fun")
 
 | # | Area | Decision |

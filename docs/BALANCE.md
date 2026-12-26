@@ -1,5 +1,24 @@
 # Balance notes
 
+## Placement (DECISIONS PM1-PM7)
+
+`--bot --runs=10`, seeds 1-8, fresh save. Wave reached, averaged over all 80
+runs, then over runs 8-10.
+
+| | all runs | runs 8-10 |
+|---|---|---|
+| no placement (`--placement=off`, the game before) | 61.1 | 84.6 |
+| marks and neighbours, foes as before | 66.0 | 88.0 |
+| the same, foes x1.05 | 63.4 | 87.3 |
+| **the same, foes x1.1 (`FOE_MULT`)** | 61.9 | 86.2 |
+| x1.1, a bot that ignores placement (`--placement=blind`) | 56.9 | 80.2 |
+
+So runs stay as long as they were, and looking at the board is worth 5 waves. One
+seed's average moves by 5 waves or more either way, so a wave of difference is
+noise. Also tried: neighbour effects cut by a third (64.5), weaker marks on top of
+that (64.5), and foes that walk to their own marks first (66.4): none of them
+mattered as much as the foes' strength.
+
 ## Sigil forging (DECISIONS SF1-SF6)
 
 `--bot --runs=10`, seeds 1-4, fresh save. Wave reached, averaged over all 40

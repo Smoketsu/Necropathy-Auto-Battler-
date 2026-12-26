@@ -36,6 +36,9 @@ static func run() -> int:
 			Policy.path_mode = a.get_slice("=", 1)
 		if a == "--forge=off":
 			Policy.forge = false
+		if a.begins_with("--placement="):  # off = the rules do not exist; blind = they do, the bot ignores them.
+			Placement.enabled = a.get_slice("=", 1) != "off"
+			Policy.placement = a.get_slice("=", 1) == "on"
 	for a: String in OS.get_cmdline_user_args():
 		if a == "--bot" or a.begins_with("--bot="):
 			return RunBot.run()

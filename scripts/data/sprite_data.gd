@@ -539,6 +539,9 @@ const FLAT_SIZES: Dictionary = {
 	"ui/cell_select": 48.0,  # TUNING (not in GDD)
 	"ui/cell_valid": 48.0,  # TUNING (not in GDD)
 	"ui/cell_invalid": 48.0,  # TUNING (not in GDD)
+	"marks/consecrated": 28.0,  # TUNING (not in GDD) marked ground (PlacementData.MARKS), at art size
+	"marks/tomb": 56.0,  # TUNING (not in GDD)
+	"marks/grave": 40.0,  # TUNING (not in GDD)
 	"ui/pip_star": 7.0,  # TUNING (not in GDD) main screen star pip, at its art size
 	"projectiles/arrow": 22.0,  # TUNING (not in GDD) art pass: 20 before; the grid art with its outline is 22 px long
 	"projectiles/enemy_arrow": 20.0,  # TUNING (not in GDD)

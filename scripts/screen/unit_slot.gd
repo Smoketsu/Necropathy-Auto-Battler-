@@ -55,14 +55,14 @@ func _setup() -> void:
 	mouse_entered.connect(func() -> void:
 		_hover = true
 		queue_redraw()
-		screen.show_unit_detail(unit_uid(), get_global_rect()))
+		screen.show_slot_detail(self))
 	mouse_exited.connect(func() -> void:
 		_hover = false
 		queue_redraw()
 		screen.hide_detail())
 	focus_entered.connect(func() -> void:
 		queue_redraw()
-		screen.show_unit_detail(unit_uid(), get_global_rect()))
+		screen.show_slot_detail(self))
 	focus_exited.connect(func() -> void:
 		queue_redraw()
 		screen.hide_detail())
@@ -158,6 +158,8 @@ func _draw() -> void:
 	var tex := SpriteBank.texture(over) if over != "" else null
 	if tex != null:
 		draw_texture_rect(tex, r, false)
+	if is_board():
+		_draw_links()
 	if uid >= 0 and not is_board():
 		_draw_sigil_marks(screen.s.unit(uid))
 	if _flourish_at > 0:
@@ -166,6 +168,30 @@ func _draw() -> void:
 		if ring != null:
 			var g := r.grow(r.size.x * (ScreenData.EVO_FLOURISH_GROW - 1.0) * 0.5 * p)
 			draw_texture_rect(ring, g, false, Color(BattleVfxData.EVO_RIM, 1.0 - p))
+
+
+## The beads on the edges this cell shares with a neighbour (teal = helps, crimson = in the way, side
+## by side when both); with a unit picked up, only the corner beads of what it would meet here. Of each
+## pair only the first cell draws, so a bead is drawn once.
+func _draw_links() -> void:
+	var near: Dictionary = screen.board.links.get(cell, {}) if screen.board.hints.is_empty() else {}  # One question at a time.
+	for other: Vector2i in near:
+		if other < cell:
+			continue
+		var to := ((screen.board.cells[other] as UnitSlot).position - position) * 0.5  # Half way there on screen (px).
+		_draw_beads(near[other], size * 0.5 + to, to.orthogonal().normalized().abs(), size.x * ScreenData.LINK_R)
+	var r := size.x * ScreenData.HINT_R  # Corner bead radius (px).
+	_draw_beads(screen.board.hints.get(cell, [false, false]), Vector2(size.x - r * 3.0, r * 2.0), Vector2.RIGHT, r)
+
+
+## Beads for `what` ([helps, hurts]) of radius `r` centred on `at`, side by side along `along`.
+func _draw_beads(what: Array, at: Vector2, along: Vector2, r: float) -> void:
+	var both := bool(what[0]) and bool(what[1])
+	for i in 2:
+		if bool(what[i]):
+			var p := at + along * r * (float(i) * 2.0 - 1.0) * (1.2 if both else 0.0)  # Bead centre (px).
+			SpriteBank.draw_disc(self, p, r + ScreenData.BEAD_RIM, Color(0, 0, 0, 0.8))
+			SpriteBank.draw_disc(self, p, r, ScreenData.SOUL if i == 0 else ScreenData.CRIMSON)
 
 
 ## One small icon per held sigil along the bench slot's top edge (who holds what at a glance).

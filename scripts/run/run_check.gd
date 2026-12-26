@@ -84,7 +84,7 @@ static func run() -> int:
 	_big_numbers()
 	_fails.append_array(Part1Check.run_checks())  # Evolutions, sigils, the ultimate cast.
 	_fails.append_array(SynergyCheck.run_checks())  # The later-class Bonds (DECISIONS B1-B6).
-	_fails.append_array(OverhaulCheck.run_checks())  # Combat 2.0, boons, streaks, Cursed Ground (DECISIONS K1-K10, CG1-CG5).
+	_fails.append_array(OverhaulCheck.run_checks())  # Combat 2.0, boons, streaks, Cursed Ground, placement (DECISIONS K1-K10, CG1-CG5, PM1-PM7).
 	for f: String in _fails:
 		print("RUN CHECK FAIL: " + f)
 	print("RUN CHECK OK" if _fails.is_empty() else "RUN CHECK FAILED (%d)" % _fails.size())

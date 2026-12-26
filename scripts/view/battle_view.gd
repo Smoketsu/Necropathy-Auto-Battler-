@@ -74,6 +74,10 @@ var _world: Node2D = null
 var _floor: UnitLayer = null
 ## Floor tile key drawn now (the stage row's "floor"; BattleVfxData.FLOOR as fallback).
 var _floor_key: String = BattleVfxData.FLOOR
+## The marked cells drawn on both grids, {cell: PlacementData.MARKS id} (set_marks(); {} = none).
+var _marks: Dictionary = {}
+## The marks' layer, over the floor and under the units (redrawn when they or the layout change).
+var _mark_layer: UnitLayer = null
 ## HUD: wave label, status label, speed button.
 var _wave_label: Label = null
 ## See _wave_label.
@@ -120,6 +124,9 @@ func _ready() -> void:
 	_floor.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_floor.draw_fn = _draw_floor
 	_world.add_child(_floor)
+	_mark_layer = UnitLayer.new()
+	_mark_layer.draw_fn = _draw_marks
+	_world.add_child(_mark_layer)
 	_cmd = UnitLayer.new()
 	_cmd.position = BattleSim.cell_pos(BattleUnit.UNDEAD, CommanderData.STAND_CELL)  # His stand (px); drawn about it.
 	_cmd.draw_fn = _draw_commander
@@ -160,6 +167,7 @@ func place(z: float, centre: Vector2, turn: bool) -> void:
 	_place_world()
 	if redraw:
 		_floor.queue_redraw()
+		_mark_layer.queue_redraw()
 
 
 ## Applies zoom / screen_centre / turned to the arena node and keeps the sprites and the Commander upright.
@@ -537,6 +545,29 @@ func _draw_floor(ci: CanvasItem) -> void:
 				var rect := Rect2(BattleSim.cell_pos(side, Vector2i(c, r)) - half, half * 2.0).grow(-1.0)  # Cell (px).
 				ci.draw_rect(rect, Color(col, BattleVfxData.CELL_FILL_A))
 				ci.draw_rect(rect, col, false, 1.0)
+
+
+## Shows the marked cells `at` (Placement.marks(); {} = none).
+func set_marks(at: Dictionary) -> void:
+	if at != _marks:
+		_marks = at
+		_mark_layer.queue_redraw()
+
+
+## The marked cells of both grids: a tinted cell and its ground art, upright in a turned view.
+func _draw_marks(ci: CanvasItem) -> void:
+	var half := Vector2.ONE * BoardData.CELL_PX * 0.5  # Half a cell (px).
+	for cell: Vector2i in _marks:
+		var m: Dictionary = PlacementData.MARKS[_marks[cell]]
+		for side in [BattleUnit.UNDEAD, BattleUnit.ENEMY]:
+			var a := 1.0 if side == BattleUnit.UNDEAD else BattleVfxData.MARK_FOE_A  # Opacity of this half.
+			var p := BattleSim.cell_pos(side, cell)  # Cell centre (px).
+			var rect := Rect2(p - half, half * 2.0).grow(-2.0)
+			ci.draw_rect(rect, Color(m["tint"], BattleVfxData.MARK_FILL_A * a))
+			ci.draw_rect(rect, Color(m["tint"], a), false, 2.0)
+			var tex := SpriteBank.texture(String(m["sprite"]))
+			if tex != null:
+				SpriteBank.draw_flat(ci, String(m["sprite"]), p, -_world.rotation, Color(1, 1, 1, a), minf(1.0, BattleVfxData.MARK_ART_PX / float(tex.get_height())))
 
 
 ## The projectiles in flight, interpolated, each with a short trail.

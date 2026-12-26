@@ -198,6 +198,15 @@ for 1-on-1 grid fights:
 Range converts at Necropathy's 32 px per tile, rounded. Higher tiers
 start at roughly ×1.6 the stat budget of the tier below.
 
+### 3.5 Where a unit stands (DECISIONS PM1-PM7)
+
+Three cells are marked each stage, the same on both grids: Consecrated
+Ground (+30% damage, -25% HP), the High Tomb (+1.5 range, +15% damage for
+shooters and casters) and the Open Grave (rises once at 35% HP). They serve
+whoever starts the fight there. The 12 base classes also read the four cells
+beside them: some want their own kind, some want to be alone, priests help
+their neighbours, the Abomination and the Frost Wraith hinder theirs.
+
 ## 4. Synergies
 
 There are two layers. **Kinships** are new, broad traits that count

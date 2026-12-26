@@ -144,6 +144,13 @@ const BOND_ICONS: Dictionary = {
 }  # GDD §11.1
 ## Icon of the Bone currency.
 const BONE_ICON: String = "bone_reserve"  # GDD §11.1
+## Radius of a bead on the edge two neighbours share (Placement.links(); fraction of a cell). Beads, because HP bars are
+## green and red bars already. Range 0-0.3.
+const LINK_R: float = 0.1  # TUNING (not in GDD)
+## With a unit picked up: radius of the corner beads on a cell where a neighbour would help or hurt (fraction of a cell). Range 0-0.3.
+const HINT_R: float = 0.08  # TUNING (not in GDD)
+## Dark rim round a bead (layout px). Range 0-4.
+const BEAD_RIM: float = 2.0  # TUNING (not in GDD)
 ## Board cell overlays (SpriteData keys, tools/ot_ui_art.py): hover / focus, selected, legal drop, refused.
 const CELL_HOVER: String = "ui/cell_hover"  # GDD §11.2 "Grid cell overlay"
 ## See CELL_HOVER.
@@ -219,6 +226,8 @@ const WORDS: Dictionary = {
 	"path": "Choose your fight first", "path_hint": "Two fights wait: press Fight to choose", "path_paid": "Cursed Ground pays %s",
 	"path_board": "Cursed Ground: wave %d\nWin: %s", "boon_got": "Boon: %s", "boons": "Boons", "bonds": "Bonds",
 	"scout": "Foes:\n%s", "scout_best": "%s blows hit hardest", "blows": "%s blows",
+	"mark_unit": "%s: %s", "mark_none": "%s does nothing for it", "mark_both": "Foes on theirs gain it too, except bosses",
+	"link_hint": "Green bead: a neighbour helps. Red bead: one is in the way.",
 	"strong_on": ", strong on %s", "body": "%s body: %s", "weak_to": "weak to %s", "resists": "resists %s",
 	"recap_none": "After a fight: who did what", "recap_row": "%s dealt · %s taken", "recap_heal": " · %s healed",
 	"recap_foe": "Most harm from %s: %s", "leaps": "Leaps to the back line from row 2 on",

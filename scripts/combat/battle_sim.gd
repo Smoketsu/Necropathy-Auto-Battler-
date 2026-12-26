@@ -115,7 +115,7 @@ var _buf: Array = []
 ## damage), armour_add (+ armour fraction), rite_gain (Rite charge x; Spirit
 ## multiplies on top); Part I keys (Descent.sim_board()): evo (evolution id),
 ## rate_mult (interval x), speed_mult (move x), crit_add (+crit), area_guard
-## (area damage ignored), ward_start (barrier it starts with, fraction of max HP: boons and the Barrier keyword), keywords (forged sigils: {id: level}); absent = neutral. The undead board's
+## (area damage ignored), ward_start (barrier it starts with, fraction of max HP: boons and the Barrier keyword), keywords (forged sigils: {id: level}), reach_add (+ tiles of reach) and raise (HP fraction it stands again at, once): marked ground (Placement), foes too; absent = neutral. The undead board's
 ## synergies are applied once here (Synergies.setup()). `p_act` = the act whose
 ## rule applies ("" = the wave's act in campaign order); the act rule may hold
 ## back part of the enemy board (ActRule.board()).
@@ -160,12 +160,14 @@ func _add_unit(side: int, e: Dictionary, row: Dictionary, at: Variant = null) ->
 	u.heal_amount = float(row.get("heal", 0.0)) * m
 	u.ward_amount = float(row.get("ward", 0.0)) * m
 	u.interval = float(row["interval"]) * float(e.get("rate_mult", 1.0))
-	u.reach = (float(row["range"]) - 1.0) * BoardData.TILE_PX + CombatData.MELEE_REACH_PX
+	u.reach = (float(row["range"]) + float(e.get("reach_add", 0.0)) - 1.0) * BoardData.TILE_PX + CombatData.MELEE_REACH_PX
 	u.speed = float(row["speed"]) * float(e.get("speed_mult", 1.0))
 	u.crit_add = float(e.get("crit_add", 0.0))
 	u.area_guard = float(e.get("area_guard", 0.0))
 	u.evo = String(e.get("evo", ""))
 	u.keywords = e.get("keywords", {})
+	if e.has("raise"):
+		u.vars["raise"] = float(e["raise"])  # The Open Grave (Synergies.prevent_death()).
 	u.radius = float(row["radius"])
 	u.mass = float(row.get("mass", 1.0))
 	u.armour = float(row.get("armour", 0.0)) + float(e.get("armour_add", 0.0))

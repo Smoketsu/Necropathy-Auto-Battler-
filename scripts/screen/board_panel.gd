@@ -12,6 +12,10 @@ var screen: MainScreen = null
 var view: BattleView = null
 ## Board cell slots by cell (Vector2i -> UnitSlot).
 var cells: Dictionary = {}
+## Who helps or hurts whom between fights (Placement.links(); {} until the next formation is shown): the slots draw it.
+var links: Dictionary = {}
+## With a unit selected or dragged: {cell: [a neighbour would help, would hurt]} (Placement.links_at(); {} = none).
+var hints: Dictionary = {}
 ## Army Cap readout ("Army 2/3 · Lv 1": the board's cost / the cap; crimson when over it).
 var _army: Label = null
 ## Phase readout under it ("Wave 6 ahead" and the scouting lines / "Fighting").
@@ -81,6 +85,12 @@ func refresh() -> void:
 	_phase.text = "Fighting: board locked" if screen.fighting() else ahead + "\n" + screen.scout()
 	_phase.add_theme_color_override("font_color", ScreenData.CRIMSON if s.path == "cursed" else UiTheme.TEXT_DIM)
 	var out := s.sitting_out()  # Uids over the cap (drawn dimmed: they do not fight).
+	links = {} if not screen.idle() else Placement.links(Placement.entries(s))
+	hints = {}
+	var held := screen.dragging if screen.dragging >= 0 else screen.selected  # The unit about to move (-1 = none).
+	if held >= 0 and not s.unit(held).is_empty() and screen.idle():
+		for cell: Vector2i in cells:
+			hints[cell] = Placement.links_at(s, held, cell)
 	for u: UnitSlot in cells.values():
 		u.modulate.a = ScreenData.INACTIVE_ALPHA if out.has(u.unit_uid()) else 1.0
 		u.queue_redraw()
