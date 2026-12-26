@@ -18,7 +18,9 @@
 ## `--seed=N` sets the run seed, `--repeat=R` replays and fails unless identical.
 ## `--runs=N` plays N runs with the Ossuary in between instead (MetaBot).
 ## Loadout flags (locks bypassed; the ultimate auto-casts): `--commander=ID`,
-## `--ultimate=ID`, `--relics=a,b`. `--start-act=N` starts at act N (kit).
+## `--ultimate=ID`, `--relics=a,b`. `--paths=never|always|careful` sets when it
+## takes Cursed Ground (Policy.path_mode; default careful) and every run prints
+## what those fights did ("paths:" line). `--start-act=N` starts at act N (kit).
 class_name RunBot
 extends RefCounted
 
@@ -84,26 +86,32 @@ static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}
 		print("bot: board=%s" % board_text(s))
 		print("bot: first_fight=%s soul_ash=%d" % [rl["first"], Prestige.ash_for(s.best_wave, s.meta)])
 		print(part1_line(s, int(rl["ults"]), int(rl["fills"])))
+		print("bot: paths=%s" % " ".join(rl["paths"]))
 		print("checksum=%d" % sum)
 	return sum
 
 
 ## Plays run `s` to its end (or `budget` fights) with turn() before every fight. Returns
 ## {"checksum", "seconds" (sim s + ROUND_PLAN_S per round), "losses_at" (["wave:lives"]),
-## "bosses" (["wave@round"]), "first" ("WIN" / "LOSS"), "ults", "fills", "sums" (per-fight checksums)}.
+## "bosses" (["wave@round"]), "first" ("WIN" / "LOSS"), "paths"
+## (["wave:curse or act:reward:W|L"]), "ults", "fills", "sums" (per-fight checksums)}.
 static func play_run(s: RunState, budget: int) -> Dictionary:
 	var out := {"seconds": 0.0, "first": "", "ults": 0, "fills": 0}
 	var sums := PackedStringArray()  # Per-fight sim checksums.
 	var lost := PackedStringArray()  # "wave:lives left" of each loss.
 	var bosses := PackedStringArray()  # "wave@round" of each boss first clear.
+	var paths := PackedStringArray()  # "wave:curse:reward:W" (or L) of each Cursed Ground fought.
 	var f := 0
 	while not s.over and f < budget:
 		turn(s)
+		var o := Paths.offer(s) if s.path == "cursed" else {}  # The curse it took on.
 		var sim := Descent.begin(s)
 		sim.run()
 		sums.append(str(sim.checksum()))
 		out["seconds"] = float(out["seconds"]) + float(sim.tick) / float(CombatData.TICK_RATE) + MetaData.ROUND_PLAN_S
 		var res := Descent.finish(s, sim)
+		if not o.is_empty():
+			paths.append("%d:%s:%s:%s" % [int(res["wave"]), o["act"] if String(o["act"]) != "" else o["curse"], o["reward"], "W" if bool(res["won"]) else "L"])
 		f += 1
 		out["ults"] = int(out["ults"]) + int(res["ults"])
 		out["fills"] = int(out["fills"]) + int(res["soul_fills"])
@@ -115,6 +123,7 @@ static func play_run(s: RunState, budget: int) -> Dictionary:
 			lost.append("%d:%d" % [int(res["wave"]), s.lives])
 	out["losses_at"] = lost
 	out["bosses"] = bosses
+	out["paths"] = paths
 	out["sums"] = sums
 	out["checksum"] = ("|".join(sums) + str(s.checksum())).hash()
 	return out
@@ -146,6 +155,8 @@ static func turn(s: RunState) -> void:
 	while s.boon_picks > 0:
 		if Boons.pick(s, Policy.boon(s)) != "" and not _sell_weakest(s, ""):  # Only a full bench refuses.
 			break
+	if Paths.waiting(s):
+		Paths.pick(s, Policy.path(s))
 	var keep := reserve(s)
 	while s.units.size() >= s.army_cap() and s.necro_level_cost() >= 0.0 and s.bone - s.necro_level_cost() >= keep * 0.5:
 		if not s.level_necro():

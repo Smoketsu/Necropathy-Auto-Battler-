@@ -44,7 +44,7 @@ never run Godot or git in them):
 
 - **The auto battler overhaul (Dec 2026; DECISIONS K1-K11, plan and next phases in
   docs/ROADMAP.md).** Wind-ups, blow / body counters, role rules, back-line leaps,
-  the Last Hour, boons, streaks, scouting and the Fight tab.
+  the Last Hour, boons, streaks, scouting and the Fight tab; phase 4, Cursed Ground (CG1-CG5).
 
 ## Non-negotiable conventions
 
@@ -258,6 +258,15 @@ keys; `Boons` (scripts/run/boons.gd) is the one reader: `apply_units()` on board
 entries, `fight()` -> `sim.boon`, `run_value(s, key)` for the run layer,
 `grant(s, n)` / `pick(s, id)`. A new "fight" key is read in ONE sim place. Checks:
 `OverhaulCheck` (in `--run-check`); demo `--screen-demo=choices`.
+
+**Cursed Ground** — `PathData` (wave, curse multipliers, REWARDS, PATHS cards) read by
+`Paths` (scripts/run/paths.gd): `waiting(s)`, `offer(s) -> {curse, act, reward}` (pure per
+seed and wave), `pick(s, "normal"|"cursed")` into `s.path`, `enemy_mult(s)` / `act_key(s)`
+(Descent.enemy_board() / begin()), `settle(s, won)` (Descent.finish(), result key
+`path_reward`). Screen: `act_path(id)`, `choice_waits()`, signal `choice_requested` ->
+`Shell.open_choice()` -> BoonScreen or PathScreen. A new reward = a REWARDS row with an
+existing key (boons / sigils / bone) or one more line in `settle()`. Bot flag
+`--paths=never|always|careful`; demo `--screen-demo=paths`; checks in `OverhaulCheck._paths()`.
 
 **Kinship / Bond** — a `SynergyData.KINSHIPS` row (classes, thresholds, one
 effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |

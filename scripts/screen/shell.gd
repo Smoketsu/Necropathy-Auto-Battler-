@@ -5,7 +5,7 @@
 ## focus loss and when the Web page is hidden. It answers the screen's menu /
 ## Ossuary requests and its run_over signal (the RunOverCard), and owns the
 ## menus (TitleMenu, OssuaryScreen, SettingsScreen, RunOverCard, TrialsScreen,
-## LoadoutScreen, CodexScreen, BoonScreen, the Abandon / Lichdom ConfirmDialogs); at most
+## LoadoutScreen, CodexScreen, BoonScreen, PathScreen, the Abandon / Lichdom ConfirmDialogs); at most
 ## one is open, and while it is the screen is paused (set_menu_open()).
 ##
 ## A run (DECISIONS Z1-Z7): it ends at 0 lives (Descent.finish() pays its Soul
@@ -72,7 +72,7 @@ func _ready() -> void:
 	screen.menu_requested.connect(open_title.bind(false))
 	screen.ossuary_requested.connect(open_ossuary)
 	screen.run_over.connect(open_results)
-	screen.boon_requested.connect(open_boons)
+	screen.choice_requested.connect(open_choice)
 	screen.trial_done.connect(_on_trial_done)
 	if screen.check:
 		check_meta()
@@ -140,7 +140,7 @@ func _on_menu_gone(m: Control) -> void:
 		if is_inside_tree():
 			screen.set_menu_open(false)
 			if not m is BoonScreen and screen.idle():
-				open_boons()
+				open_choice()
 
 
 ## Closes the open menu (with its motion).
@@ -180,10 +180,14 @@ func open_results() -> void:
 		_open(RunOverCard.make(self, screen.s))
 
 
-## The boon picker while a pick waits (not for the bot or a check).
-func open_boons() -> void:
-	if screen.s != null and screen.s.boon_picks > 0 and not screen.s.over and not screen.forced_auto():
+## The picker of the choice that waits, a boon or the next fight's path (not for the bot or a check).
+func open_choice() -> void:
+	if screen.s == null or screen.s.over or screen.forced_auto():
+		return
+	if screen.s.boon_picks > 0:
 		_open(BoonScreen.make(self))
+	elif Paths.waiting(screen.s):
+		_open(PathScreen.make(self))
 
 
 ## The Codex (units, evolutions, Commanders, lifetime records).

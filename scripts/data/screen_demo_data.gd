@@ -72,6 +72,14 @@ const SCRIPTS: Dictionary = {
 		["hover", "income"], ["wait", 0.3], ["shot", "k5_income"],
 		["quit"],
 	],
+	# Cursed Ground (DECISIONS CG1-CG5): the choice before wave 8, the cursed board, its fight, the reward; then a wave 38 offer.
+	"paths": [
+		["march", false], ["jump", 8, "default", 1], ["wait", 0.5], ["click", "fight"], ["wait", 1.0], ["shot", "g1_choice"],
+		["click", "boon:1"], ["wait", 0.6], ["shot", "g2_cursed_board"], ["wait", 2.5], ["hover", "foe:0"], ["wait", 0.3], ["shot", "g3_foe"],
+		["click", "fight"], ["fighting"], ["wait", 2.0], ["shot", "g4_fight"], ["until_wave", 9], ["wait", 1.0], ["shot", "g5_reward"], ["wait", 2.5], ["shot", "g6_after"],
+		["close"], ["wait", 0.5], ["jump", 38, "default", 20], ["click", "fight"], ["wait", 1.0], ["shot", "g7_act2_choice"],
+		["quit"],
+	],
 	# Rotation only (quick look at the live layout switch, a menu open across it).
 	"rotate": [
 		["march", false], ["wait", 1.0],

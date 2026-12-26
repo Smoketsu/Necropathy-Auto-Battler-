@@ -50,13 +50,11 @@ onward in `DECISIONS.md`.
 - Pointing at an enemy between fights shows its card.
 - The Fight tab lists damage dealt, damage taken and healing for every unit.
 
-## Next, in this order
+**Phase 4, choose your next fight.** Before wave 8 of every stage you pick the
+normal wave or Cursed Ground: foes with +60% HP and damage, or +45% and a second
+act's rule. A win pays an extra boon, 2 sigils or 25 Bone.
 
-**Phase 4, choose your next fight.** Once per stage, pick between two paths: the
-normal wave, or a harder one ("Cursed Ground": tougher foes or a second act rule)
-that pays a sigil, Bone or an extra boon. It makes risk a decision and breaks up
-the straight line of waves. Needs: a `path` on the round, one enemy multiplier, a
-second picker using the boon screen.
+## Next, in this order
 
 **Phase 5, sigils that combine.** Two basic sigils on one unit forge a stronger
 one with a keyword (bleed, chill, barrier, haste). Today a sigil is a stat bump
@@ -73,6 +71,6 @@ instead of a larger bonus, and one new kinship for the units from the later acts
 **Phase 8, balance and depth.** A pass over all 15 acts by hand with your playtest
 notes, Oath tiers that change rules rather than numbers, and a daily seeded run.
 
-**Your playtest outranks this order.** Phases 4 to 8 are proposals. The things to
+**Your playtest outranks this order.** Phases 5 to 8 are proposals. The things to
 look at first: do counters feel strong enough to notice, is a boon every 5 waves
 the right pace, and do leaps make the back row feel unsafe in a good way.

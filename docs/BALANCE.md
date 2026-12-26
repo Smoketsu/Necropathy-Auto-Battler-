@@ -1,5 +1,23 @@
 # Balance notes
 
+## Cursed Ground (DECISIONS CG1-CG5)
+
+`--bot --runs=10`, seeds 1-4, fresh save. "Best" = the best wave so far, averaged
+over all 40 runs, then over runs 8-10; "won" = the Cursed Ground fights won.
+
+| bot (`--paths=`) | best, all runs | best, runs 8-10 | won |
+|---|---|---|---|
+| `never` | 55.7 | 75.6 | - |
+| `careful` (3 lives or more) | 56.7 | 78.0 | 140 of 158 (89%) |
+| `always` | 54.5 | 74.7 | 149 of 178 (84%) |
+
+So it does not make the game easier: taken with care it is worth about a wave or
+two, taken blindly it costs about one. The gaps are within the seeds' own spread.
+Curses tried: x1.6 / x1.3 (careful 57.9, the second act's rule lost only 8 of 81),
+x1.8 / x1.55 (careful 55.8: no better than skipping it), rewards with foes at full
+strength x1 (60.2: what the rewards alone are worth). In a new save's first stage
+the bot nearly always wins it (wave 8 sits on the early ramp).
+
 ## The combat overhaul and boons (DECISIONS K1-K9)
 
 Same bot and settings as below, fresh save, 10 runs a seed (wave reached per run):

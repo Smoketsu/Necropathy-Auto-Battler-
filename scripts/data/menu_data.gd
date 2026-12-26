@@ -71,6 +71,12 @@ const BOON_TITLE: String = "Choose a Boon"  # TUNING (not in GDD)
 const BOON_HINT: String = "It lasts for the whole run"  # See BOON_TITLE.
 const BOON_LEFT: String = "%d picks left. They last for the whole run"  # See BOON_TITLE.
 
+# --- Path picker (PathScreen; DECISIONS CG1-CG5) --------------------------------------------
+
+## Title, and the line under it (%d = the wave, then the lives left).
+const PATH_TITLE: String = "Choose Your Fight"  # TUNING (not in GDD)
+const PATH_HINT: String = "Wave %d. You have %d lives, and a loss still costs one"  # See PATH_TITLE.
+
 # --- Title / pause menu ------------------------------------------------------------------
 
 ## Title menu buttons in order: [id, word]. "quit" is hidden on the Web build.

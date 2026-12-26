@@ -4,6 +4,10 @@
 class_name Policy
 extends RefCounted
 
+## When the bot takes Cursed Ground: "never", "always", or "careful" (only with
+## ShopData.BOT_CURSE_LIVES lives or more). Set by the autotest's --paths= flag.
+static var path_mode: String = "careful"
+
 
 ## Equips the inventory's sigils: an evolution sigil on a 3-star of its class
 ## with a free slot (kept in the inventory while a 2-star of that class is
@@ -54,6 +58,12 @@ static func boon(s: RunState) -> String:
 			best_v = v
 			best = id
 	return best
+
+
+## The path the bot takes when one is offered (path_mode).
+static func path(s: RunState) -> String:
+	var go := path_mode == "always" or (path_mode == "careful" and s.lives >= ShopData.BOT_CURSE_LIVES)
+	return "cursed" if go else "normal"
 
 
 ## Strength score of unit `u` for board selection (an evolved unit x BOT_EVO_SCORE).
