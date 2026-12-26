@@ -58,6 +58,8 @@ var syn: Dictionary = {}
 var bonds: Dictionary = {}
 ## Active Bond per-hit mark bonuses: Array of {cls, vs, mult} (Synergies.hit_mult()).
 var syn_hits: Array = []
+## The run's boon fight effects {key: value} (BoonData "fight"; {} = none), set by Descent.begin().
+var boon: Dictionary = {}
 ## Last Rites (Ossuary, set by Descent.begin()): true until the first undead to
 ## fall this wave is spared at 1 HP (CombatResolver.kill()). Default off.
 var last_rites: bool = false
@@ -113,7 +115,7 @@ var _buf: Array = []
 ## damage), armour_add (+ armour fraction), rite_gain (Rite charge x; Spirit
 ## multiplies on top); Part I keys (Descent.sim_board()): evo (evolution id),
 ## rate_mult (interval x), speed_mult (move x), crit_add (+crit), area_guard
-## (area damage ignored); absent = neutral. The undead board's
+## (area damage ignored), ward_start (barrier it starts with, fraction of max HP: a boon); absent = neutral. The undead board's
 ## synergies are applied once here (Synergies.setup()). `p_act` = the act whose
 ## rule applies ("" = the wave's act in campaign order); the act rule may hold
 ## back part of the enemy board (ActRule.board()).
@@ -174,6 +176,8 @@ func _add_unit(side: int, e: Dictionary, row: Dictionary, at: Variant = null) ->
 	var iv := roundi(u.interval * float(CombatData.TICK_RATE))  # Interval (ticks).
 	u.cooldown = rng.randi_range(0, iv / 2)  # Staggered first blows.
 	units.append(u)
+	if e.has("ward_start"):
+		CombatResolver.ward(self, null, u, u.max_hp * float(e["ward_start"]))
 	u.kit = EnemyTrait.for_row(row)
 	if u.kit != null:
 		u.kit_args = row.get("kit_args", row.get("trait_args", {}))
@@ -371,9 +375,11 @@ func cast_ultimate() -> bool:
 	return true
 
 
-## Overtime damage multiplier of both armies: 1 until the Last Hour, then
-## + CombatData.LAST_HOUR_DMG_S per second of it.
-func last_hour_mult() -> float:
+## Overtime damage multiplier of side `side` (-1 = no attacker): 1 until the Last Hour, then
+## + CombatData.LAST_HOUR_DMG_S per second of it. Dawn Denied (boon) keeps it from the enemy.
+func last_hour_mult(side: int) -> float:
+	if side == BattleUnit.ENEMY and boon.has("last_hour"):
+		return 1.0
 	return 1.0 + CombatData.LAST_HOUR_DMG_S * CombatData.DT * float(maxi(0, tick - CombatData.LAST_HOUR_TICK))
 
 

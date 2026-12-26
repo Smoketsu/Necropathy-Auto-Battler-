@@ -63,6 +63,15 @@ const SCRIPTS: Dictionary = {
 	],
 	# The portrait screen (run with a tall window, e.g. --resolution 720x1560, or --layout=portrait): the shop
 	# drawer, tap-tap and drag placement, the tab bar as the sell zone, every tab, a fight, Sir Alaric.
+	# The run choices and the fight readouts (DECISIONS K8-K10): scouting, a foe's card, the boon picker, the Fight tab.
+	"choices": [
+		["march", false], ["bot", true], ["click", "fight"], ["fighting"], ["wait", 2.0], ["shot", "k1_fight"],
+		["fast_to", 5], ["until_wave", 5], ["fighting"], ["bot", false], ["until_wave", 6], ["wait", 3.0], ["shot", "k3_boons"],
+		["click", "boon:0"], ["wait", 1.0], ["click", "tab:recap"], ["wait", 0.3], ["shot", "k4_recap"],
+		["hover", "foe:0"], ["wait", 0.3], ["shot", "k2_scout"],
+		["hover", "income"], ["wait", 0.3], ["shot", "k5_income"],
+		["quit"],
+	],
 	# Rotation only (quick look at the live layout switch, a menu open across it).
 	"rotate": [
 		["march", false], ["wait", 1.0],

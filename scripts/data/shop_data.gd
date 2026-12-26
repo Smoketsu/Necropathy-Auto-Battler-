@@ -74,3 +74,5 @@ const BOT_MAX_REROLLS: int = 6  # TUNING (not in GDD)
 const BOT_FIGHTS: int = 1000  # TUNING (not in GDD)
 ## The bot's board-selection score of an evolved unit, x its plain score (it takes 2 Army Cap). Range 1-3.
 const BOT_EVO_SCORE: float = 1.6  # TUNING (not in GDD)
+## What the bot thinks a boon without unit stats is worth (Policy.boon(); share of the board x stat sum). Range 0-1.
+const BOT_BOON_FLAT: float = 0.1  # TUNING (not in GDD)

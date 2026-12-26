@@ -145,6 +145,11 @@ func to_view(p: Vector2) -> Vector2:
 	return _world.transform * p
 
 
+## The arena point (px) under local point `p` (to_view() undone).
+func from_view(p: Vector2) -> Vector2:
+	return _world.transform.affine_inverse() * p
+
+
 ## Places the arena: `z` screen px per arena px, ARENA_CENTRE at local `centre`, `turn` = turned (see
 ## `turned`). The main screen calls it on every layout change; nothing in the sim moves.
 func place(z: float, centre: Vector2, turn: bool) -> void:
@@ -416,6 +421,9 @@ func _play_events() -> void:
 				_vfx.shaft(ev)
 			"lob":
 				_vfx.lob(ev["from"], ev["to"], float(ev["ticks"]) * CombatData.DT, String(ev["sprite"]))
+			"leap":  # A skirmisher from behind the front row leaps to the foes' back line (UnitAI.leap()).
+				_vfx.dash(ev["from"], ev["to"], src.unit.side)
+				Sfx.play("rogue_dash")
 			"dash":
 				_vfx.dash(ev["from"], ev["to"], src.unit.side if src != null else BattleUnit.ENEMY)
 				Sfx.play("rogue_dash")

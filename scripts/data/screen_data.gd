@@ -215,6 +215,12 @@ const WORDS: Dictionary = {
 	"lives": "Lives %d/%d", "life_lost": "-%d life", "lives_lost": "-%d lives", "life_back": "+1 life",
 	"run_over": "Run over", "over_hint": "Run over: see the results",
 	"income_title": "Next round", "income_base": "Base %d", "income_interest": "Interest %d (1 per %d held, max %d)",
+	"income_streak": "%s streak: +%d", "boon": "Choose a boon first", "boon_hint": "A boon waits: press Fight to choose",
+	"boon_got": "Boon: %s", "boons": "Boons", "bonds": "Bonds",
+	"scout": "Foes:\n%s", "scout_best": "%s blows hit hardest", "blows": "%s blows",
+	"strong_on": ", strong on %s", "body": "%s body: %s", "weak_to": "weak to %s", "resists": "resists %s",
+	"recap_none": "After a fight: who did what", "recap_row": "%s dealt · %s taken", "recap_heal": " · %s healed",
+	"recap_foe": "Most harm from %s: %s", "leaps": "Leaps to the back line from row 2 on",
 	"income_win": "Win +%d", "income_bonus": "Grave Tithe +%d", "income_total": "+%d, or +%d with a win",
 }
 
@@ -264,7 +270,7 @@ const SOUL_FULL: Color = Color(0.35, 1.0, 0.65)  # TUNING (not in GDD) soul-teal
 ## Class-panel tab button height ("Levels" / "Sigils"; layout px).
 const PANEL_TAB_H: float = 26.0  # TUNING (not in GDD)
 ## Class-panel tab button width (layout px).
-const PANEL_TAB_W: float = 96.0  # TUNING (not in GDD)
+const PANEL_TAB_W: float = 92.0  # TUNING (not in GDD)
 ## A sigil chip (inventory, a unit's slots, the shop offer; layout px, square).
 const SIGIL_PX: float = 40.0  # TUNING (not in GDD)
 ## Icon inside a sigil chip (layout px, square).
@@ -288,6 +294,7 @@ const RULE_COLOUR: Color = Color(0.78, 0.66, 1.0)  # TUNING (not in GDD)
 
 ## Part I words (one-word buttons, short lines).
 const PART1_WORDS: Dictionary = {
+	"recap": "Fight",
 	"army": "Army", "top_star": "Max", "copies": "Copies owned / copies of the next star", "sigils": "Sigils", "buy": "Buy", "pin": "Pin", "unpin": "Unpin", "cast": "Cast", "auto": "Auto",
 	"no_commander": "No Commander", "pick_hint": "Pick one in the Ossuary", "no_ultimate": "No ultimate",
 	"pick_unit": "Select a unit for its slots", "no_sigils": "Inventory empty: bosses drop sigils",
@@ -300,6 +307,13 @@ const PART1_WORDS: Dictionary = {
 const SILHOUETTE: Color = Color(0, 0, 0, 0.85)  # TUNING (not in GDD)
 ## z_index of the detail card (above the battle view's bars, z 2-4, and its effects).
 const DETAIL_Z: int = 20  # TUNING (not in GDD)
+## Width of the readouts at the board's top-left (layout px): they wrap in the gutter beside the grid.
+const SCOUT_W: float = 108.0  # TUNING (not in GDD)
+## Farthest (arena px) from a foe the pointer may be to show its card between fights. Range 10-60.
+const FOE_PICK_PX: float = 30.0  # TUNING (not in GDD)
+## Boon icons per line in the kin rail, and their size (layout px).
+const BOON_COLS: int = 5  # TUNING (not in GDD)
+const BOON_ICON_PX: float = 28.0  # See BOON_COLS.
 ## Horizontal padding inside a rail panel (its frame margins; layout px).
 const RAIL_PAD: float = 20.0  # TUNING (not in GDD)
 ## Share of a wrapped line's width a word-wrapped name may fill (word breaks waste the rest). Range 0.5-1.

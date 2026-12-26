@@ -72,21 +72,37 @@ static func base_income(rounds: int) -> int:
 	return EconomyData.ROUND_BONE + mini(maxi(rounds - 1, 0) / EconomyData.ROUND_BONE_STEP, EconomyData.ROUND_BONE_STEP_MAX)
 
 
-## Interest on `held` Bone: +1 per INTEREST_PER, at most INTEREST_MAX.
-static func interest(held: float) -> int:
-	return mini(floori(maxf(held, 0.0) / float(EconomyData.INTEREST_PER)), EconomyData.INTEREST_MAX)
+## Interest on `held` Bone: +1 per INTEREST_PER, at most INTEREST_MAX + `extra` (Usury).
+static func interest(held: float, extra: int = 0) -> int:
+	return mini(floori(maxf(held, 0.0) / float(EconomyData.INTEREST_PER)), EconomyData.INTEREST_MAX + extra)
 
 
-## The Bone a fight pays (DECISIONS Z3): {"base", "win", "interest", "bonus", "total"} for the
+## The streak after a fight `won` on top of `streak` (> 0 wins in a row, < 0 losses in a row).
+static func next_streak(streak: int, won: bool) -> int:
+	return maxi(streak, 0) + 1 if won else mini(streak, 0) - 1
+
+
+## Bone a streak of `streak` pays (EconomyData.WIN_STREAK / LOSS_STREAK).
+static func streak_bone(streak: int) -> int:
+	var b := 0
+	for r: Array in EconomyData.WIN_STREAK if streak > 0 else EconomyData.LOSS_STREAK:
+		if absi(streak) >= int(r[0]):
+			b = int(r[1])
+	return b
+
+
+## The Bone a fight pays (DECISIONS Z3): {"base", "win", "interest", "bonus", "streak", "total"} for the
 ## run's `rounds`-th fight (1-based), `won`, at wave `wave`, with `held` Bone in hand when it
 ## ends; `flat` = the meta's flat bonus per round (Grave Tithe), `mult` = the Commander's Bone
-## multiplier (the Gravecaller; 1 = none), applied to the total, rounded.
-static func round_pay(rounds: int, won: bool, wave: int, held: float, flat: int = 0, mult: float = 1.0) -> Dictionary:
+## multiplier (the Gravecaller; 1 = none), applied to the total, rounded; `streak` = the streak
+## after this fight (next_streak()); `more_interest` = Bone added to the interest cap (Usury).
+static func round_pay(rounds: int, won: bool, wave: int, held: float, flat: int = 0, mult: float = 1.0, streak: int = 0, more_interest: int = 0) -> Dictionary:
 	var base := base_income(rounds)
 	var win := 0 if not won else (EconomyData.BOSS_WIN_BONE if is_boss_wave(wave) else EconomyData.WIN_BONE)
-	var it := interest(held)
-	var raw := base + win + it + flat
-	return {"base": base, "win": win, "interest": it, "bonus": flat, "total": cap(roundf(float(raw) * mult))}
+	var it := interest(held, more_interest)
+	var st := streak_bone(streak)
+	var raw := base + win + it + flat + st
+	return {"base": base, "win": win, "interest": it, "bonus": flat, "streak": st, "total": cap(roundf(float(raw) * mult))}
 
 
 ## Bone to raise the Necromancer Level from `level` to level + 1; -1 at the top.

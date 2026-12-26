@@ -211,7 +211,10 @@ static func leap(sim: BattleSim, u: BattleUnit) -> void:
 	for i in range(1, n + 1):
 		sim.later(float(i) * CombatData.DT, func() -> void:
 			if u.alive:
-				u.pos = from.lerp(to, float(i) / float(n)))
+				u.pos = from.lerp(to, float(i) / float(n))
+				if i == n and u.side == BattleUnit.UNDEAD and sim.boon.has("leap_stun"):  # Meteoric Dead (boon).
+					for e: BattleUnit in BossKit.in_circle(sim, u, to, RoleData.BURST_TILES * BoardData.TILE_PX):
+						CombatResolver.apply_status(sim, u, e, "stun", float(sim.boon["leap_stun"])))
 
 
 ## The basic attack of `u` on `t` by its row "attack" style.

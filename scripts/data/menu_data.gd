@@ -21,6 +21,7 @@ const PORTRAIT: Dictionary = {
 	"CODEX_COLS": 4,  # Codex tile columns.
 	"CODEX_LIST_H": 820.0,  # Codex list height (layout px).
 	"SETTINGS_LABEL_W": 200.0,  # Settings / Codex record label column (layout px).
+	"BOON_CARD": Vector2(600.0, 200.0),  # A boon card (layout px; stacked).
 	"SLIDER_W": 260.0,  # Settings slider width (layout px).
 }  # TUNING (not in GDD)
 
@@ -56,6 +57,19 @@ const MENU_LAYER: int = 10  # TUNING (not in GDD)
 const BACKDROP: float = 0.72  # TUNING (not in GDD)
 ## Backdrop opacity (0..1) of an `overlay` menu (the darker one).
 const BACKDROP_OVERLAY: float = 0.86  # TUNING (not in GDD)
+
+# --- Boon picker (BoonScreen; DECISIONS K8) ------------------------------------------------
+
+## Size (layout px) of one boon card.
+const BOON_CARD := Vector2(290.0, 250.0)  # TUNING (not in GDD)
+## Icon size on a boon card (layout px, square).
+const BOON_ICON: float = 56.0  # TUNING (not in GDD)
+## Space (layout px) between a boon card's edge and its text.
+const BOON_PAD: int = 14  # TUNING (not in GDD)
+## Title, the line under it, and that line while several picks wait (%d = picks).
+const BOON_TITLE: String = "Choose a Boon"  # TUNING (not in GDD)
+const BOON_HINT: String = "It lasts for the whole run"  # See BOON_TITLE.
+const BOON_LEFT: String = "%d picks left. They last for the whole run"  # See BOON_TITLE.
 
 # --- Title / pause menu ------------------------------------------------------------------
 

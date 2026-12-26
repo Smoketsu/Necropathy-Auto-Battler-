@@ -36,6 +36,14 @@ Open the project and press Play: a run starts on the main screen.
 - **Start act:** once an act's final boss has fallen, a run may start at the
   next act, arriving with a kit (Necromancer Level 7, 70 Bone to draft with, 4
   free rerolls), so a run stays about 15-30 minutes as you grow.
+- **Boons:** after every 5th wave you pick 1 of 3 boons for the rest of the run
+  (a later start act begins with 4 picks). Your boons show in the left rail.
+- **Counters:** Blade blows beat Light bodies, Shot beats Swift (Heavy resists),
+  Soul beats Heavy (Swift resists). The corner of the board says what the next
+  wave is made of; point at a foe for its card. Skirmishers placed behind row 1
+  leap to the enemy back line. After 25 s the Last Hour makes every blow stronger.
+- **Fight tab** (bottom right): what each unit dealt, took and healed last fight.
+- Winning 3+ or losing 2+ fights in a row pays extra Bone.
 - **March** (off by default) starts each round by itself after a 2 s pause.
 - **Portrait** (a phone held upright, any window taller than wide; DECISIONS
   P1-P8): the enemy grid sits above yours, the bench under the board, and a
@@ -151,9 +159,10 @@ Bonds"; `--screen-demo=bonds` / `bonds_portrait` show them on the screen).
 
 ```
 summary: wins=9 losses=1 timeouts=0 ticks=2289
-checksum=79440478
+checksum=3238666480
 ```
-(Re-recorded with the core loop rework, DECISIONS Z4: the enemy curve gained an
+(Re-recorded with the combat overhaul, DECISIONS K1-K6; seed 2: 2382855180.
+Before: 79440478, recorded with the core loop rework, DECISIONS Z4: the enemy curve gained an
 early ramp, x0.5 at wave 1 to x1 at wave 50, so every early wave is weaker;
 before 1259972472. Seed 2: 503862377; `--board=weak --waves=20 --act=covenant`:
 3594957353.) A change that must not affect combat keeps this checksum.
@@ -326,15 +335,15 @@ screenshots the Loadout's scrolling list and the Codex tab.
   `bosses/`) and the act rules (ActRule + `rules/`).
 - `scripts/data/acts/`: one data file per later act (its act row, stages, kinds).
 - `scripts/run/`: the run (RunState, Shop, Merge, Descent, Economy,
-  Evolutions, Sigils) and its bot / self-checks (RunBot, Policy, RunCheck,
-  Part1Check, SynergyCheck).
+  Boons, Evolutions, Sigils) and its bot / self-checks (RunBot, Policy, RunCheck,
+  OverhaulCheck, Part1Check, SynergyCheck).
 - `scripts/meta/`, `scripts/save/`: the meta layer (MetaState, MetaModifiers,
   Ossuary, Prestige (the end of a run), Lichdom, Masteries, LastClaim, Trials,
   Achievements, Unlocks, Loadout, LoadoutModifiers, MetaBot, MetaCheck,
   EndgameCheck) and the save file.
 - `scripts/screen/`: the main screen (MainScreen and its panels, the scripted
   demo, the phone TouchRail, the portrait PortraitTabs) and the Shell with its menus (TitleMenu,
-  OssuaryScreen, RunOverCard, TrialsScreen, LoadoutScreen, CodexScreen, SettingsScreen).
+  OssuaryScreen, BoonScreen, RunOverCard, TrialsScreen, LoadoutScreen, CodexScreen, SettingsScreen).
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from

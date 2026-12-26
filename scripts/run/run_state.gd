@@ -66,6 +66,13 @@ var losses: int = 0  # Fights lost (a Dawn timeout counts).
 var bone_earned: float = 0.0
 ## Bone spent (shop, rerolls, levels; sells are not netted out; float, 0..EconomyData.NUM_CAP).
 var bone_spent: float = 0.0
+## Fights in a row won (> 0) or lost (< 0); 0 before the first (Economy.next_streak()).
+var streak: int = 0
+## Boons owned, in the order picked (BoonData ids; Boons).
+var boons: Array = []
+## Boon picks waiting (>= 0) and the ids on offer for the first of them ([] = none waiting).
+var boon_picks: int = 0
+var boon_offer: Array = []  # See boon_picks.
 ## Sigil inventory: SigilData ids not held by any unit (repeats allowed; GDD §8.2).
 var sigils: Array = []
 ## The shop's sigil offer this roll (SigilData id, "" = none; Act IV on, Sigils.roll_offer()).
@@ -113,23 +120,26 @@ static func new_run(p_seed: int, mm: MetaModifiers = null, start_act: int = 1) -
 				s.add_unit(k, 1, Shop.price(s, k), s.free_slot())
 		Merge.resolve(s)
 	Shop.roll(s)
+	if act > 1:
+		Boons.grant(s, BoonData.KIT_PICKS)
 	return s
 
 
-## Lives a run starts with and never rises above (ShopData.START_LIVES + Grave Wards).
+## Lives a run starts with and never rises above (ShopData.START_LIVES + Grave Wards + boons).
 func max_lives() -> int:
-	return ShopData.START_LIVES + meta.extra_lives()
+	return ShopData.START_LIVES + meta.extra_lives() + Boons.run_value(self, "lives")
 
 
 ## The Bone the next fight will pay when `won` (Economy.round_pay() with the Bone in hand now):
-## {"base", "win", "interest", "bonus", "total"}.
+## {"base", "win", "interest", "bonus", "streak", "total"}. Descent.finish() pays exactly this.
 func income_preview(won: bool) -> Dictionary:
-	return Economy.round_pay(fights + 1, won, wave, bone, meta.round_bonus(), meta.loadout.bone_mult())
+	return Economy.round_pay(fights + 1, won, wave, bone, meta.round_bonus() + Boons.run_value(self, "bone"), meta.loadout.bone_mult(),
+			Economy.next_streak(streak, won), Boons.run_value(self, "interest"))
 
 
 ## Army Cap: board cost allowed (an evolved unit costs 2; Ossuary, relics, Grave Dominion add).
 func army_cap() -> int:
-	return necro_level + ShopData.CAP_BONUS + meta.army_cap_bonus() + meta.loadout.army_cap_bonus() + Sigils.cap_bonus(self)
+	return necro_level + ShopData.CAP_BONUS + meta.army_cap_bonus() + meta.loadout.army_cap_bonus() + Sigils.cap_bonus(self) + Boons.run_value(self, "cap")
 
 
 ## Army Cap the board's units take (Evolutions.cap_cost() each).
@@ -342,6 +352,7 @@ func to_dict() -> Dictionary:
 		"bone_earned": Economy.to_save(bone_earned), "bone_spent": Economy.to_save(bone_spent),
 		"sigils": sigils.duplicate(), "sigil_offer": sigil_offer, "minis_cleared": minis_cleared.duplicate(),
 		"sigils_found": sigils_found, "evolved": evolved.duplicate(),
+		"streak": streak, "boons": boons.duplicate(), "boon_picks": boon_picks, "boon_offer": boon_offer.duplicate(),
 	}
 
 
@@ -384,6 +395,12 @@ static func from_dict(d: Dictionary) -> RunState:
 	for x in d.get("minis_cleared", []):
 		s.minis_cleared.append(int(x))
 	s.sigils_found = int(d.get("sigils_found", 0))
+	s.streak = int(d.get("streak", 0))  # Absent in a save from before the boons (DECISIONS K8).
+	s.boon_picks = int(d.get("boon_picks", 0))
+	for x in d.get("boons", []):
+		s.boons.append(String(x))
+	for x in d.get("boon_offer", []):
+		s.boon_offer.append(String(x))
 	for x in d.get("evolved", []):
 		s.evolved.append(String(x))
 	return s

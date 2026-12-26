@@ -14,7 +14,7 @@ var view: BattleView = null
 var cells: Dictionary = {}
 ## Army Cap readout ("Army 2/3 · Lv 1": the board's cost / the cap; crimson when over it).
 var _army: Label = null
-## Phase readout under it ("Next wave" / "Fighting").
+## Phase readout under it ("Wave 6 ahead" and the scouting lines / "Fighting").
 var _phase: Label = null
 
 
@@ -63,6 +63,9 @@ func build(scr: MainScreen) -> void:
 	_army = UiTheme.tier_label("", UiTheme.Tier.NAME)
 	info.add_child(_army)
 	_phase = UiTheme.tier_label("", UiTheme.Tier.BODY, UiTheme.TEXT_DIM)
+	_phase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_phase.custom_minimum_size.x = ScreenData.SCOUT_W
+	_phase.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	info.add_child(_phase)
 
 
@@ -72,8 +75,20 @@ func refresh() -> void:
 	var n := s.board_cost()  # Army Cap used (an evolved unit costs 2).
 	_army.text = "Army %d/%d · Lv %d" % [n, s.army_cap(), s.necro_level]
 	_army.add_theme_color_override("font_color", ScreenData.CRIMSON if n > s.army_cap() else (ScreenData.GOLD if n == s.army_cap() else UiTheme.TEXT))
-	_phase.text = "Fighting: board locked" if screen.fighting() else "Wave %d ahead" % s.wave
+	_phase.text = "Fighting: board locked" if screen.fighting() else "Wave %d ahead\n%s" % [s.wave, screen.scout()]
 	var out := s.sitting_out()  # Uids over the cap (drawn dimmed: they do not fight).
 	for u: UnitSlot in cells.values():
 		u.modulate.a = ScreenData.INACTIVE_ALPHA if out.has(u.unit_uid()) else 1.0
 		u.queue_redraw()
+
+
+## Between fights, pointing at (or tapping) a foe shows its card (numbers, what beats it).
+func _gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseMotion or (event is InputEventMouseButton and event.is_pressed())):
+		return
+	var foe := screen.foe_at(view.from_view((event as InputEventMouse).position))
+	if foe == null:
+		screen.hide_detail()
+	else:
+		var px := Vector2.ONE * BoardData.CELL_PX * view.zoom  # Its cell on screen.
+		screen.show_foe_detail(foe, Rect2(global_position + view.to_view(foe.pos) - px * 0.5, px))

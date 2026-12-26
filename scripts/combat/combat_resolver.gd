@@ -64,13 +64,13 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		dmg *= mark
 		strong = counter(src, dst)
 		if strong != 0:
-			dmg *= RoleData.STRONG_MULT if strong > 0 else RoleData.RESIST_MULT
+			dmg *= RoleData.STRONG_MULT + (float(sim.boon.get("strong", 0.0)) if src.side == BattleUnit.UNDEAD else 0.0) if strong > 0 else RoleData.RESIST_MULT
 		crit = sim.rng.randf() < CombatData.BASE_CRIT + float(src.row.get("crit", 0.0)) + src.crit_add
 		if crit:
 			dmg *= CombatData.CRIT_MULT
 		if sim.rule != null:
 			dmg = sim.rule.hit(sim, src, dst, dmg)
-	dmg *= sim.last_hour_mult()
+	dmg *= sim.last_hour_mult(src.side if src != null else -1)
 	dmg *= status_mult(sim, dst, "dmg_in") * Synergies.guard_mult(sim, dst)
 	if dst.kit != null:
 		dmg = dst.kit.incoming(sim, dst, src, dmg)
@@ -247,6 +247,12 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 	if dst.kit != null:  # Its own death rule (a keg that bursts, a blood pool).
 		dst.kit.on_death(sim, dst)
 	Auras.on_kill(sim, dst, src)
+	if dst.side == BattleUnit.UNDEAD and sim.boon.has("burst"):  # Volatile Bones (boon): the fallen burst.
+		var r := RoleData.BURST_TILES * BoardData.TILE_PX  # Burst radius (px).
+		if sim.record_events:
+			sim.emit({"type": "impact", "src": dst.id, "pos": dst.pos, "splash": r, "rite": true})
+		for e: BattleUnit in sim.foes_near(dst.side, dst.pos, r):
+			damage(sim, dst, e, dst.max_hp * float(sim.boon["burst"]), true)
 
 
 ## Brings fallen undead `u` back at `frac` of its max HP (Dread Rally, the

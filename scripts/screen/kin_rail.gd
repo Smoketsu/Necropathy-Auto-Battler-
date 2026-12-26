@@ -3,7 +3,7 @@
 ## (Descent.sim_board()). Every kinship row shows its icon, name and
 ## "count / next threshold" (gold when a tier is on, greyed when off); the
 ## Bond list shows every Bond with at least one of its classes on the board
-## (gold when on; the active ones first, then the rest in BOND_ORDER). Rows are flat focusable buttons: hover or focus shows the
+## (gold when on; under them the run's boons, as icons with a hint; the active ones first, then the rest in BOND_ORDER). Rows are flat focusable buttons: hover or focus shows the
 ## hint (what it does, its thresholds or classes) in the detail card.
 class_name KinRail
 extends PanelContainer
@@ -32,7 +32,6 @@ func build(scr: MainScreen) -> void:
 		row[0].focus_entered.connect(func() -> void: _hint_kin(id, row[0]))
 		_kin[id] = row
 	box.add_child(UiTheme.divider())
-	box.add_child(UiTheme.tier_label("Bonds", UiTheme.Tier.LABEL, UiTheme.TEXT_DIM))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -92,6 +91,8 @@ func refresh() -> void:
 	for c in _bonds.get_children():
 		_bonds.remove_child(c)
 		c.queue_free()
+	_boon_icons()
+	_bonds.add_child(UiTheme.tier_label(String(ScreenData.WORDS["bonds"]), UiTheme.Tier.LABEL, UiTheme.TEXT_DIM))
 	var classes: Dictionary = _eval["classes"]
 	var active: Array = _eval["bonds"]
 	var order: Array = active.duplicate()  # Active Bonds first (25 Bonds: the lit ones stay above the fold).
@@ -115,6 +116,31 @@ func refresh() -> void:
 		var b: Button = row[0]
 		b.mouse_entered.connect(func() -> void: _hint_bond(id, b))
 		b.focus_entered.connect(func() -> void: _hint_bond(id, b))
+
+
+## The run's boons at the top of the scrolling list: a label and one icon button each (nothing without any).
+func _boon_icons() -> void:
+	if screen.s.boons.is_empty():
+		return
+	_bonds.add_child(UiTheme.tier_label(String(ScreenData.WORDS["boons"]), UiTheme.Tier.LABEL, UiTheme.TEXT_DIM))
+	var grid := GridContainer.new()
+	grid.columns = ScreenData.BOON_COLS
+	grid.add_theme_constant_override("h_separation", 2)
+	grid.add_theme_constant_override("v_separation", 2)
+	_bonds.add_child(grid)
+	for id: String in screen.s.boons:
+		var boon: Dictionary = BoonData.BOONS[id]
+		var b := Button.new()
+		b.flat = true
+		b.custom_minimum_size = Vector2.ONE * ScreenData.BOON_ICON_PX
+		var ic := IconArt.make(String(boon["icon"]), ScreenData.BOON_ICON_PX)
+		b.add_child(ic)
+		var hint := func() -> void: screen.show_text_detail(String(boon["name"]), true, [String(boon["desc"])], b.get_global_rect())
+		b.mouse_entered.connect(hint)
+		b.focus_entered.connect(hint)
+		b.mouse_exited.connect(screen.hide_detail)
+		b.focus_exited.connect(screen.hide_detail)
+		grid.add_child(b)
 
 
 ## Every class id a Bond names (alternatives flattened).

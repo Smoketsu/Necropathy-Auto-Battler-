@@ -44,6 +44,9 @@ const RESIST_MULT: float = 0.75  # TUNING (not in GDD)
 const LEAP_TICK: int = 10  # TUNING (not in GDD)
 ## Seconds the leap is in the air. Range 0.1-1.
 const LEAP_S: float = 0.4  # TUNING (not in GDD)
+## Radius (tiles) of a leaper's landing stun (boon Meteoric Dead) and of a fallen
+## unit's burst (boon Volatile Bones). Range 0.5-4.
+const BURST_TILES: float = 1.5  # TUNING (not in GDD)
 ## How much a px off the leaper's own lane counts against a px of depth when it
 ## picks its prey (0 = always the deepest foe). Range 0-3.
 const LEAP_LANE_WEIGHT: float = 0.5  # TUNING (not in GDD)

@@ -1,5 +1,20 @@
 # Balance notes
 
+## The combat overhaul and boons (DECISIONS K1-K9)
+
+Same bot and settings as below, fresh save, 10 runs a seed (wave reached per run):
+
+| seed | before | wind-ups and counters | with boons and streaks |
+|---|---|---|---|
+| 1 | 19 19 26 38 39 53 58 67 67 68 | 19 19 26 37 39 47 47 57 64 64 | 34 44 54 54 58 69 73 79 79 82 |
+| 2 | 24 24 24 39 44 48 56 57 57 57 | 19 28 38 39 44 47 54 54 54 56 | 19 29 46 47 56 64 64 68 73 78 |
+| 3 | 24 26 26 27 39 39 47 57 59 66 | 19 19 19 19 34 35 43 46 57 57 | 19 29 44 44 59 59 59 68 78 79 |
+
+Combat alone made the game about 5% harder; boons put back that and 10-20 waves by
+run 10. A run takes 19.7 min on average (target 15-30). The bot picks boons by a
+simple rule and never plays to counters, so a player should do better. Not
+measured again: the 80-run Lichdom curve below, which will come sooner.
+
 ## The core loop rework (owner, Dec 2026; DECISIONS Z1-Z15)
 
 Tool: the multi-run bot, empty meta save, Necromancer difficulty, no Oath, no

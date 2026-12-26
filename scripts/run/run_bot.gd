@@ -143,6 +143,9 @@ static func reserve(s: RunState) -> float:
 
 ## One planning phase (see the header).
 static func turn(s: RunState) -> void:
+	while s.boon_picks > 0:
+		if Boons.pick(s, Policy.boon(s)) != "" and not _sell_weakest(s, ""):  # Only a full bench refuses.
+			break
 	var keep := reserve(s)
 	while s.units.size() >= s.army_cap() and s.necro_level_cost() >= 0.0 and s.bone - s.necro_level_cost() >= keep * 0.5:
 		if not s.level_necro():

@@ -201,10 +201,13 @@ func _income_hint() -> void:
 	var win := screen.s.income_preview(true)
 	var w := ScreenData.WORDS
 	var lines: Array = [String(w["income_base"]) % int(lose["base"]),
-			String(w["income_interest"]) % [int(lose["interest"]), EconomyData.INTEREST_PER, EconomyData.INTEREST_MAX],
+			String(w["income_interest"]) % [int(lose["interest"]), EconomyData.INTEREST_PER, EconomyData.INTEREST_MAX + Boons.run_value(screen.s, "interest")],
 			String(w["income_win"]) % int(win["win"])]
 	if int(lose["bonus"]) > 0:
 		lines.append(String(w["income_bonus"]) % int(lose["bonus"]))
+	for r: Array in [["Win", win], ["Loss", lose]]:  # What a streak adds either way.
+		if int(r[1]["streak"]) > 0:
+			lines.append(String(w["income_streak"]) % [r[0], int(r[1]["streak"])])
 	lines.append(String(w["income_total"]) % [int(lose["total"]), int(win["total"])])
 	screen.show_text_detail(String(w["income_title"]), true, lines, _income.get_global_rect())
 
