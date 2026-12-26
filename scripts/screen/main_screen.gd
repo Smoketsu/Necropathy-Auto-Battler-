@@ -328,7 +328,8 @@ func act_tab(id: String) -> String:
 
 ## Portrait drawers: every framed (non-flat) Button under `n` at least ScreenData.P_BUTTON_H tall (touch
 ## targets of about 44 CSS px); its landscape height is kept in meta "land_h" and restored by _land_size().
-## Rows rebuilt on refresh are caught by the next call (from _changed()).
+## Sigil chips grow both ways, to stay square under a finger. Rows rebuilt on refresh are caught by the next
+## call (from _changed(), and from ClassPanel.show_tab()).
 static func _touch_size(n: Node) -> void:
 	for c: Node in n.get_children():
 		if c is Button and not (c as Button).flat and not (c is UnitSlot):
@@ -336,6 +337,8 @@ static func _touch_size(n: Node) -> void:
 			if not b.has_meta("land_h"):
 				b.set_meta("land_h", b.custom_minimum_size.y)
 			b.custom_minimum_size.y = maxf(float(b.get_meta("land_h")), ScreenData.P_BUTTON_H)
+			if b is SigilPanel.SigilChip:
+				b.custom_minimum_size.x = b.custom_minimum_size.y
 		_touch_size(c)
 
 
@@ -344,6 +347,8 @@ static func _land_size(n: Node) -> void:
 	for c: Node in n.get_children():
 		if c is Button and c.has_meta("land_h"):
 			(c as Button).custom_minimum_size.y = float(c.get_meta("land_h"))
+			if c is SigilPanel.SigilChip:
+				(c as Button).custom_minimum_size.x = (c as Button).custom_minimum_size.y
 			c.remove_meta("land_h")
 		_land_size(c)
 
@@ -1565,6 +1570,12 @@ func _check_layouts() -> void:
 		for other: String in panels_of:
 			_expect(other == id or not (panels_of[other] as Control).visible, "portrait: one drawer at a time (%s)" % id)
 	_expect(target_rect("cast").size.y >= ScreenData.P_BUTTON_H or commander.get("cast_button") == null or not (commander.get("cast_button") as Control).is_visible_in_tree(), "portrait: Cast touch-sized")
+	s.sigils.append(SigilData.ORDER[0])  # One sigil for the inventory row, taken back below.
+	classes.show_tab("sigils")
+	var chip := classes.sigils.chip("sigil", 0)  # Its chip, full size at once (a later jump makes the next tap miss).
+	_expect(chip != null and minf(chip.custom_minimum_size.x, chip.custom_minimum_size.y) >= ScreenData.P_BUTTON_H, "portrait: touch-sized sigil chips as the tab opens")
+	s.sigils.erase(SigilData.ORDER[0])
+	classes.show_tab("army")
 	act_tab("classes")
 	_expect(drawer_tab == "" and not classes.visible, "portrait: the open tab closes its drawer")
 	act_tab("shop")
