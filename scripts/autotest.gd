@@ -32,6 +32,8 @@ static func run() -> int:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--bonds-off="):  # Every mode (the battle check and the bots).
 			Synergies.disabled.assign(a.substr(12).split(","))
+		if a.begins_with("--paths="):
+			Policy.path_mode = a.get_slice("=", 1)
 	for a: String in OS.get_cmdline_user_args():
 		if a == "--bot" or a.begins_with("--bot="):
 			return RunBot.run()

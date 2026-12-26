@@ -191,8 +191,11 @@ func _rule_hint() -> void:
 		screen.show_text_detail(MenuData.CLAIM, false, lines, _wave.get_global_rect())
 		return
 	var act := Campaign.act_row(String(Campaign.locate(screen.s.wave)["act"]))
+	var rules: Array = [String(act.get("rule", ""))]
+	if screen.s.path == "cursed":  # Cursed Ground: its curse too.
+		rules.append_array(Paths.lines(screen.s, "cursed"))
 	screen.show_text_detail("Act %s · %s" % [String(act.get("numeral", "")), String(act.get("name", ""))], false,
-			[String(act.get("rule", ""))], _wave.get_global_rect())
+			rules, _wave.get_global_rect())
 
 
 ## Detail card under the income: the next round's pay in parts (Economy.round_pay() through RunState.income_preview()).

@@ -73,6 +73,8 @@ var boons: Array = []
 ## Boon picks waiting (>= 0) and the ids on offer for the first of them ([] = none waiting).
 var boon_picks: int = 0
 var boon_offer: Array = []  # See boon_picks.
+## Path taken for the next fight ("" = not chosen or none offered, "normal", "cursed"; Paths).
+var path: String = ""
 ## Sigil inventory: SigilData ids not held by any unit (repeats allowed; GDD §8.2).
 var sigils: Array = []
 ## The shop's sigil offer this roll (SigilData id, "" = none; Act IV on, Sigils.roll_offer()).
@@ -352,7 +354,7 @@ func to_dict() -> Dictionary:
 		"bone_earned": Economy.to_save(bone_earned), "bone_spent": Economy.to_save(bone_spent),
 		"sigils": sigils.duplicate(), "sigil_offer": sigil_offer, "minis_cleared": minis_cleared.duplicate(),
 		"sigils_found": sigils_found, "evolved": evolved.duplicate(),
-		"streak": streak, "boons": boons.duplicate(), "boon_picks": boon_picks, "boon_offer": boon_offer.duplicate(),
+		"streak": streak, "boons": boons.duplicate(), "boon_picks": boon_picks, "boon_offer": boon_offer.duplicate(), "path": path,
 	}
 
 
@@ -397,6 +399,7 @@ static func from_dict(d: Dictionary) -> RunState:
 	s.sigils_found = int(d.get("sigils_found", 0))
 	s.streak = int(d.get("streak", 0))  # Absent in a save from before the boons (DECISIONS K8).
 	s.boon_picks = int(d.get("boon_picks", 0))
+	s.path = String(d.get("path", ""))  # Absent in a save from before Cursed Ground (DECISIONS CG1).
 	for x in d.get("boons", []):
 		s.boons.append(String(x))
 	for x in d.get("boon_offer", []):

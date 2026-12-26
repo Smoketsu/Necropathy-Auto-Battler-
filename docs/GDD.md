@@ -108,6 +108,11 @@ is ever replayed.
   last for the run (unit, fight, economy or one-off effects; none comes
   twice). A start past Act I arrives with 4 picks.
 
+- **Cursed Ground.** Before wave 8 of every stage, choose the next fight:
+  the normal wave, or the same wave with +60% enemy HP and damage, or +45%
+  and a second act's rule. Winning it pays an extra boon, 2 sigils or 25
+  Bone; losing it costs the usual life and pays nothing extra.
+
 ### 2.3 Between runs
 
 1.  Read the results card; spend Soul Ash in the Ossuary (every run should

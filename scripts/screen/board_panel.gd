@@ -75,7 +75,11 @@ func refresh() -> void:
 	var n := s.board_cost()  # Army Cap used (an evolved unit costs 2).
 	_army.text = "Army %d/%d · Lv %d" % [n, s.army_cap(), s.necro_level]
 	_army.add_theme_color_override("font_color", ScreenData.CRIMSON if n > s.army_cap() else (ScreenData.GOLD if n == s.army_cap() else UiTheme.TEXT))
-	_phase.text = "Fighting: board locked" if screen.fighting() else "Wave %d ahead\n%s" % [s.wave, screen.scout()]
+	var ahead := "Wave %d ahead" % s.wave  # What the next fight is.
+	if s.path == "cursed":
+		ahead = String(ScreenData.WORDS["path_board"]) % [s.wave, String(PathData.REWARDS[Paths.offer(s)["reward"]]["name"])]
+	_phase.text = "Fighting: board locked" if screen.fighting() else ahead + "\n" + screen.scout()
+	_phase.add_theme_color_override("font_color", ScreenData.CRIMSON if s.path == "cursed" else UiTheme.TEXT_DIM)
 	var out := s.sitting_out()  # Uids over the cap (drawn dimmed: they do not fight).
 	for u: UnitSlot in cells.values():
 		u.modulate.a = ScreenData.INACTIVE_ALPHA if out.has(u.unit_uid()) else 1.0

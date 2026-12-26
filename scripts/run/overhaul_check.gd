@@ -1,7 +1,7 @@
 ## OverhaulCheck: the self-check of the auto battler overhaul (DECISIONS K1-K10;
 ## part of --run-check): wind-ups land or are cancelled, blows against bodies,
 ## the back-line leap, the Last Hour, boons (offers, unit / fight / run effects,
-## saves from before them) and win / loss streaks. Headless, no user://.
+## saves from before them), win / loss streaks and Cursed Ground (CG1-CG5). Headless, no user://.
 class_name OverhaulCheck
 extends RefCounted
 
@@ -15,6 +15,7 @@ static func run_checks() -> PackedStringArray:
 	_combat()
 	_boons()
 	_streaks()
+	_paths()
 	return _fails
 
 
@@ -154,3 +155,51 @@ static func _streaks() -> void:
 		_ok(Economy.streak_bone(int(r[0])) == int(r[1]) and Economy.streak_bone(int(r[0]) - 1) < int(r[1]), "win streak %d" % int(r[0]))
 	for r: Array in EconomyData.LOSS_STREAK:
 		_ok(Economy.streak_bone(-int(r[0])) == int(r[1]) and Economy.streak_bone(1 - int(r[0])) < int(r[1]), "loss streak %d" % int(r[0]))
+
+
+## Cursed Ground: the choice waits on its one wave a stage and lasts one fight, both curses reach the
+## fight, every reward pays once and only for a win, and it survives a save (old saves too).
+static func _paths() -> void:
+	for id: String in PathData.PATHS:
+		_ok(ResourceLoader.exists("res://assets/sprites/icons/%s.png" % String(PathData.PATHS[id]["icon"])), "icon of path " + id)
+	var seen := {}  # Curses and rewards met.
+	for i in 40:
+		var s := RunState.new_run(500 + i)
+		s.offers[0] = "warrior"
+		Shop.buy(s, 0)
+		s.place(int(s.units[0]["uid"]), Vector2i(3, 0))
+		s.wave = PathData.WAVE - 1
+		_ok(not Paths.waiting(s) and Paths.pick(s, "cursed") != "", "no choice before its wave")
+		s.wave = PathData.WAVE
+		var o := Paths.offer(s)
+		var plain := Descent.begin(s)  # The normal wave.
+		_ok(Paths.waiting(s) and Paths.pick(s, "nonsense") != "" and Paths.pick(s, "cursed") == "" and not Paths.waiting(s) and Paths.pick(s, "normal") != "", "one choice, once")
+		var back := RunState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+		_ok(back.path == "cursed" and back.checksum() == s.checksum() and Paths.offer(back) == o, "the choice survives the save")
+		var sim := Descent.begin(s)
+		var tough := String(o["curse"]) == "tough"
+		var foe := sim.units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.ENEMY)[0] as BattleUnit
+		_ok(is_equal_approx(foe.max_hp, plain.units[foe.id].max_hp * (PathData.TOUGH_MULT if tough else PathData.RULE_MULT)), "cursed foes are tougher")
+		_ok((sim.rule == null) == tough and (tough or sim.act == "covenant+" + String(o["act"])), "a second act's rule joins (%s)" % sim.act)
+		sim.release()
+		plain.release()
+		var had := [s.boon_picks, s.sigils.size(), s.bone + float(s.income_preview(i % 4 != 0)["total"])]  # Before: picks, sigils, Bone after the round's pay.
+		var r := RunCheck._forced(s, i % 4 != 0)
+		var row: Dictionary = PathData.REWARDS[o["reward"]] if i % 4 != 0 else {}  # A lost one pays nothing.
+		_ok(s.path == "" and s.boon_picks == int(had[0]) + int(row.get("boons", 0)) and s.sigils.size() == int(had[1]) + int(row.get("sigils", 0))
+				and s.bone == float(had[2]) + float(row.get("bone", 0)) and String(r["path_reward"]) == (String(o["reward"]) if i % 4 != 0 else ""), "a win pays %s, a loss nothing" % str(o["reward"]))
+		seen[o["curse"]] = true
+		seen[o["reward"]] = true
+	_ok(seen.size() == PathData.CURSES.size() + PathData.REWARDS.size(), "every curse and reward turns up (%s)" % str(seen.keys()))
+	var q := RunState.new_run(77)
+	q.wave = PathData.WAVE
+	q.boons = BoonData.BOONS.keys()
+	for i in 20:
+		q.run_seed = i
+		_ok(String(Paths.offer(q)["reward"]) != "boon", "no boon reward once every boon is owned")
+	q.wave = LastClaim.last_wave() + PathData.WAVE
+	q.path = "cursed"
+	_ok(String(Paths.offer(q)["curse"]) == "tough" and Paths.enemy_mult(q) == PathData.TOUGH_MULT, "past the campaign the curse is only tougher foes")
+	var old := q.to_dict()  # A save from before Cursed Ground.
+	old.erase("path")
+	_ok(RunState.from_dict(old).path == "", "a save without a path loads")

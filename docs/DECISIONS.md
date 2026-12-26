@@ -254,6 +254,16 @@ These rows override the GDD where they differ (GDD §1, §2, §3.3, §5.4, §6, 
 | K10 | Reading the fight | The board's corner lists the next wave's bodies and the blow kind that gains most; pointing at (or tapping) a foe between fights shows its card; the third tab of the army panel, Fight, lists each unit's damage dealt, taken and healed and the foe that did most harm. |
 | K11 | Owner to confirm | Counter strength (K2), the boon pace and the 22 effects (K8), streak pay (K9), the order of roadmap phases 4-8. |
 
+## CG: Cursed Ground (owner, Dec 2026: chose "Risk or reward fights" as the next step; docs/ROADMAP.md phase 4)
+
+| # | Topic | Decision |
+|---|---|---|
+| CG1 | The choice | Before wave `PathData.WAVE` = 8 of every stage (between the miniboss's boon and the boss) the next fight is a choice: the normal wave or Cursed Ground. `RunState.path` ("" / "normal" / "cursed") lasts that one fight; Fight is refused until it is taken, and a taken choice is final. An older save loads with none (save version stays 5). |
+| CG2 | The curse | One of two, seeded per wave: "tough" (foes x1.6 HP and damage) or "rule" (x1.45 and a second act's rule, through the "a+b" act key of the Last Claim). Past wave 450, where two acts mix already, always "tough". The board shows the cursed foes before the fight. |
+| CG3 | The reward | Shown before choosing, paid only for a win: an extra boon pick, 2 random sigils or 25 Bone (never a boon once all are owned). A loss costs the usual one life and pays the round's Bone as always. |
+| CG4 | The measure | The bot takes it with 3 lives or more (`--paths=careful`, `ShopData.BOT_CURSE_LIVES`); docs/BALANCE.md. |
+| CG5 | Owner to confirm | Wave 8, the two multipliers, the three rewards. |
+
 ## AA: attack animations (owner, Dec 2026: "make some dynamic attack animations to make it more fun")
 
 | # | Area | Decision |

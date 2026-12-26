@@ -42,8 +42,8 @@ signal run_over
 ## Emitted after a change worth saving at once outside a fight result: a sigil equipped / taken off /
 ## bought / pinned (an evolution is permanent and discovers its recipe; DECISIONS W4). The Shell saves.
 signal save_requested
-## Emitted when a boon pick waits (after its fight, or Fight pressed before choosing): the Shell opens the BoonScreen.
-signal boon_requested
+## Emitted when a choice waits, a boon or the next fight's path (after a fight, or Fight pressed before choosing): the Shell opens its picker.
+signal choice_requested
 ## Emitted when an Oath trial played on the board ends: `result` as Trials.play() returns it ({id, won, waves_won, waves, checksum}).
 signal trial_done(id: String, result: Dictionary)
 
@@ -431,8 +431,8 @@ func target_rect(t: String) -> Rect2:
 			var foes := _preview.units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.ENEMY) if _preview != null else []
 			if int(arg) < foes.size():
 				return Rect2(board.global_position + board.view.to_view((foes[int(arg)] as BattleUnit).pos), Vector2.ZERO)
-		"boon":  # The Nth card of the open boon picker.
-			var cards := get_tree().root.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("boon"))
+		"boon":  # The Nth card of the open boon or path picker.
+			var cards := get_tree().root.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("choice"))
 			if int(arg) < cards.size():
 				c = cards[int(arg)]
 		"unit":  # The slot of the first owned unit of class `arg` (board or bench).
@@ -509,8 +509,8 @@ func _process(delta: float) -> void:
 				_start_trial_wave()
 			else:
 				_changed()
-				if s.boon_picks > 0:
-					boon_requested.emit()
+				if choice_waits() != "":
+					choice_requested.emit()
 	if _countdown >= 0.0 and _trial.is_empty() and not s.over:
 		_countdown -= dt
 		if _countdown < 0.0:
@@ -539,10 +539,10 @@ func act_fight() -> String:
 	started = true
 	if bot:
 		_bot_turn()
-	if s.boon_picks > 0:
+	if choice_waits() != "":
 		_countdown = CombatData.MARCH_ON_PAUSE_S if s.march_on else -1.0  # March On goes on after the pick.
-		boon_requested.emit()
-		return _refuse(String(ScreenData.WORDS["boon"]))
+		choice_requested.emit()
+		return _refuse(String(ScreenData.WORDS[choice_waits()]))
 	if fast and fast_stop > 0 and s.wave >= fast_stop:
 		fast = false
 		fast_stop = 0
@@ -570,6 +570,24 @@ func act_fight() -> String:
 		if kind == "boss":
 			Sfx.play("boss_arrive")
 	_changed(false)
+	return ""
+
+
+## The choice Fight waits for: "boon", "path" or "" (none).
+func choice_waits() -> String:
+	return "boon" if s.boon_picks > 0 else ("path" if Paths.waiting(s) else "")
+
+
+## Takes path `id` for the next fight (Paths.pick()); the board then shows the foes it brings.
+func act_path(id: String) -> String:
+	var r := Paths.pick(s, id)
+	if r != "":
+		return _refuse(r)
+	Sfx.play("boss_arrive" if id == "cursed" else "ui_confirm")
+	if id == "cursed":
+		top.banner(String(PathData.PATHS[id]["name"]), ScreenData.CRIMSON)
+	_changed()
+	save_requested.emit()
 	return ""
 
 
@@ -1155,8 +1173,8 @@ func idle_hint() -> String:
 		return ""
 	if s.over:
 		return String(ScreenData.WORDS["over_hint"])
-	if s.boon_picks > 0:
-		return String(ScreenData.WORDS["boon_hint"])
+	if choice_waits() != "":
+		return String(ScreenData.WORDS[choice_waits() + "_hint"])
 	if paused:
 		return String(ScreenData.WORDS["resume"])
 	if s.board_units().is_empty():
@@ -1200,6 +1218,8 @@ func _on_fight_done() -> void:
 		top.banner(String(ScreenData.WORDS["life_lost" if lost == 1 else "lives_lost"]) % lost, ScreenData.CRIMSON)
 	elif won and Economy.is_act_end(int(res["wave"])) and s.lives > 0:
 		top.banner(String(ScreenData.WORDS["life_back"]), ScreenData.SOUL)
+	if String(res["path_reward"]) != "":
+		top.banner(String(ScreenData.WORDS["path_paid"]) % String(PathData.REWARDS[res["path_reward"]]["name"]), ScreenData.GOLD)
 	if not (res.get("sigils", []) as Array).is_empty():
 		classes.sigil_news = classes.tab != "sigils"
 	for g: String in res.get("sigils", []):  # Sigils dropped (Part I; equipped in the sigil panel).
@@ -1607,6 +1627,11 @@ func _check_round() -> void:
 	_hold = 0.0
 	_changed()
 	_expect(scout() != "" and foe_at(_preview.units[-1].pos) != null, "scouting the next fight")
+	r.wave = 38  # Cursed Ground's wave of the stage.
+	_changed()
+	_expect(act_fight() == String(ScreenData.WORDS["path"]) and not fighting() and idle_hint() == String(ScreenData.WORDS["path_hint"]), "Fight waits for the path")
+	var calm := _preview.units[-1].max_hp  # The last foe's HP on the normal wave.
+	_expect(act_path("nonsense") != "" and act_path("cursed") == "" and _preview.units[-1].max_hp > calm and board._phase.text.begins_with("Cursed Ground"), "Cursed Ground shows on the board")
 	r.lives = 1
 	_expect(act_fight() == "", "the last life's fight")
 	_sim.run()

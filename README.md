@@ -38,6 +38,9 @@ Open the project and press Play: a run starts on the main screen.
   free rerolls), so a run stays about 15-30 minutes as you grow.
 - **Boons:** after every 5th wave you pick 1 of 3 boons for the rest of the run
   (a later start act begins with 4 picks). Your boons show in the left rail.
+- **Cursed Ground:** before wave 8 of every stage you choose the next fight: the
+  normal wave, or a harder one (foes +60%, or +45% and a second act's rule) that
+  pays an extra boon, 2 sigils or 25 Bone if you win. A loss costs the usual life.
 - **Counters:** Blade blows beat Light bodies, Shot beats Swift (Heavy resists),
   Soul beats Heavy (Swift resists). The corner of the board says what the next
   wave is made of; point at a foe for its card. Skirmishers placed behind row 1
@@ -184,8 +187,8 @@ tap, swap, merge, the Necromancer Level, reroll, lock, sell, every refusal, the
 board lock in a fight, lives and income in the top bar, a lost boss round and
 the run's last life; `screen: actions ok (N checks)`), then a whole run (at most
 N fights) played by RunBot THROUGH the screen, whose checksum must equal the
-bot's (`matches_bot=yes`). Baseline seed 1: `fights=20 best_wave=19 lives=0
-over=true checksum=2771589691` (the same as `--bot --seed=1`).
+bot's (`matches_bot=yes`). Baseline seed 1: `fights=30 best_wave=29 lives=0
+over=true checksum=4290036396` (the same as `--bot --seed=1`).
 `--screen-demo=<id>` plays a `ScreenDemoData` script with real mouse and key
 events and saves screenshots (`run`: a whole run, the results card, the
 Ossuary, Descend and the second run; `abandon` the pause menu's Abandon and its
@@ -247,6 +250,7 @@ viewport) and `resize:WxH` (a rotation); `?ot_flags=--layout=portrait` forces a 
 ```bash
 godot --headless -- --autotest --run-check                       # round rules, money rules, the clamp: RUN CHECK OK
 godot --headless -- --autotest --bot --seed=1 [--repeat=R] [--start-act=N]   # the bot plays one run to 0 lives
+#   --paths=never|always|careful   when the bot takes Cursed Ground (default careful: with 3 lives or more)
 ```
 A run (DECISIONS Z1-Z6): lives, a round's pay (base + win bonus + interest),
 flat prices, the start-act kit, no replayed fight. Bone stays a float holding a
@@ -254,13 +258,14 @@ whole number, clamped at 1e300 (DECISIONS O1-O3). The bot summary (`bot:`
 lines) gives the start and best wave, rounds, wins / losses, lives left after
 each loss (`wave:lives`), boss first clears (`wave@round`), Bone earned /
 spent, the board, minutes at 1x (fight time + 15 s planning a round), the Soul
-Ash the run's end pays, the Part I line and a checksum. Baselines (fresh run, no
+Ash the run's end pays, the Part I line, the Cursed Ground fights
+(`wave:curse:reward:W|L`) and a checksum. Baselines (fresh run, no
 meta):
 
 ```
-seed 1: start=1 best_wave=19 rounds=20 losses_at=10:2 20:0 minutes=10.5 checksum=2771589691
-seed 2: start=1 best_wave=24 rounds=26 minutes=13.1 checksum=634901479
-seed 3: start=1 best_wave=24 rounds=25 minutes=13.1 checksum=848592870
+seed 1: start=1 best_wave=29 rounds=30 losses_at=20:2 25:1 30:0 minutes=15.6 checksum=4290036396
+seed 2: start=1 best_wave=19 rounds=20 minutes=9.4 checksum=3095555946
+seed 3: start=1 best_wave=19 rounds=20 minutes=10.2 checksum=981950609
 ```
 
 ### Meta layer
@@ -340,7 +345,7 @@ screenshots the Loadout's scrolling list and the Codex tab.
   `bosses/`) and the act rules (ActRule + `rules/`).
 - `scripts/data/acts/`: one data file per later act (its act row, stages, kinds).
 - `scripts/run/`: the run (RunState, Shop, Merge, Descent, Economy,
-  Boons, Evolutions, Sigils) and its bot / self-checks (RunBot, Policy, RunCheck,
+  Boons, Paths, Evolutions, Sigils) and its bot / self-checks (RunBot, Policy, RunCheck,
   OverhaulCheck, Part1Check, SynergyCheck).
 - `scripts/meta/`, `scripts/save/`: the meta layer (MetaState, MetaModifiers,
   Ossuary, Prestige (the end of a run), Lichdom, Masteries, LastClaim, Trials,
@@ -348,7 +353,7 @@ screenshots the Loadout's scrolling list and the Codex tab.
   EndgameCheck) and the save file.
 - `scripts/screen/`: the main screen (MainScreen and its panels, the scripted
   demo, the phone TouchRail, the portrait PortraitTabs) and the Shell with its menus (TitleMenu,
-  OssuaryScreen, BoonScreen, RunOverCard, TrialsScreen, LoadoutScreen, CodexScreen, SettingsScreen).
+  OssuaryScreen, BoonScreen, PathScreen, RunOverCard, TrialsScreen, LoadoutScreen, CodexScreen, SettingsScreen).
 - `scripts/view/`: the battle view, unit sprites, the attack effects layer.
 - `scripts/data/`: every tunable number.
 - `scripts/core`, `fx`, `ui`, `audio`: shared infrastructure copied from

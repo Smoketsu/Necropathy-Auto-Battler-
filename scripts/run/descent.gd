@@ -58,10 +58,10 @@ static func sim_board(s: RunState) -> Array:
 	return out
 
 
-## The enemy board of the next fight (difficulty and Oath applied here, the one place).
+## The enemy board of the next fight (difficulty, Oath and Cursed Ground applied here, the one place).
 static func enemy_board(s: RunState) -> Array:
 	var out := LastClaim.enemy_board(s) if LastClaim.active(s) else FormationBuilder.build("", s.wave, s.run_seed)  # Campaign order (two acts in the Last Claim).
-	var em := s.meta.enemy_mult()  # Difficulty x Oath.
+	var em := s.meta.enemy_mult() * Paths.enemy_mult(s)  # Difficulty x Oath x Cursed Ground.
 	if em != 1.0:
 		for e: Dictionary in out:
 			e["mult"] = float(e["mult"]) * em
@@ -70,7 +70,7 @@ static func enemy_board(s: RunState) -> Array:
 
 ## The next fight, ready to step (the caller may turn on record_events).
 static func begin(s: RunState) -> BattleSim:
-	var sim := BattleSim.new(sim_board(s), enemy_board(s), s.run_seed, s.wave, LastClaim.act_key(s))  # "" = the wave's act.
+	var sim := BattleSim.new(sim_board(s), enemy_board(s), s.run_seed, s.wave, LastClaim.act_key(s) if LastClaim.active(s) else Paths.act_key(s))  # "" = the wave's act.
 	sim.last_rites = s.meta.last_rites()
 	sim.boon = Boons.fight(s)
 	Auras.configure(sim, s.meta)  # Commander aura, relics, ultimate and Soul meter.
@@ -80,8 +80,8 @@ static func begin(s: RunState) -> BattleSim:
 ## Applies a finished fight `sim` (of wave s.wave) to `s`: the round's Bone,
 ## lives, the next wave, the shop. Returns {"wave", "won", "bone" (paid),
 ## "pay" (Economy.round_pay()'s parts), "first_boss", "lives_lost", "lives",
-## "over" (the run ended here), "sigils" (ids dropped), "ults" (ultimates cast),
-## "soul_fills" (Soul meter fills); with "over", "result" (Prestige.end_run())}.
+## "over" (the run ended here), "sigils" (ids dropped), "path_reward" (PathData.REWARDS id a won
+## Cursed Ground paid, "" = none), "ults" (ultimates cast), "soul_fills" (Soul meter fills); with "over", "result" (Prestige.end_run())}.
 static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 	var w := s.wave  # Wave just fought.
 	var won := sim.winner == BattleUnit.UNDEAD
@@ -109,11 +109,13 @@ static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 		lost = ShopData.LIFE_LOSS_BOSS if boss_wave else ShopData.LIFE_LOSS
 		s.lives = maxi(0, s.lives - lost)
 	s.gain(float(pay["total"]))
+	var prize := Paths.settle(s, won)  # Cursed Ground's reward.
+	dropped.append_array(prize["sigils"])
 	s.wave = w + 1
 	Boons.after_wave(s, w)
 	Shop.after_wave(s)
 	var res := {"wave": w, "won": won, "bone": float(pay["total"]), "pay": pay, "first_boss": first_boss, "lives_lost": lost,
-			"lives": s.lives, "over": false, "sigils": dropped, "ults": sim.ults_cast, "soul_fills": sim.soul_fills}
+			"lives": s.lives, "over": false, "sigils": dropped, "path_reward": prize["reward"], "ults": sim.ults_cast, "soul_fills": sim.soul_fills}
 	s.meta.on_fight(s, sim, res)
 	if s.lives <= 0:
 		res["over"] = true
