@@ -8,8 +8,8 @@
 ## id, so the same board, enemies and seed always give the same result.
 ##
 ## Tick order: think (targets) -> steer (movement) -> separation passes
-## (body-blocking) -> act (Rites, heals, wards, attacks) -> enemy traits and
-## boss kits (EnemyTrait.step) -> the act rule (ActRule.step) -> delayed effects due (later()) -> bleeds ->
+## (body-blocking) -> act (Rites, heals, wards, wind-ups and blows) -> enemy traits and
+## boss kits (EnemyTrait.step) -> the act rule (ActRule.step) -> the skirmishers' leap (once) -> delayed effects due (later()) -> bleeds ->
 ## synergy regen -> shots fly and land -> spawned units join -> win / loss
 ## check (a side wiped out; Dawn at DAWN_TICKS = loss).
 class_name BattleSim
@@ -35,8 +35,11 @@ var timed_out: bool = false
 ## battle view turns it on; headless runs leave it off for speed).
 var record_events: bool = false
 ## Events of the last step() (cleared at its start). Each is a Dictionary
-## with "type": "melee" {src, dst} | "shot" {src, dst} | "hit" {src, dst,
-## amount, crit, area} | "impact" {src, pos, splash} | "heal" {src, dst,
+## with "type": "windup" {src, dst, ticks, style "melee" | "shot" | "blast"} (a basic
+## attack starts; it makes contact exactly `ticks` ticks later) | "windup_cancel" {src} (broken: no
+## blow) | "leap" {src, from, to, ticks} (a skirmisher vaults to the back line) |
+## "melee" {src, dst} | "shot" {src, dst} | "hit" {src, dst,
+## amount, crit, area, dot, counter (1 strong, 0 even, -1 resisted)} | "impact" {src, pos, splash} | "heal" {src, dst,
 ## amount} | "ward" {src, dst, amount} | "status" {src, dst, status} |
 ## "rite" {src, rite} | "death" {src, dst} | "telegraph" {src, shape "circle" |
 ## "line" | "cone", pos, to?, r (radius / half width px), half? (cone rad), ticks}
@@ -262,6 +265,12 @@ func step() -> void:
 			u.kit.step(self, u)
 	if rule != null:
 		rule.step(self)
+	if tick == RoleData.LEAP_TICK:
+		for u: BattleUnit in units:
+			if u.alive:
+				UnitAI.leap(self, u)
+	if tick == CombatData.LAST_HOUR_TICK and record_events:
+		emit({"type": "rule", "src": -1, "text": "The Last Hour"})
 	_run_later()
 	CombatResolver.step_dots(self)
 	Synergies.step(self)
@@ -362,6 +371,12 @@ func cast_ultimate() -> bool:
 	return true
 
 
+## Overtime damage multiplier of both armies: 1 until the Last Hour, then
+## + CombatData.LAST_HOUR_DMG_S per second of it.
+func last_hour_mult() -> float:
+	return 1.0 + CombatData.LAST_HOUR_DMG_S * CombatData.DT * float(maxi(0, tick - CombatData.LAST_HOUR_TICK))
+
+
 ## Ends the fight when a side has no living unit, or at Dawn (a loss). A unit
 ## counts for its HOME side (a charmed one for the side it returns to) and a
 ## lifted one (CombatResolver.lift()) still counts, so no rule empties a side
@@ -393,6 +408,7 @@ func _check_end() -> void:
 func release() -> void:
 	for u: BattleUnit in units:
 		u.target = null
+		u.swing = null
 		u.dots.clear()
 	_later.clear()
 	_spawns.clear()

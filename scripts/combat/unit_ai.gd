@@ -2,13 +2,18 @@
 ## fresh in the spirit of Necropathy's scripts/horde/summoned_unit.gd):
 ##   think()  targeting: Necropathy's scoring (closeness, the row's class
 ##            preferences, finishing the wounded, minus overkill already in
-##            flight) with target commitment (COMMIT_TICKS, SWITCH_MARGIN).
+##            flight), a foe in reach first, the role's aggro and the counter
+##            table, with target commitment (COMMIT_TICKS, SWITCH_MARGIN).
 ##   steer()  movement: walk at the target until the gap is a fraction of the
 ##            reach, then stand (melee closes in, ranged keep their range).
 ##            Everyone always advances on a foe ("enemies always advance").
 ##   act()    the Rite when the meter is full, else the basic action when
 ##            the cooldown allows: heal the most wounded ally, ward the most
-##            threatened one, or attack the target (melee hit, shot or blast).
+##            threatened one, or attack the target: a wind-up first (the unit
+##            stands still), then the melee hit, shot or blast. A stun or a lost
+##            target breaks the wind-up and no blow lands (DECISIONS K1).
+##   leap()   once, early: a melee skirmisher placed behind the front row vaults
+##            to the enemy back line (DECISIONS K4).
 ## Body-blocking is BattleSim's separation pass (a fighting unit is anchored).
 ## Stateless: all state is on the units; only sim.rng is random.
 class_name UnitAI
@@ -34,7 +39,8 @@ static func score(sim: BattleSim, u: BattleUnit, e: BattleUnit) -> float:
 	var finish := 1.0 - e.hp / e.max_hp  # 0..1.
 	var doomed := 1.0 if e.hp + e.barrier - e.incoming <= 0.0 else 0.0  # Overkill reservation.
 	return close * CombatData.W_DIST + pref * CombatData.W_ROLE + finish * CombatData.W_FINISH - doomed * CombatData.W_OVERKILL \
-			+ Synergies.aim_bonus(sim, u, e)
+			+ (CombatData.W_REACH if in_reach(u, e) else 0.0) + CombatData.W_COUNTER * float(CombatResolver.counter(u, e)) \
+			+ float(RoleData.ROLES[e.role]["aggro"]) + Synergies.aim_bonus(sim, u, e)
 
 
 ## Points `u` at `t` now and commits it (Pack Hunt's prey, a dash's victim).
@@ -75,6 +81,9 @@ static func steer(sim: BattleSim, u: BattleUnit) -> void:
 		return
 	var g := gap(u, t)  # Current gap (px).
 	u.engaged = g <= u.reach
+	if u.windup_until > 0:  # Planted for the blow.
+		u.engaged = true
+		return
 	var want := u.reach * (CombatData.APPROACH_MELEE if u.reach <= CombatData.MELEE_REACH_PX else CombatData.APPROACH_RANGED)  # Gap to stop at (px).
 	if g <= want:
 		u.facing = 1 if t.pos.x >= u.pos.x else -1
@@ -91,13 +100,25 @@ static func steer(sim: BattleSim, u: BattleUnit) -> void:
 static func act(sim: BattleSim, u: BattleUnit) -> void:
 	if u.cooldown > 0:
 		u.cooldown -= 1
+	Rites.charge(u, float(RoleData.ROLES[u.role]["rite_s"]) * CombatData.DT)
 	if CombatResolver.stopped(sim, u):
+		cancel_windup(sim, u)  # The blow is lost; its cooldown is not given back.
 		return
+	if u.windup_until > 0:
+		if u.swing == null or not u.swing.alive or u.swing.side == u.side:
+			cancel_windup(sim, u)
+			u.cooldown = 0  # Its victim is gone: it may swing at another at once.
+		elif sim.tick < u.windup_until:
+			return
+		else:
+			_land(sim, u)
+			return
 	if Rites.try_cast(sim, u):
 		return
 	if u.cooldown > 0:
 		return
-	var acted := false  # A basic action happened.
+	var iv := maxf(u.interval * CombatResolver.status_mult(sim, u, "attack") * u.syn_rate, CombatData.MIN_INTERVAL_S)  # Interval now (s).
+	var acted := false  # A heal or ward happened.
 	if u.heal_amount > 0.0:
 		var h := _heal_target(u, sim)  # Most wounded ally in reach.
 		if h != null:
@@ -110,14 +131,87 @@ static func act(sim: BattleSim, u: BattleUnit) -> void:
 			CombatResolver.ward(sim, u, w, u.ward_amount)
 			_face(u, w)
 			acted = true
-	if not acted and u.target != null and u.target.alive and in_reach(u, u.target):
-		_attack(sim, u, u.target)
-		acted = true
 	if acted:
-		var iv := maxf(u.interval * CombatResolver.status_mult(sim, u, "attack") * u.syn_rate, CombatData.MIN_INTERVAL_S)  # Interval now (s).
 		u.cooldown = maxi(1, roundi(iv * float(CombatData.TICK_RATE)))
-		u.act_tick = sim.tick
-		Rites.charge(u, CombatData.RITE_ON_ATTACK)
+		_acted(sim, u)
+	elif u.target != null and u.target.alive and in_reach(u, u.target):
+		_wind_up(sim, u, u.target, iv)
+
+
+## A basic action of `u` just took effect: its tick (for the view) and Rite charge.
+static func _acted(sim: BattleSim, u: BattleUnit) -> void:
+	u.act_tick = sim.tick
+	Rites.charge(u, float(RoleData.ROLES[u.role]["rite_hit"]))
+
+
+## `u` starts its basic attack on `t` at interval `iv` (s): it plants its feet
+## and the blow lands WINDUP_FRAC of the interval later (_land()). The cooldown
+## runs from here, so the wind-up never slows the attack rate.
+static func _wind_up(sim: BattleSim, u: BattleUnit, t: BattleUnit, iv: float) -> void:
+	if u.focus_id != t.id:  # Focus: blows in a row on one target come faster (ranged).
+		u.focus_id = t.id
+		u.focus = 0
+	iv = maxf(iv / (1.0 + float(RoleData.ROLES[u.role]["focus"]) * float(u.focus)), CombatData.MIN_INTERVAL_S)
+	var n := clampi(roundi(iv * CombatData.WINDUP_FRAC * float(CombatData.TICK_RATE)), CombatData.WINDUP_MIN_TICKS, CombatData.WINDUP_MAX_TICKS)  # Ticks to contact.
+	u.cooldown = maxi(n + 1, roundi(iv * float(CombatData.TICK_RATE)))
+	u.windup_until = sim.tick + n
+	u.swing = t
+	_face(u, t)
+	if sim.record_events:
+		sim.emit({"type": "windup", "src": u.id, "dst": t.id, "ticks": n, "style": String(u.row.get("attack", "melee"))})
+
+
+## The wind-up of `u` is over: its blow lands on the foe it was aimed at.
+static func _land(sim: BattleSim, u: BattleUnit) -> void:
+	var t := u.swing  # Its victim.
+	u.windup_until = 0
+	u.swing = null
+	u.focus = mini(u.focus + 1, RoleData.FOCUS_MAX)
+	_attack(sim, u, t)
+	_acted(sim, u)
+
+
+## Breaks `u`'s wind-up, if any: no blow lands.
+static func cancel_windup(sim: BattleSim, u: BattleUnit) -> void:
+	if u.windup_until <= 0:
+		return
+	u.windup_until = 0
+	u.swing = null
+	if sim.record_events:
+		sim.emit({"type": "windup_cancel", "src": u.id})
+
+
+## At RoleData.LEAP_TICK (BattleSim.step()): every melee skirmisher placed behind
+## the front row vaults over the lines to the deepest foe near its own lane and
+## fights there. Enemy fodder, minibosses and bosses never leap; a unit spawned
+## mid-fight (no cell) does not either.
+static func leap(sim: BattleSim, u: BattleUnit) -> void:
+	if u.role != "skirmisher" or u.cell.y < 1 or String(u.row.get("attack", "melee")) != "melee" \
+			or String(u.row.get("rank", "elite")) != "elite" or CombatResolver.stopped(sim, u):
+		return
+	var prey: BattleUnit = null  # Where it lands.
+	var best := -INF  # Its score: depth less the way off the lane (px).
+	for e: BattleUnit in sim.units:
+		if e.alive and e.side != u.side:
+			var s := absf(e.pos.x - u.pos.x) - RoleData.LEAP_LANE_WEIGHT * absf(e.pos.y - u.pos.y)
+			if s > best:
+				best = s
+				prey = e
+	if prey == null:
+		return
+	var from := u.pos  # Take-off.
+	var past := 1.0 if prey.pos.x >= u.pos.x else -1.0  # It lands behind its prey.
+	var to := (prey.pos + Vector2(past * (prey.radius + u.radius), 0.0)).clamp(BoardData.ARENA_RECT.position, BoardData.ARENA_RECT.end)  # Landing spot.
+	var n := BossKit.ticks(RoleData.LEAP_S)  # Ticks in the air.
+	cancel_windup(sim, u)
+	force_target(u, prey)
+	CombatResolver.apply_status(sim, u, u, "windup", RoleData.LEAP_S + CombatData.DT)
+	if sim.record_events:
+		sim.emit({"type": "leap", "src": u.id, "from": from, "to": to, "ticks": n})
+	for i in range(1, n + 1):
+		sim.later(float(i) * CombatData.DT, func() -> void:
+			if u.alive:
+				u.pos = from.lerp(to, float(i) / float(n)))
 
 
 ## The basic attack of `u` on `t` by its row "attack" style.
