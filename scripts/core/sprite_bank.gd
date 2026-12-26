@@ -79,6 +79,9 @@ static var _idle: Dictionary = {}
 ## key -> frames in that key's idle strip (0 = no strip). Filled with _idle.
 static var _idle_frames: Dictionary = {}
 
+## key -> attack sheet texture (AttackData "sheet"; wrapped like _walk), or null when missing.
+static var _sheets: Dictionary = {}
+
 ## The shared sharp-pixel ShaderMaterial (SpriteData.SHARP_SHADER), built on
 ## first use by apply_sharp(); null until then.
 static var _sharp_material: ShaderMaterial = null
@@ -161,6 +164,19 @@ static func _load_strip(key: String, suffix: String) -> Texture2D:
 	sharp.diffuse_texture = tex
 	sharp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	return sharp
+
+
+## The attack sheet `key` (AttackData), wrapped like grid art; null when its PNG is missing. Cached.
+static func attack_sheet(key: String) -> Texture2D:
+	if not _sheets.has(key):
+		var path := SpriteData.ROOT + key + ".png"  # Sheet file.
+		var sharp: CanvasTexture = null  # Same per-draw filter override as grid art.
+		if ResourceLoader.exists(path):
+			sharp = CanvasTexture.new()
+			sharp.diffuse_texture = load(path) as Texture2D
+			sharp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_sheets[key] = sharp
+	return _sheets[key]
 
 
 ## Gives `ci` the shared sharp-pixel ShaderMaterial so the grid art it draws
@@ -305,6 +321,14 @@ static func draw(ci: CanvasItem, key: String, o: Vector2, flash: bool, tint: Col
 			layer.walk_count = n
 			var m := idle_frames(key)  # Frames in this sprite's idle strip (0 = none).
 			layer.idle_count = m
+			if not layer.attack.is_empty():  # Mid-attack: its frame, placed on the still's corner.
+				var sheet := attack_sheet(String(layer.attack["sheet"]))  # Posed frames, or null.
+				if sheet != null:
+					var fs := Vector2(layer.attack["size"])  # Frame size (texels).
+					var k := size.x / float(tex.get_width())  # Drawn px per texel.
+					var cell := Vector2(layer.attack_frame % AttackData.COLS, layer.attack_frame / AttackData.COLS)  # Column, row.
+					ci.draw_texture_rect_region(sheet, Rect2(top_left + Vector2(layer.attack["at"]) * k, fs * k), Rect2(cell * fs, fs), mod)
+					return true
 			var fw := float(tex.get_width())  # Frame width (texels) = the still's width.
 			if layer.walk_frame > 0 and layer.walk_frame < n:
 				var src := Rect2(fw * float(layer.walk_frame), 0.0, fw, float(tex.get_height()))  # Frame in the strip.

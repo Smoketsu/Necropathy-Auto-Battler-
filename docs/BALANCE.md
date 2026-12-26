@@ -15,6 +15,11 @@ run 10. A run takes 19.7 min on average (target 15-30). The bot picks boons by a
 simple rule and never plays to counters, so a player should do better. Not
 measured again: the 80-run Lichdom curve below, which will come sooner.
 
+Later acts, the CI gate boards (30 waves an act, no boons), wins before -> after:
+II 28 -> 28, III 25 -> 24, IV 18 -> 15, V 22 -> 22, VI 22 -> 21, VII 25 -> 26,
+VIII 30 -> 30, IX 30 -> 30, X 22 -> 24, XI 29 -> 29, XII 29 -> 29, XIII 30 -> 30,
+XIV 29 -> 29, XV 20 -> 22.
+
 ## The core loop rework (owner, Dec 2026; DECISIONS Z1-Z15)
 
 Tool: the multi-run bot, empty meta save, Necromancer difficulty, no Oath, no

@@ -118,6 +118,11 @@ stepped at a fixed 20 ticks/s, seeded `run_seed ^ wave`, with no nodes, so it
 runs headless at thousands of ticks per second and replays exactly. The
 battle view only reads it.
 
+The 12 Act I classes play posed attacks (wind-up, slash, a short hold on contact,
+recovery) baked from their own sprites: poses in `tools/attack_rigs/*.json`, rebuilt with
+`python3 tools/attack_strips.py` (numpy, opencv-python-headless, pillow) and an `--import`.
+Every other unit leans and lunges in code; the dead are thrown from the blow (DECISIONS AA1-AA4).
+
 ## Autotest and determinism
 
 ```bash
@@ -158,14 +163,14 @@ Bonds"; `--screen-demo=bonds` / `bonds_portrait` show them on the screen).
 ### Baseline (seed 1, default board, 10 waves)
 
 ```
-summary: wins=9 losses=1 timeouts=0 ticks=2289
+summary: wins=9 losses=1 timeouts=0 ticks=2309
 checksum=3238666480
 ```
 (Re-recorded with the combat overhaul, DECISIONS K1-K6; seed 2: 2382855180.
 Before: 79440478, recorded with the core loop rework, DECISIONS Z4: the enemy curve gained an
 early ramp, x0.5 at wave 1 to x1 at wave 50, so every early wave is weaker;
-before 1259972472. Seed 2: 503862377; `--board=weak --waves=20 --act=covenant`:
-3594957353.) A change that must not affect combat keeps this checksum.
+before 1259972472. Seed 2 with `--board=weak --waves=20 --act=covenant`:
+389061651.) A change that must not affect combat keeps this checksum.
 
 ### Main screen
 

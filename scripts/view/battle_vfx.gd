@@ -100,19 +100,19 @@ func add(kind: int, pos: Vector2, size: float, dur: float, tint: Color, id: Stri
 ## the undead, red for enemies) and the target's nudge.
 func melee(src: UnitSprite, dst: UnitSprite) -> void:
 	var dir := (dst.position - src.position).normalized() if dst.position != src.position else Vector2(float(src.unit.facing), 0.0)  # src -> dst.
-	src.lunge(time, dir)
+	src.strike(time, dir, true)
 	var friend := src.unit.side == BattleUnit.UNDEAD  # Undead blow.
 	var f := add(Kind.SLASH, dst.position - dir * 4.0, BattleVfxData.SLASH_D if friend else BattleVfxData.ENEMY_SLASH_D,
-			BattleVfxData.SLASH_TIME, BattleVfxData.SLASH_TINT if friend else BattleVfxData.ENEMY_SLASH_TINT, "",
-			BattleVfxData.LUNGE_TIME * BattleVfxData.LUNGE_OUT * 0.5)
+			BattleVfxData.SLASH_TIME, BattleVfxData.SLASH_TINT if friend else BattleVfxData.ENEMY_SLASH_TINT)
 	f.ang = dir.angle()
 	f.flip = _rng.randf() < 0.5
 	f.edge = BattleVfxData.SLASH_EDGE if friend else BattleVfxData.ENEMY_SLASH_EDGE
-	dst.nudge(time + BattleVfxData.LUNGE_TIME * BattleVfxData.LUNGE_OUT, dir)
+	dst.nudge(time + BattleVfxData.HIT_STOP, dir)
 
 
-## `u` took a hit (`crit` = bigger spark): a spark on its body.
+## `u` took a hit (`crit` = a crit or a strong counter: bigger spark, harder knock): a spark on its body.
 func hit(u: UnitSprite, crit: bool) -> void:
+	u.struck(time, crit)
 	add(Kind.ANIM, u.position + Vector2(_rng.randf_range(-4, 4), -10), BattleVfxData.SPARK_D * (BattleVfxData.CRIT_MULT if crit else 1.0),
 			BattleVfxData.SPARK_TIME, BattleVfxData.SPARK_TINT, "volley_hit")
 
@@ -155,6 +155,7 @@ func stun(dst: UnitSprite) -> void:
 
 ## `u` cast its Rite: a violet flash and ring.
 func rite(u: UnitSprite) -> void:
+	u.cast_at = time
 	add(Kind.ANIM, u.position + Vector2(0, -12), BattleVfxData.RITE_FLASH_D, BattleVfxData.RITE_TIME, BattleVfxData.RITE_TINT, "volley_flash")
 	var r := add(Kind.RING, u.position, BattleVfxData.RITE_R, BattleVfxData.RITE_TIME, BattleVfxData.RITE_TINT)
 	r.size0 = 6.0

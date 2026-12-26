@@ -253,3 +253,12 @@ These rows override the GDD where they differ (GDD §1, §2, §3.3, §5.4, §6, 
 | K9 | Streaks | Winning 3 / 6 in a row pays +1 / +2 Bone; losing 2 / 3 in a row pays +2 / +4 (`EconomyData.WIN_STREAK`, `LOSS_STREAK`). A loss still costs a life, so throwing fights is never free. |
 | K10 | Reading the fight | The board's corner lists the next wave's bodies and the blow kind that gains most; pointing at (or tapping) a foe between fights shows its card; the third tab of the army panel, Fight, lists each unit's damage dealt, taken and healed and the foe that did most harm. |
 | K11 | Owner to confirm | Counter strength (K2), the boon pace and the 22 effects (K8), streak pay (K9), the order of roadmap phases 4-8. |
+
+## AA: attack animations (owner, Dec 2026: "make some dynamic attack animations to make it more fun")
+
+| # | Area | Decision |
+|---|---|---|
+| AA1 | Posed attacks | The 12 Act I classes have baked attack sheets (14 attacks: the Warrior and the Rogue alternate two), posed from their own sprites by `tools/attack_strips.py` out of `tools/attack_rigs/*.json`, 30 frames/s, slash trail included (`AttackData`, generated). Evolved forms, the act-unlocked classes, enemies and bosses have none: they lean, stretch and lunge in code; bosses keep their painted poses upright. |
+| AA2 | Timing | The contact frame lands on the tick the sim deals the blow. A `windup` event stretches the wind-up frames over its ticks, `windup_cancel` drops the swing, and an attack with no wind-up starts at contact. The recovery speeds up when the next attack is due sooner, and walking away ends it. |
+| AA3 | Weight of a hit | Contact holds 0.05 s and the struck unit rattles for as long (0.11 s and a harder nudge for a crit or a strong counter); damage over time only flashes. The dead are thrown away from their killer and topple. The hold is per unit: the sim, the other units and the watch speed never stop. Numbers in `BattleVfxData`, all TUNING. |
+| AA4 | View only | The sprites read the sim and its events and never write either: the autotest checksums (seeds 1 and 2, the weak board) are the same with and without the animations. |

@@ -61,7 +61,7 @@ second picker using the boon screen.
 **Phase 5, sigils that combine.** Two basic sigils on one unit forge a stronger
 one with a keyword (bleed, chill, barrier, haste). Today a sigil is a stat bump
 plus an evolution key. Needs: a combine table, a forge step in the sigil panel,
-and the 30 evolution recipes left working.
+and the 29 evolution recipes left working.
 
 **Phase 6, placement that matters.** A few marked cells change each stage
 (consecrated ground, a high tomb, a grave that raises whoever falls on it), and
