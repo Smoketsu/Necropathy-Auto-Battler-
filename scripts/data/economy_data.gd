@@ -37,6 +37,11 @@ const ROUND_BONE_STEP_MAX: int = 3  # TUNING (not in GDD) DECISIONS Z3
 const WIN_BONE: int = 1  # TUNING (not in GDD) DECISIONS Z3
 ## Bone added for a won stage boss fight (instead of WIN_BONE). Units: Bone. Range 0-20.
 const BOSS_WIN_BONE: int = 3  # TUNING (not in GDD) DECISIONS Z3
+## Fights won or lost in a row (this one included) -> Bone added: [streak length, Bone] rows,
+## the longest one reached counts. Range 1-20 / 0-10.
+const WIN_STREAK: Array = [[3, 1], [6, 2]]  # TUNING (not in GDD) DECISIONS K9
+## See WIN_STREAK: losing in a row pays for the comeback.
+const LOSS_STREAK: Array = [[2, 2], [3, 4]]  # TUNING (not in GDD) DECISIONS K9
 ## Interest: +1 Bone per this many Bone held when the fight ends. Units: Bone. Range 1-100.
 const INTEREST_PER: int = 10  # TUNING (not in GDD) DECISIONS Z3
 ## Most interest one round pays. Units: Bone. Range 0-20.

@@ -95,8 +95,12 @@ func apply_aura(e: Dictionary) -> void:
 	for k: String in scope:
 		if String(unit.get(k, "")) != String(scope[k]):
 			return
+	add_stat(e, key, float(a[key]))
+
+
+## Changes stat `key` (a STAT_AURAS key) of board entry `e` by `v` (auras, boons).
+static func add_stat(e: Dictionary, key: String, v: float) -> void:
 	var how: Array = STAT_AURAS[key]
-	var v := float(a[key])
 	var cur := float(e.get(String(how[0]), float(how[1])))
 	match String(how[2]):
 		"mult": e[how[0]] = cur * (1.0 + v)

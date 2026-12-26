@@ -54,6 +54,7 @@ static func sim_board(s: RunState) -> Array:
 			e["evo"] = String(u["evo"])
 		lo.apply_aura(e)  # The Commander's unit-stat aura (neutral without one).
 		out.append(e)
+	Boons.apply_units(s, out)  # The run's boons (neutral without any); may add ward_start.
 	return out
 
 
@@ -71,6 +72,7 @@ static func enemy_board(s: RunState) -> Array:
 static func begin(s: RunState) -> BattleSim:
 	var sim := BattleSim.new(sim_board(s), enemy_board(s), s.run_seed, s.wave, LastClaim.act_key(s))  # "" = the wave's act.
 	sim.last_rites = s.meta.last_rites()
+	sim.boon = Boons.fight(s)
 	Auras.configure(sim, s.meta)  # Commander aura, relics, ultimate and Soul meter.
 	return sim
 
@@ -87,8 +89,9 @@ static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 	var first_boss := won and boss_wave and not s.bosses_cleared.has(w)
 	var dropped: Array = []  # Sigil ids dropped.
 	var lost := 0  # Lives lost.
+	var pay := s.income_preview(won)  # The one computation of a round's pay.
 	s.fights += 1
-	var pay := Economy.round_pay(s.fights, won, w, s.bone, s.meta.round_bonus(), s.meta.loadout.bone_mult())  # Grave Tithe, the Gravecaller.
+	s.streak = Economy.next_streak(s.streak, won)
 	if won:
 		s.wins += 1
 		s.best_wave = maxi(s.best_wave, w)
@@ -107,6 +110,7 @@ static func finish(s: RunState, sim: BattleSim) -> Dictionary:
 		s.lives = maxi(0, s.lives - lost)
 	s.gain(float(pay["total"]))
 	s.wave = w + 1
+	Boons.after_wave(s, w)
 	Shop.after_wave(s)
 	var res := {"wave": w, "won": won, "bone": float(pay["total"]), "pay": pay, "first_boss": first_boss, "lives_lost": lost,
 			"lives": s.lives, "over": false, "sigils": dropped, "ults": sim.ults_cast, "soul_fills": sim.soul_fills}

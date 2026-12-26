@@ -65,7 +65,8 @@ is ever replayed.
 1.  **Plan.** The shop is fresh every round, for free (Lock keeps it).
     Buy, sell, reroll, raise the Necromancer Level, equip sigils, and place
     up to *Army Cap* units on your 7 × 4 grid (front row is row 1); the
-    rest wait on a 9-slot bench. The next formation is previewed.
+    rest wait on a 9-slot bench. The next formation is previewed, with
+    what its bodies are weak to (§5.1); any foe shows its card.
 
 2.  **Fight.** Press Fight to commit the round. Both sides fight
     automatically until one is wiped out or the 45 s Dawn timer expires
@@ -102,6 +103,10 @@ is ever replayed.
   kit (Necromancer Level 7, 70 Bone to draft with, 4 free rerolls), so a
   run stays about 15–30 minutes however strong the meta gets. Soul Ash
   pays by the wave reached, so starting deeper is faster, never worse.
+
+- **Boons.** After every 5th wave, won or lost, pick 1 of 3 boons that
+  last for the run (unit, fight, economy or one-off effects; none comes
+  twice). A start past Act I arrives with 4 picks.
 
 ### 2.3 Between runs
 
@@ -143,6 +148,12 @@ prices are flat by tier (1 to 5 Bone) through every act.
 | Caster     | Mage, Frost Wraith, Banshee, Fallen Seraph                                          | Row 3–4        | Area damage and status (chill, Dirge)          |
 | Support    | Mender, Warder, Succubus                                                            | Row 3–4        | Heal, ward, charm                              |
 | Siege      | Corpse Catapult, Powder Wraith                                                      | Row 4 / any    | Burst on packed foes and enemy structures      |
+
+Each role also has its own rules (`RoleData`): frontline units draw
+attention and charge their Rite by being hit; skirmishers are overlooked,
+heal on hit, and leap to the enemy back line when placed behind row 1;
+ranged units attack faster the longer they stay on one target; casters and
+support charge their Rite over time.
 
 ### 3.3 How a unit grows
 
@@ -273,6 +284,17 @@ almost unchanged and gives fights the main game's look.
   combat_resolver.gd, so armour, barriers, crits and status work the
   same as in the main game.
 
+- **Wind-ups.** A basic action winds up for 30% of its interval before it
+  lands; killing, stunning or lifting the attacker cancels it.
+
+- **Counters.** Blade blows beat Light bodies; Shot beats Swift and is
+  resisted by Heavy; Soul beats Heavy and is resisted by Swift (×1.3 /
+  ×0.75, both armies). Heavy = frontline and siege, Swift = skirmishers,
+  Light = everyone else.
+
+- **The Last Hour.** From 25 s both sides deal +10% more damage each
+  second and healing is halved, so few fights reach the Dawn.
+
 - **No permanent death.** Units fallen in a wave return at full HP for
   the next.
 
@@ -296,8 +318,9 @@ during content production (§13).
 
 ### 5.3 Rites (unit abilities)
 
-Each unit has a **Rite meter** that fills on attacking (+10) and on
-taking damage (+1 per 1% max HP lost). At 100 it casts its Necropathy
+Each unit has a **Rite meter** that fills by doing its role's job:
+attacking (+5 to +10), taking damage (most for the frontline) and, for
+casters and support, over time (+2 a second). At 100 it casts its Necropathy
 summon ability (from summon_abilities.gd): Abomination stomp, Gargoyle
 dive, Banshee Dirge, Frost Wraith Deep Freeze, and so on. Evolved units
 have their evolved ability.
@@ -333,6 +356,8 @@ synergies), so how deep a run gets is set by the meta multipliers.
 | Every round        | 5 Bone, +1 every 10 rounds played in the run (at most +3)                |
 | A won round        | +1 (+3 for a stage boss)                                                 |
 | Interest           | +1 per 10 Bone held when the fight ends, at most +5                      |
+| A win streak       | +1 from 3 wins in a row, +2 from 6                                       |
+| A loss streak      | +2 from 2 losses in a row, +4 from 3                                     |
 | Grave Tithe        | +1 per level every round (Ossuary)                                       |
 | Selling a unit     | Everything it cost                                                       |
 | A run's start      | 3 Bone from Act I; the start-act kit's 70 Bone from a later act          |

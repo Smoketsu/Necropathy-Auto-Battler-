@@ -34,20 +34,58 @@ const CELL_FILL_A: float = 0.06  # TUNING (not in GDD)
 const STRIDE_PX: float = 26.0  # TUNING (not in GDD)
 ## Hit flash length (s).
 const FLASH_TIME: float = 0.09  # TUNING (not in GDD)
-## Friendly melee lunge reach (px) and length (s); enemies lunge ENEMY_LUNGE_PX.
+## Friendly melee lunge reach (px) at contact; enemies lunge ENEMY_LUNGE_PX.
 const LUNGE_PX: float = 9.0  # TUNING (not in GDD) TdVfxData LUNGE_PX
 ## See LUNGE_PX.
 const ENEMY_LUNGE_PX: float = 5.0  # TUNING (not in GDD) TdVfxData ENEMY_LUNGE_PX
-## See LUNGE_PX.
-const LUNGE_TIME: float = 0.26  # TUNING (not in GDD) TdVfxData LUNGE_TIME
-## Fraction of LUNGE_TIME spent going out (the rest is the step back).
-const LUNGE_OUT: float = 0.3  # TUNING (not in GDD) TdVfxData LUNGE_OUT
 ## A struck unit's nudge back (px) and length (s).
 const NUDGE_PX: float = 2.5  # TUNING (not in GDD) TdVfxData NUDGE_PX / FLINCH_PX
 ## See NUDGE_PX.
 const NUDGE_TIME: float = 0.12  # TUNING (not in GDD)
 ## Seconds a dead unit takes to fade out.
-const DEATH_FADE: float = 0.35  # TUNING (not in GDD)
+const DEATH_FADE: float = 0.55  # TUNING (not in GDD) long enough to see it topple
+## A killed unit is thrown this far (px) from its killer, this high (px), turning this far (rad).
+const DEATH_THROW: float = 20.0  # TUNING (not in GDD)
+## See DEATH_THROW.
+const DEATH_HOP: float = 9.0  # TUNING (not in GDD)
+## See DEATH_THROW.
+const DEATH_TURN: float = 1.4  # TUNING (not in GDD)
+
+# --- Swings (UnitSprite: wind-up, strike, hold, recover) ----------------------------------------
+
+## Px a melee unit draws back during its wind-up, before it lunges LUNGE_PX.
+const WINDUP_BACK_PX: float = 3.0  # TUNING (not in GDD)
+## Share of the wind-up (0-1) spent drawing back; the rest is the rush into contact.
+const WINDUP_BACK: float = 0.7  # TUNING (not in GDD)
+## Seconds the step back to rest takes after contact and its hit-stop.
+const RECOVER_TIME: float = 0.3  # TUNING (not in GDD)
+## Seconds of wind-up shown for a blow the sim did not announce (heals, wards).
+const QUICK_WINDUP: float = 0.1  # TUNING (not in GDD)
+## Hit-stop: seconds attacker and victim freeze on contact, and on a crit or a strong
+## counter. Drawing only: the sim never waits.
+const HIT_STOP: float = 0.05  # TUNING (not in GDD)
+## See HIT_STOP.
+const HIT_STOP_STRONG: float = 0.11  # TUNING (not in GDD)
+## Px a struck unit rattles from side to side during its hit-stop.
+const SHAKE_PX: float = 1.5  # TUNING (not in GDD)
+## Nudge multiplier of a crit or a strong counter.
+const NUDGE_STRONG: float = 2.4  # TUNING (not in GDD)
+## Units without an attack sheet lean instead (rad): back in the wind-up, forward on contact.
+const LEAN_BACK: float = 0.2  # TUNING (not in GDD)
+## See LEAN_BACK.
+const LEAN_STRIKE: float = 0.3  # TUNING (not in GDD)
+## Squash (wind-up) and stretch (contact) of those units, as a fraction of their size.
+const SQUASH: float = 0.09  # TUNING (not in GDD)
+## A unit moving more than this (px a tick) after its blow walks on instead of finishing the recovery.
+const WALK_BREAK_PX: float = 1.5  # TUNING (not in GDD)
+## Rite cast: hop height (px), stretch (fraction of its height) and length (s).
+const CAST_HOP: float = 7.0  # TUNING (not in GDD)
+## See CAST_HOP.
+const CAST_STRETCH: float = 0.14  # TUNING (not in GDD)
+## See CAST_HOP.
+const CAST_TIME: float = 0.36  # TUNING (not in GDD)
+## Height (px) of a skirmisher's leap over the lines ("leap" event).
+const LEAP_PX: float = 46.0  # TUNING (not in GDD)
 ## HP bar: width (px), height (px), gap above the sprite top (px).
 const BAR_W: float = 26.0  # TUNING (not in GDD)
 ## See BAR_W.

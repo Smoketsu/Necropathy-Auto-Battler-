@@ -14,6 +14,13 @@ const TICK_RATE: int = 20  # GDD §5.1 "fixed 20 ticks/s"
 const DT: float = 1.0 / float(TICK_RATE)  # GDD §5.1
 ## Ticks before Dawn: a wave still running then is a loss. 45 s x 20.
 const DAWN_TICKS: int = 900  # GDD §2.1 "45 s Dawn timer expires (a timeout is a loss)"
+## Tick the Last Hour begins at (overtime): from here both armies hit harder every
+## second and heal less, so a stalled fight breaks before Dawn. 25 s x 20.
+const LAST_HOUR_TICK: int = 500  # TUNING (not in GDD) DECISIONS K6
+## Damage added per second of the Last Hour (fraction; both armies). Range 0-0.5.
+const LAST_HOUR_DMG_S: float = 0.1  # TUNING (not in GDD)
+## Healing multiplier in the Last Hour (both armies). Range 0-1.
+const LAST_HOUR_HEAL: float = 0.5  # TUNING (not in GDD)
 ## Pause (s) between a finished wave and the next one with March On. Range 0-10.
 const MARCH_ON_PAUSE_S: float = 2.0  # GDD §2.1 "the next wave starts after a 2 s pause"
 
@@ -57,6 +64,20 @@ const COMMIT_TICKS: int = 20  # TUNING (not in GDD) Necropathy TARGET_COMMIT_TIM
 ## A committed unit switches only to a target scoring at least this much better. Range 0-1.
 const SWITCH_MARGIN: float = 0.25  # TUNING (not in GDD) Necropathy SWITCH_MARGIN
 
+## Score for a foe already in reach (nobody walks past a foe it can hit). Range 0-2.
+const W_REACH: float = 0.3  # TUNING (not in GDD)
+## Score for a foe its blows are strong against, taken off for one that resists them. Range 0-1.
+const W_COUNTER: float = 0.2  # TUNING (not in GDD) DECISIONS K2
+
+# --- Wind-up (DECISIONS K1) ---------------------------------------------------------------
+
+## Fraction of the attack interval spent winding up before the blow lands. Range 0-0.6.
+const WINDUP_FRAC: float = 0.3  # TUNING (not in GDD)
+## Shortest wind-up (ticks). Range 1-10.
+const WINDUP_MIN_TICKS: int = 2  # TUNING (not in GDD)
+## Longest wind-up (ticks): a slow giant still answers. Range 2-20.
+const WINDUP_MAX_TICKS: int = 10  # TUNING (not in GDD)
+
 # --- Support actions ---------------------------------------------------------------------
 
 ## A healer only heals an ally missing at least this fraction of its heal amount. Range 0-1.
@@ -73,10 +94,7 @@ const WARD_W_FRONTLINE: float = 0.5  # TUNING (not in GDD) Necropathy ALLY_WARD_
 
 ## Rite meter value at which the unit casts its Rite.
 const RITE_MAX: float = 100.0  # GDD §5.3 "At 100 it casts"
-## Rite charge per basic action (attack, heal or ward).
-const RITE_ON_ATTACK: float = 10.0  # GDD §5.3 "fills on attacking (+10)"
-## Rite charge per 1% of max HP lost.
-const RITE_PER_PCT_LOST: float = 1.0  # GDD §5.3 "+1 per 1% max HP lost"
+# How fast each role fills it: RoleData.ROLES (rite_hit, rite_s, rite_hurt).
 
 # --- Damage --------------------------------------------------------------------------------
 

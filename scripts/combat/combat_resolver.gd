@@ -11,18 +11,38 @@
 ##   x the Commander's aura (Auras.dmg_mult(): Grave Harvest, boss_dmg auras)
 ##   x row "undead_mult" (undead targets)
 ##   x the Bond mark bonus (Synergies.hit_mult(): one per hit, the highest, half on bosses)
+##   x the counter (counter(): blow kind against guard; strong / even / resisted; not on DoTs)
 ##   x crit (sim.rng; CombatData.BASE_CRIT + row "crit"; not on DoTs)
 ##   x the act rule (ActRule.hit(): The Draw's iai cut; attacker present, not on DoTs)
+##   x the Last Hour (BattleSim.last_hour_mult(): overtime, both armies)
 ##   x target's "dmg_in" statuses x target's synergy guard (Synergies.guard_mult())
 ##   x target's trait / kit (EnemyTrait.incoming(): a frontal shield)
 ##   x (1 - area_guard) on area hits (Unholy Resilience sigil)
 ##   x (1 - armour)
 ##   -> barrier absorbs first -> HP -> Rite charge -> the act rule
 ##   (ActRule.on_dealt(): Bloodfeast) -> kill at 0 (then the dead unit's
-##   EnemyTrait.on_death()) -> on-hit rules (row "hit_status", Synergies.on_hit()).
+##   EnemyTrait.on_death()) -> on-hit rules (row "hit_status", Synergies.on_hit(),
+##   the role's lifesteal).
 ## A later rule (kinship, Bond, act rule) adds ONE factor here, in this order.
 class_name CombatResolver
 extends RefCounted
+
+
+## Unit `u`'s blow kind (RoleData.COUNTERS key): "soul" | "blade" | "shot".
+static func blow(row: Dictionary) -> String:
+	if RoleData.SOUL_ROLES.has(String(row.get("role", ""))):
+		return "soul"
+	return "blade" if String(row.get("attack", "melee")) == "melee" else "shot"
+
+
+## Row `row`'s guard (RoleData.ROLES): "heavy" | "swift" | "light".
+static func guard(row: Dictionary) -> String:
+	return String(RoleData.ROLES[String(row.get("role", "frontline"))]["guard"])
+
+
+## How `src`'s blows fare on `dst`: 1 strong, 0 even, -1 resisted (RoleData.COUNTERS).
+static func counter(src: BattleUnit, dst: BattleUnit) -> int:
+	return int((RoleData.COUNTERS[blow(src.row)] as Dictionary).get(guard(dst.row), 0))
 
 
 ## Deals `amount` of damage from `src` (may be null: no attacker, no crit) to
@@ -35,17 +55,22 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 	var dmg := amount  # Running damage (HP).
 	var crit := false  # Rolled a crit.
 	var mark := 1.0  # The Bond mark bonus of this hit.
+	var strong := 0  # The counter: 1 strong, 0 even, -1 resisted.
 	if src != null and not dot:
 		dmg *= status_mult(sim, src, "dmg_out") * src.syn_dmg * Auras.dmg_mult(sim, src, dst)
 		if dst.undead:
 			dmg *= float(src.row.get("undead_mult", 1.0))
 		mark = Synergies.hit_mult(sim, src, dst)
 		dmg *= mark
+		strong = counter(src, dst)
+		if strong != 0:
+			dmg *= RoleData.STRONG_MULT + (float(sim.boon.get("strong", 0.0)) if src.side == BattleUnit.UNDEAD else 0.0) if strong > 0 else RoleData.RESIST_MULT
 		crit = sim.rng.randf() < CombatData.BASE_CRIT + float(src.row.get("crit", 0.0)) + src.crit_add
 		if crit:
 			dmg *= CombatData.CRIT_MULT
 		if sim.rule != null:
 			dmg = sim.rule.hit(sim, src, dst, dmg)
+	dmg *= sim.last_hour_mult(src.side if src != null else -1)
 	dmg *= status_mult(sim, dst, "dmg_in") * Synergies.guard_mult(sim, dst)
 	if dst.kit != null:
 		dmg = dst.kit.incoming(sim, dst, src, dmg)
@@ -58,12 +83,12 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 	dst.hp -= lost
 	dst.taken += absorbed + lost
 	dst.hit_tick = sim.tick
-	Rites.charge(dst, lost / dst.max_hp * 100.0 * CombatData.RITE_PER_PCT_LOST)
+	Rites.charge(dst, lost / dst.max_hp * 100.0 * float(RoleData.ROLES[dst.role]["rite_hurt"]))
 	if src != null:
 		src.dealt += absorbed + lost
 		src.mark_dealt += (absorbed + lost) * (1.0 - 1.0 / mark)
 	if sim.record_events:
-		sim.emit({"type": "hit", "src": src.id if src != null else -1, "dst": dst.id, "amount": absorbed + lost, "crit": crit, "area": area, "dot": dot})
+		sim.emit({"type": "hit", "src": src.id if src != null else -1, "dst": dst.id, "amount": absorbed + lost, "crit": crit, "area": area, "dot": dot, "counter": strong})
 	if sim.rule != null:  # The act's rule (Bloodfeast heals the attacker).
 		sim.rule.on_dealt(sim, src, dst, absorbed + lost, dot)
 	if dst.hp <= 0.0:
@@ -75,6 +100,10 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		if not hs.is_empty():
 			apply_status(sim, src, dst, String(hs[0]), float(hs[1]), float(hs[2]))
 		Synergies.on_hit(sim, src, dst, area)
+	if src != null and not dot and src.alive:
+		var steal := float(RoleData.ROLES[src.role]["lifesteal"])  # Skirmishers feed on what they cut.
+		if steal > 0.0 and src.hp < src.max_hp:
+			heal(sim, src, src, (absorbed + lost) * steal)
 	return absorbed + lost
 
 
@@ -107,6 +136,8 @@ static func step_dots(sim: BattleSim) -> void:
 static func heal(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: float) -> float:
 	if dst == null or not dst.alive or amount <= 0.0:
 		return 0.0
+	if sim.tick >= CombatData.LAST_HOUR_TICK:
+		amount *= CombatData.LAST_HOUR_HEAL
 	var got := minf(amount * (src.heal_mult if src != null else 1.0), dst.max_hp - dst.hp)  # HP restored.
 	dst.hp += got
 	if src != null:
@@ -202,6 +233,7 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 		return
 	if Auras.spare(sim, dst):  # Lich's Phylactery (relic).
 		return
+	UnitAI.cancel_windup(sim, dst)
 	dst.alive = false
 	dst.hp = 0.0
 	dst.barrier = 0.0
@@ -215,6 +247,12 @@ static func kill(sim: BattleSim, dst: BattleUnit, src: BattleUnit) -> void:
 	if dst.kit != null:  # Its own death rule (a keg that bursts, a blood pool).
 		dst.kit.on_death(sim, dst)
 	Auras.on_kill(sim, dst, src)
+	if dst.side == BattleUnit.UNDEAD and sim.boon.has("burst"):  # Volatile Bones (boon): the fallen burst.
+		var r := RoleData.BURST_TILES * BoardData.TILE_PX  # Burst radius (px).
+		if sim.record_events:
+			sim.emit({"type": "impact", "src": dst.id, "pos": dst.pos, "splash": r, "rite": true})
+		for e: BattleUnit in sim.foes_near(dst.side, dst.pos, r):
+			damage(sim, dst, e, dst.max_hp * float(sim.boon["burst"]), true)
 
 
 ## Brings fallen undead `u` back at `frac` of its max HP (Dread Rally, the
@@ -280,6 +318,7 @@ static func lift(sim: BattleSim, src: BattleUnit, dst: BattleUnit, seconds: floa
 	if dst == null or not dst.alive or seconds <= 0.0 or String(dst.row.get("rank", "")) in ["boss", "miniboss"] \
 			or dst.vars.has("charm_home") or sim.survivors(dst.side) <= 1:
 		return false
+	UnitAI.cancel_windup(sim, dst)
 	dst.alive = false
 	dst.vars["lifted"] = true
 	_drop_targets(sim, dst)
@@ -302,6 +341,7 @@ static func lift(sim: BattleSim, src: BattleUnit, dst: BattleUnit, seconds: floa
 static func unsummon(sim: BattleSim, u: BattleUnit) -> void:
 	if not u.alive:
 		return
+	UnitAI.cancel_windup(sim, u)
 	u.alive = false
 	u.hp = 0.0
 	u.barrier = 0.0

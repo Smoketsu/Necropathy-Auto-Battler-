@@ -145,6 +145,11 @@ func to_view(p: Vector2) -> Vector2:
 	return _world.transform * p
 
 
+## The arena point (px) under local point `p` (to_view() undone).
+func from_view(p: Vector2) -> Vector2:
+	return _world.transform.affine_inverse() * p
+
+
 ## Places the arena: `z` screen px per arena px, ARENA_CENTRE at local `centre`, `turn` = turned (see
 ## `turned`). The main screen calls it on every layout change; nothing in the sim moves.
 func place(z: float, centre: Vector2, turn: bool) -> void:
@@ -389,16 +394,28 @@ func _play_events() -> void:
 		var src: UnitSprite = _sprites[int(ev["src"])] if int(ev.get("src", -1)) >= 0 else null  # Acting unit's sprite.
 		var dst: UnitSprite = _sprites[int(ev["dst"])] if int(ev.get("dst", -1)) >= 0 else null  # Target's sprite.
 		match String(ev["type"]):
+			"windup":  # A basic attack starts: the swing reaches contact when the blow lands.
+				src.swing(_time, float(ev["ticks"]) * CombatData.DT, src.position.direction_to(dst.position), String(ev["style"]) == "melee")
+			"windup_cancel":
+				src.cancel_swing()
+			"leap":
+				src.leap(_time, float(ev["ticks"]) * CombatData.DT)
+				_vfx.dash(ev["from"], ev["to"], src.unit.side)
+				Sfx.play("rogue_dash")
 			"melee":
 				_vfx.melee(src, dst)
 				Sfx.play(String(src.unit.row.get("sound", "")))
 			"shot":
+				src.strike(_time, src.position.direction_to(dst.position), false)
 				_vfx.muzzle(src)
 				Sfx.play(String(src.unit.row.get("sound", "")))
 			"hit":
 				dst.flash(_time)
-				if not bool(ev["area"]):
-					_vfx.hit(dst, bool(ev["crit"]))
+				if not bool(ev["area"]) and not bool(ev.get("dot", false)):  # A bleed only flashes.
+					var strong := bool(ev["crit"]) or int(ev.get("counter", 0)) > 0  # A telling blow.
+					_vfx.hit(dst, strong)
+					if strong and src != null and src.contact_at == _time:  # Its own blow, not a shot landing later.
+						src.swing_stop = BattleVfxData.HIT_STOP_STRONG
 			"impact":
 				_vfx.impact(ev["pos"], float(ev["splash"]), src.unit.side if src != null else BattleUnit.ENEMY, bool(ev.get("rite", false)))
 			"telegraph":
@@ -448,8 +465,10 @@ func _play_events() -> void:
 				_vfx.fx("undead_death", dst.position + Vector2(0, -8), BattleVfxData.DEATH_D, 0.0)
 				_vfx.ward(dst)
 			"heal":
+				_cast_quick(src, dst)
 				_vfx.heal(src, dst)
 			"ward":
+				_cast_quick(src, dst)
 				_vfx.ward(dst)
 				Sfx.play("priest_ward")
 			"status":
@@ -478,11 +497,20 @@ func _play_events() -> void:
 				announce.emit(String(UltimateData.ULTIMATES[id]["name"]))
 				Sfx.play("mage_burst")
 			"death":
-				dst.die(_time)
+				var killer := src != null and src != dst  # Thrown away from its killer, else onto its back.
+				dst.die(_time, src.position.direction_to(dst.position) if killer else Vector2(-float(dst.unit.facing), 0.0))
 				_vfx.death(dst)
 				if String(dst.unit.row.get("rank", "")) in ["boss", "miniboss"]:
 					_vfx.fx("boss_death", dst.position + Vector2(0, -20), BattleVfxData.BOSS_DEATH_D, 0.0)
 				Sfx.play("summon_death" if dst.unit.side == BattleUnit.UNDEAD else "enemy_death")
+
+
+## A priest's heal or ward on `dst` plays its attack gesture once (a mass heal sends many events a tick;
+## a drain that heals its own striker, or no source at all, plays nothing).
+func _cast_quick(src: UnitSprite, dst: UnitSprite) -> void:
+	if src == null or src.unit.heal_amount + src.unit.ward_amount <= 0.0 or src.swing_at == _time:
+		return
+	src.swing(_time, BattleVfxData.QUICK_WINDUP, src.position.direction_to(dst.position), false)
 
 
 ## The floor: the stage's tile (its STAGES "floor") over the screen, a dark band outside the arena,

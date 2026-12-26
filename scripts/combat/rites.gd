@@ -1,6 +1,6 @@
 ## Rites: the Rite meter and the behaviour-by-name hook (GDD §5.3). Every unit
-## fills its meter on its basic actions (+CombatData.RITE_ON_ATTACK) and on
-## losing HP (+RITE_PER_PCT_LOST per 1% of max HP, from CombatResolver); at
+## fills its meter by its role (RoleData.ROLES): on its basic actions (rite_hit),
+## over time (rite_s) and on losing HP (rite_hurt, from CombatResolver); at
 ## RITE_MAX it casts the Rite its row names ("rite": id). A Rite is the file
 ## scripts/combat/rites/<id>.gd (extends Rite), loaded by name once and shared
 ## by every unit (per-unit state lives on the unit, never on the Rite), so a

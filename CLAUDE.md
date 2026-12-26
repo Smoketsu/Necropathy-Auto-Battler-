@@ -42,6 +42,10 @@ never run Godot or git in them):
   acts with a kit, a standard economy (base income + win bonus + interest,
   flat prices). Do not reintroduce any idle system.
 
+- **The auto battler overhaul (Dec 2026; DECISIONS K1-K11, plan and next phases in
+  docs/ROADMAP.md).** Wind-ups, blow / body counters, role rules, back-line leaps,
+  the Last Hour, boons, streaks, scouting and the Fight tab.
+
 ## Non-negotiable conventions
 
 1. Every script starts with a header comment; **every** member variable,
@@ -79,7 +83,7 @@ never run Godot or git in them):
 ```bash
 G=/home/user/tools/godot/Godot_v4.3-stable_linux.x86_64   # download 4.3-stable Linux x86_64 if missing
 $G --headless --import                                   # must print no errors
-$G --headless -- --autotest --seed=1                     # 10 waves, default board (~0.5 s; checksum 79440478)
+$G --headless -- --autotest --seed=1                     # 10 waves, default board (~0.5 s; checksum 3238666480)
 $G --headless -- --autotest --seed=2 --board=weak --waves=20 --act=covenant
 tools/determinism_check.sh                               # 100 identical runs (RUNS, PROCS, SEED, BOARD, WAVES env)
 # Look at it: Godot renders under xvfb (llvmpipe) and Movie Maker writes PNG frames:
@@ -137,7 +141,7 @@ scripts/view/     battle_view.gd (standalone M1 view / embedded in the board), u
 scripts/data/     acts/<act>_act_data.gd (one per later act: ACT, STAGES, KINDS), campaign_data,
                   shop_data, unit_data, enemy_data, board_data, formation_data, economy_data, combat_data, meta_data, ossuary_data,
                   evolution_data, sigil_data, commander_data, ultimate_data, relic_data,
-                  battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, boss_pose_data, ui_art_data
+                  battle_vfx_data, sound_data, sprite_data, walk_data, idle_data, attack_data (generated), boss_pose_data, ui_art_data
 scripts/core/     sprite_bank.gd   scripts/fx/ sharp_pixel.gdshader, unit_layer.gd
 scripts/ui/       ui_theme.gd, kit_style_box.gd, input_hints.gd, num_fmt.gd (NumFmt), menu_screen.gd, confirm_dialog.gd,
                   ui_motion.gd, touch_support.gd, touch_button.gd, orientation.gd   scripts/audio/ sfx.gd (autoload: effects + stage songs,
@@ -244,6 +248,17 @@ u)`; generic traits `mark_strike` (a caster's telegraphed circle), `aura`,
 `shield_front`, `lash`. A boss row may carry `"sigil": id` (its first-clear
 drop; otherwise a seeded pick).
 
+**Role rules / counters** — `RoleData` (scripts/data/role_data.gd): ROLES (guard, Rite
+charge, aggro, lifesteal, focus) and COUNTERS; read by UnitAI, Rites and
+`CombatResolver.blow(row)` / `guard(row)` / `counter(src, dst)`. A basic action goes
+`UnitAI._wind_up()` -> `_land()`; break it only with `UnitAI.cancel_windup()`.
+
+**Boon** — a row in `BoonData.BOONS` (keys documented there) with existing effect
+keys; `Boons` (scripts/run/boons.gd) is the one reader: `apply_units()` on board
+entries, `fight()` -> `sim.boon`, `run_value(s, key)` for the run layer,
+`grant(s, n)` / `pick(s, id)`. A new "fight" key is read in ONE sim place. Checks:
+`OverhaulCheck` (in `--run-check`); demo `--screen-demo=choices`.
+
 **Kinship / Bond** — a `SynergyData.KINSHIPS` row (classes, thresholds, one
 effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |
 "distinct" | "any_of", classes, effect keys; ids in `KINSHIP_ORDER` /
@@ -271,6 +286,17 @@ then `run()` (headless) or `step()` per tick; read `done`, `winner`
 (`BattleUnit.UNDEAD` / `ENEMY`), `timed_out`, `tick`, `units`, `shots`,
 `events`, `survivors(side)`, `dealt_by(side)`, `checksum()`.
 `BattleSim.cell_pos(side, cell) -> Vector2`.
+
+**Attack animation of a class** (DECISIONS AA1-AA4) — write
+`tools/attack_rigs/<sprite key>.json` (the sprite cut into parts, poses, the
+`hit` frame, the slash trail; a second attack goes in `attack2`), then run
+`python3 tools/attack_strips.py` (needs numpy, opencv-python-headless, pillow)
+and `--import`. It writes `assets/sprites/summons/<key>_attack.png` and
+regenerates `scripts/data/attack_data.gd` (never edit that by hand). A sprite
+without a sheet leans, squashes and lunges instead, so nothing else is needed.
+`UnitSprite` plays both: `swing()` on `windup`, `strike()` on `melee` / `shot`,
+`cancel_swing()` on `windup_cancel`, `leap()` on `leap`; the contact frame is
+always shown on the tick the sim deals the blow. Timings: `BattleVfxData`.
 
 **Visual of a new event** — the sim emits a Dictionary event (see
 `BattleSim.events`); `BattleView._play_events()` turns it into a `BattleVfx`
@@ -360,7 +386,7 @@ Descent.finish(s, sim) -> {wave, won, bone, pay, first_boss, lives_lost, lives, 
 Descent.play(s) -> Dictionary                    # headless: begin + run + finish
 Descent.unit_mult(s, u) -> float                 # THE one composition of a unit's mult (its stars)
 Descent.sim_board(s) -> Array                    # {kind, cell, mult, stars} board entries for BattleSim
-Economy.round_pay(rounds, won, wave, held, flat := 0, mult := 1.0) -> {base, win, interest, bonus, total}
+Economy.round_pay(rounds, won, wave, held, flat := 0, mult := 1.0, streak := 0, more_interest := 0) -> {base, win, interest, bonus, streak, total}
 Economy.base_income(rounds), interest(held), necro_level_cost(level), enemy_scale(w), act_of_wave(w), is_boss_wave(w), is_act_end(w)
 Economy.cap(x) -> float (THE clamp, EconomyData.NUM_CAP = 1e300); Economy.to_save(x) -> Variant / from_save(v) -> float
 ```

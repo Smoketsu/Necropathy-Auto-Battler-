@@ -73,6 +73,14 @@ var target_hold: int = 0
 var incoming: float = 0.0
 ## Ticks until the next basic action may start (0 = ready).
 var cooldown: int = 0
+## Tick its basic attack makes contact (0 = not winding up; UnitAI owns it).
+var windup_until: int = 0
+## The foe that wind-up is aimed at (fixed once it starts; null when not winding up).
+var swing: BattleUnit = null
+## Blows landed in a row on `focus_id` (0..RoleData.FOCUS_MAX; ranged attack speed).
+var focus: int = 0
+## Unit id those blows went to (-1 = none yet).
+var focus_id: int = -1
 ## Rite meter (0..CombatData.RITE_MAX).
 var rite: float = 0.0
 ## Status id -> [until tick (exclusive), power 0..1] (CombatResolver owns it).

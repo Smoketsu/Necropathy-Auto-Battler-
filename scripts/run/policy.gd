@@ -34,6 +34,28 @@ static func equip_sigils(s: RunState) -> int:
 	return n
 
 
+## The boon on offer the bot takes: the one whose unit stats reach most of its
+## board (share of the units reached x the stats' sum); any other kind of boon
+## counts BOT_BOON_FLAT. Ties: the first offered.
+static func boon(s: RunState) -> String:
+	var board := Descent.sim_board(s)
+	var best := ""  # Chosen id.
+	var best_v := -1.0  # Its value.
+	for id: String in s.boon_offer:
+		var row: Dictionary = BoonData.BOONS[id]
+		var v := ShopData.BOT_BOON_FLAT
+		if row.has("stats"):
+			var sum := 0.0
+			for k: String in row["stats"]:
+				sum += float(row["stats"][k])
+			var hit := board.filter(func(e: Dictionary) -> bool: return Boons.reaches(row, e)).size()
+			v = sum * float(hit) / maxf(1.0, float(board.size())) if board.size() <= int(row.get("max_units", 1000000)) and s.army_cap() <= int(row.get("max_units", 1000000)) else 0.0
+		if v > best_v:
+			best_v = v
+			best = id
+	return best
+
+
 ## Strength score of unit `u` for board selection (an evolved unit x BOT_EVO_SCORE).
 static func score(s: RunState, u: Dictionary) -> float:
 	return Descent.unit_mult(s, u) * float(ShopData.TIER_COST[Shop.tier_of(String(u["kind"]))]) * (ShopData.BOT_EVO_SCORE if String(u.get("evo", "")) != "" else 1.0)

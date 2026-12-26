@@ -42,6 +42,8 @@ signal run_over
 ## Emitted after a change worth saving at once outside a fight result: a sigil equipped / taken off /
 ## bought / pinned (an evolution is permanent and discovers its recipe; DECISIONS W4). The Shell saves.
 signal save_requested
+## Emitted when a boon pick waits (after its fight, or Fight pressed before choosing): the Shell opens the BoonScreen.
+signal boon_requested
 ## Emitted when an Oath trial played on the board ends: `result` as Trials.play() returns it ({id, won, waves_won, waves, checksum}).
 signal trial_done(id: String, result: Dictionary)
 
@@ -135,6 +137,10 @@ var _paused_before_menu: bool = false
 ## appended to an owned unit's detail card (a sigil equipped on it, a Commander
 ## aura). Empty until those systems register here; nothing else reads it.
 var unit_card_hooks: Array[Callable] = []
+## What each side did in the last fight, for the Fight tab: undead rows [kind, name, stars, dealt, taken,
+## healed], most damage first; then `last_foe` = [name, dealt] of the enemy that dealt most ([] = none yet).
+var last_fight: Array = []
+var last_foe: Array = []  # See last_fight.
 ## The Oath trial on the board ({} = none): {"id", "i": wave index, "won": waves won, "sums": per-wave checksums}.
 var _trial: Dictionary = {}
 ## Achievements already earned (Achievements.earned()), to banner the new ones; reset when the MetaState changes.
@@ -376,6 +382,8 @@ func start(state: RunState) -> void:
 	if st != _feats_meta:
 		_feats_meta = st
 		_feats = Achievements.earned(st) if st != null else []
+	last_fight = []
+	last_foe = []
 	selected = -1
 	dragging = -1
 	if top != null:
@@ -390,7 +398,7 @@ func start(state: RunState) -> void:
 ## "slot:N" (bench), "cell:C,R" (board), "reroll", "lock", "level", "fight",
 ## "speed", "march", "pause", "menu", "lives", "income", "ossuary", "cast",
 ## "auto", "tab:army" / "tab:sigils", "ptab:ID" (portrait tab bar), "sigil:N" (Nth inventory
-## chip), "held:N" (Nth slot of the selected unit), "sigil_buy", "pin", "unit:KIND" (first unit of a class).
+## chip), "held:N" (Nth slot of the selected unit), "sigil_buy", "pin", "foe:N", "boon:N", "unit:KIND" (first unit of a class).
 ## Rect2() when unknown.
 func target_rect(t: String) -> Rect2:
 	var k := t.get_slice(":", 0)
@@ -419,6 +427,14 @@ func target_rect(t: String) -> Rect2:
 			c = sigils.chip(k, int(arg))
 		"sigil_buy", "pin":
 			c = sigils.get(k.replace("sigil_", "") + "_button")
+		"foe":  # The Nth foe of the next fight.
+			var foes := _preview.units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.ENEMY) if _preview != null else []
+			if int(arg) < foes.size():
+				return Rect2(board.global_position + board.view.to_view((foes[int(arg)] as BattleUnit).pos), Vector2.ZERO)
+		"boon":  # The Nth card of the open boon picker.
+			var cards := get_tree().root.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("boon"))
+			if int(arg) < cards.size():
+				c = cards[int(arg)]
 		"unit":  # The slot of the first owned unit of class `arg` (board or bench).
 			for sl: UnitSlot in shop.slots + board.cells.values():
 				var uid := sl.unit_uid()
@@ -493,6 +509,8 @@ func _process(delta: float) -> void:
 				_start_trial_wave()
 			else:
 				_changed()
+				if s.boon_picks > 0:
+					boon_requested.emit()
 	if _countdown >= 0.0 and _trial.is_empty() and not s.over:
 		_countdown -= dt
 		if _countdown < 0.0:
@@ -521,6 +539,10 @@ func act_fight() -> String:
 	started = true
 	if bot:
 		_bot_turn()
+	if s.boon_picks > 0:
+		_countdown = CombatData.MARCH_ON_PAUSE_S if s.march_on else -1.0  # March On goes on after the pick.
+		boon_requested.emit()
+		return _refuse(String(ScreenData.WORDS["boon"]))
 	if fast and fast_stop > 0 and s.wave >= fast_stop:
 		fast = false
 		fast_stop = 0
@@ -548,6 +570,18 @@ func act_fight() -> String:
 		if kind == "boss":
 			Sfx.play("boss_arrive")
 	_changed(false)
+	return ""
+
+
+## Takes boon `id` from the offer (Boons.pick()).
+func act_boon(id: String) -> String:
+	var r := Boons.pick(s, id)
+	if r != "":
+		return _refuse(r)
+	Sfx.play("chest_open")
+	top.banner(String(ScreenData.WORDS["boon_got"]) % String(BoonData.BOONS[id]["name"]), ScreenData.GOLD)
+	_changed()
+	save_requested.emit()
 	return ""
 
 
@@ -1030,8 +1064,89 @@ func unit_lines(kind: String, stars: int, mult: float, row: Dictionary = {}) -> 
 	if float(row.get("ward", 0.0)) > 0.0:
 		lines.append("Wards %s" % NumFmt.short(float(row["ward"]) * mult))
 	lines.append("Range %s · x%.2f from stars" % [str(row["range"]), mult])
+	lines.append_array(counter_lines(row))
+	if String(row.get("role", "")) == "skirmisher" and String(row.get("attack", "")) == "melee":
+		lines.append(String(ScreenData.WORDS["leaps"]))
 	lines.append(String(ScreenData.RITE_TEXT.get(String(row.get("rite", "")), "")))
 	return lines
+
+
+## ["Blade blows, strong on Light", "Swift body: weak to Shot, resists Soul"] for unit row `row` (RoleData.COUNTERS).
+static func counter_lines(row: Dictionary) -> Array:
+	var w := ScreenData.WORDS
+	var kind := CombatResolver.blow(row)  # "blade" | "shot" | "soul".
+	var body := CombatResolver.guard(row)  # "heavy" | "swift" | "light".
+	var blows := String(w["blows"]) % kind.capitalize()
+	var takes := PackedStringArray()  # What its body is weak to / resists.
+	for k: String in RoleData.COUNTERS:
+		var v := int((RoleData.COUNTERS[k] as Dictionary).get(body, 0))
+		if v != 0:
+			takes.append(String(w["weak_to" if v > 0 else "resists"]) % k.capitalize())
+	for g: String in RoleData.COUNTERS[kind]:
+		if int(RoleData.COUNTERS[kind][g]) > 0:
+			blows += String(w["strong_on"]) % g.capitalize()
+	return [blows, String(w["body"]) % [body.capitalize(), ", ".join(takes)]]
+
+
+## The scouting lines of the next fight: how many foes of each body, and the blow kind that gains most
+## against them ("" without a preview).
+func scout() -> String:
+	if _preview == null:
+		return ""
+	var n := {}  # Guard -> foes.
+	for u: BattleUnit in _preview.units:
+		if u.side == BattleUnit.ENEMY:
+			var g := CombatResolver.guard(u.row)
+			n[g] = int(n.get(g, 0)) + 1
+	var parts := PackedStringArray()
+	for g: String in ["heavy", "swift", "light"]:
+		if n.has(g):
+			parts.append("%d %s" % [int(n[g]), g.capitalize()])
+	var best := ""  # The blow kind with the most foes it beats (less those that resist it).
+	var best_v := 0
+	for kind: String in RoleData.COUNTERS:
+		var v := 0
+		for g: String in RoleData.COUNTERS[kind]:
+			v += int(RoleData.COUNTERS[kind][g]) * int(n.get(g, 0))
+		if v > best_v:
+			best_v = v
+			best = kind
+	var out := String(ScreenData.WORDS["scout"]) % "\n".join(parts)
+	return out if best == "" else out + "\n" + String(ScreenData.WORDS["scout_best"]) % best.capitalize()
+
+
+## The living foe of the next fight nearest to `at` (arena px), within FOE_PICK_PX; null = none (or a fight is on).
+func foe_at(at: Vector2) -> BattleUnit:
+	var best: BattleUnit = null
+	var d := ScreenData.FOE_PICK_PX  # Nearest distance so far.
+	if _preview == null:
+		return null
+	for u: BattleUnit in _preview.units:
+		if u.side == BattleUnit.ENEMY and u.pos.distance_to(at) < d:
+			d = u.pos.distance_to(at)
+			best = u
+	return best
+
+
+## Detail card of foe `u` of the next fight: its numbers and what beats it.
+func show_foe_detail(u: BattleUnit, rect: Rect2) -> void:
+	var lines: Array = [String(u.row.get("role", "")).capitalize(),
+			"HP %s · DMG %s every %.1f s" % [NumFmt.short(u.max_hp), NumFmt.short(u.damage), float(u.row["interval"])],
+]
+	lines.append_array(counter_lines(u.row))
+	show_text_detail(String(u.row["name"]), false, lines, rect)
+
+
+## Reads what every unit did in the finished `sim` into last_fight / last_foe (call before it is released).
+func _recap(sim: BattleSim) -> void:
+	last_fight = []
+	last_foe = []
+	for u: BattleUnit in sim.units:
+		if int(u.vars.get("charm_home", u.side)) == BattleUnit.UNDEAD:
+			last_fight.append([u.kind, String(u.row["name"]), u.stars, u.dealt, u.taken, u.healed])
+		elif u.dealt > 0.0 and (last_foe.is_empty() or u.dealt > float(last_foe[1])):
+			last_foe = [String(u.row["name"]), u.dealt]
+	last_fight.sort_custom(func(a: Array, b: Array) -> bool: return float(a[3]) > float(b[3]))
 
 
 ## The resting text of the top bar's banner slot.
@@ -1040,6 +1155,8 @@ func idle_hint() -> String:
 		return ""
 	if s.over:
 		return String(ScreenData.WORDS["over_hint"])
+	if s.boon_picks > 0:
+		return String(ScreenData.WORDS["boon_hint"])
 	if paused:
 		return String(ScreenData.WORDS["resume"])
 	if s.board_units().is_empty():
@@ -1060,6 +1177,7 @@ func _on_fight_done() -> void:
 		_trial_wave_done(sim)
 		return
 	var open_before := _open_classes()
+	_recap(sim)
 	var res := Descent.finish(s, sim)
 	_sums.append(str(sim.checksum()))
 	_sim = null
@@ -1479,6 +1597,16 @@ func _check_round() -> void:
 	_sim.winner = BattleUnit.ENEMY
 	_on_fight_done()
 	_expect(r.wave == 41 and r.lives == lives - ShopData.LIFE_LOSS_BOSS and r.losses == 1, "a lost boss fight costs %d lives and moves on" % ShopData.LIFE_LOSS_BOSS)
+	_expect(r.boon_picks == 1 and act_fight() == String(ScreenData.WORDS["boon"]) and not fighting(), "Fight waits for the boon pick")
+	_expect(act_boon("nonsense") != "" and act_boon(String(r.boon_offer[0])) == "" and r.boons.size() == 1, "pick a boon")
+	act_tab("classes")
+	classes.show_tab("recap")
+	_expect(last_fight.size() >= 1 and classes._recap.get_child_count() >= last_fight.size(), "the Fight tab lists the last fight")
+	classes.show_tab("army")
+	act_tab("classes")
+	_hold = 0.0
+	_changed()
+	_expect(scout() != "" and foe_at(_preview.units[-1].pos) != null, "scouting the next fight")
 	r.lives = 1
 	_expect(act_fight() == "", "the last life's fight")
 	_sim.run()

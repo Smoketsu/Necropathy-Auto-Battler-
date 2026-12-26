@@ -4,7 +4,9 @@
 ## DMG 18", from RunState.class_preview()), and the copies owned toward the
 ## next star (soul-teal once the next merge is one copy away). A second tab,
 ## Sigils, shows the SigilPanel in the same corner (GDD §8.2; it turns
-## soul-teal when a sigil drops).
+## soul-teal when a sigil drops); a third, Fight, lists what every unit did in
+## the last fight (MainScreen.last_fight: damage dealt and taken, healing) and
+## the foe that did most harm (DECISIONS K10).
 class_name ClassPanel
 extends PanelContainer
 
@@ -16,7 +18,11 @@ var _list: VBoxContainer = null
 var _kinds: Array = []
 ## Per row: [stats label, copies label, name label].
 var _rows: Array = []
-## Tab buttons by id ("army", "sigils"; GDD §8.2: the sigil panel shares this corner).
+## The last fight's list (the "recap" tab; rebuilt when shown).
+var _recap: VBoxContainer = null
+## Its scroll frame.
+var _recap_scroll: ScrollContainer = null
+## Tab buttons by id ("army", "sigils", "recap"; GDD §8.2: the sigil panel shares this corner).
 var tabs: Dictionary = {}
 ## The army list (the "army" tab).
 var _levels: Control = null
@@ -38,7 +44,7 @@ func build(scr: MainScreen) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 4)
 	box.add_child(head)
-	for id: String in ["army", "sigils"]:
+	for id: String in ["army", "sigils", "recap"]:
 		var tb := Button.new()
 		tb.text = String(ScreenData.PART1_WORDS[id])
 		tb.custom_minimum_size = Vector2(ScreenData.PANEL_TAB_W, ScreenData.PANEL_TAB_H)
@@ -56,6 +62,14 @@ func build(scr: MainScreen) -> void:
 	_list.add_theme_constant_override("separation", 2)
 	scroll.add_child(_list)
 	_levels = scroll
+	_recap_scroll = ScrollContainer.new()
+	_recap_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_recap_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(_recap_scroll)
+	_recap = VBoxContainer.new()
+	_recap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_recap.add_theme_constant_override("separation", 2)
+	_recap_scroll.add_child(_recap)
 	sigils = SigilPanel.new()
 	sigils.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sigils.visible = false
@@ -69,7 +83,38 @@ func set_portrait(on: bool) -> void:
 		tb.custom_minimum_size.y = ScreenData.P_PANEL_TAB_H if on else ScreenData.PANEL_TAB_H
 
 
-## Shows tab `id` ("army" / "sigils").
+## Fills the Fight tab from the last fight.
+func _show_recap() -> void:
+	for c in _recap.get_children():
+		_recap.remove_child(c)
+		c.queue_free()
+	var w := ScreenData.WORDS
+	if screen.last_fight.is_empty():
+		_recap.add_child(UiTheme.tier_label(String(w["recap_none"]), UiTheme.Tier.BODY, ScreenData.DIM))
+		return
+	for r: Array in screen.last_fight:  # [kind, name, stars, dealt, taken, healed]
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		_recap.add_child(h)
+		h.add_child(IconArt.make(String(r[0]), ScreenData.CLASS_ICON_PX))
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", -4)
+		h.add_child(v)
+		var nm := UiTheme.tier_label("%s · %d-star" % [r[1], int(r[2])], UiTheme.Tier.BODY, ScreenData.GOLD if r == screen.last_fight[0] else UiTheme.TEXT)
+		nm.clip_text = true
+		v.add_child(nm)
+		var st := UiTheme.tier_label(String(w["recap_row"]) % [NumFmt.short(float(r[3])), NumFmt.short(float(r[4]))]
+				+ (String(w["recap_heal"]) % NumFmt.short(float(r[5])) if float(r[5]) > 0.0 else ""), UiTheme.Tier.BODY, ScreenData.DIM)
+		st.clip_text = true
+		v.add_child(st)
+	if not screen.last_foe.is_empty():
+		var f := UiTheme.tier_label(String(w["recap_foe"]) % [screen.last_foe[0], NumFmt.short(float(screen.last_foe[1]))], UiTheme.Tier.BODY, ScreenData.CRIMSON)
+		f.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_recap.add_child(f)
+
+
+## Shows tab `id` ("army" / "sigils" / "recap").
 func show_tab(id: String) -> void:
 	tab = id
 	if id == "sigils":
@@ -93,6 +138,9 @@ func _owned() -> Array:
 func refresh() -> void:
 	_levels.visible = tab == "army"
 	sigils.visible = tab == "sigils"
+	_recap_scroll.visible = tab == "recap"
+	if tab == "recap":
+		_show_recap()
 	for id: String in tabs:
 		var on := id == tab
 		var news := id == "sigils" and sigil_news and not on
