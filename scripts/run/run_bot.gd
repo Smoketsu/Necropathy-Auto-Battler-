@@ -21,6 +21,7 @@
 ## `--ultimate=ID`, `--relics=a,b`. `--paths=never|always|careful` sets when it
 ## takes Cursed Ground (Policy.path_mode; default careful) and every run prints
 ## what those fights did ("paths:" line). `--forge=off` = it never forges sigils.
+## `--vows=0|1` = which of a top kinship tier's two vows it keeps.
 ## `--placement=blind` = it ignores marks and neighbours, `off` = the run has none. `--start-act=N` starts at act N (kit).
 class_name RunBot
 extends RefCounted
@@ -88,6 +89,7 @@ static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}
 		print("bot: first_fight=%s soul_ash=%d" % [rl["first"], Prestige.ash_for(s.best_wave, s.meta)])
 		print(part1_line(s, int(rl["ults"]), int(rl["fills"])))
 		print("bot: paths=%s" % " ".join(rl["paths"]))
+		print("bot: vows=%s" % " ".join(rl["vows"]))
 		print("bot: placement marks_held=%d helps=%d hurts=%d raised=%d" % rl["place"])
 		print("checksum=%d" % sum)
 	return sum
@@ -97,13 +99,14 @@ static func play(run_seed: int, budget: int, verbose: bool, opt: Dictionary = {}
 ## {"checksum", "seconds" (sim s + ROUND_PLAN_S per round), "losses_at" (["wave:lives"]),
 ## "bosses" (["wave@round"]), "first" ("WIN" / "LOSS"), "paths"
 ## (["wave:curse or act:reward:W|L"]), "place" ([marks its units stood on, helping links, hurting links,
-## undead raised by the Open Grave], summed over the fights), "ults", "fills", "sums" (per-fight checksums)}.
+## undead raised by the Open Grave], summed over the fights), "vows" (["kinship:vow@first fight xfights"]), "ults", "fills", "sums" (per-fight checksums)}.
 static func play_run(s: RunState, budget: int) -> Dictionary:
 	var out := {"seconds": 0.0, "first": "", "ults": 0, "fills": 0}
 	var sums := PackedStringArray()  # Per-fight sim checksums.
 	var lost := PackedStringArray()  # "wave:lives left" of each loss.
 	var bosses := PackedStringArray()  # "wave@round" of each boss first clear.
 	var paths := PackedStringArray()  # "wave:curse:reward:W" (or L) of each Cursed Ground fought.
+	var vowed := {}  # Kinship -> [first fight with its top tier on, fights with it on].
 	var place := [0, 0, 0, 0]  # See "place" above.
 	var f := 0
 	while not s.over and f < budget:
@@ -112,6 +115,8 @@ static func play_run(s: RunState, budget: int) -> Dictionary:
 		var sim := Descent.begin(s)
 		sim.run()
 		_count_place(s, sim, place)
+		for kid: String in Vows.open(s):
+			vowed.get_or_add(kid, [f + 1, 0])[1] += 1
 		sums.append(str(sim.checksum()))
 		out["seconds"] = float(out["seconds"]) + float(sim.tick) / float(CombatData.TICK_RATE) + MetaData.ROUND_PLAN_S
 		var res := Descent.finish(s, sim)
@@ -130,6 +135,7 @@ static func play_run(s: RunState, budget: int) -> Dictionary:
 	out["bosses"] = bosses
 	out["paths"] = paths
 	out["place"] = place
+	out["vows"] = PackedStringArray(vowed.keys().map(func(k: String) -> String: return "%s:%s@%dx%d" % [k, s.vows[k], vowed[k][0], vowed[k][1]]))
 	out["sums"] = sums
 	out["checksum"] = ("|".join(sums) + str(s.checksum())).hash()
 	return out
@@ -194,6 +200,7 @@ static func turn(s: RunState) -> void:
 		Sigils.buy_offer(s)
 	Policy.equip_sigils(s)
 	_arrange(s)
+	Policy.vows(s)
 
 
 ## Lowest tier among the fielded units (6 when none: anything is an upgrade).

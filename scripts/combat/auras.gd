@@ -42,7 +42,7 @@ static func setup(sim: BattleSim) -> void:
 		return
 	for u: BattleUnit in sim.units:
 		if u.side == BattleUnit.UNDEAD and float(u.vars.get("reassemble", 0.0)) > 0.0:
-			u.vars["reassemble_left"] = 1 + extra
+			u.vars["reassemble_left"] = int(u.vars.get("reassemble_left", 1)) + extra
 
 
 ## Damage factor of attacker `src` on `dst` (may be null): Grave Harvest

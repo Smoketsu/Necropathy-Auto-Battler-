@@ -40,6 +40,11 @@ Open the project and press Play: a run starts on the main screen.
   the High Tomb, the Open Grave), and the 12 base classes care who stands beside them.
   Tap a marked cell or a unit for its rule; green beads help, red ones hinder
   (`--screen-demo=placement`).
+- **Vows:** a kinship at its top tier asks you for one of two vows, each a gain with a
+  cost (Spirit: Rites 80% faster but 20% more damage taken, or 35% less damage taken but
+  no faster Rites). Tap its row in the Kin tab to swap the vow between fights, free. An
+  evolved unit counts twice toward its kinships, and the classes won from later acts are
+  Turncoats as well: their first hit on each foe is harder (`--screen-demo=vows`).
 - **Boons:** after every 5th wave you pick 1 of 3 boons for the rest of the run
   (a later start act begins with 4 picks). Your boons show in the left rail.
 - **Cursed Ground:** before wave 8 of every stage you choose the next fight: the
@@ -255,6 +260,7 @@ viewport) and `resize:WxH` (a rotation); `?ot_flags=--layout=portrait` forces a 
 godot --headless -- --autotest --run-check                       # round rules, money rules, the clamp: RUN CHECK OK
 godot --headless -- --autotest --bot --seed=1 [--repeat=R] [--start-act=N]   # the bot plays one run to 0 lives
 #   --placement=on|blind|off       marks and neighbours; blind = the bot ignores them, off = they do not exist (default on)
+#   --vows=0|1                    which of a top kinship tier's two vows the bot keeps (default 0, the first)
 #   --paths=never|always|careful   when the bot takes Cursed Ground (default careful: with 3 lives or more)
 ```
 A run (DECISIONS Z1-Z6): lives, a round's pay (base + win bonus + interest),

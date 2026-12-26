@@ -42,8 +42,10 @@ signal run_over
 ## Emitted after a change worth saving at once outside a fight result: a sigil equipped / taken off /
 ## bought / pinned (an evolution is permanent and discovers its recipe; DECISIONS W4). The Shell saves.
 signal save_requested
-## Emitted when a choice waits, a boon or the next fight's path (after a fight, or Fight pressed before choosing): the Shell opens its picker.
+## Emitted when a choice waits, a boon, the next fight's path or a kinship's vow (after a fight, or Fight pressed before choosing): the Shell opens its picker.
 signal choice_requested
+## Emitted when the player taps a top kinship's row (KinRail) to choose or swap its vow: the Shell opens VowScreen for `kid`.
+signal vow_requested(kid: String)
 ## Emitted when an Oath trial played on the board ends: `result` as Trials.play() returns it ({id, won, waves_won, waves, checksum}).
 signal trial_done(id: String, result: Dictionary)
 
@@ -440,7 +442,9 @@ func target_rect(t: String) -> Rect2:
 			var foes := _preview.units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.ENEMY) if _preview != null else []
 			if int(arg) < foes.size():
 				return Rect2(board.global_position + board.view.to_view((foes[int(arg)] as BattleUnit).pos), Vector2.ZERO)
-		"boon":  # The Nth card of the open boon or path picker.
+		"kin":  # A kinship's row in the tracker.
+			c = kin.row_button(arg)
+		"boon":  # The Nth card of the open boon, path or vow picker.
 			var cards := get_tree().root.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("choice"))
 			if int(arg) < cards.size():
 				c = cards[int(arg)]
@@ -583,9 +587,9 @@ func act_fight() -> String:
 	return ""
 
 
-## The choice Fight waits for: "boon", "path" or "" (none).
+## The choice Fight waits for: "boon", "path", "vow" or "" (none).
 func choice_waits() -> String:
-	return "boon" if s.boon_picks > 0 else ("path" if Paths.waiting(s) else "")
+	return "boon" if s.boon_picks > 0 else ("path" if Paths.waiting(s) else ("vow" if Vows.waiting(s) != "" else ""))
 
 
 ## Takes path `id` for the next fight (Paths.pick()); the board then shows the foes it brings.
@@ -596,6 +600,29 @@ func act_path(id: String) -> String:
 	Sfx.play("boss_arrive" if id == "cursed" else "ui_confirm")
 	if id == "cursed":
 		top.banner(String(PathData.PATHS[id]["name"]), ScreenData.CRIMSON)
+	_changed()
+	save_requested.emit()
+	return ""
+
+
+## Opens the vow picker of kinship `kid` (its tracker row; only at its top tier, between fights).
+func act_open_vow(kid: String) -> String:
+	if not Vows.open(s).has(kid):  # Any other row's tap only shows its card.
+		return ""
+	if fighting():
+		return _refuse(String(ScreenData.WORDS["vow_fight"]))
+	hide_detail()
+	vow_requested.emit(kid)
+	return ""
+
+
+## Keeps vow `id` for kinship `kid` (Vows.pick()).
+func act_vow(kid: String, id: String) -> String:
+	var r := String(ScreenData.WORDS["vow_fight"]) if fighting() else Vows.pick(s, kid, id)
+	if r != "":
+		return _refuse(r)
+	Sfx.play("ui_confirm")
+	top.banner(String(ScreenData.WORDS["vow_got"]) % [String(SynergyData.KINSHIPS[kid]["name"]), String(Vows.kept(s, kid)["name"])], ScreenData.GOLD)
 	_changed()
 	save_requested.emit()
 	return ""
@@ -1148,10 +1175,10 @@ static func _odds_text(lv: int) -> String:
 func unit_lines(kind: String, stars: int, mult: float, row: Dictionary = {}) -> Array:
 	if row.is_empty():
 		row = UnitData.UNITS[kind]
-	var kn := String(row.get("kinship", ""))
+	var kn := " and ".join(Synergies.kinships_of(kind).map(func(k: String) -> String: return String(SynergyData.KINSHIPS[k]["name"])))  # "Bone and Turncoats".
 	var lines: Array = [
 		"%d-star · Tier %d · %s Bone" % [stars, Shop.tier_of(kind), NumFmt.short(Shop.price(s, kind))],
-		"%s · %s" % [String(SynergyData.KINSHIPS[kn]["name"]) if SynergyData.KINSHIPS.has(kn) else kn, String(row.get("role", "")).capitalize()],
+		"%s · %s" % [kn, String(row.get("role", "")).capitalize()],
 		"HP %s · DMG %s every %.1f s" % [NumFmt.short(float(row["hp"]) * mult), NumFmt.short(float(row["damage"]) * mult), float(row["interval"])],
 	]
 	if float(row.get("heal", 0.0)) > 0.0:
@@ -1723,8 +1750,18 @@ func _check_round() -> void:
 	_expect(act_fight() == String(ScreenData.WORDS["path"]) and not fighting() and idle_hint() == String(ScreenData.WORDS["path_hint"]), "Fight waits for the path")
 	var calm := _preview.units[-1].max_hp  # The last foe's HP on the normal wave.
 	_expect(act_path("nonsense") != "" and act_path("cursed") == "" and _preview.units[-1].max_hp > calm and board._phase.text.begins_with("Cursed Ground"), "Cursed Ground shows on the board")
+	r.units.clear()  # Spirit at its top tier: Fight waits for its vow, the row swaps it.
+	for i in 3:
+		r.add_unit(["mage", "banshee", "frost_wraith"][i], 3, 0, -1)["cell"] = [i, 3]
+	r.units[0]["evo"] = "lich"
+	r.necro_level = maxi(r.necro_level, 6)  # Room for all three (the evolved one costs 2).
+	_changed()
+	_expect(act_fight() == String(ScreenData.WORDS["vow"]) and not fighting() and idle_hint() == String(ScreenData.WORDS["vow_hint"]), "Fight waits for the vow")
+	_expect(act_vow("bone", "bone_fury") != "" and act_vow("spirit", "open_veil") == "" and act_vow("spirit", "half_seen") == "" and r.vows["spirit"] == "half_seen", "choose and swap a vow")
+	_expect(kin.row_button("spirit").custom_minimum_size.y >= (ScreenData.P_BUTTON_H if portrait else ScreenData.RAIL_BOND_ROW_H) and kin.row_button("bone").flat, "the vow's row is a full-size button")
 	r.lives = 1
 	_expect(act_fight() == "", "the last life's fight")
+	_expect(act_vow("spirit", "open_veil") != "" and r.vows["spirit"] == "half_seen", "no swap during a fight")
 	_sim.run()
 	_sim.winner = BattleUnit.ENEMY
 	_on_fight_done()

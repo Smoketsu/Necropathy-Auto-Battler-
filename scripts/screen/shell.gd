@@ -5,7 +5,7 @@
 ## focus loss and when the Web page is hidden. It answers the screen's menu /
 ## Ossuary requests and its run_over signal (the RunOverCard), and owns the
 ## menus (TitleMenu, OssuaryScreen, SettingsScreen, RunOverCard, TrialsScreen,
-## LoadoutScreen, CodexScreen, BoonScreen, PathScreen, the Abandon / Lichdom ConfirmDialogs); at most
+## LoadoutScreen, CodexScreen, BoonScreen, PathScreen, VowScreen, the Abandon / Lichdom ConfirmDialogs); at most
 ## one is open, and while it is the screen is paused (set_menu_open()).
 ##
 ## A run (DECISIONS Z1-Z7): it ends at 0 lives (Descent.finish() pays its Soul
@@ -73,6 +73,7 @@ func _ready() -> void:
 	screen.ossuary_requested.connect(open_ossuary)
 	screen.run_over.connect(open_results)
 	screen.choice_requested.connect(open_choice)
+	screen.vow_requested.connect(open_vow)
 	screen.trial_done.connect(_on_trial_done)
 	if screen.check:
 		check_meta()
@@ -180,7 +181,7 @@ func open_results() -> void:
 		_open(RunOverCard.make(self, screen.s))
 
 
-## The picker of the choice that waits, a boon or the next fight's path (not for the bot or a check).
+## The picker of the choice that waits, a boon, the next fight's path or a top kinship's vow (not for the bot or a check).
 func open_choice() -> void:
 	if screen.s == null or screen.s.over or screen.forced_auto():
 		return
@@ -188,6 +189,13 @@ func open_choice() -> void:
 		_open(BoonScreen.make(self))
 	elif Paths.waiting(screen.s):
 		_open(PathScreen.make(self))
+	elif Vows.waiting(screen.s) != "":
+		open_vow(Vows.waiting(screen.s))
+
+
+## The vows of kinship `kid` (its first pick, or a swap from its row in the tracker).
+func open_vow(kid: String) -> void:
+	_open(VowScreen.make_for(self, kid))
 
 
 ## The Codex (units, evolutions, Commanders, lifetime records).

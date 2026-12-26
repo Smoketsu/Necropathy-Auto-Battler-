@@ -297,3 +297,15 @@ These rows override the GDD where they differ (GDD §1, §2, §3.3, §5.4, §6, 
 | AA3 | Weight of a hit | Contact holds 0.05 s and the struck unit rattles for as long (0.11 s and a harder nudge for a crit or a strong counter); damage over time only flashes. The dead are thrown away from their killer and topple. The hold is per unit: the sim, the other units and the watch speed never stop. Numbers in `BattleVfxData`, all TUNING. |
 | AA4 | View only | The sprites read the sim and its events and never write either: the autotest checksums (seeds 1 and 2, the weak board) are the same with and without the animations. |
 | AA5 | The evolved rim | The gold ring under an evolved unit is drawn on the ground, not on the body: it stays flat and in place while the body lunges, leaps or is thrown. |
+
+## Kinships with a decision (roadmap phase 7; Nate, Dec 2026: "Keep going push it you're running the show")
+
+| # | Area | Decision |
+|---|---|---|
+| KV1 | Vows | The top threshold of each kinship no longer gives a bigger number (GDD §4.1): it asks for one of two **vows**, a gain with a cost (`SynergyData.KINSHIPS` "vows"). The vow REPLACES the lower tier's effects, so a card says all there is to know. The first vow stands for boards without a choice (test boards, Oath trials). |
+| KV2 | An evolved unit counts twice | Every top threshold but Clergy's (3) needed classes from Acts II-XV, so few runs would ever have met the choice. An evolved unit now counts its class as 2 (`EVOLVED_COUNT`), like its Army Cap cost, and Bone, Flesh, Spirit and Clergy can reach the top with Act I classes alone (Constructs and Champions still need one more class). In 80 bot runs 37 kept a vow at some point (Clergy 25, Spirit 11, Flesh 9). |
+| KV3 | Asked once, swapped free | Fight waits for the first vow (as for a boon); after that the player may swap it between any two fights, free, so it answers the scouted wave and no pick is ever regretted. `RunState.vows` {kinship: vow} stays when the tier is lost. Save version stays 5 (absent = none). |
+| KV4 | On screen | At the top tier the kinship's row grows into a button (72 layout px in portrait) that names the vow; a tap opens the two cards (`VowScreen`, on the boon cards' frame) with the one in force in gold. |
+| KV5 | Turncoats | The new kinship: the 16 classes won from Acts II-XV hold it BESIDE their home kinship, so nothing they had is lost. Its rule belongs to no other kinship or Bond: a unit's first hit on each foe (+50%; vows +150%, or the foe takes 30% more from then on). Boons and Commanders still read the home kinship (`UnitData` "kinship"). A shop offer shows both icons. |
+| KV6 | As hard as before | See docs/BALANCE.md "Vows": the bot's runs stay as long as they were with either vow, and no vow falls below the tier under it, so foes are untouched. |
+| KV7 | Owner to confirm | The 16 vows and their numbers, the free swap, evolved units counting twice, the Turncoats' rule and name. |

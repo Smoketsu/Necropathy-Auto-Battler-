@@ -34,6 +34,8 @@ static func run() -> int:
 			Synergies.disabled.assign(a.substr(12).split(","))
 		if a.begins_with("--paths="):
 			Policy.path_mode = a.get_slice("=", 1)
+		if a.begins_with("--vows="):  # 0 / 1 = the bot keeps the first / second vow of every top kinship tier.
+			Policy.vow = clampi(int(a.get_slice("=", 1)), 0, 1)
 		if a == "--forge=off":
 			Policy.forge = false
 		if a.begins_with("--placement="):  # off = the rules do not exist; blind = they do, the bot ignores them.

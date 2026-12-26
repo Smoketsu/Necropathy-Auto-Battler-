@@ -66,10 +66,12 @@ and casters) and an Open Grave (rises once). The 12 base classes care who stands
 beside them. Coloured beads show who helps whom, and where a picked-up unit would
 fit. Foes are 10% stronger to make up for it (DECISIONS PM1-PM7).
 
-## Next, in this order
+**Phase 7, kinships with a decision.** The top tier of every kinship asks for one of
+two vows, each a gain with a cost, swapped free between fights. An evolved unit counts
+twice, so Bone, Flesh, Spirit and Clergy can get there with Act I classes alone. The Turncoats are the new kinship: the 16
+classes won from the later acts, whose first hit on each foe is harder (DECISIONS KV1-KV7).
 
-**Phase 7, kinships with a decision.** Top tiers that ask for a choice or a cost
-instead of a larger bonus, and one new kinship for the units from the later acts.
+## Next, in this order
 
 **Phase 8, balance and depth.** A pass over all 15 acts by hand with your playtest
 notes, Oath tiers that change rules rather than numbers, and a daily seeded run.

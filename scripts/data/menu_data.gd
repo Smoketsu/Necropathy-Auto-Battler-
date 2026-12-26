@@ -77,6 +77,13 @@ const BOON_LEFT: String = "%d picks left. They last for the whole run"  # See BO
 const PATH_TITLE: String = "Choose Your Fight"  # TUNING (not in GDD)
 const PATH_HINT: String = "Wave %d. You have %d lives, and a loss still costs one"  # See PATH_TITLE.
 
+# --- Vow picker (VowScreen; DECISIONS KV1-KV7) ------------------------------------------------
+
+## Title (%s = the kinship), the line under it, and the mark on the vow in force.
+const VOW_TITLE: String = "%s Vow"  # TUNING (not in GDD)
+const VOW_HINT: String = "Pick one. You can swap it between fights, free"  # See VOW_TITLE.
+const VOW_KEPT: String = "- In force -"  # See VOW_TITLE.
+
 # --- Title / pause menu ------------------------------------------------------------------
 
 ## Title menu buttons in order: [id, word]. "quit" is hidden on the Web build.

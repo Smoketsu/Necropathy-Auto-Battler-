@@ -463,6 +463,19 @@ const SCRIPTS: Dictionary = {
 		["click", "fight"], ["fighting"], ["wait", 2.5], ["shot", "pm7_fight"],
 		["quit"],
 	],
+	# Top-tier vows (DECISIONS KV1-KV7): three Spirit classes, one evolved, reach the top tier; Fight asks for the vow, the
+	# board tells it, the row swaps it, then a fight. Run it tall too (--resolution 720x1560).
+	"vows": [
+		["march", false], ["wait", 1.0], ["jump", 40, "vows", 30], ["wait", 0.5], ["shot", "kv1_board"],
+		["click", "fight"], ["wait", 1.0], ["shot", "kv2_pick"], ["click", "boon:0"], ["wait", 1.0],
+		["click", "ptab:kin"], ["wait", 0.5], ["shot", "kv3_row"], ["rects", "kin:spirit", "kin:bone", "boon:0"],
+		["click", "kin:spirit"], ["wait", 1.0], ["shot", "kv4_swap"], ["rects", "boon:0", "boon:1"], ["click", "boon:1"], ["wait", 1.0], ["shot", "kv5_swapped"],
+		["hover", "kin:turncoats"], ["wait", 0.4], ["shot", "kv6_hint"],
+		["click", "ptab:kin"], ["wait", 0.4], ["click", "fight"], ["fighting"], ["wait", 2.5], ["shot", "kv7_fight"],
+		["quit"],
+	],
+	# Only sets the "vows" board, then leaves the screen to a browser driver's real taps.
+	"vows_touch": [["march", false], ["wait", 1.0], ["jump", 36, "vows", 30], ["shot", "kvt_board"]],
 	# Forged sigils (DECISIONS SF1-SF6): a unit's slot fills, a second sigil on it asks to forge (the gold row), the
 	# forged sigil's card, the unit's card, then a fight with it.
 	"forge": [

@@ -1,7 +1,9 @@
 ## KinRail: the left rail's kinship and Bond tracker (GDD §10.1, §4), read
 ## from Synergies.evaluate() on the board as the next fight will see it
 ## (Descent.sim_board()). Every kinship row shows its icon, name and
-## "count / next threshold" (gold when a tier is on, greyed when off); the
+## "count / next threshold" (gold when a tier is on, greyed when off); at its top
+## tier the row becomes a taller button with the vow in force: pressing it opens
+## the VowScreen (DECISIONS KV4). The
 ## Bond list shows every Bond with at least one of its classes on the board
 ## (gold when on; under them the run's boons, as icons with a hint; the active ones first, then the rest in BOND_ORDER). Rows are flat focusable buttons: hover or focus shows the
 ## hint (what it does, its thresholds or classes) in the detail card.
@@ -30,6 +32,7 @@ func build(scr: MainScreen) -> void:
 		var row := _row(box, String(ScreenData.KINSHIP_ICONS.get(id, "")))
 		row[0].mouse_entered.connect(func() -> void: _hint_kin(id, row[0]))
 		row[0].focus_entered.connect(func() -> void: _hint_kin(id, row[0]))
+		row[0].pressed.connect(func() -> void: screen.act_open_vow(id))
 		_kin[id] = row
 	box.add_child(UiTheme.divider())
 	var scroll := ScrollContainer.new()
@@ -83,7 +86,12 @@ func refresh() -> void:
 		var on := int(k["tier"]) > 0  # A tier is active.
 		var col := ScreenData.GOLD if on else (UiTheme.TEXT if int(k["count"]) > 0 else ScreenData.DIM)
 		(row[1] as IconArt).set_icon((row[1] as IconArt).icon, 1.0 if on else ScreenData.INACTIVE_ALPHA)
-		(row[2] as Label).text = String(SynergyData.KINSHIPS[id]["name"])
+		var top := Synergies.at_top(id, int(k["tier"]))  # A vow decides its effects: the row is a button.
+		var b: Button = row[0]
+		b.flat = not top
+		b.custom_minimum_size.y = ScreenData.RAIL_ROW_H if not top else (ScreenData.P_BUTTON_H if screen.portrait else ScreenData.RAIL_BOND_ROW_H)
+		var vow := Vows.kept(screen.s, id)
+		(row[2] as Label).text = String(SynergyData.KINSHIPS[id]["name"]) + ("\n" + String(vow.get("name", ScreenData.WORDS["vow_none"])) if top else "")
 		(row[2] as Label).add_theme_color_override("font_color", col)
 		var nxt := int(k["next"])  # Next threshold (-1 = maxed).
 		(row[3] as Label).text = "%d/%d" % [int(k["count"]), nxt] if nxt > 0 else "%d max" % int(k["count"])
@@ -156,6 +164,12 @@ static func class_name_of(k: String) -> String:
 	return String(UnitData.UNITS[k]["name"]) if UnitData.UNITS.has(k) else k.capitalize()
 
 
+## Kinship `id`'s row (null when unknown).
+func row_button(id: String) -> Button:
+	return _kin[id][0] if _kin.has(id) else null
+
+
+## The detail card of kinship `id` beside its row `b`: what it does now, its tiers, its vows, its classes ("+" = on the board).
 func _hint_kin(id: String, b: Control) -> void:
 	var row: Dictionary = SynergyData.KINSHIPS[id]
 	var k: Dictionary = _eval["kinships"][id]
@@ -166,8 +180,11 @@ func _hint_kin(id: String, b: Control) -> void:
 	for c: String in row["classes"]:
 		if UnitData.UNITS.has(c):
 			names.append(("+ " if (_eval["classes"] as Dictionary).has(c) else "- ") + class_name_of(c))
-	screen.show_text_detail(String(row["name"]), int(k["tier"]) > 0, [String(row["desc"]),
-			"Tiers at %s different classes" % " / ".join(th), "\n".join(names)], b.get_global_rect())
+	var vows: Array = (row["vows"] as Dictionary).values().map(func(v: Dictionary) -> String: return String(v["name"]))
+	var kept := Vows.kept(screen.s, id) if Synergies.at_top(id, int(k["tier"])) else {}  # The vow in force.
+	screen.show_text_detail(String(row["name"]), int(k["tier"]) > 0, [String(kept.get("desc", row["desc"])),
+			"Tiers at %s different classes. An evolved one counts as %d" % [" / ".join(th), SynergyData.EVOLVED_COUNT],
+			"At %d, a vow: %s" % [int(th[-1]), " or ".join(vows)], ("\n" if names.size() <= ScreenData.KIN_LIST_MAX else ", ").join(names)], b.get_global_rect())
 
 
 func _hint_bond(id: String, b: Control) -> void:

@@ -98,6 +98,8 @@ const DETAIL_PAD: float = 24.0  # TUNING (not in GDD)
 const DETAIL_GAP: float = 8.0  # TUNING (not in GDD)
 ## Tracker row height (left rail, layout px).
 const RAIL_ROW_H: float = 28.0  # TUNING (not in GDD)
+## A kinship with more classes than this lists them in running text on its card, not one a line. Range 4-12.
+const KIN_LIST_MAX: int = 8  # TUNING (not in GDD)
 ## Bond row height in the left rail (two lines: long Bond names wrap, never cut; layout px).
 const RAIL_BOND_ROW_H: float = 44.0  # TUNING (not in GDD) DECISIONS V6
 ## Class-panel row height (layout px).
@@ -127,7 +129,7 @@ const INACTIVE_ALPHA: float = 0.35  # TUNING (not in GDD)
 ## Kinship id -> icon (assets/sprites/icons/<id>.png, reused Necropathy passive art; GDD §11.2).
 const KINSHIP_ICONS: Dictionary = {
 	"bone": "bone_plating", "constructs": "grave_masonry", "flesh": "grave_flesh", "spirit": "spirit_binding",
-	"champions": "trophy_rack", "clergy": "dark_benediction", "bound": "bound_souls",
+	"champions": "trophy_rack", "clergy": "dark_benediction", "bound": "bound_souls", "turncoats": "crown_of_horns",
 }  # GDD §11.2 "could crop from existing summon icons"
 ## Bond id -> icon (Necropathy's synergy badges).
 const BOND_ICONS: Dictionary = {
@@ -223,7 +225,8 @@ const WORDS: Dictionary = {
 	"run_over": "Run over", "over_hint": "Run over: see the results",
 	"income_title": "Next round", "income_base": "Base %d", "income_interest": "Interest %d (1 per %d held, max %d)",
 	"income_streak": "%s streak: +%d", "boon": "Choose a boon first", "boon_hint": "A boon waits: press Fight to choose",
-	"path": "Choose your fight first", "path_hint": "Two fights wait: press Fight to choose", "path_paid": "Cursed Ground pays %s",
+	"path": "Choose your fight first", "path_hint": "Two fights wait: press Fight to choose", "vow": "Choose a vow first", "vow_hint": "A kinship is at full strength: press Fight to choose its vow", "vow_none": "Choose a vow", "vow_got": "%s: %s", "vow_fight": "Vows change between fights",
+	"path_paid": "Cursed Ground pays %s",
 	"path_board": "Cursed Ground: wave %d\nWin: %s", "boon_got": "Boon: %s", "boons": "Boons", "bonds": "Bonds",
 	"scout": "Foes:\n%s", "scout_best": "%s blows hit hardest", "blows": "%s blows",
 	"mark_unit": "%s: %s", "mark_none": "%s does nothing for it", "mark_both": "Foes on theirs gain it too, except bosses",

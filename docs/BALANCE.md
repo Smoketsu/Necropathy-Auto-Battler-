@@ -1,5 +1,38 @@
 # Balance notes
 
+## Vows (DECISIONS KV1-KV7)
+
+`--bot --runs=10`, seeds 1-8, fresh save. Wave reached, averaged over all 80
+runs, then over runs 8-10.
+
+| | all runs | runs 8-10 |
+|---|---|---|
+| before | 61.9 | 86.2 |
+| **a bot that keeps every first vow (`--vows=0`)** | 62.3 | 87.2 |
+| every second vow (`--vows=1`) | 62.2 | 86.9 |
+
+Runs stay as long as they were, so foes are untouched. 37 of the 80 runs kept a vow
+(Clergy 25, Spirit 11, Flesh 9); no bot run reached the top of the other kinships.
+
+**Each vow against the tier below it.** A fixed board of four of the kinship's classes (Clergy's three) and
+three or four others, waves 6, 14 and 26, 8 seeds: how much stronger the foes can get
+before the board loses, relative to the same board with the lower tier.
+
+| Kinship | First vow | Second vow |
+|---|---|---|
+| Bone | Never Rest +3% | Bone Fury +3% |
+| Constructs | Bulwark +4% | Overdrive +8% |
+| Flesh | Funeral Feast +7% | Gorged +7% |
+| Spirit | Open Veil +3% | Half Seen +9% |
+| Champions | The Long Hunt +3% | Death Duel +6% |
+| Clergy | Sanctuary +8% | Martyrs +1% |
+| Bound | Shackles +2% | Unbound +12% |
+| Turncoats | No Mercy +12% | Sold Secrets +3% |
+
+The probe only counts who wins, so vows that keep others alive (Martyrs, Shackles,
+Sold Secrets on a wider board) read low. First drafts that fell below the lower tier
+(Bone Fury at +35%, Bulwark as armour, Shackles at -15% damage) were raised.
+
 ## Placement (DECISIONS PM1-PM7)
 
 `--bot --runs=10`, seeds 1-8, fresh save. Wave reached, averaged over all 80

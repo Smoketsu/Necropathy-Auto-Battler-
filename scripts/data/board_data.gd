@@ -60,6 +60,17 @@ const TEST_BOARDS: Dictionary = {
 		{"kind": "corpse_catapult", "cell": Vector2i(3, 3)},
 		{"kind": "mender", "cell": Vector2i(5, 3)},
 	],  # TUNING (not in GDD)
+	# Top kinship tiers (DECISIONS KV1-KV7; demo "vows"): three Spirit classes, the Mage first so the demo evolves it
+	# (counts 2: Spirit 4), and two Turncoats.
+	"vows": [
+		{"kind": "mage", "cell": Vector2i(2, 3)},
+		{"kind": "banshee", "cell": Vector2i(3, 3)},
+		{"kind": "frost_wraith", "cell": Vector2i(4, 3)},
+		{"kind": "warrior", "cell": Vector2i(2, 0)},
+		{"kind": "abomination", "cell": Vector2i(3, 0)},
+		{"kind": "powder_wraith", "cell": Vector2i(1, 0)},
+		{"kind": "blood_spawn", "cell": Vector2i(4, 0)},
+	],  # TUNING (not in GDD)
 	# The four act-unlocked classes (Powder Wraith, Blood Spawn, Bone Golem, Fallen Seraph) beside a core.
 	"unlocks": [
 		{"kind": "bone_golem", "cell": Vector2i(3, 0)},

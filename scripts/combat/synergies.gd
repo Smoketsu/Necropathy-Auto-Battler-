@@ -4,21 +4,24 @@
 ## other hooks are each THE one path for their effect, called from the resolver,
 ## the AI and the sim:
 ##   hit_mult()      per-hit mark bonus (CombatResolver.damage(): one per hit, the highest, half on bosses)
+##   first_mult()    a Turncoat's first hit on a foe (CombatResolver.damage())
 ##   guard_mult()    damage-taken factor (the Unholy Host, Bone Bastion)
 ##   ward_mult()     barrier amounts (Shieldwall of the Damned, Aegis of Tartarus)
 ##   on_status()     a status applied by a setter brings its mark (Bond "status_mark": held, bleeding)
 ##   aim_bonus()     targeting score (Killing Field, Cold Blood, Death from Above)
-##   on_hit()        Volley's mark, Requiem's stretch, the dash reset, Bound stuns
+##   on_hit()        Volley's mark, Requiem's stretch, the dash reset, Bound stuns, who a Turncoat has met
 ##   prevent_death() Bone reassembly         on_death()  Flesh growth, Champions' kills
 ##   status_guard()  Constructs              step()      March of the Deathless regen
 ##   on()            a Bond flag read by a Rite (the_wild_hunt, baying_of_the_damned, killing_field)
+##   effects()       what a kinship tier does now (a top tier = the vow kept, DECISIONS KV1)
 ## Only the undead side has synergies. With none active every hook returns its
 ## neutral value without touching the RNG.
 ##
 ## u.vars keys written here: "reassemble" (HP fraction, 0 = spent), "reassemble_left"
-## (reassemblies left, absent = 1; set by Auras.setup() for the Bone Oracle), "flesh_heal",
+## (reassemblies left, absent = 1; a Bone vow sets it, Auras.setup() adds the Bone Oracle's), "flesh_heal",
 ## "raise" (the Open Grave's HP fraction, 0 = spent; set by BattleSim._add_unit()), "flesh_grow", "kill_dmg", "stun_every", "stun_s", "hits" (damaging hits
-## dealt), "guard" (statuses left to ignore), "reset_used" (bool).
+## dealt), "guard" (statuses left to ignore), "reset_used" (bool),
+## "first_hit" / "first_expose" (the Turncoats' values) and "met" ({foe id: true}: foes it has hit).
 class_name Synergies
 extends RefCounted
 
@@ -30,23 +33,25 @@ static var disabled: Array[String] = []
 ## The synergies of `board` (an Array of board entries {kind, cell, mult?, stars?};
 ## only UnitData classes count). Returns:
 ##   "classes"  — {class id: best stars on the board}.
-##   "kinships" — {kinship id: {"count": distinct classes, "tier": 0 (off) .. n,
+##   "kinships" — {kinship id: {"count": its classes (EVOLVED_COUNT for one with an evolved unit, entry key "evo"), "tier": 0 (off) .. n,
 ##                "next": count needed for the next tier (-1 = maxed), "thresholds"}}
 ##                (every kinship of SynergyData, in KINSHIP_ORDER).
 ##   "bonds"    — Array of active Bond ids, in BOND_ORDER.
 static func evaluate(board: Array) -> Dictionary:
 	var classes := {}  # Class id -> best stars.
+	var worth := {}  # Class id -> what it counts for in its kinships.
 	for e: Dictionary in board:
 		var k := String(e.get("kind", ""))  # Class id.
 		if UnitData.UNITS.has(k):
 			classes[k] = maxi(int(classes.get(k, 0)), int(e.get("stars", 1)))
+			worth[k] = maxi(int(worth.get(k, 1)), SynergyData.EVOLVED_COUNT if String(e.get("evo", "")) != "" else 1)
 	var kin := {}  # Kinship id -> tracker row.
 	for id: String in SynergyData.KINSHIP_ORDER:
 		var row: Dictionary = SynergyData.KINSHIPS[id]
-		var n := 0  # Distinct classes of this kinship.
+		var n := 0  # This kinship's count.
 		for k: String in classes:
-			if String(UnitData.UNITS[k].get("kinship", "")) == id:
-				n += 1
+			if (row["classes"] as Array).has(k):
+				n += int(worth[k])
 		var th: Array = row["thresholds"]
 		var tier := 0  # Highest threshold reached.
 		for i in th.size():
@@ -81,30 +86,57 @@ static func _bond_on(row: Dictionary, classes: Dictionary) -> bool:
 			return true
 
 
-## Applies `board`'s synergies to `sim`'s undead units (BattleSim._init()).
-static func setup(sim: BattleSim, board: Array) -> void:
+## The kinship ids class `kind` belongs to, in tracker order (its home kinship first).
+static func kinships_of(kind: String) -> Array:
+	return SynergyData.KINSHIP_ORDER.filter(func(id: String) -> bool: return (SynergyData.KINSHIPS[id]["classes"] as Array).has(kind))
+
+
+## True when kinship `kid` at `tier` is at its top, where a vow decides its effects.
+static func at_top(kid: String, tier: int) -> bool:
+	return tier >= (SynergyData.KINSHIPS[kid]["thresholds"] as Array).size()
+
+
+## The effects of kinship `kid` at `tier` (0 = none): a tier's row, or at the top the vow
+## `vows` ({kinship id: vow id}, RunState.vows) names for it (its first vow when it names none).
+static func effects(kid: String, tier: int, vows: Dictionary) -> Dictionary:
+	var row: Dictionary = SynergyData.KINSHIPS[kid]
+	if tier <= 0:
+		return {}
+	if not at_top(kid, tier):
+		return row["tiers"][tier - 1]
+	var all: Dictionary = row["vows"]
+	return all.get(vows.get(kid, ""), all.values()[0])["fx"]
+
+
+## Applies `board`'s synergies to `sim`'s undead units (BattleSim._init()); `vows` = the
+## top tiers' choices ({kinship id: vow id}; {} = each kinship's first).
+static func setup(sim: BattleSim, board: Array, vows: Dictionary = {}) -> void:
 	sim.syn = evaluate(board)
 	var kin: Dictionary = sim.syn["kinships"]
 	for u: BattleUnit in sim.units:
 		if u.side != BattleUnit.UNDEAD:
 			continue
-		var kid := String(u.row.get("kinship", ""))  # Its kinship.
-		var t := int(kin[kid]["tier"]) if kin.has(kid) else 0  # Its kinship tier.
-		if t > 0:
-			var fx: Dictionary = SynergyData.KINSHIPS[kid]["tiers"][t - 1]  # Effects of that tier.
+		for kid: String in kinships_of(u.kind):
+			var fx := effects(kid, int(kin[kid]["tier"]), vows)  # What that kinship does now.
+			if fx.has("hp"):
+				u.max_hp *= 1.0 + float(fx["hp"])
+				u.hp = u.max_hp
+			u.syn_rate *= float(fx.get("rate", 1.0))
+			u.syn_guard *= float(fx.get("guard", 1.0))
+			if fx.has("reassembles"):
+				u.vars["reassemble_left"] = int(fx["reassembles"])
 			u.armour *= 1.0 + float(fx.get("armour_mult", 0.0))
 			u.rite_gain *= 1.0 + float(fx.get("rite_gain", 0.0))
 			u.syn_dmg *= 1.0 + float(fx.get("dmg", 0.0))
 			u.heal_mult *= 1.0 + float(fx.get("heal_mult", 0.0))
-			for key: String in ["reassemble", "flesh_heal", "flesh_grow", "kill_dmg", "stun_every", "stun_s"]:
+			for key: String in ["reassemble", "flesh_heal", "flesh_grow", "kill_dmg", "stun_every", "stun_s", "first_hit", "first_expose"]:
 				if fx.has(key):
 					u.vars[key] = fx[key]
 			if fx.has("status_guard"):
 				u.vars["guard"] = int(fx["status_guard"])
 	# Clergy at full strength wards the whole front row (any class).
 	for kid: String in kin:
-		var t := int(kin[kid]["tier"])
-		var fw := float(SynergyData.KINSHIPS[kid]["tiers"][t - 1].get("front_ward", 0.0)) if t > 0 else 0.0  # Fraction.
+		var fw := float(effects(kid, int(kin[kid]["tier"]), vows).get("front_ward", 0.0))  # Fraction.
 		if fw > 0.0:
 			for u: BattleUnit in sim.units:
 				if u.side == BattleUnit.UNDEAD and u.cell.y == 0:
@@ -146,6 +178,15 @@ static func hit_mult(sim: BattleSim, src: BattleUnit, dst: BattleUnit) -> float:
 	if best > 1.0 and String(dst.row.get("rank", "")) == "boss":
 		best = 1.0 + (best - 1.0) * 0.5
 	return best
+
+
+## Damage factor of a Turncoat's hit on a foe it has not hit yet ("first_hit"; half the bonus
+## on a boss). 1.0 for everyone else.
+static func first_mult(src: BattleUnit, dst: BattleUnit) -> float:
+	var f := float(src.vars.get("first_hit", 0.0))  # Bonus of the first hit.
+	if f <= 0.0 or (src.vars.get("met", {}) as Dictionary).has(dst.id):
+		return 1.0
+	return 1.0 + (f * 0.5 if String(dst.row.get("rank", "")) == "boss" else f)
 
 
 ## Damage-taken factor of `dst` from synergies (its syn_guard, Bone Bastion's aura).
@@ -195,6 +236,12 @@ static func on_hit(sim: BattleSim, src: BattleUnit, dst: BattleUnit, area: bool)
 		src.vars["hits"] = int(src.vars.get("hits", 0)) + 1
 		if int(src.vars["hits"]) % every == 0:
 			CombatResolver.apply_status(sim, src, dst, "stun", float(src.vars["stun_s"]))
+	if src.vars.has("first_hit") or src.vars.has("first_expose"):  # Turncoats remember who they have hit.
+		var met: Dictionary = src.vars.get_or_add("met", {})
+		if not met.has(dst.id):
+			met[dst.id] = true
+			if src.vars.has("first_expose"):
+				CombatResolver.apply_status(sim, src, dst, "exposed", float(src.vars["first_expose"]))
 	if sim.bonds.is_empty():
 		return
 	for id: String in sim.bonds:

@@ -215,17 +215,34 @@ Necropathy's 14 existing synergies, kept as specific two-class combos.
 
 ### 4.1 Kinships (new)
 
-Each unit has exactly one kinship. Duplicates of a class count once.
+Each unit has one home kinship; the classes won from Acts II-XV are Turncoats
+too. Duplicates of a class count once, an evolved unit counts its class twice.
+
+**Revised Dec 2026 (DECISIONS KV1-KV7):** the top threshold of every kinship no
+longer gives a larger bonus. It asks for one of two **vows**, each a gain with a
+cost, instead of the tier below (the last column below gives the lower tiers).
+
+| Kinship | At the top, one of |
+|---|---|
+| Bone (6) | *Never Rest*: stand up twice at 40% HP, -15% damage / *Bone Fury*: +70% damage, never stand up |
+| Constructs (4) | *Bulwark*: 30% less damage taken, ignore 2 statuses, attack 15% slower / *Overdrive*: attack 18% faster, no armour, ignore no status |
+| Flesh (4) | *Funeral Feast*: ally deaths heal 12% and add 8% damage, -15% HP / *Gorged*: +55% HP, deaths feed nothing |
+| Spirit (4) | *Open Veil*: Rites charge 80% faster, +20% damage taken / *Half Seen*: 35% less damage taken, Rites no faster |
+| Champions (4) | *The Long Hunt*: +25% damage a kill, none before / *Death Duel*: +55% damage, +25% damage taken |
+| Clergy (3) | *Sanctuary*: the front row starts warded for 30% HP, no extra healing / *Martyrs*: +150% healing, Clergy -15% HP |
+| Bound (3) | *Shackles*: every 2nd hit stuns 1 s, +10% damage taken / *Unbound*: +20% damage, no stuns |
+| Turncoats (4) | *No Mercy*: the first hit on each foe +150%, +15% damage taken / *Sold Secrets*: that hit makes the foe take 30% more from then on, no extra damage |
 
 | Kinship    | Units                                                                         | Thresholds | Effect                                                                                                 |
 |------------|-------------------------------------------------------------------------------|------------|--------------------------------------------------------------------------------------------------------|
-| Bone       | Warrior, Archer, Bone Hound, Bone Golem, Bonehorn, Ossuary Oak, Powder Wraith | 2 / 4 / 6  | Bone units reassemble once per wave at 30% / 50% / 70% HP                                              |
-| Constructs | Gargoyle, Ushabti Sentinel, Iron Revenant, Grave Drone, Ghost Saucer          | 2 / 4      | +20% / +45% armour; ignore the first status effect each wave                                           |
-| Flesh      | Abomination, Blood Spawn, Spawn of the Deep, Corpse Catapult                  | 2 / 4      | Each ally death heals Flesh units 5% / 12% max HP and grows them +3% size and damage (stacks per wave) |
-| Spirit     | Mage, Frost Wraith, Banshee, Bound Ophan                                      | 2 / 4      | +25% / +60% Rite charge (§5.3)                                                                         |
-| Champions  | Grave Rogue, Myrmidon Shade, Draugr Thane, Fallen Hero                        | 2 / 4      | +15% / +35% damage, +3% per kill this wave                                                             |
-| Clergy     | Grave Mender, Crypt Warder, Fallen Seraph                                     | 2 / 3      | +30% healing; at 3, the front row starts each wave warded for 15% max HP                               |
-| Bound      | Bound Oni, Succubus, Archfiend                                                | 2 / 3      | Every 4th hit stuns for 0.5 s / 1.0 s (half on bosses)                                                 |
+| Bone       | Warrior, Archer, Bone Hound, Bone Golem, Bonehorn, Ossuary Oak, Powder Wraith | 2 / 4 / 6  | Bone units reassemble once per wave at 30% / 50% HP                                                    |
+| Constructs | Gargoyle, Ushabti Sentinel, Iron Revenant, Grave Drone, Ghost Saucer          | 2 / 4      | +20% armour; ignore the first status effect each wave                                           |
+| Flesh      | Abomination, Blood Spawn, Spawn of the Deep, Corpse Catapult                  | 2 / 4      | Each ally death heals Flesh units 5% max HP and grows them +3% size and damage (stacks per wave) |
+| Spirit     | Mage, Frost Wraith, Banshee, Bound Ophan                                      | 2 / 4      | +25% Rite charge (§5.3)                                                                         |
+| Champions  | Grave Rogue, Myrmidon Shade, Draugr Thane, Fallen Hero                        | 2 / 4      | +15% damage, +3% per kill this wave                                                             |
+| Clergy     | Grave Mender, Crypt Warder, Fallen Seraph                                     | 2 / 3      | +30% healing                               |
+| Bound      | Bound Oni, Succubus, Archfiend                                                | 2 / 3      | Every 4th hit stuns for 0.5 s (half on bosses)                                                 |
+| Turncoats  | Every class won from Acts II-XV (16), beside its home kinship                 | 2 / 4      | Their first hit on each foe deals +50% (half on bosses)                                                |
 
 ### 4.2 Bonds (from Necropathy)
 

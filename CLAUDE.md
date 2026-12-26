@@ -44,7 +44,7 @@ never run Godot or git in them):
 
 - **The auto battler overhaul (Dec 2026; DECISIONS K1-K11, plan and next phases in
   docs/ROADMAP.md).** Wind-ups, blow / body counters, role rules, back-line leaps,
-  the Last Hour, boons, streaks, scouting and the Fight tab; phase 4, Cursed Ground (CG1-CG5); phase 6, placement (PM1-PM7);
+  the Last Hour, boons, streaks, scouting and the Fight tab; phase 4, Cursed Ground (CG1-CG5); phase 6, placement (PM1-PM7); phase 7, top-tier vows and the Turncoats (KV1-KV7);
   phase 5, sigil forging (SF1-SF6; screen `act_forge()`, `equip_or_offer()`, demo `forge`, bot flag `--forge=off`).
 
 ## Non-negotiable conventions
@@ -277,12 +277,20 @@ row (stat keys of `LoadoutModifiers.STAT_AURAS`, `reach`, `raise`) + art in `ass
 neighbour rule = a NEIGHBOURS row. The bot's side is `Policy.settle()`. Bot flag
 `--placement=on|blind|off`; demo `--screen-demo=placement`; checks in `OverhaulCheck._placement()`.
 
+**Vow** — the top threshold of a kinship is a choice (`SynergyData.KINSHIPS[id]["vows"]`: name, icon, desc = gain
+then cost, fx = effect keys that REPLACE the lower tier's; the first is the default without a choice). `Vows`
+(scripts/run/vows.gd): `open(s)` (kinships at the top), `waiting(s)`, `pick(s, kid, id)` into `s.vows`, `kept(s, kid)`.
+Read in the sim by `Synergies.effects(kid, tier, vows)` alone (`BattleSim.new(..., act, vows)`). Membership is the row's
+`classes` (`Synergies.kinships_of(kind)`, may be two); an evolved unit (entry key `evo`) counts `EVOLVED_COUNT`. Screen:
+`act_open_vow(kid)`, `act_vow(kid, id)`, signal `vow_requested` -> `Shell.open_vow()` -> VowScreen. Bot flag
+`--vows=0|1`; test board and demo `vows`; checks in `OverhaulCheck._vows()`.
+
 **Kinship / Bond** — a `SynergyData.KINSHIPS` row (classes, thresholds, one
-effect Dictionary per tier) or a `SynergyData.BONDS` row (rule "all" |
+effect Dictionary per tier below the top, two vows) or a `SynergyData.BONDS` row (rule "all" |
 "distinct" | "any_of", classes, effect keys; ids in `KINSHIP_ORDER` /
 `BOND_ORDER`). Every effect key is documented in synergy_data.gd and applied
 by ONE Synergies hook (`setup`, `hit_mult`, `guard_mult`, `ward_mult`,
-`aim_bonus`, `on_hit`, `on_status`, `prevent_death`, `on_death`, `status_guard`, `step`);
+`aim_bonus`, `first_mult`, `on_hit`, `on_status`, `prevent_death`, `on_death`, `status_guard`, `step`);
 a new kind of effect is a new key read in one of them. A Rite reads a Bond
 flag with `Synergies.on(sim, id)`. `Synergies.evaluate(board) -> {classes,
 kinships {id: {count, tier, next, thresholds}}, bonds}` is the UI tracker's
@@ -663,7 +671,7 @@ Built:
   templates, the rendered battle view, autotest, determinism check, CI.
 - The campaign: Acts I-XV (waves 1-450; past 450 two-act Last Claim waves),
   45 stages with their floors, tables, minibosses and bosses, 14 act rules,
-  30 classes with their Rites and evolutions, 7 kinships and 25 Bonds.
+  30 classes with their Rites and evolutions, 8 kinships and 25 Bonds.
 - The run (DECISIONS Z1-Z6): lives, one fight a round, no replays, base
   income + win bonus + interest, flat prices, the Necromancer Level, the
   shop, merges, sigils, start acts with a kit, the results card.

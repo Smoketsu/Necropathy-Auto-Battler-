@@ -40,6 +40,7 @@ static func play(run_seed: int, n: int, verbose: bool, opt: Dictionary = {}) -> 
 					" ".join(rl["losses_at"])])
 			print("run %d buys: %s ash_left=%d levels=%s" % [r + 1, ",".join(bought) if not bought.is_empty() else "-", m.soul_ash, _levels(m)])
 			print("run %d paths=%s" % [r + 1, " ".join(rl["paths"])])
+			print("run %d vows=%s" % [r + 1, " ".join(rl["vows"])])
 			print("run %d %s board=%s" % [r + 1, RunBot.part1_line(s, int(rl["ults"]), int(rl["fills"])).trim_prefix("bot: "), RunBot.board_text(s)])
 		curve.append("%d:%d" % [r + 1, m.best_wave_ever])
 		cyc["runs"] = int(cyc["runs"]) + 1
