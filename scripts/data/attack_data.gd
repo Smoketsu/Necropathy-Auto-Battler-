@@ -21,11 +21,24 @@ const ATTACKS: Dictionary = {
 	"summons/banshee": [
 		{"sheet": "summons/banshee_attack", "frames": 28, "hit": 11, "size": Vector2i(56, 52), "at": Vector2i(-4, -2)},
 	],
+	"summons/bishop": [
+		{"sheet": "summons/bishop_attack", "frames": 29, "hit": 12, "size": Vector2i(60, 71), "at": Vector2i(6, -7)},
+	],
+	"summons/bone_colossus": [
+		{"sheet": "summons/bone_colossus_attack", "frames": 32, "hit": 12, "size": Vector2i(122, 117), "at": Vector2i(-3, -15)},
+	],
 	"summons/bone_hound": [
 		{"sheet": "summons/bone_hound_attack", "frames": 19, "hit": 7, "size": Vector2i(65, 42), "at": Vector2i(-5, -6)},
 	],
+	"summons/cathedral_horror": [
+		{"sheet": "summons/cathedral_horror_attack", "frames": 27, "hit": 11, "size": Vector2i(92, 80), "at": Vector2i(-7, -13)},
+	],
 	"summons/corpse_catapult": [
 		{"sheet": "summons/corpse_catapult_attack", "frames": 31, "hit": 10, "size": Vector2i(81, 68), "at": Vector2i(-9, -10)},
+	],
+	"summons/death_knight": [
+		{"sheet": "summons/death_knight_attack", "frames": 26, "hit": 11, "size": Vector2i(63, 58), "at": Vector2i(2, -6)},
+		{"sheet": "summons/death_knight_attack2", "frames": 26, "hit": 11, "size": Vector2i(62, 61), "at": Vector2i(0, -7)},
 	],
 	"summons/frost_wraith": [
 		{"sheet": "summons/frost_wraith_attack", "frames": 24, "hit": 9, "size": Vector2i(46, 53), "at": Vector2i(1, -5)},
@@ -33,15 +46,34 @@ const ATTACKS: Dictionary = {
 	"summons/gargoyle": [
 		{"sheet": "summons/gargoyle_attack", "frames": 25, "hit": 10, "size": Vector2i(79, 67), "at": Vector2i(-6, -10)},
 	],
+	"summons/gravebow": [
+		{"sheet": "summons/gravebow_attack", "frames": 26, "hit": 11, "size": Vector2i(50, 57), "at": Vector2i(2, -2)},
+	],
+	"summons/hellhound": [
+		{"sheet": "summons/hellhound_attack", "frames": 21, "hit": 8, "size": Vector2i(73, 51), "at": Vector2i(-7, -8)},
+	],
+	"summons/keening_lady": [
+		{"sheet": "summons/keening_lady_attack", "frames": 29, "hit": 12, "size": Vector2i(72, 61), "at": Vector2i(-4, -3)},
+	],
+	"summons/lich": [
+		{"sheet": "summons/lich_attack", "frames": 29, "hit": 12, "size": Vector2i(67, 57), "at": Vector2i(-1, -5)},
+	],
 	"summons/mage": [
 		{"sheet": "summons/mage_attack", "frames": 27, "hit": 11, "size": Vector2i(63, 53), "at": Vector2i(3, -7)},
 	],
 	"summons/mender": [
 		{"sheet": "summons/mender_attack", "frames": 28, "hit": 11, "size": Vector2i(57, 60), "at": Vector2i(4, -7)},
 	],
+	"summons/ossuary_engine": [
+		{"sheet": "summons/ossuary_engine_attack", "frames": 33, "hit": 12, "size": Vector2i(84, 82), "at": Vector2i(1, -10)},
+	],
 	"summons/rogue": [
 		{"sheet": "summons/rogue_attack", "frames": 17, "hit": 6, "size": Vector2i(65, 44), "at": Vector2i(-3, 0)},
 		{"sheet": "summons/rogue_attack2", "frames": 18, "hit": 7, "size": Vector2i(50, 49), "at": Vector2i(5, -5)},
+	],
+	"summons/shadow_reaper": [
+		{"sheet": "summons/shadow_reaper_attack", "frames": 18, "hit": 6, "size": Vector2i(65, 50), "at": Vector2i(-5, -1)},
+		{"sheet": "summons/shadow_reaper_attack2", "frames": 19, "hit": 7, "size": Vector2i(64, 57), "at": Vector2i(3, -8)},
 	],
 	"summons/warder": [
 		{"sheet": "summons/warder_attack", "frames": 27, "hit": 11, "size": Vector2i(58, 62), "at": Vector2i(7, -13)},
@@ -49,5 +81,8 @@ const ATTACKS: Dictionary = {
 	"summons/warrior": [
 		{"sheet": "summons/warrior_attack", "frames": 22, "hit": 9, "size": Vector2i(51, 45), "at": Vector2i(-3, 0)},
 		{"sheet": "summons/warrior_attack2", "frames": 23, "hit": 10, "size": Vector2i(42, 51), "at": Vector2i(-3, -4)},
+	],
+	"summons/winter_revenant": [
+		{"sheet": "summons/winter_revenant_attack", "frames": 26, "hit": 10, "size": Vector2i(71, 64), "at": Vector2i(-4, -8)},
 	],
 }
