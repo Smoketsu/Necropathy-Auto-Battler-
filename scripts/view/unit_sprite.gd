@@ -231,6 +231,7 @@ func sync(alpha: float, t: float, tick: int) -> void:
 		_row_tint = unit.row.get("tint", Color.WHITE)
 		_bars = Vector3(-1, -1, -1)
 		body.queue_redraw()
+		queue_redraw()
 	tint *= _row_tint
 	if aframe != _aframe or (aframe >= 0 and attack != body.attack):
 		_aframe = aframe
@@ -273,18 +274,22 @@ static func _swing_curve(w: float, after: float) -> float:
 	return cos(clampf(after / BattleVfxData.RECOVER_TIME, 0.0, 1.0) * PI * 0.5)
 
 
+## The evolved unit's gold rim (the ring mask, flattened) on the ground under its feet: drawn here, below the
+## body layer, so it stays flat while the body lunges, leaps or falls.
+func _draw() -> void:
+	var ring := SpriteBank.texture("td/range_ring") if unit != null and unit.evo != "" else null  # Rim mask, or null.
+	if ring == null:
+		return
+	var h := SpriteBank.drawn_height(_key)  # Sprite height (px).
+	var w := h * BattleVfxData.EVO_RIM_W  # Rim width (px).
+	draw_set_transform(Vector2(0.0, h * (SpriteData.CENTER_OFFSET + 0.5) - 2.0), 0.0, Vector2(1.0, SpriteData.SHADOW_SQUASH))
+	draw_texture_rect(ring, Rect2(-w * 0.5, -w * 0.5, w, w), false, BattleVfxData.EVO_RIM)
+
+
 func _draw_body(ci: CanvasItem) -> void:
 	if _pose > 0 and _big:
 		if SpriteBank.draw_pose(ci, _key, _pose, Vector2.ZERO, _flashing, _tint):
 			return
-	if unit.evo != "":  # Evolved: a gold rim at its feet (the ring mask, flattened) under the body.
-		var ring := SpriteBank.texture("td/range_ring")
-		if ring != null:
-			var h := SpriteBank.drawn_height(_key)  # Sprite height (px).
-			var w := h * BattleVfxData.EVO_RIM_W  # Rim width (px).
-			ci.draw_set_transform(Vector2(0.0, h * (SpriteData.CENTER_OFFSET + 0.5) - 2.0), 0.0, Vector2(1.0, SpriteData.SHADOW_SQUASH))
-			ci.draw_texture_rect(ring, Rect2(-w * 0.5, -w * 0.5, w, w), false, BattleVfxData.EVO_RIM)
-			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if not SpriteBank.draw(ci, _key, Vector2.ZERO, _flashing, _tint):
 		SpriteBank.draw_disc(ci, Vector2.ZERO, unit.radius, BattleVfxData.BAR_UNDEAD if unit.side == BattleUnit.UNDEAD else BattleVfxData.BAR_ENEMY)
 

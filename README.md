@@ -121,7 +121,7 @@ stepped at a fixed 20 ticks/s, seeded `run_seed ^ wave`, with no nodes, so it
 runs headless at thousands of ticks per second and replays exactly. The
 battle view only reads it.
 
-The 12 Act I classes play posed attacks (wind-up, slash, a short hold on contact,
+The 12 Act I classes and their evolved forms play posed attacks (wind-up, slash, a short hold on contact,
 recovery) baked from their own sprites: poses in `tools/attack_rigs/*.json`, rebuilt with
 `python3 tools/attack_strips.py` (numpy, opencv-python-headless, pillow) and an `--import`.
 Every other unit leans and lunges in code; the dead are thrown from the blow (DECISIONS AA1-AA4).
