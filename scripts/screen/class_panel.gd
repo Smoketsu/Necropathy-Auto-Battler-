@@ -121,6 +121,8 @@ func show_tab(id: String) -> void:
 		sigil_news = false
 	Sfx.play("ui_tick")
 	refresh()
+	if screen.portrait:
+		MainScreen._touch_size(self)  # The rows just rebuilt: full size now, not a jump on the next tap.
 
 
 ## The owned classes, cheapest tier first, then by name.
