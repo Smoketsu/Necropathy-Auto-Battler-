@@ -19,6 +19,8 @@ var _name: Label = null
 var _cost: Label = null
 ## Kinship icon.
 var _kin: IconArt = null
+## Second kinship's icon (the Turncoats; hidden for a class with one kinship).
+var _kin2: IconArt = null
 ## Tier pips + pool line ("12 left").
 var _pool: Label = null
 
@@ -49,7 +51,14 @@ static func make(scr: MainScreen, i: int) -> OfferCard:
 	c._cost = UiTheme.tier_label("", UiTheme.Tier.NAME)
 	right.add_child(c._cost)
 	c._kin = IconArt.make("", ScreenData.SMALL_ICON_PX)
-	right.add_child(c._kin)
+	var kins := HBoxContainer.new()  # Both kinships, side by side.
+	kins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kins.add_theme_constant_override("separation", 0)
+	right.add_child(kins)
+	kins.add_child(c._kin)
+	c._kin2 = IconArt.make("", ScreenData.SMALL_ICON_PX)
+	c._kin2.visible = false
+	kins.add_child(c._kin2)
 	c._name = UiTheme.tier_label("", UiTheme.Tier.BODY)
 	c._name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	c._name.clip_text = true
@@ -69,6 +78,7 @@ static func make(scr: MainScreen, i: int) -> OfferCard:
 func refresh() -> void:
 	var s := screen.s
 	var kind := String(s.offers[index]) if index < s.offers.size() else ""
+	_kin2.visible = false
 	var dragging := screen.dragging >= 0  # The shop is a sell zone during a drag.
 	if dragging:
 		_icon.set_icon("")
@@ -88,10 +98,13 @@ func refresh() -> void:
 		_name.add_theme_color_override("font_color", ScreenData.DIM)
 		_pool.text = ""
 		return
-	var row: Dictionary = UnitData.UNITS[kind]
 	var price := Shop.price(s, kind)
 	_icon.set_icon(kind)
-	_kin.set_icon(String(ScreenData.KINSHIP_ICONS.get(String(row.get("kinship", "")), "")))
+	var kins := Synergies.kinships_of(kind)
+	_kin.set_icon(String(ScreenData.KINSHIP_ICONS[kins[0]]))
+	_kin2.visible = kins.size() > 1
+	if _kin2.visible:
+		_kin2.set_icon(String(ScreenData.KINSHIP_ICONS[kins[1]]))
 	_cost.text = NumFmt.short(price)
 	_cost.add_theme_color_override("font_color", ScreenData.SOUL if price <= s.bone else ScreenData.CRIMSON)
 	_name.text = short_name(kind)

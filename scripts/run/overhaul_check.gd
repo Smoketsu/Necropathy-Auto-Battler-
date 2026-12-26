@@ -2,7 +2,7 @@
 ## part of --run-check): wind-ups land or are cancelled, blows against bodies,
 ## the back-line leap, the Last Hour, boons (offers, unit / fight / run effects,
 ## saves from before them), win / loss streaks, Cursed Ground (CG1-CG5)
-## and placement (marks and neighbours, PM1-PM7). Headless, no user://.
+## placement (marks and neighbours, PM1-PM7) and the top-tier vows (KV1-KV7). Headless, no user://.
 class_name OverhaulCheck
 extends RefCounted
 
@@ -18,6 +18,7 @@ static func run_checks() -> PackedStringArray:
 	_streaks()
 	_paths()
 	_placement()
+	_vows()
 	return _fails
 
 
@@ -261,3 +262,72 @@ static func _placement() -> void:
 	s.place(b, Vector2i(6, 3))
 	_ok(Placement.links_at(s, a, Vector2i(5, 3)) == [false, true] and Placement.links_at(s, a, Vector2i(6, 3)) == [false, false], "a move seen in advance")
 	_ok(float(Descent.sim_board(s)[1]["dmg_mult"]) > 1.0, "the lone Rogue on the board")
+
+
+## Top-tier vows: the rows, an evolved unit counting twice, the choice on a run (asked once, swapped, saved),
+## and what the new effect keys do in a fight.
+static func _vows() -> void:
+	for id: String in SynergyData.KINSHIP_ORDER:
+		var row: Dictionary = SynergyData.KINSHIPS[id]
+		_ok((row["thresholds"] as Array).size() == (row["tiers"] as Array).size() + 1 and (row["vows"] as Dictionary).size() == 2, "%s: a tier row under each lower threshold, two vows at the top" % id)
+		for v: Dictionary in (row["vows"] as Dictionary).values():
+			_ok(ResourceLoader.exists("res://assets/sprites/icons/%s.png" % String(v["icon"])), "icon of vow " + String(v["name"]))
+			for key: String in v["fx"]:
+				var n := absf(float(v["fx"][key]))
+				if ["dmg", "hp", "rite_gain", "heal_mult", "kill_dmg", "flesh_grow", "flesh_heal", "front_ward", "reassemble", "first_hit"].has(key):
+					_ok(String(v["desc"]).contains("%d%%" % roundi(n * 100.0)), "%s: its card names %d%% (%s)" % [v["name"], roundi(n * 100.0), key])
+				elif key == "guard":
+					_ok(String(v["desc"]).contains("%d%%" % roundi(absf(n - 1.0) * 100.0)), "%s: its card names its guard" % v["name"])
+	for k: String in UnitData.UNITS:
+		var home := String(UnitData.UNITS[k]["kinship"])  # What boons and Commanders read.
+		_ok(Synergies.kinships_of(k)[0] == home, "%s is listed under its home kinship" % k)
+	# On a run: three Spirit classes, then the Mage evolves.
+	var s := RunState.new_run(91)
+	s.necro_level = 6
+	var kinds := ["mage", "banshee", "frost_wraith"]
+	for i in kinds.size():
+		s.place(int(s.add_unit(kinds[i], 3, 0.0, i)["uid"]), Vector2i(i, 3))
+	_ok(Vows.waiting(s) == "" and Vows.pick(s, "spirit", "open_veil") != "", "three Spirit classes: no vow yet")
+	s.units[0]["evo"] = "lich"
+	_ok(Vows.waiting(s) == "spirit" and int(Synergies.evaluate(Descent.sim_board(s))["kinships"]["spirit"]["count"]) == 4, "an evolved unit counts twice")
+	_ok(Vows.pick(s, "spirit", "nonsense") != "" and Vows.pick(s, "bone", "bone_fury") != "" and Vows.pick(s, "spirit", "open_veil") == "" and Vows.waiting(s) == "", "the vow is kept")
+	var a := Descent.begin(s)
+	_ok(Vows.pick(s, "spirit", "half_seen") == "", "and swapped")
+	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	_ok(back.vows == {"spirit": "half_seen"} and back.checksum() == s.checksum(), "the vow survives the save")
+	var b := Descent.begin(back)
+	_ok(is_equal_approx(a.units[1].rite_gain, b.units[1].rite_gain * 1.8) and is_equal_approx(a.units[1].syn_guard, b.units[1].syn_guard / 0.65 * 1.2), "each vow reaches the fight")
+	a.release()
+	b.release()
+	s.units[0]["evo"] = ""
+	_ok(Vows.open(s).is_empty() and s.vows.has("spirit"), "a lost tier keeps its vow for later")
+	var old := s.to_dict()  # A save from before the vows.
+	old.erase("vows")
+	_ok(RunState.from_dict(old).vows.is_empty(), "a save without vows loads")
+	# The effect keys, on boards at the top tier.
+	var foes := FormationBuilder.build("", 10, 1)  # Sir Alaric and his guard.
+	var line := func(k: Array) -> Array: return range(k.size()).map(func(i: int) -> Dictionary: return {"kind": k[i], "cell": Vector2i(i, 0)})
+	var bones: Array = line.call(["warrior", "archer", "bone_hound", "bone_golem", "bonehorn", "powder_wraith"])
+	var sim := BattleSim.new(bones, foes, 1, 10, "", {"bone": "never_rest"})
+	var u: BattleUnit = sim.units[1]
+	for i in 3:
+		CombatResolver.kill(sim, u, null)
+		_ok(u.alive == (i < 2), "Never Rest: stands up twice (%d)" % i)
+	sim.release()
+	var turned: Array = line.call(["ushabti_sentinel", "fallen_hero", "bound_oni", "blood_spawn"])
+	sim = BattleSim.new(turned, foes, 1, 10, "", {"turncoats": "no_mercy"})
+	var hero: BattleUnit = sim.units[1]
+	var foe := SynergyCheck._foe(sim, false)
+	var boss := SynergyCheck._foe(sim, true)
+	foe.max_hp = 1.0e9
+	foe.hp = foe.max_hp
+	_ok(is_equal_approx(Synergies.first_mult(hero, foe), 2.5) and is_equal_approx(Synergies.first_mult(hero, boss), 1.75), "No Mercy: the first hit, half on a boss")
+	CombatResolver.damage(sim, hero, foe, 1.0)
+	_ok(Synergies.first_mult(hero, foe) == 1.0 and Synergies.first_mult(sim.units[0], foe) > 1.0 and not CombatResolver.has_status(sim, foe, "exposed"), "once each")
+	sim.release()
+	sim = BattleSim.new(turned, foes, 1, 10, "", {"turncoats": "sold_secrets"})
+	foe = SynergyCheck._foe(sim, false)
+	foe.hp = 1.0e9
+	CombatResolver.damage(sim, sim.units[1], foe, 1.0)
+	_ok(CombatResolver.has_status(sim, foe, "exposed") and Synergies.first_mult(sim.units[0], foe) == 1.0, "Sold Secrets: exposed, no extra damage")
+	sim.release()

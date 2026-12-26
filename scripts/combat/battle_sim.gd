@@ -118,8 +118,9 @@ var _buf: Array = []
 ## (area damage ignored), ward_start (barrier it starts with, fraction of max HP: boons and the Barrier keyword), keywords (forged sigils: {id: level}), reach_add (+ tiles of reach) and raise (HP fraction it stands again at, once): marked ground (Placement), foes too; absent = neutral. The undead board's
 ## synergies are applied once here (Synergies.setup()). `p_act` = the act whose
 ## rule applies ("" = the wave's act in campaign order); the act rule may hold
-## back part of the enemy board (ActRule.board()).
-func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int, p_act: String = "") -> void:
+## back part of the enemy board (ActRule.board()). `vows` = the top kinship tiers' choices
+## ({kinship id: vow id}, RunState.vows; {} = each kinship's first vow).
+func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int, p_act: String = "", vows: Dictionary = {}) -> void:
 	wave = p_wave
 	rng.seed = run_seed ^ p_wave
 	act = p_act if p_act != "" else String(Campaign.locate(p_wave)["act"])
@@ -130,7 +131,7 @@ func _init(board: Array, enemy_board: Array, run_seed: int, p_wave: int, p_act: 
 		enemy_board = rule.board(self, enemy_board)
 	for e: Dictionary in enemy_board:
 		_add_unit(BattleUnit.ENEMY, e, EnemyData.KINDS[e["kind"]])
-	Synergies.setup(self, board)
+	Synergies.setup(self, board, vows)
 	if rule != null:
 		rule.setup(self)
 

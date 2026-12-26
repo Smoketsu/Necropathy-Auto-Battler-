@@ -74,7 +74,7 @@ static func enemy_board(s: RunState) -> Array:
 
 ## The next fight, ready to step (the caller may turn on record_events).
 static func begin(s: RunState) -> BattleSim:
-	var sim := BattleSim.new(sim_board(s), enemy_board(s), s.run_seed, s.wave, LastClaim.act_key(s) if LastClaim.active(s) else Paths.act_key(s))  # "" = the wave's act.
+	var sim := BattleSim.new(sim_board(s), enemy_board(s), s.run_seed, s.wave, LastClaim.act_key(s) if LastClaim.active(s) else Paths.act_key(s), s.vows)  # "" = the wave's act.
 	sim.last_rites = s.meta.last_rites()
 	sim.boon = Boons.fight(s)
 	Auras.configure(sim, s.meta)  # Commander aura, relics, ultimate and Soul meter.

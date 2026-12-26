@@ -10,7 +10,7 @@
 ##   x attacker's "dmg_out" statuses x attacker's synergy damage (syn_dmg)
 ##   x the Commander's aura (Auras.dmg_mult(): Grave Harvest, boss_dmg auras)
 ##   x row "undead_mult" (undead targets)
-##   x the Bond mark bonus (Synergies.hit_mult(): one per hit, the highest, half on bosses)
+##   x the Bond mark bonus (Synergies.hit_mult(): one per hit, the highest, half on bosses) x a Turncoat's first hit (Synergies.first_mult())
 ##   x the counter (counter(): blow kind against guard; strong / even / resisted; not on DoTs)
 ##   x crit (sim.rng; CombatData.BASE_CRIT + row "crit"; not on DoTs)
 ##   x the act rule (ActRule.hit(): The Draw's iai cut; attacker present, not on DoTs)
@@ -61,7 +61,7 @@ static func damage(sim: BattleSim, src: BattleUnit, dst: BattleUnit, amount: flo
 		if dst.undead:
 			dmg *= float(src.row.get("undead_mult", 1.0))
 		mark = Synergies.hit_mult(sim, src, dst)
-		dmg *= mark
+		dmg *= mark * Synergies.first_mult(src, dst)
 		strong = counter(src, dst)
 		if strong != 0:
 			dmg *= RoleData.STRONG_MULT + (float(sim.boon.get("strong", 0.0)) if src.side == BattleUnit.UNDEAD else 0.0) if strong > 0 else RoleData.RESIST_MULT

@@ -80,6 +80,16 @@ static func boon(s: RunState) -> String:
 	return best
 
 
+## Which of a top tier's vows the bot keeps: 0 = the first, 1 = the second (--vows=, to measure them).
+static var vow: int = 0
+
+
+## Keeps the bot's vow for every top kinship tier on the board.
+static func vows(s: RunState) -> void:
+	for kid: String in Vows.open(s):
+		Vows.pick(s, kid, (SynergyData.KINSHIPS[kid]["vows"] as Dictionary).keys()[vow])
+
+
 ## The path the bot takes when one is offered (path_mode).
 static func path(s: RunState) -> String:
 	var go := path_mode == "always" or (path_mode == "careful" and s.lives >= ShopData.BOT_CURSE_LIVES)

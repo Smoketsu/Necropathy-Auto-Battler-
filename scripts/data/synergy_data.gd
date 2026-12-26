@@ -1,4 +1,5 @@
-## SynergyData: the seven Kinships (GDD §4.1) and the twenty-five Bonds (GDD §4.2:
+## SynergyData: the eight Kinships (GDD §4.1, the Turncoats and the top-tier vows:
+## DECISIONS KV1-KV7) and the twenty-five Bonds (GDD §4.2:
 ## fourteen, plus the eleven later-class Bonds of DECISIONS B1-B6).
 ## Synergies (scripts/combat/synergies.gd) evaluates a board against these rows
 ## and applies them inside the sim, each effect key through ONE hook. Every
@@ -13,9 +14,14 @@ const BOND_STARS: int = 2  # GDD §4.2
 
 ## Kinship id -> row:
 ##   name       — display name.
-##   classes    — every class id of the kinship (GDD §4.1; UnitData "kinship" must match).
-##   thresholds — distinct classes on the board needed for tier 1, 2, ... (duplicates count once).
-##   tiers      — one Dictionary of effects per threshold (the highest reached applies).
+##   classes    — every class id of the kinship: THE membership list (GDD §4.1). UnitData "kinship"
+##                names a class's home kinship (what boons and Commanders read); the Turncoats are a second one.
+##   thresholds — count needed for tier 1, 2, ...: each different class on the board counts 1,
+##                or EVOLVED_COUNT with an evolved unit of it (duplicates add nothing).
+##   tiers      — one Dictionary of effects per threshold below the top one (the highest reached applies).
+##   vows       — the top threshold's effects: {vow id: {name, desc (its gain, then its cost), icon
+##                (assets/sprites/icons/), fx (its effects; they REPLACE the lower tier's)}}. The player
+##                keeps one (Vows); a board without a choice has the first.
 ##                Effect keys (read by Synergies.setup() / its hooks):
 ##     reassemble   — Bone: once per wave, a lethal blow leaves it at this fraction of max HP (0..1).
 ##     armour_mult  — Constructs: its armour fraction x (1 + this).
@@ -29,61 +35,126 @@ const BOND_STARS: int = 2  # GDD §4.2
 ##     front_ward   — Clergy: EVERY front-row ally (any class) starts warded for this fraction of its max HP.
 ##     stun_every   — Bound: every Nth damaging hit stuns (count, 0 = off).
 ##     stun_s       — Bound: that stun's seconds (stun halves on bosses).
+##     reassembles  — Bone: how many times it reassembles (absent = 1).
+##     hp           — max HP x (1 + this).
+##     rate         — basic action interval x this (< 1 = faster).
+##     guard        — damage taken x this (< 1 = tougher).
+##     first_hit    — Turncoats: a unit's first damaging hit on each foe deals x (1 + this); half the bonus on a boss.
+##     first_expose — Turncoats: that first hit leaves the foe exposed for this many seconds (CombatData.STATUSES "exposed").
 ##   desc       — one line for the tracker.
 const KINSHIPS: Dictionary = {
 	"bone": {
 		"name": "Bone",
 		"classes": ["warrior", "archer", "bone_hound", "bone_golem", "bonehorn", "ossuary_oak", "powder_wraith"],  # GDD §4.1
 		"thresholds": [2, 4, 6],  # GDD §4.1
-		"tiers": [{"reassemble": 0.3}, {"reassemble": 0.5}, {"reassemble": 0.7}],  # GDD §4.1
+		"tiers": [{"reassemble": 0.3}, {"reassemble": 0.5}],  # GDD §4.1
+		"vows": {
+			"never_rest": {"name": "Never Rest", "icon": "restless_dead", "desc": "Stand up twice, at 40% HP. Deal 15% less damage",
+				"fx": {"reassemble": 0.4, "reassembles": 2, "dmg": -0.15}},  # TUNING (not in GDD)
+			"bone_fury": {"name": "Bone Fury", "icon": "unholy_precision", "desc": "Deal 70% more damage. Never stand up again",
+				"fx": {"dmg": 0.7}},  # TUNING (not in GDD)
+		},
 		"desc": "Reassemble once per wave",
 	},
 	"constructs": {
 		"name": "Constructs",
 		"classes": ["gargoyle", "ushabti_sentinel", "iron_revenant", "grave_drone", "ghost_saucer"],  # GDD §4.1
 		"thresholds": [2, 4],  # GDD §4.1
-		"tiers": [{"armour_mult": 0.2, "status_guard": 1}, {"armour_mult": 0.45, "status_guard": 1}],  # GDD §4.1
+		"tiers": [{"armour_mult": 0.2, "status_guard": 1}],  # GDD §4.1
+		"vows": {
+			"bulwark": {"name": "Bulwark", "icon": "calcified_hide", "desc": "Take 30% less damage, ignore 2 statuses. Attack 15% slower",
+				"fx": {"guard": 0.7, "status_guard": 2, "rate": 1.18}},  # TUNING (not in GDD) 1 / 1.18 = 15% slower
+			"overdrive": {"name": "Overdrive", "icon": "overclock", "desc": "Attack 18% faster. No extra armour, ignore no status",
+				"fx": {"rate": 0.85}},  # TUNING (not in GDD) 1 / 0.85 = 18% faster
+		},
 		"desc": "More armour; ignore the first status",
 	},
 	"flesh": {
 		"name": "Flesh",
 		"classes": ["abomination", "blood_spawn", "spawn_of_the_deep", "corpse_catapult"],  # GDD §4.1
 		"thresholds": [2, 4],  # GDD §4.1
-		"tiers": [{"flesh_heal": 0.05, "flesh_grow": 0.03}, {"flesh_heal": 0.12, "flesh_grow": 0.03}],  # GDD §4.1
+		"tiers": [{"flesh_heal": 0.05, "flesh_grow": 0.03}],  # GDD §4.1
+		"vows": {
+			"feast": {"name": "Funeral Feast", "icon": "vampiric_rite", "desc": "Each ally death heals 12% and adds 8% damage. 15% less HP",
+				"fx": {"flesh_heal": 0.12, "flesh_grow": 0.08, "hp": -0.15}},  # TUNING (not in GDD)
+			"gorged": {"name": "Gorged", "icon": "necrotic_vigor", "desc": "55% more HP. Ally deaths no longer feed them",
+				"fx": {"hp": 0.55}},  # TUNING (not in GDD)
+		},
 		"desc": "Ally deaths heal and grow them",
 	},
 	"spirit": {
 		"name": "Spirit",
 		"classes": ["mage", "frost_wraith", "banshee", "bound_ophan"],  # GDD §4.1
 		"thresholds": [2, 4],  # GDD §4.1
-		"tiers": [{"rite_gain": 0.25}, {"rite_gain": 0.6}],  # GDD §4.1
+		"tiers": [{"rite_gain": 0.25}],  # GDD §4.1
+		"vows": {
+			"open_veil": {"name": "Open Veil", "icon": "forbidden_knowledge", "desc": "Rites charge 80% faster. Take 20% more damage",
+				"fx": {"rite_gain": 0.8, "guard": 1.2}},  # TUNING (not in GDD)
+			"half_seen": {"name": "Half Seen", "icon": "fleet_shade", "desc": "Take 35% less damage. Rites charge no faster",
+				"fx": {"guard": 0.65}},  # TUNING (not in GDD)
+		},
 		"desc": "Faster Rites",
 	},
 	"champions": {
 		"name": "Champions",
 		"classes": ["rogue", "myrmidon_shade", "draugr_thane", "fallen_hero"],  # GDD §4.1
 		"thresholds": [2, 4],  # GDD §4.1
-		"tiers": [{"dmg": 0.15, "kill_dmg": 0.03}, {"dmg": 0.35, "kill_dmg": 0.03}],  # GDD §4.1
+		"tiers": [{"dmg": 0.15, "kill_dmg": 0.03}],  # GDD §4.1
+		"vows": {
+			"long_hunt": {"name": "The Long Hunt", "icon": "blood_scent", "desc": "25% more damage for each kill. None before the first",
+				"fx": {"kill_dmg": 0.25}},  # TUNING (not in GDD)
+			"death_duel": {"name": "Death Duel", "icon": "myrmidon_oath", "desc": "Deal 55% more damage. Take 25% more",
+				"fx": {"dmg": 0.55, "guard": 1.25}},  # TUNING (not in GDD)
+		},
 		"desc": "More damage, more per kill",
 	},
 	"clergy": {
 		"name": "Clergy",
 		"classes": ["mender", "warder", "fallen_seraph"],  # GDD §4.1
 		"thresholds": [2, 3],  # GDD §4.1
-		"tiers": [{"heal_mult": 0.3}, {"heal_mult": 0.3, "front_ward": 0.15}],  # GDD §4.1
+		"tiers": [{"heal_mult": 0.3}],  # GDD §4.1
+		"vows": {
+			"sanctuary": {"name": "Sanctuary", "icon": "grave_ward", "desc": "The front row starts warded for 30% HP. No extra healing",
+				"fx": {"front_ward": 0.3}},  # TUNING (not in GDD)
+			"martyrs": {"name": "Martyrs", "icon": "fallen_grace", "desc": "Heal 150% more. Clergy have 15% less HP",
+				"fx": {"heal_mult": 1.5, "hp": -0.15}},  # TUNING (not in GDD)
+		},
 		"desc": "More healing; front row warded",
 	},
 	"bound": {
 		"name": "Bound",
 		"classes": ["bound_oni", "succubus", "archfiend"],  # GDD §4.1
 		"thresholds": [2, 3],  # GDD §4.1
-		"tiers": [{"stun_every": 4, "stun_s": 0.5}, {"stun_every": 4, "stun_s": 1.0}],  # GDD §4.1
+		"tiers": [{"stun_every": 4, "stun_s": 0.5}],  # GDD §4.1
+		"vows": {
+			"shackles": {"name": "Shackles", "icon": "dark_command", "desc": "Every 2nd hit stuns for 1 s. Take 10% more damage",
+				"fx": {"stun_every": 2, "stun_s": 1.0, "guard": 1.1}},  # TUNING (not in GDD)
+			"unbound": {"name": "Unbound", "icon": "onis_resolve", "desc": "Deal 20% more damage. Their hits stun no more",
+				"fx": {"dmg": 0.2}},  # TUNING (not in GDD)
+		},
 		"desc": "Every 4th hit stuns",
+	},
+	"turncoats": {
+		"name": "Turncoats",
+		"classes": ["powder_wraith", "blood_spawn", "fallen_hero", "bound_oni", "draugr_thane", "ushabti_sentinel", "myrmidon_shade",
+			"succubus", "archfiend", "bound_ophan", "spawn_of_the_deep", "grave_drone", "iron_revenant", "ghost_saucer", "bonehorn", "ossuary_oak"],  # TUNING (not in GDD) every class won from Acts II-XV, beside its home kinship
+		"thresholds": [2, 4],  # TUNING (not in GDD) as most kinships
+		"tiers": [{"first_hit": 0.5}],  # TUNING (not in GDD)
+		"vows": {
+			"no_mercy": {"name": "No Mercy", "icon": "old_blood", "desc": "First hit on each foe deals 150% more. Take 15% more damage",
+				"fx": {"first_hit": 1.5, "guard": 1.15}},  # TUNING (not in GDD)
+			"sold_secrets": {"name": "Sold Secrets", "icon": "sweet_surrender", "desc": "First hit on each foe: it takes 30% more damage from then on. No extra damage of their own",
+				"fx": {"first_expose": 60.0}},  # TUNING (not in GDD) 30% = the "exposed" status; 60 s outlasts every fight
+		},
+		"desc": "Their first hit on each foe is harder",
 	},
 }
 
+## What a class with an evolved unit on the board counts for in its kinships (others count 1). Range 1-3.
+const EVOLVED_COUNT: int = 2  # TUNING (not in GDD) as its Army Cap cost: Act I classes alone reach the top of four kinships
+
 ## Kinship ids in tracker order.
-const KINSHIP_ORDER: Array[String] = ["bone", "constructs", "flesh", "spirit", "champions", "clergy", "bound"]  # GDD §4.1
+const KINSHIP_ORDER: Array[String] = ["bone", "constructs", "flesh", "spirit", "champions", "clergy", "bound", "turncoats"]  # GDD §4.1 (+ DECISIONS KV5)
 
 ## Bond id -> row:
 ##   name    — display name.
